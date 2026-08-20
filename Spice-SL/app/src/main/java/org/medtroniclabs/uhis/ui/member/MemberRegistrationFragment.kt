@@ -26,8 +26,8 @@ import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.model.UserDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.AddNewMember
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.EditNewMember
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.ADD_NEW_MEMBER
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.EDIT_NEW_MEMBER
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.startBackgroundOfflineSync
@@ -107,12 +107,12 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
         val eventType =
             if (householdRegistrationViewModel.isMemberRegistration || householdRegistrationViewModel.memberID != -1L) {
                 if (householdRegistrationViewModel.isMemberRegistration) {
-                    AddNewMember
+                    ADD_NEW_MEMBER
                 } else {
-                    EditNewMember
+                    EDIT_NEW_MEMBER
                 }
             } else {
-                AnalyticsDefinedParams.MemberRegistration
+                AnalyticsDefinedParams.MEMBER_REGISTRATION
             }
 
         memberRegistrationViewModel.loadHouseholdHeadPhone(householdRegistrationViewModel.householdId)
@@ -143,15 +143,15 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
                     val (title, startDate) = if (memberRegistrationViewModel.addNewMember) {
                         val type =
                             if (householdRegistrationViewModel.isMemberRegistration && householdRegistrationViewModel.memberID != -1L) {
-                                EditNewMember
+                                EDIT_NEW_MEMBER
                             } else {
-                                AddNewMember
+                                ADD_NEW_MEMBER
                             }
                         type to UserDetail.startDateTime
                     } else {
-                        AnalyticsDefinedParams.HouseholdCreation to (
+                        AnalyticsDefinedParams.HOUSEHOLD_CREATION to (
                             arguments?.getString(
-                                AnalyticsDefinedParams.StartDate,
+                                AnalyticsDefinedParams.START_DATE,
                             ) ?: ""
                         )
                     }
@@ -631,14 +631,8 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
 
     private fun handleAddNewMember() {
         memberRegistrationViewModel.addNewMember =
-            arguments?.getBoolean(AddNewMember, false) ?: false
-        if (memberRegistrationViewModel.addNewMember) {
-            UserDetail.startDateTime = AnalyticsUtils.getCurrentDateTimeInLocalTime()
-            UserDetail.eventName = AddNewMember
-        } else {
-            UserDetail.startDateTime = AnalyticsUtils.getCurrentDateTimeInLocalTime()
-            UserDetail.eventName = EditNewMember
-        }
+            arguments?.getBoolean(ADD_NEW_MEMBER, false) ?: false
+        UserDetail.startDateTime = AnalyticsUtils.getCurrentDateTimeInLocalTime()
     }
 
     override fun loadLocalCache(
@@ -676,9 +670,9 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
     ) {
         resultMap?.let { map ->
             if (memberRegistrationViewModel.startAssessment == true) {
-                memberRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.STARTASSESSMENTTRIGGERED)
+                memberRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.START_ASSESSMENT_TRIGGERED)
             } else {
-                memberRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.SUBMITBUTTONTRIGGERED)
+                memberRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED)
             }
             // Hide Error message
             formGenerator.hideError(MemberRegistration.DATE_OF_BIRTH)

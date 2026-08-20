@@ -8,7 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import androidx.core.content.ContextCompat
-import androidx.fragment.app.DialogFragment
 import org.medtroniclabs.uhis.appextensions.setDialogPercent
 import org.medtroniclabs.uhis.appextensions.setVisible
 import org.medtroniclabs.uhis.appextensions.textOrHyphen
@@ -20,9 +19,10 @@ import org.medtroniclabs.uhis.databinding.LayoutDuplicatePatientBinding
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.mappingkey.Screening
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 
 class DuplicationNudgeDialog(private val callback: (doAssessment: Boolean) -> Unit) :
-    DialogFragment(), View.OnClickListener {
+    BaseDialogFragment(), View.OnClickListener {
     private lateinit var binding: DialogDuplicationNudgeBinding
 
     companion object {

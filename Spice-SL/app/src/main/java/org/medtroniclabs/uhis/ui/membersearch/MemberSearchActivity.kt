@@ -184,10 +184,7 @@ class MemberSearchActivity : BaseActivity(), View.OnClickListener, MemberSelecti
         return dropdownList
     }
 
-    override fun onResume() {
-        super.onResume()
-        viewModel.setUserJourney(AnalyticsDefinedParams.SERVICES)
-    }
+    override fun getUserJourney(): String = AnalyticsDefinedParams.SERVICES
 
     private fun initViews() {
         binding.llExactSearch.clBtnQrSearch.visible()

@@ -18,7 +18,7 @@ import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.activityViewModels
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.DONEBUTTONTRIGGERED
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.DONE_BUTTON_TRIGGERED
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.startBackgroundOfflineSync
 import org.medtroniclabs.uhis.appextensions.visible
@@ -90,11 +90,11 @@ class AssessmentRMNCHSummaryFragment : BaseFragment(), View.OnClickListener {
     private fun getUserJourneyName(): String =
         when (viewModel.workflowName) {
             ChildHoodVisit -> {
-                "${viewModel.workflowName}${AnalyticsDefinedParams.RMNCHCHILDASSESSMENTSUMMARY}"
+                "${viewModel.workflowName}${AnalyticsDefinedParams.RMNCH_CHILD_ASSESSMENT_SUMMARY}"
             }
 
             else -> {
-                "${viewModel.workflowName}${AnalyticsDefinedParams.RMNCHSummaryAssessment}"
+                "${viewModel.workflowName}${AnalyticsDefinedParams.RMNCH_SUMMARY_ASSESSMENT}"
             }
         }
 
@@ -516,7 +516,7 @@ class AssessmentRMNCHSummaryFragment : BaseFragment(), View.OnClickListener {
                     InformationLayoutFragment
                         .newInstance(id, translateTitle(titleCulture, title, isTranslationEnabled), customInformationList = instructionsList)
                         .show(childFragmentManager, InformationLayoutFragment.TAG)
-                    viewModel.setUserJourney("$id ${AnalyticsDefinedParams.INFORMATIONDIALOUGE}")
+                    viewModel.setUserJourney("$id ${AnalyticsDefinedParams.INFORMATION_DIALOUGE}")
                 }
             }
             // Add to counselling card's content layout
@@ -907,7 +907,7 @@ class AssessmentRMNCHSummaryFragment : BaseFragment(), View.OnClickListener {
         } else {
             viewModel.updateOtherAssessmentDetails()
         }
-        viewModel.setUserJourney(DONEBUTTONTRIGGERED)
+        viewModel.setUserJourney(DONE_BUTTON_TRIGGERED)
     }
 
     override fun onClick(v: View) {

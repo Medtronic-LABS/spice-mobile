@@ -38,7 +38,7 @@ class NCDPatientEditViewModel @Inject constructor(
             updatePatientMap.postLoading()
             setAnalyticsData(
                 UserDetail.startDateTime,
-                eventName = AnalyticsDefinedParams.NCDPatientEdit,
+                eventName = AnalyticsDefinedParams.NCD_PATIENT_EDIT,
                 isCompleted = true,
             )
             updatePatientMap.postValue(repository.ncdUpdatePatientDetail(request))

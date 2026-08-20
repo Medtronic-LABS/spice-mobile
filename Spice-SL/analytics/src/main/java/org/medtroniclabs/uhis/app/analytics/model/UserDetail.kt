@@ -7,5 +7,4 @@ object UserDetail {
     var startDateTime: String = ""
     var userJourney: ArrayList<String>? = null
     var referenceId: String = ""
-    var eventName: String = ""
 }

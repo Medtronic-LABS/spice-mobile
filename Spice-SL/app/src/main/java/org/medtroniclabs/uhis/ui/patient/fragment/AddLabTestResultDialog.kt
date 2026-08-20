@@ -10,7 +10,6 @@ import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowInsets
 import android.view.WindowManager
-import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -32,6 +31,7 @@ import org.medtroniclabs.uhis.model.LabTestDetails
 import org.medtroniclabs.uhis.model.LabTestResultObject
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.patient.adapter.LabTestResultsAdapter
 import org.medtroniclabs.uhis.ui.patient.util.ViewUtil.showDatePicker
 import org.medtroniclabs.uhis.ui.patient.viewmodel.LabTestViewModel
@@ -41,7 +41,7 @@ import kotlin.getValue
 class AddLabTestResultDialog(
     private val labTestModel: LabTestModel,
     private val callback: (isPositiveResult: Boolean) -> Unit,
-) : DialogFragment(),
+) : BaseDialogFragment(),
     View.OnClickListener {
     companion object {
         const val TAG = "AddLabTestResultDialog"

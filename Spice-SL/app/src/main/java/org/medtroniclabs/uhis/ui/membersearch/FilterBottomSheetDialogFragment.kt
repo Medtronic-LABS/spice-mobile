@@ -12,11 +12,10 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlinx.coroutines.launch
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.HOUSEHOLDFILTER
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.HOUSEHOLD_FILTER
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.CommonUtils
@@ -27,13 +26,14 @@ import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.formgeneration.utility.CustomSpinnerAdapter
 import org.medtroniclabs.uhis.model.household.HouseHoldFilterUiData
 import org.medtroniclabs.uhis.network.resource.ResourceState
+import org.medtroniclabs.uhis.ui.BaseBottomSheetDialogFragment
 import org.medtroniclabs.uhis.ui.TagListCustomView
 import org.medtroniclabs.uhis.ui.membersearch.viewmodel.MemberSearchViewModel
 
 /**
  * FO/PO filter sheet: Shasthya Kormi → SS → sub-village.
  */
-class FilterBottomSheetDialogFragment : BottomSheetDialogFragment(), View.OnClickListener {
+class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(), View.OnClickListener {
     private lateinit var binding: FragmentFilterBottomSheetDialogBinding
     private lateinit var ssListTagView: TagListCustomView
     private lateinit var subVillageListTagView: TagListCustomView
@@ -209,7 +209,7 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment(), View.OnClic
     }
 
     private fun initView() {
-        viewModel.setUserJourney(HOUSEHOLDFILTER)
+        viewModel.setUserJourney(HOUSEHOLD_FILTER)
 
         binding.tvRegistrationStatus.gone()
         binding.registrationStatusChipGroup.gone()
@@ -388,7 +388,7 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment(), View.OnClic
             }
 
             R.id.btnCancel -> {
-                viewModel.setUserJourney(AnalyticsDefinedParams.HOUSEHOLDFILTERCANCELTRIGGERED)
+                viewModel.setUserJourney(AnalyticsDefinedParams.HOUSEHOLD_FILTER_CANCEL_TRIGGERED)
                 if (isChcp) {
                     clearChcpFilter()
                 } else {
@@ -424,7 +424,7 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment(), View.OnClic
     }
 
     private fun applyFilter() {
-        viewModel.setUserJourney(AnalyticsDefinedParams.HOUSEHOLDFILTERAPPLYTRIGGERED)
+        viewModel.setUserJourney(AnalyticsDefinedParams.HOUSEHOLD_FILTER_APPLY_TRIGGERED)
         if (isChcp) {
             applyChcpFilter()
             return

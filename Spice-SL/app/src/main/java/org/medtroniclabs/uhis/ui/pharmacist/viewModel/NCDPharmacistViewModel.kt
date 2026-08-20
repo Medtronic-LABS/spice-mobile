@@ -92,7 +92,7 @@ class NCDPharmacistViewModel @Inject constructor(
             updatePrescriptionLiveData.postLoading()
             setAnalyticsData(
                 UserDetail.startDateTime,
-                eventName = AnalyticsDefinedParams.NCDPrescriptionUpdated,
+                eventName = AnalyticsDefinedParams.NCD_PRESCRIPTION_UPDATED,
                 isCompleted = true,
             )
             updatePrescriptionLiveData.postValue(

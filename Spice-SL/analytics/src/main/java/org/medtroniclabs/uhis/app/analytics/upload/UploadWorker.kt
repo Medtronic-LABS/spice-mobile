@@ -1,7 +1,6 @@
 package org.medtroniclabs.uhis.app.analytics.upload
 
 import android.content.Context
-import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.google.gson.Gson
@@ -17,6 +16,7 @@ import org.medtroniclabs.uhis.app.analytics.network.ApiService
 import org.medtroniclabs.uhis.app.analytics.network.RetrofitHelper
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
+import timber.log.Timber
 import java.io.File
 
 class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
@@ -25,14 +25,14 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
     private var stopIteration = false
 
     override suspend fun doWork(): Result {
-        Log.i("Analytics", "UploadingLogs")
+        Timber.tag("Analytics").d("UploadingLogs")
         val headers = inputData.keyValueMap
-        val baseUrl = inputData.getString(AnalyticsDefinedParams.BaseUrl)
-        val buildConfig = inputData.getString(AnalyticsDefinedParams.BuildConfig)
+        val baseUrl = inputData.getString(AnalyticsDefinedParams.BASE_URL)
+        val buildConfig = inputData.getString(AnalyticsDefinedParams.BUILD_CONFIG)
         stopIteration = false
         generateAnalyticsReport(
             baseUrl,
-            headers[AnalyticsDefinedParams.Authorization].toString(),
+            headers[AnalyticsDefinedParams.AUTHORIZATION].toString(),
             buildConfig,
         )
         return Result.success()
@@ -54,10 +54,10 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
                     }.toMutableMap()
                 val sessionTracking =
                     analyticsList
-                        .filter { it.eventType == AnalyticsDefinedParams.SessionTracking }
+                        .filter { it.eventType == AnalyticsDefinedParams.SESSION_TRACKING }
                         .map { JsonParser.parseString(it.parameter) }
                         .toMutableList()
-                analyticsMap.remove(AnalyticsDefinedParams.SessionTracking)
+                analyticsMap.remove(AnalyticsDefinedParams.SESSION_TRACKING)
                 Triple(analyticsMap, lastSyncDate, sessionTracking to role)
             }
         val userAnalyticsList = userAnalyticsMap.map { (userId, analyticsTriple) ->
@@ -97,10 +97,10 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
                         outputStream.write(Gson().toJson(analyticsData).toByteArray())
                     }
 
-                Log.i("Analytics", "Base URL : " + baseUrl)
-                Log.i("Analytics", "header : " + headers)
-                Log.i("Analytics", "Build Config : " + buildConfig)
-                Log.i("Analytics", "Created File Name : " + fileName)
+                Timber.tag("Analytics").d("Base URL : $baseUrl")
+                Timber.tag("Analytics").d("Header : $headers")
+                Timber.tag("Analytics").d("Build Config : $buildConfig")
+                Timber.tag("Analytics").d("Created file name : $fileName")
 
                 baseUrl?.let {
                     uploadFileFilter(it, headers.toString(), buildConfig)
@@ -121,7 +121,7 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         buildConfig: String?,
     ) {
         val filteredList = listFilesInDirectory()
-        Log.i("Analytics", "Total Logs files count : " + filteredList.size)
+        Timber.tag("Analytics").d("Total Logs files count : %s", filteredList.size)
         filteredList.forEach {
             if (!stopIteration) {
                 uploadFileApiCall(baseUrl, headers, it, buildConfig)
@@ -204,17 +204,17 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
     ): ApiService = RetrofitHelper.initializeRetrofit(baseUrl, header)
 
     private fun deleteUploadedFiles(fileName: String) {
-        Log.i("Analytics", "Need to Delete File Name : " + fileName)
+        Timber.tag("Analytics").i("Need to Delete File Name : %s", fileName)
         val file = File(applicationContext.filesDir, fileName)
         if (file.exists()) {
             val deleted = file.delete()
             if (deleted) {
-                Log.d("Analytics", "$fileName deleted successfully")
+                Timber.tag("Analytics").i("$fileName deleted successfully")
             } else {
-                Log.d("Analytics", "Failed to delete $fileName")
+                Timber.tag("Analytics").i("Failed to delete $fileName")
             }
         } else {
-            Log.d("Analytics", "$fileName does not exist")
+            Timber.tag("Analytics").i("$fileName does not exist")
         }
     }
 

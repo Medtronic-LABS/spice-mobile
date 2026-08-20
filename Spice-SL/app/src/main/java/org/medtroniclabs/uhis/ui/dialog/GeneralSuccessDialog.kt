@@ -6,13 +6,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
-import androidx.fragment.app.DialogFragment
 import org.medtroniclabs.uhis.appextensions.setWidth
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.databinding.DialogGeneralSuccessBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 
-class GeneralSuccessDialog(private val callback: () -> Unit) : DialogFragment() {
+class GeneralSuccessDialog(private val callback: () -> Unit) : BaseDialogFragment() {
     companion object {
         const val TAG = "GeneralSuccessDialog"
 

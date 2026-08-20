@@ -6,16 +6,16 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
-import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import org.medtroniclabs.uhis.data.registration.PrescriptionRefillHistoryResponse
 import org.medtroniclabs.uhis.databinding.FragmentDialogPrescriptionHistoryBinding
 import org.medtroniclabs.uhis.formgeneration.extension.parcelableArrayList
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.patient.adapter.PrescriptionHistoryAdapter
 
 class PrescriptionHistoryDialogFragment :
-    DialogFragment(),
+    BaseDialogFragment(),
     View.OnClickListener {
     private lateinit var binding: FragmentDialogPrescriptionHistoryBinding
     private lateinit var prescriptionHistoryAdapter: PrescriptionHistoryAdapter

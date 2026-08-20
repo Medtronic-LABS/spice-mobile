@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.appextensions.gone
@@ -26,6 +25,7 @@ import org.medtroniclabs.uhis.databinding.FragmentMemberDetailsBinding
 import org.medtroniclabs.uhis.databinding.SummaryListItemBinding
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
 import org.medtroniclabs.uhis.db.entity.PregnancyDetail
+import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.assessment.rmnch.PregnancyCohortRules
 import org.medtroniclabs.uhis.ui.assessment.utils.AssessmentUtil
@@ -36,7 +36,7 @@ import org.medtroniclabs.uhis.ui.household.HouseholdActivity
 import org.medtroniclabs.uhis.ui.household.HouseholdDefinedParams.IS_FROM_HOUSEHOLD_REGISTRATION
 import org.medtroniclabs.uhis.ui.household.viewmodel.MemberSummaryViewModel
 
-class MemberDetailsFragment : Fragment(), View.OnClickListener {
+class MemberDetailsFragment : BaseFragment(), View.OnClickListener {
     private lateinit var binding: FragmentMemberDetailsBinding
     private val memberSummaryViewModel: MemberSummaryViewModel by activityViewModels()
     private var isExternalMember: Boolean = false

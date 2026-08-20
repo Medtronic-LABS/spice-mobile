@@ -9,14 +9,13 @@ import android.view.WindowManager
 import android.widget.AdapterView
 import androidx.core.view.isVisible
 import androidx.core.widget.addTextChangedListener
-import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import kotlinx.coroutines.launch
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.MemberDeceased
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.MEMBER_DECEASED
 import org.medtroniclabs.uhis.appextensions.getLongTime
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.startBackgroundOfflineSync
@@ -30,10 +29,11 @@ import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.formgeneration.utility.CheckboxDialogAdapter
 import org.medtroniclabs.uhis.formgeneration.utility.CustomSpinnerAdapter
 import org.medtroniclabs.uhis.model.MemberDetailsSpinnerModel
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseHoldSummaryViewModel
 
-class MemberDeceasedDialogFragment : DialogFragment(), View.OnClickListener {
+class MemberDeceasedDialogFragment : BaseDialogFragment(), View.OnClickListener {
     private lateinit var binding: FragmentMemberDeceasedDialogBinding
     private val householdSummaryViewModel: HouseHoldSummaryViewModel by activityViewModels()
 
@@ -77,7 +77,7 @@ class MemberDeceasedDialogFragment : DialogFragment(), View.OnClickListener {
     ) {
         super.onViewCreated(view, savedInstanceState)
         isCancelable = false
-        householdSummaryViewModel.setUserJourney(MemberDeceased)
+        householdSummaryViewModel.setUserJourney(MEMBER_DECEASED)
         binding.etTypeOfDeath.setBackgroundResource(R.drawable.edittext_background)
         typeOfDeathAdapter = CustomSpinnerAdapter(requireContext(), SecuredPreference.getIsTranslationEnabled())
         binding.etTypeOfDeath.adapter = typeOfDeathAdapter
@@ -438,12 +438,12 @@ class MemberDeceasedDialogFragment : DialogFragment(), View.OnClickListener {
                     getDeceasedReasonPayload(),
                 )
                 requireActivity().startBackgroundOfflineSync()
-                householdSummaryViewModel.setUserJourney(AnalyticsDefinedParams.MEMBERDECEASEDSUMBITTRIGGERED)
+                householdSummaryViewModel.setUserJourney(AnalyticsDefinedParams.MEMBER_DECEASED_SUMBIT_TRIGGERED)
                 dismiss()
             }
 
             binding.imgClose.id -> {
-                householdSummaryViewModel.setUserJourney(AnalyticsDefinedParams.MEMBERDECEASEDCLOSETRIGGERED)
+                householdSummaryViewModel.setUserJourney(AnalyticsDefinedParams.MEMBER_DECEASED_CLOSE_TRIGGERED)
                 dismiss()
             }
         }

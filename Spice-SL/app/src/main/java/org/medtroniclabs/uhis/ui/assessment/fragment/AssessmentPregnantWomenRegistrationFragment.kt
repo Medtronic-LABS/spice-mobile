@@ -375,7 +375,7 @@ class AssessmentPregnantWomenRegistrationFragment :
         viewModel.setAnalyticsData(
             UserDetail.startDateTime,
             eventType = AnalyticsDefinedParams.PREGNANT_WOMEN_PROFILE,
-            eventName = AnalyticsDefinedParams.AssessmentCreation,
+            eventName = AnalyticsDefinedParams.ASSESSMENT_CREATION,
         )
     }
 
@@ -416,7 +416,7 @@ class AssessmentPregnantWomenRegistrationFragment :
         when (view.id) {
             binding.btnSubmit.id -> {
                 withLocationCheck({
-                    viewModel.setUserJourney(AnalyticsDefinedParams.SUBMITBUTTONTRIGGERED)
+                    viewModel.setUserJourney(AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED)
                     viewModel.fetchCurrentLocation(requireContext())
                     formGenerator.formSubmitAction(view)
                 })

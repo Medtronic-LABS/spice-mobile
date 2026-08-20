@@ -88,9 +88,6 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".ui.BaseActivity"
-            android:exported="false" />
-        <activity
             android:name=".ui.boarding.LoginActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" /> <!-- CHW Activities -->

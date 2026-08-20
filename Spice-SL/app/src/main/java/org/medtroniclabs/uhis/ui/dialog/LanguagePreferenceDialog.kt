@@ -7,7 +7,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.widget.RadioButton
-import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
@@ -22,11 +21,12 @@ import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.CulturesEntity
 import org.medtroniclabs.uhis.databinding.DialogLanguagePreferenceBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.landing.viewmodel.LanguagePreferenceViewModel
 
 @AndroidEntryPoint
 class LanguagePreferenceDialog :
-    DialogFragment(),
+    BaseDialogFragment(),
     View.OnClickListener {
     private lateinit var binding: DialogLanguagePreferenceBinding
 

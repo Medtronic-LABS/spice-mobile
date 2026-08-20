@@ -49,14 +49,14 @@ object AnalyticsUtils {
         endTime: String? = getCurrentDateTimeInLocalTime(),
     ): Map<String, Any?> =
         mutableMapOf(
-            AnalyticsDefinedParams.StartTime to startTime,
-            AnalyticsDefinedParams.EndTime to endTime,
-            AnalyticsDefinedParams.EventType to eventType,
-            AnalyticsDefinedParams.IsCompleted to isCompleted,
-            AnalyticsDefinedParams.ExitReason to exitReason,
-            AnalyticsDefinedParams.ApiId to apiId,
-            AnalyticsDefinedParams.ReferenceId to referenceId,
-            AnalyticsDefinedParams.UserJourney to userJourney,
+            AnalyticsDefinedParams.START_TIME to startTime,
+            AnalyticsDefinedParams.END_TIME to endTime,
+            AnalyticsDefinedParams.EVENT_TYPE to eventType,
+            AnalyticsDefinedParams.IS_COMPLETED to isCompleted,
+            AnalyticsDefinedParams.EXIT_REASON to exitReason,
+            AnalyticsDefinedParams.API_ID to apiId,
+            AnalyticsDefinedParams.REFERENCE_ID to referenceId,
+            AnalyticsDefinedParams.USER_JOURNEY to userJourney,
         )
 
     fun createFollowUpEventParameter(
@@ -68,13 +68,13 @@ object AnalyticsUtils {
         startTiming: String?,
     ): Map<String, Any?> =
         mutableMapOf(
-            AnalyticsDefinedParams.FollowUpId to id,
-            AnalyticsDefinedParams.PatientId to patientId,
-            AnalyticsDefinedParams.CallStatus to callStatus,
-            AnalyticsDefinedParams.PatientStatus to patientStatus,
-            AnalyticsDefinedParams.UnSuccessFullReason to unSuccessfulReason,
-            AnalyticsDefinedParams.StartTime to startTiming,
-            AnalyticsDefinedParams.EndTime to getCurrentDateTimeInLocalTime(),
+            AnalyticsDefinedParams.FOLLOW_UP_ID to id,
+            AnalyticsDefinedParams.PATIENT_ID to patientId,
+            AnalyticsDefinedParams.CALL_STATUS to callStatus,
+            AnalyticsDefinedParams.PATIENT_STATUS to patientStatus,
+            AnalyticsDefinedParams.UN_SUCCESS_FULL_REASON to unSuccessfulReason,
+            AnalyticsDefinedParams.START_TIME to startTiming,
+            AnalyticsDefinedParams.END_TIME to getCurrentDateTimeInLocalTime(),
         )
 
     fun UserDetail.updateUserIdIfEmpty(userId: String): String =

@@ -49,14 +49,14 @@ class AssessmentFamilyPlanningSummaryFragment : BaseFragment(), View.OnClickList
     }
 
     private fun initView() {
-        viewModel.setUserJourney(AnalyticsDefinedParams.FAMILYPLANNINGSUMMARY)
+        viewModel.setUserJourney(AnalyticsDefinedParams.FAMILY_PLANNING_SUMMARY)
         binding.btnDone.safeClickListener(this)
     }
 
     override fun onClick(view: View?) {
         when (view?.id) {
             R.id.btnDone -> {
-                viewModel.setUserJourney(AnalyticsDefinedParams.DONEBUTTONTRIGGERED)
+                viewModel.setUserJourney(AnalyticsDefinedParams.DONE_BUTTON_TRIGGERED)
                 viewModel.updateFamilyPlanningAssessmentDetails()
             }
         }

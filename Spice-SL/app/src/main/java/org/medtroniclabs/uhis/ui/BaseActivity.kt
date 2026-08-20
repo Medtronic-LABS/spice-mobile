@@ -51,7 +51,7 @@ import org.medtroniclabs.uhis.ui.landing.LandingActivity
 import kotlin.math.abs
 
 @AndroidEntryPoint
-open class BaseActivity : SpiceRootActivity(), ImeInset {
+abstract class BaseActivity : SpiceRootActivity(), ImeInset {
     private lateinit var binding: ActivityBaseBinding
 
     private val baseViewModel: BaseViewModel by viewModels()
@@ -142,8 +142,19 @@ open class BaseActivity : SpiceRootActivity(), ImeInset {
     private fun checkVisibility(isVisible: Boolean): Int = if (isVisible) View.VISIBLE else View.INVISIBLE
 
     fun redirectToHome() {
-        baseViewModel.setUserJourney(AnalyticsDefinedParams.ONHOMEBUTTONTRIGGERED)
+        baseViewModel.setUserJourney(AnalyticsDefinedParams.ON_HOME_BUTTON_TRIGGERED)
         startAsNewActivity(Intent(this, LandingActivity::class.java))
+    }
+
+    /**
+     * Screen-identifying analytics constant for this Activity, logged automatically on [onResume].
+     * Return null (with a comment explaining why) if this screen should not report a journey.
+     */
+    abstract fun getUserJourney(): String?
+
+    override fun onResume() {
+        super.onResume()
+        getUserJourney()?.let { baseViewModel.setUserJourney(it) }
     }
 
     fun startAsNewActivity(intent: Intent) {

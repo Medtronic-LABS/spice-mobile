@@ -53,7 +53,7 @@ class ResourceLoadingViewModel @Inject constructor(
             try {
                 val requestIds = offlineSyncRepository.postOfflineUnSyncedChangesWithMutex(OfflineConstant.SYNC_MODE_MANUAL)
                 oldUserDataSync.postSuccess(requestIds)
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 oldUserDataSync.postSuccess(null)
             }
         }

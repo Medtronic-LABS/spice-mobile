@@ -8,6 +8,7 @@ import androidx.fragment.app.commit
 import androidx.fragment.app.replace
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.databinding.ActivityNcdPatientEditBinding
@@ -81,4 +82,6 @@ class NCDPatientEditActivity : BaseActivity() {
         }
         hideHomeButton(true)
     }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.NCD_PATIENT_EDIT
 }

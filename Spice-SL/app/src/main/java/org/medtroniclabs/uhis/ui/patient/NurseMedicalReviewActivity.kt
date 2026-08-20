@@ -10,6 +10,7 @@ import androidx.annotation.RequiresApi
 import androidx.core.view.isVisible
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.showToast
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.SecuredPreference
@@ -472,4 +473,6 @@ class NurseMedicalReviewActivity : BaseActivity(), View.OnClickListener {
             }
         }
     }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.MEDICAL_REVIEW_SCREEN
 }

@@ -7,19 +7,19 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
-import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.databinding.QualipharmDialogueLayoutBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.ui.BaseActivity
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.landing.LandingActivity
 import org.medtroniclabs.uhis.ui.patient.adapter.QualiPharmAdapter
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PrescriptionRefillViewModel
 import kotlin.getValue
 
-class QualifyPharmStockAuditResponseDialogue : DialogFragment(), View.OnClickListener {
+class QualifyPharmStockAuditResponseDialogue : BaseDialogFragment(), View.OnClickListener {
     private lateinit var binding: QualipharmDialogueLayoutBinding
 
     private val viewModel: PrescriptionRefillViewModel by activityViewModels()

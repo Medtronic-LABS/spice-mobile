@@ -5,6 +5,7 @@ import android.view.WindowManager
 import androidx.fragment.app.add
 import androidx.fragment.app.commit
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.DASHBOARD_SCREEN
 import org.medtroniclabs.uhis.databinding.ActivityNurseDashboardBinding
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.patient.fragment.NurseDashboardFragment
@@ -30,4 +31,7 @@ class NurseDashboardActivity : BaseActivity() {
             }
         }
     }
+
+    // No analytics journey constant defined for this screen yet.
+    override fun getUserJourney(): String = DASHBOARD_SCREEN
 }

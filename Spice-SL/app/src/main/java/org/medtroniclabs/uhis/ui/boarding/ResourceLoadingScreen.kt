@@ -6,6 +6,7 @@ import android.view.View
 import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.INITIAL_LOADING_SCREEN
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.common.AppConstants
 import org.medtroniclabs.uhis.common.CommonUtils
@@ -178,4 +179,7 @@ class ResourceLoadingScreen : BaseActivity() {
         startActivity(Intent(this, LandingActivity::class.java))
         finish()
     }
+
+    // Transient splash/loading screen — no analytics journey constant needed.
+    override fun getUserJourney(): String = INITIAL_LOADING_SCREEN
 }

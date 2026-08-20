@@ -12,6 +12,7 @@ import com.google.android.flexbox.FlexboxLayoutManager
 import com.google.android.flexbox.JustifyContent
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.databinding.FragmentHomeScreenBinding
@@ -63,7 +64,7 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
 
     override fun onResume() {
         super.onResume()
-        viewModel.setUserJourney(getString(R.string.home))
+        viewModel.setUserJourney(AnalyticsDefinedParams.HOME_SCREEN)
         isDeeplink(arguments?.getBoolean(DefinedParams.IS_DEEP_LINK, false))
     }
 

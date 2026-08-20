@@ -520,7 +520,7 @@ class AssessmentPregnancyOutcomeSummaryFragment : BaseFragment(), View.OnClickLi
                 withLocationCheck({
                     viewModel.fetchCurrentLocation(requireContext())
                     viewModel.updatePregnantWomanAssessmentDetails()
-                    viewModel.setUserJourney(AnalyticsDefinedParams.DONEBUTTONTRIGGERED)
+                    viewModel.setUserJourney(AnalyticsDefinedParams.DONE_BUTTON_TRIGGERED)
                 })
             }
         }
@@ -713,7 +713,7 @@ class AssessmentPregnancyOutcomeSummaryFragment : BaseFragment(), View.OnClickLi
                     InformationLayoutFragment
                         .newInstance(id, translateTitle(titleCulture, title, isTranslationEnabled), customInformationList = instructionsList)
                         .show(childFragmentManager, InformationLayoutFragment.TAG)
-                    viewModel.setUserJourney("$id ${AnalyticsDefinedParams.INFORMATIONDIALOUGE}")
+                    viewModel.setUserJourney("$id ${AnalyticsDefinedParams.INFORMATION_DIALOUGE}")
                 }
             }
             // Add to counselling card's content layout

@@ -8,7 +8,6 @@ import android.view.Window
 import android.view.WindowManager
 import android.widget.AdapterView
 import androidx.core.widget.addTextChangedListener
-import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.SecuredPreference
@@ -20,10 +19,11 @@ import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.formgeneration.utility.CustomSpinnerAdapter
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PrescriptionRefillViewModel
 import kotlin.getValue
 
-class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
+class QuantityDifferenceDialogue : BaseDialogFragment(), View.OnClickListener {
     private lateinit var binding: DialogueQuantityDifferenceLayoutBinding
     private val viewModel: PrescriptionRefillViewModel by activityViewModels()
 

@@ -10,6 +10,7 @@ import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.viewpager2.widget.ViewPager2
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.showToast
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams
@@ -17,10 +18,10 @@ import org.medtroniclabs.uhis.databinding.ActivityAdvancedSearchBinding
 import org.medtroniclabs.uhis.databinding.ActivityAdvancedSearchMobileBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.ui.BaseActivity
+import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.SignedNumberDialog
 import org.medtroniclabs.uhis.ui.patient.adapter.PatientsPagerAdapter
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientListViewModel
-import kotlin.getValue
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams as ConfigDefinedParams
 
 open class AdvancedSearchActivity : BaseActivity() {
@@ -315,4 +316,13 @@ open class AdvancedSearchActivity : BaseActivity() {
 
         viewPager.adapter = viewPager.adapter
     }
+
+    override fun getUserJourney(): String? =
+        when (patientListViewModel.origin) {
+            UIConstants.FOLLOW_UP -> AnalyticsDefinedParams.TELE_SUPPORT_SCREEN
+            MenuConstants.MY_PATIENTS_MENU_ID -> AnalyticsDefinedParams.MY_PATIENTS_SCREEN
+            MenuConstants.ENROLLMENT -> AnalyticsDefinedParams.REGISTRATION_SCREEN
+            MenuConstants.DISPENSE -> AnalyticsDefinedParams.DISPENSE_SEARCH_SCREEN
+            else -> null
+        }
 }

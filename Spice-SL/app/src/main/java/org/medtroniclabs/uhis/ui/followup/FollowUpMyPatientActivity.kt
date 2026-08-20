@@ -5,7 +5,6 @@ import android.content.pm.ActivityInfo
 import android.graphics.Typeface
 import android.os.Bundle
 import android.text.TextWatcher
-import android.view.ViewGroup
 import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.core.content.res.ResourcesCompat
@@ -13,8 +12,8 @@ import androidx.core.widget.doOnTextChanged
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.HH_VISIT_TAB
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.MYFOLLOWUPPATIENTS
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.REFERRED_TAB
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.startBackgroundOfflineSync
@@ -64,10 +63,12 @@ class FollowUpMyPatientActivity : BaseActivity() {
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
     }
 
-    override fun onResume() {
-        super.onResume()
-        viewModel.setUserJourney(MYFOLLOWUPPATIENTS)
-    }
+    override fun getUserJourney(): String =
+        if (CommonUtils.isCHCP()) {
+            AnalyticsDefinedParams.TELE_SUPPORT_SCREEN
+        } else {
+            AnalyticsDefinedParams.MY_FOLLOW_UP_PATIENTS
+        }
 
     private fun setTabLayout() {
         // For CHCP only referred tab is needed for tele support,

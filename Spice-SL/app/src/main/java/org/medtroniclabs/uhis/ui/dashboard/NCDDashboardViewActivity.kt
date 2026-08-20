@@ -7,7 +7,8 @@ import androidx.activity.viewModels
 import androidx.appcompat.widget.PopupMenu
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.ONMOREBUTTONTRIGGERED
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.DASHBOARD_SCREEN
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.ON_MORE_BUTTON_TRIGGERED
 import org.medtroniclabs.uhis.databinding.ActivityNcdDashboardVeiwBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safePopupMenuClickListener
 import org.medtroniclabs.uhis.ui.BaseActivity
@@ -36,7 +37,7 @@ class NCDDashboardViewActivity : BaseActivity() {
     }
 
     private fun onMoreIconClicked(view: View) {
-        viewModel.setUserJourney(ONMOREBUTTONTRIGGERED)
+        viewModel.setUserJourney(ON_MORE_BUTTON_TRIGGERED)
         val popupMenu = PopupMenu(this, view)
         popupMenu.menuInflater.inflate(R.menu.dashboard_menu, popupMenu.menu)
         popupMenu.safePopupMenuClickListener(object :
@@ -64,4 +65,7 @@ class NCDDashboardViewActivity : BaseActivity() {
             tag = DashboardFragment.TAG,
         )
     }
+
+    // No analytics journey constant defined for this screen yet.
+    override fun getUserJourney(): String = DASHBOARD_SCREEN
 }

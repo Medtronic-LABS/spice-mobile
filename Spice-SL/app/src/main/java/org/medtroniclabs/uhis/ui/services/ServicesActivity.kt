@@ -112,10 +112,7 @@ class ServicesActivity : BaseActivity(), View.OnClickListener, MemberSelectionLi
         attachObserver()
     }
 
-    override fun onResume() {
-        super.onResume()
-        servicesViewModel.setUserJourney(AnalyticsDefinedParams.SERVICES)
-    }
+    override fun getUserJourney(): String = AnalyticsDefinedParams.SERVICES
 
     private fun initViews() {
         binding.llExactSearch.clBtnQrSearch.visible()

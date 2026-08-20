@@ -32,6 +32,7 @@ open class BaseViewModel @Inject constructor(
     fun setUserJourney(userJourney: String) =
         viewModelScope.launch(dispatcherIO) {
             setUserDetails()
+            Timber.tag("Analytics").d("User Journey $userJourney")
             analyticsRepository.insertUserJourney(userJourney)
             if (userJourney == AnalyticsDefinedParams.LOGOUT) {
                 UserDetail.referenceId = UUID.randomUUID().toString()
@@ -47,7 +48,6 @@ open class BaseViewModel @Inject constructor(
     ) {
         viewModelScope.launch(dispatcherIO) {
             setUserDetails()
-            Timber.d("userId: ${UserDetail.userId}")
             val parameter = AnalyticsUtils.createEventParameter(
                 startDate,
                 eventType = eventType,
@@ -75,7 +75,7 @@ open class BaseViewModel @Inject constructor(
             unSuccessfulReason,
             startTiming,
         )
-        analyticsRepository.logEvent(AnalyticsDefinedParams.MyPatient, parameter, lastSyncDate())
+        analyticsRepository.logEvent(AnalyticsDefinedParams.MY_PATIENT, parameter, lastSyncDate())
     }
 
     private fun setUserDetails() {

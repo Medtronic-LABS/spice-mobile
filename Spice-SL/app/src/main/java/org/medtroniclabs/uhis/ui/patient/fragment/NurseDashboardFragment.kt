@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.DateUtils
@@ -21,7 +20,7 @@ import org.medtroniclabs.uhis.data.registration.UserDashboardRequest
 import org.medtroniclabs.uhis.databinding.NurseDashboardFragmentBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.network.resource.ResourceState
-import org.medtroniclabs.uhis.ui.BaseActivity
+import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.TagListCustomView
 import org.medtroniclabs.uhis.ui.patient.FilterSortInterface
 import org.medtroniclabs.uhis.ui.patient.util.ViewUtil
@@ -33,7 +32,7 @@ import java.util.Locale
 import java.util.TimeZone
 import kotlin.toString
 
-class NurseDashboardFragment : Fragment(), View.OnClickListener, FilterSortInterface {
+class NurseDashboardFragment : BaseFragment(), View.OnClickListener, FilterSortInterface {
     private lateinit var binding: NurseDashboardFragmentBinding
     private var datePickerDialog: DatePickerDialog? = null
     private lateinit var activityTagListCustomView: TagListCustomView
@@ -142,14 +141,6 @@ class NurseDashboardFragment : Fragment(), View.OnClickListener, FilterSortInter
                 }
             }
         }
-    }
-
-    fun showLoading() {
-        (requireActivity() as BaseActivity).showLoading()
-    }
-
-    fun hideLoading() {
-        (requireActivity() as BaseActivity).hideLoading()
     }
 
     private fun loadActivityList() {

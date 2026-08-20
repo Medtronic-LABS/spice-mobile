@@ -6,12 +6,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
-import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import org.medtroniclabs.uhis.databinding.FragmentGeneralInfoDialogBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 
-class GeneralInfoDialog : DialogFragment(), View.OnClickListener {
+class GeneralInfoDialog : BaseDialogFragment(), View.OnClickListener {
     companion object {
         const val TAG = "GeneralInfoDialog"
 

@@ -1,7 +1,6 @@
 package org.medtroniclabs.uhis.ui.patientEdit.viewModel
 
 import android.content.Context
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -16,12 +15,13 @@ import org.medtroniclabs.uhis.formgeneration.model.FormLayout
 import org.medtroniclabs.uhis.formgeneration.model.FormResponse
 import org.medtroniclabs.uhis.network.SingleLiveEvent
 import org.medtroniclabs.uhis.network.resource.Resource
+import org.medtroniclabs.uhis.ui.BaseViewModel
 import javax.inject.Inject
 
 @HiltViewModel
 class NCDFormViewModel @Inject constructor(
-    @IoDispatcher private val dispatcherIO: CoroutineDispatcher,
-) : ViewModel() {
+    @IoDispatcher override var dispatcherIO: CoroutineDispatcher,
+) : BaseViewModel(dispatcherIO) {
     val ncdFormResponse = SingleLiveEvent<Resource<List<FormLayout>>>()
 
     /**

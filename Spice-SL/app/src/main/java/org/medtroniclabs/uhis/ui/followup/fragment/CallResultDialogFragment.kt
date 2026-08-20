@@ -10,7 +10,6 @@ import android.widget.AdapterView
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doOnTextChanged
-import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
@@ -22,6 +21,7 @@ import org.medtroniclabs.uhis.data.offlinesync.model.FollowUpCallStatus
 import org.medtroniclabs.uhis.databinding.CallResultsDialogBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.formgeneration.utility.CustomSpinnerAdapter
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.SignedNumberDialog
 import org.medtroniclabs.uhis.ui.followup.viewmodel.FollowUpViewModel
 
@@ -34,7 +34,7 @@ import org.medtroniclabs.uhis.ui.followup.viewmodel.FollowUpViewModel
  * 4. If call is unsuccessful, why it is unsuccessful.
  */
 @AndroidEntryPoint
-class CallResultDialogFragment : DialogFragment(), View.OnClickListener {
+class CallResultDialogFragment : BaseDialogFragment(), View.OnClickListener {
     lateinit var binding: CallResultsDialogBinding
     private val callViewModel: FollowUpViewModel by activityViewModels()
     private var notWillingToVisitSpinner: CustomSpinnerAdapter? = null

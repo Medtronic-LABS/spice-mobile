@@ -10,7 +10,6 @@ import android.view.Window
 import android.view.WindowInsets
 import android.view.WindowManager
 import androidx.core.widget.addTextChangedListener
-import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.appextensions.postError
@@ -29,6 +28,7 @@ import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.TagListCustomView
 import org.medtroniclabs.uhis.ui.assessment.utils.EnrollmentObservationFormatter
 import org.medtroniclabs.uhis.ui.patient.util.CommonDialogInterface
@@ -37,7 +37,7 @@ import org.medtroniclabs.uhis.ui.patient.viewmodel.MedicalReviewBaseViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseMedicalReviewViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientDetailViewModel
 
-class ConfirmDiagnosisDialog(val commonDialogInterface: CommonDialogInterface? = null) : DialogFragment(), View.OnClickListener {
+class ConfirmDiagnosisDialog(val commonDialogInterface: CommonDialogInterface? = null) : BaseDialogFragment(), View.OnClickListener {
     private var isSummary: Boolean = false
     private lateinit var binding: FragmentConfirmDiagnosisBinding
     private lateinit var tagListCustomView: TagListCustomView

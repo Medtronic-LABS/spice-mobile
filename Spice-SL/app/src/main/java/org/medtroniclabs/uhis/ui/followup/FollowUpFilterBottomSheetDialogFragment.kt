@@ -9,7 +9,6 @@ import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.gone
@@ -21,13 +20,14 @@ import org.medtroniclabs.uhis.data.model.ChipViewItemModel
 import org.medtroniclabs.uhis.data.offlinesync.model.FollowUpCallStatus
 import org.medtroniclabs.uhis.databinding.FollowupFilterBottomSheetDialogBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
+import org.medtroniclabs.uhis.ui.BaseBottomSheetDialogFragment
 import org.medtroniclabs.uhis.ui.TagListCustomView
 import org.medtroniclabs.uhis.ui.assessment.utils.AssessmentUtil
 import org.medtroniclabs.uhis.ui.followup.viewmodel.FollowUpViewModel
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), View.OnClickListener {
+class FollowUpFilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(), View.OnClickListener {
     private lateinit var binding: FollowupFilterBottomSheetDialogBinding
     private lateinit var unionListTagView: TagListCustomView
     private lateinit var ssListTagView: TagListCustomView
@@ -225,7 +225,7 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
     }
 
     private fun initView() {
-        viewModel.setUserJourney(AnalyticsDefinedParams.FollowUPFilter)
+        viewModel.setUserJourney(AnalyticsDefinedParams.FOLLOW_UP_FILTER)
         // Hide village(sub-village) initially
         hideVillage()
 
@@ -536,7 +536,7 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
             }
 
             R.id.btnCancel -> {
-                viewModel.setUserJourney(AnalyticsDefinedParams.CANCELBUTTONTRIGGERED)
+                viewModel.setUserJourney(AnalyticsDefinedParams.CANCEL_BUTTON_TRIGGERED)
                 viewModel.updateFollowUpFilter(
                     selectedShashthyaShebikas = listOf(),
                     selectedUnions = listOf(),
@@ -588,7 +588,7 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
             riskStatus = riskStatusTagView.getSelectedTags(),
             daysSinceLastCall = daysSinceLastCallTagView.getSelectedTags(),
         )
-        viewModel.setUserJourney(AnalyticsDefinedParams.APPLYBUTTONTRIGGERED)
+        viewModel.setUserJourney(AnalyticsDefinedParams.APPLY_BUTTON_TRIGGERED)
         dismiss()
     }
 

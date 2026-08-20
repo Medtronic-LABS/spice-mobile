@@ -16,6 +16,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.TERMS_AND_CONDITIONS
 import org.medtroniclabs.uhis.appextensions.hideKeyboard
 import org.medtroniclabs.uhis.common.ViewUtils.statusCheck
 import org.medtroniclabs.uhis.databinding.ActivityTermsAndConditionBinding
@@ -213,6 +214,9 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
             statusCheck(this)
         }
     }
+
+    // No analytics journey constant defined for this screen yet.
+    override fun getUserJourney(): String = TERMS_AND_CONDITIONS
 
     private val onBackPressedCallback: OnBackPressedCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {

@@ -7,7 +7,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
-import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.visible
@@ -15,10 +14,11 @@ import org.medtroniclabs.uhis.data.DispensePrescriptionResponse
 import org.medtroniclabs.uhis.databinding.NcdPrescriptionHistoryDialogFragmentBinding
 import org.medtroniclabs.uhis.formgeneration.extension.parcelableArrayList
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.pharmacist.adapter.NCDPrescriptionHistoryAdapter
 
 class NCDPrescriptionHistoryDialogFragment :
-    DialogFragment(),
+    BaseDialogFragment(),
     View.OnClickListener {
     private lateinit var binding: NcdPrescriptionHistoryDialogFragmentBinding
     private lateinit var prescriptionHistoryAdapter: NCDPrescriptionHistoryAdapter

@@ -108,7 +108,7 @@ class EnrollmentFormFragmentBD : BaseFragment(), FormEventListener {
     }
 
     private fun initView() {
-        // viewModel.setUserJourney(AnalyticsDefinedParams.NCDASSESSMENT)
+        // viewModel.setUserJourney(AnalyticsDefinedParams.NCD_ASSESSMENT)
         formGenerator = FormGenerator(
             requireContext(),
             binding.llForm,

@@ -7,7 +7,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import androidx.core.widget.addTextChangedListener
-import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
@@ -28,12 +27,13 @@ import org.medtroniclabs.uhis.formgeneration.utility.CustomSpinnerAdapter
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.ui.BaseActivity
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.pharmacist.viewModel.NCDPharmacistViewModel
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class NCDQuantityDifferenceDialogueFragment : DialogFragment(), View.OnClickListener {
+class NCDQuantityDifferenceDialogueFragment : BaseDialogFragment(), View.OnClickListener {
     private lateinit var binding: FragmentNcdQuantityDifferenceDialogueBinding
     private val viewModel: NCDPharmacistViewModel by activityViewModels()
 

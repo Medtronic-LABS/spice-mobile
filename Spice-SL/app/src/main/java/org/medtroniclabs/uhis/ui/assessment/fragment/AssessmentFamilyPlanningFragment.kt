@@ -47,7 +47,7 @@ class AssessmentFamilyPlanningFragment : BaseFragment(), FormEventListener, View
         getFormDataForWorkflow()
         setListeners()
         attachObservers()
-        viewModel.setUserJourney(AnalyticsDefinedParams.FAMILYPLANNING)
+        viewModel.setUserJourney(AnalyticsDefinedParams.FAMILY_PLANNING)
     }
 
     private fun initView() {
@@ -137,7 +137,7 @@ class AssessmentFamilyPlanningFragment : BaseFragment(), FormEventListener, View
                 )
             }
             result?.second?.let {
-                viewModel.setUserJourney(AnalyticsDefinedParams.SUBMITBUTTONTRIGGERED)
+                viewModel.setUserJourney(AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED)
                 viewModel.saveAssessment(serverData, it, null, viewModel.menuId)
             }
         }

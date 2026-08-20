@@ -6,11 +6,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import androidx.fragment.app.DialogFragment
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.databinding.FragmentLoadingDialogBinding
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 
-class LoadingDialogFragment : DialogFragment() {
+class LoadingDialogFragment : BaseDialogFragment() {
     private lateinit var binding: FragmentLoadingDialogBinding
 
     override fun onCreateView(

@@ -23,55 +23,54 @@ import javax.inject.Inject
 class TermsAndConditionViewModel @Inject constructor(
     private val screeningRepository: MetaRepository,
     @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
-) :
-    BaseViewModel(dispatcherIO) {
-        var enrollmentConsent = false
-        var isFromScreening = false
-        var isFromSummaryPage = false
-        var isFromDirectEnrollment = false
-        var consentDoneLiveDate = MutableLiveData<Resource<String>>()
-        var isEyeFromScreening = false
-        var isCataractScreening = false
+) : BaseViewModel(dispatcherIO) {
+    var enrollmentConsent = false
+    var isFromScreening = false
+    var isFromSummaryPage = false
+    var isFromDirectEnrollment = false
+    var consentDoneLiveDate = MutableLiveData<Resource<String>>()
+    var isEyeFromScreening = false
+    var isCataractScreening = false
 
-        fun fetchConsentRawHTML() {
-            viewModelScope.launch(dispatcherIO) {
-                try {
-                    consentDoneLiveDate.postLoading()
-                    val response: String? = SecuredPreference.getUserId().let {
-                        val uniqueID = when {
-                            enrollmentConsent -> {
-                                if (CommonUtils.parseUserLocale() == DefinedParams.EN) {
-                                    ConsentFormType.enrollment
-                                } else {
-                                    ConsentFormType.enrollmentCulture
-                                }
-                            }
-
-                            isEyeFromScreening -> {
-                                UIConstants.EYE_CARE_SCREENING_UNIQUE_ID
-                            }
-
-                            isCataractScreening -> {
-                                UIConstants.CATARACT
-                            }
-
-                            else -> {
-                                UIConstants.SCREENING_UNIQUE_ID
+    fun fetchConsentRawHTML() {
+        viewModelScope.launch(dispatcherIO) {
+            try {
+                consentDoneLiveDate.postLoading()
+                val response: String? = SecuredPreference.getUserId().let {
+                    val uniqueID = when {
+                        enrollmentConsent -> {
+                            if (CommonUtils.parseUserLocale() == DefinedParams.EN) {
+                                ConsentFormType.enrollment
+                            } else {
+                                ConsentFormType.enrollmentCulture
                             }
                         }
 
-                        screeningRepository.getConsentHtmlRawString(uniqueID)?.content
+                        isEyeFromScreening -> {
+                            UIConstants.EYE_CARE_SCREENING_UNIQUE_ID
+                        }
+
+                        isCataractScreening -> {
+                            UIConstants.CATARACT
+                        }
+
+                        else -> {
+                            UIConstants.SCREENING_UNIQUE_ID
+                        }
                     }
-                    consentDoneLiveDate.postSuccess(
-                        response?.let {
-                            CommonUtils.formatConsent(
-                                it,
-                            )
-                        },
-                    )
-                } catch (e: Exception) {
-                    consentDoneLiveDate.postError(e.message)
+
+                    screeningRepository.getConsentHtmlRawString(uniqueID)?.content
                 }
+                consentDoneLiveDate.postSuccess(
+                    response?.let {
+                        CommonUtils.formatConsent(
+                            it,
+                        )
+                    },
+                )
+            } catch (e: Exception) {
+                consentDoneLiveDate.postError(e.message)
             }
         }
     }
+}

@@ -8,18 +8,18 @@ import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.HOUSEHOLDFILTER
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.HOUSEHOLD_FILTER
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.databinding.FragmentFilterBottomSheetDialogBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
+import org.medtroniclabs.uhis.ui.BaseBottomSheetDialogFragment
 import org.medtroniclabs.uhis.ui.TagListCustomView
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseholdListViewModel
 
-class FilterBottomSheetDialogFragment : BottomSheetDialogFragment(), View.OnClickListener {
+class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(), View.OnClickListener {
     private lateinit var binding: FragmentFilterBottomSheetDialogBinding
     private lateinit var ssListTagView: TagListCustomView
     private lateinit var subVillageListTagView: TagListCustomView
@@ -93,7 +93,7 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment(), View.OnClic
     }
 
     private fun initView() {
-        householdListViewModel.setUserJourney(HOUSEHOLDFILTER)
+        householdListViewModel.setUserJourney(HOUSEHOLD_FILTER)
         // Hide Household location
         binding.tvVillageTitle.gone()
         binding.villageChipGroup.gone()
@@ -137,7 +137,7 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment(), View.OnClic
             }
 
             R.id.btnCancel -> {
-                householdListViewModel.setUserJourney(AnalyticsDefinedParams.HOUSEHOLDFILTERCANCELTRIGGERED)
+                householdListViewModel.setUserJourney(AnalyticsDefinedParams.HOUSEHOLD_FILTER_CANCEL_TRIGGERED)
                 householdListViewModel.setFilterLiveData(
                     ssFilter = listOf(),
                     subVillagesFilter = listOf(),
@@ -150,7 +150,7 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment(), View.OnClic
     }
 
     private fun applyFilter() {
-        householdListViewModel.setUserJourney(AnalyticsDefinedParams.HOUSEHOLDFILTERAPPLYTRIGGERED)
+        householdListViewModel.setUserJourney(AnalyticsDefinedParams.HOUSEHOLD_FILTER_APPLY_TRIGGERED)
         householdListViewModel.setFilterLiveData(
             ssFilter = ssListTagView.getSelectedTags(),
             subVillagesFilter = subVillageListTagView.getSelectedTags(),

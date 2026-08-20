@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
-import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
@@ -17,12 +16,13 @@ import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.ui.BaseActivity
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.patient.viewmodel.LabTestViewModel
 import javax.inject.Inject
 import kotlin.getValue
 
 @AndroidEntryPoint
-class LabTestConfirmationDialog(private val model: LabTestModel) : DialogFragment(), View.OnClickListener {
+class LabTestConfirmationDialog(private val model: LabTestModel) : BaseDialogFragment(), View.OnClickListener {
     companion object {
         const val TAG = "LabTestConfirmationDialog"
         const val KEY_MODEL = "KEY_MODEL"

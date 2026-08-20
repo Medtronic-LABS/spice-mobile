@@ -49,10 +49,7 @@ class HouseholdSummaryActivity : BaseActivity(), MemberSelectionListener, View.O
         attachObserver()
     }
 
-    override fun onResume() {
-        super.onResume()
-        householdSummaryViewModel.setUserJourney(AnalyticsDefinedParams.HouseHoldSummary)
-    }
+    override fun getUserJourney(): String = AnalyticsDefinedParams.HOUSE_HOLD_SUMMARY
 
     private fun attachObserver() {
         householdSummaryViewModel.householdCardDetailLiveData.observe(this) {
@@ -213,7 +210,7 @@ class HouseholdSummaryActivity : BaseActivity(), MemberSelectionListener, View.O
     }
 
     private fun finishRegistrationFlow() {
-        householdSummaryViewModel.setUserJourney(AnalyticsDefinedParams.FINISHBUTTONTRIGGERED)
+        householdSummaryViewModel.setUserJourney(AnalyticsDefinedParams.FINISH_BUTTON_TRIGGERED)
         householdSummaryViewModel.householdCardDetailLiveData.value?.let {
             val existingFragment =
                 supportFragmentManager.findFragmentByTag(SuccessDialogFragment.TAG)

@@ -54,8 +54,6 @@ class HouseholdActivity : BaseActivity(), OnDialogDismissListener {
         intent.getStringExtra(DefinedParams.KEY_INITIAL)?.let {
             householdRegistrationViewModel.initialValue = it
         }
-
-        UserDetail.eventName = AnalyticsDefinedParams.HouseholdCreation
         initializeView()
         attachObserver()
         // phuMemberRegistration()
@@ -88,9 +86,9 @@ class HouseholdActivity : BaseActivity(), OnDialogDismissListener {
     private fun logExitEventAnalytics() {
         householdRegistrationViewModel.setAnalyticsData(
             UserDetail.startDateTime,
-            eventType = AnalyticsDefinedParams.HouseholdCreation,
+            eventType = AnalyticsDefinedParams.HOUSEHOLD_CREATION,
             eventName = householdRegistrationViewModel.eventName,
-            exitReason = AnalyticsDefinedParams.BackButtonClicked,
+            exitReason = AnalyticsDefinedParams.BACK_BUTTON_CLICKED,
             isCompleted = false,
         )
         this@HouseholdActivity.finish()
@@ -124,11 +122,11 @@ class HouseholdActivity : BaseActivity(), OnDialogDismissListener {
             launchHouseholdRegistration(arguments)
         } else if (isMemberRegistration || memberId != -1L) {
             val arguments = Bundle().apply {
-                putBoolean(AnalyticsDefinedParams.AddNewMember, true)
+                putBoolean(AnalyticsDefinedParams.ADD_NEW_MEMBER, true)
                 putLong(DefinedParams.MEMBER_ID, memberId)
                 putLong(FhirMemberID, memberFhirId)
                 putString(
-                    AnalyticsDefinedParams.StartDate,
+                    AnalyticsDefinedParams.START_DATE,
                     UserDetail.startDateTime,
                 )
             }
@@ -182,11 +180,11 @@ class HouseholdActivity : BaseActivity(), OnDialogDismissListener {
                         val memberId = intent.getLongExtra(DefinedParams.MEMBER_ID, -1L)
                         val memberFhirId = intent.getLongExtra(FhirMemberID, -1L)
                         val arguments = Bundle().apply {
-                            putBoolean(AnalyticsDefinedParams.AddNewMember, true)
+                            putBoolean(AnalyticsDefinedParams.ADD_NEW_MEMBER, true)
                             putLong(DefinedParams.MEMBER_ID, memberId)
                             putLong(FhirMemberID, memberFhirId)
                             putString(
-                                AnalyticsDefinedParams.StartDate,
+                                AnalyticsDefinedParams.START_DATE,
                                 UserDetail.startDateTime,
                             )
                         }
@@ -241,4 +239,7 @@ class HouseholdActivity : BaseActivity(), OnDialogDismissListener {
         super.onResume()
         getCurrentLocation()
     }
+
+    // Hosted fragments (household vs. member registration, create vs. edit) already log their own journey.
+    override fun getUserJourney(): String? = null
 }

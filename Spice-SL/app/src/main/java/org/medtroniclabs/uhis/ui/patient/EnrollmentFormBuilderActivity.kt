@@ -9,6 +9,7 @@ import androidx.fragment.app.commit
 import androidx.fragment.app.replace
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.databinding.ActivityEnrollmentFormBuilderBinding
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.ui.BaseActivity
@@ -89,4 +90,6 @@ class EnrollmentFormBuilderActivity : BaseActivity() {
             }
         }
     }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.NCD_CONFIRM_DIAGNOSIS_CREATION
 }

@@ -8,12 +8,12 @@ import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
 import androidx.core.widget.doAfterTextChanged
-import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.databinding.NcdDialogSupportFragmentBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.landing.LandingActivity
 import org.medtroniclabs.uhis.ui.landing.viewmodel.LandingViewModel
 
@@ -21,7 +21,7 @@ interface NCDSupportDialogListener {
     fun onSubmitClicked(message: String?)
 }
 
-class NCDSupportDialogFragment : DialogFragment(), View.OnClickListener {
+class NCDSupportDialogFragment : BaseDialogFragment(), View.OnClickListener {
     private var _binding: NcdDialogSupportFragmentBinding? = null
     private val binding: NcdDialogSupportFragmentBinding
         get() = _binding!!

@@ -8,7 +8,6 @@ import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
 import android.widget.RadioButton
-import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
@@ -18,13 +17,14 @@ import org.medtroniclabs.uhis.databinding.FragmentSortingDialogBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.ui.BaseActivity
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.patient.FilterSortInterface
 import org.medtroniclabs.uhis.ui.patient.UIConstants
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientListViewModel
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class SortingDialogFragment : DialogFragment(), View.OnClickListener {
+class SortingDialogFragment : BaseDialogFragment(), View.OnClickListener {
     private lateinit var binding: FragmentSortingDialogBinding
     var filterSortInterface: FilterSortInterface? = null
     private val activityVm: PatientListViewModel by activityViewModels()

@@ -47,6 +47,7 @@ import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.model.UserDetail
 import org.medtroniclabs.uhis.app.analytics.upload.UploadWorker
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.HOME_SCREEN
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils.getAppVersion
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils.updateUserIdIfEmpty
 import org.medtroniclabs.uhis.appextensions.WORKER_UNIQUE_NAME
@@ -496,8 +497,8 @@ class LandingActivity :
     private fun backHandelFlow() {
         viewModel.setAnalyticsData(
             UserDetail.startDateTime,
-            eventName = AnalyticsDefinedParams.HouseholdCreation,
-            exitReason = AnalyticsDefinedParams.CancelButtonClicked,
+            eventName = AnalyticsDefinedParams.HOUSEHOLD_CREATION,
+            exitReason = AnalyticsDefinedParams.CANCEL_BUTTON_CLICKED,
             isCompleted = false,
         )
         if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
@@ -839,16 +840,16 @@ class LandingActivity :
             .Builder()
             .apply {
                 putString(
-                    DefinedParams.BaseUrl,
+                    AnalyticsDefinedParams.BASE_URL,
                     NetworkConstants.BASE_URL,
                 )
                 putString(
-                    DefinedParams.BuildConfigs,
+                    AnalyticsDefinedParams.BUILD_CONFIG,
                     BuildConfig.BUILD_TYPE,
                 )
                 putAll(
                     mapOf(
-                        DefinedParams.AUTHORIZATION to SecuredPreference.getString(
+                        AnalyticsDefinedParams.AUTHORIZATION to SecuredPreference.getString(
                             SecuredPreference.EnvironmentKey.TOKEN.toString(),
                         ),
                     ),
@@ -859,6 +860,9 @@ class LandingActivity :
         super.onResume()
         resumeInProgressAppUpdateIfAny()
     }
+
+    // No analytics journey constant defined for the landing/home screen itself yet.
+    override fun getUserJourney(): String = HOME_SCREEN
 
     /**
      * Sequential entry point for the in-app update flow. The splash screen is held over the

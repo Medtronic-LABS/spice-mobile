@@ -45,7 +45,7 @@ class NCDDashBoardViewModel @Inject constructor(
             userDashboardDetails.postLoading()
             setAnalyticsData(
                 UserDetail.startDateTime,
-                eventName = AnalyticsDefinedParams.NCDDashBoardCount,
+                eventName = AnalyticsDefinedParams.NCD_DASH_BOARD_COUNT,
                 isCompleted = true,
             )
             val local = dashboardLocalRepository.getLocalDashboardDetails(request)

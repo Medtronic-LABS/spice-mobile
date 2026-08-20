@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.SnapHelper
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.MEMBER_DETAILS_SCREEN
 import org.medtroniclabs.uhis.appextensions.adjustHeightToView
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.navigateToNext
@@ -213,4 +214,7 @@ class MemberSummaryActivity : BaseActivity(), View.OnClickListener {
             GravityCompat.START,
         )
     }
+
+    // No analytics journey constant defined for this screen yet.
+    override fun getUserJourney(): String = MEMBER_DETAILS_SCREEN
 }

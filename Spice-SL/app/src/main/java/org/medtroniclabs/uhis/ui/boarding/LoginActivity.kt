@@ -13,6 +13,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.BuildConfig
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.model.UserDetail
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.LOGIN_SCREEN
 import org.medtroniclabs.uhis.appextensions.getStringForLocale
 import org.medtroniclabs.uhis.appextensions.hideKeyboard
 import org.medtroniclabs.uhis.appextensions.openPlayStore
@@ -343,4 +344,7 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
             ActivityResultContracts.RequestMultiplePermissions(),
         ) { _ ->
         }
+
+    // No analytics journey constant defined for this screen yet.
+    override fun getUserJourney(): String = LOGIN_SCREEN
 }

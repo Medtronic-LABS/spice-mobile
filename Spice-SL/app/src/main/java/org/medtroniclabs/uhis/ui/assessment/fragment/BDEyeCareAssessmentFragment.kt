@@ -59,7 +59,7 @@ class BDEyeCareAssessmentFragment() : BaseFragment(), FormEventListener {
     }
 
     private fun initView() {
-        // viewModel.setUserJourney(AnalyticsDefinedParams.NCDASSESSMENT)
+        // viewModel.setUserJourney(AnalyticsDefinedParams.NCD_ASSESSMENT)
         replaceFragmentInId<BioDataFragment>(
             binding.bioDataFragmentContainer.id,
             tag = BioDataFragment.TAG,
@@ -146,7 +146,7 @@ class BDEyeCareAssessmentFragment() : BaseFragment(), FormEventListener {
                 )
             }
             result?.second?.let { map ->
-                viewModel.setUserJourney(AnalyticsDefinedParams.SUBMITBUTTONTRIGGERED)
+                viewModel.setUserJourney(AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED)
                 viewModel.saveAssessment(serverData, map, null, viewModel.menuId)
             }
         }

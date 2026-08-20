@@ -5,7 +5,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import org.medtroniclabs.uhis.R
@@ -14,11 +13,12 @@ import org.medtroniclabs.uhis.data.model.SymptomModel
 import org.medtroniclabs.uhis.databinding.LayoutChooseSymptomsBinding
 import org.medtroniclabs.uhis.db.entity.SignsAndSymptomsEntity
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
 import org.medtroniclabs.uhis.ui.assessment.SymptomAdapter
 import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 
-class SymptomsChooseDialog : DialogFragment(), View.OnClickListener {
+class SymptomsChooseDialog : BaseDialogFragment(), View.OnClickListener {
     lateinit var binding: LayoutChooseSymptomsBinding
 
     private val viewModel: AssessmentViewModel by activityViewModels()

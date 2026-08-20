@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
-import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
@@ -15,13 +14,14 @@ import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.databinding.FragmentSortingDialogBinding
 import org.medtroniclabs.uhis.db.dao.HouseholdSortOrder
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseholdListViewModel
 
 /**
  * Sorting dialog for household search screen
  */
 @AndroidEntryPoint
-class SortDialogFragment : DialogFragment(), View.OnClickListener {
+class SortDialogFragment : BaseDialogFragment(), View.OnClickListener {
     private lateinit var binding: FragmentSortingDialogBinding
 
     private val householdListViewModel: HouseholdListViewModel by activityViewModels()

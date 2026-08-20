@@ -102,9 +102,20 @@ class ExternalMemberRegistrationFragment : BaseFragment(), FormEventListener, Vi
         setListener()
         initializeFlow()
         attachObserver()
-        memberRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.AddNewMember)
+        if (editMemberId == -1L) {
+            if (CommonUtils.isFoPoOrChcp()) {
+                memberRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.ADD_NEW_MEMBER)
+            } else {
+                memberRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.ADD_EXTERNAL_MEMBER)
+            }
+        } else {
+            if (CommonUtils.isFoPoOrChcp()) {
+                memberRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.EDIT_NEW_MEMBER)
+            } else {
+                memberRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.EDIT_EXTERNAL_MEMBER)
+            }
+        }
         UserDetail.startDateTime = AnalyticsUtils.getCurrentDateTimeInLocalTime()
-        UserDetail.eventName = AnalyticsDefinedParams.AddNewMember
         withLocationCheck({}, shouldHideProgress = true)
     }
 
@@ -343,9 +354,22 @@ class ExternalMemberRegistrationFragment : BaseFragment(), FormEventListener, Vi
                 }
 
                 ResourceState.SUCCESS -> {
+                    val (title, startDate) = if (editMemberId == -1L) {
+                        if (CommonUtils.isFoPoOrChcp()) {
+                            AnalyticsDefinedParams.ADD_NEW_MEMBER
+                        } else {
+                            AnalyticsDefinedParams.ADD_EXTERNAL_MEMBER
+                        }
+                    } else {
+                        if (CommonUtils.isFoPoOrChcp()) {
+                            AnalyticsDefinedParams.EDIT_NEW_MEMBER
+                        } else {
+                            AnalyticsDefinedParams.EDIT_EXTERNAL_MEMBER
+                        }
+                    } to AnalyticsUtils.getCurrentDateTimeInLocalTime()
                     memberRegistrationViewModel.setAnalyticsData(
-                        AnalyticsUtils.getCurrentDateTimeInLocalTime(),
-                        eventName = AnalyticsDefinedParams.AddNewMember,
+                        startDate,
+                        eventName = title,
                         isCompleted = true,
                     )
 
@@ -801,7 +825,7 @@ class ExternalMemberRegistrationFragment : BaseFragment(), FormEventListener, Vi
             } else {
                 startScanning()
             }
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             // error block
         }
     }
@@ -856,9 +880,9 @@ class ExternalMemberRegistrationFragment : BaseFragment(), FormEventListener, Vi
     ) {
         resultMap?.let { map ->
             if (memberRegistrationViewModel.startAssessment == true) {
-                memberRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.STARTASSESSMENTTRIGGERED)
+                memberRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.START_ASSESSMENT_TRIGGERED)
             } else {
-                memberRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.SUBMITBUTTONTRIGGERED)
+                memberRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED)
             }
 
             formGenerator.hideError(MemberRegistration.DATE_OF_BIRTH)

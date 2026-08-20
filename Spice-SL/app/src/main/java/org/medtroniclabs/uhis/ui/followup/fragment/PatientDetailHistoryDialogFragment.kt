@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.os.BundleCompat
 import androidx.core.os.bundleOf
-import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
@@ -14,12 +13,13 @@ import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.CommonUtils.checkIsTablet
 import org.medtroniclabs.uhis.data.servicerecipient.PatientHistoryData
 import org.medtroniclabs.uhis.databinding.DialogFragmentPatientHistoryBinding
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.followup.customview.PatientHistoryCardView
 import org.medtroniclabs.uhis.ui.followup.viewmodel.FollowUpViewModel
 import kotlin.getValue
 
 @AndroidEntryPoint
-class PatientDetailHistoryDialogFragment() : DialogFragment() {
+class PatientDetailHistoryDialogFragment() : BaseDialogFragment() {
     private lateinit var binding: DialogFragmentPatientHistoryBinding
     private val viewModel: FollowUpViewModel by activityViewModels()
 

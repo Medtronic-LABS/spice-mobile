@@ -7,6 +7,7 @@ import android.view.View
 import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.numberOrZero
 import org.medtroniclabs.uhis.appextensions.textOrHyphen
@@ -313,4 +314,6 @@ class NCDPharmacistActivity : BaseActivity(), View.OnClickListener {
                 .show(supportFragmentManager, GeneralSuccessDialog.TAG)
         }
     }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.DISPENSE_MEDICATION
 }

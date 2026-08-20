@@ -694,7 +694,7 @@ class AssessmentRMNCHFragment :
         serverData: List<FormLayout>?,
     ) {
         resultMap?.let { details ->
-            viewModel.setUserJourney(AnalyticsDefinedParams.SUBMITBUTTONTRIGGERED)
+            viewModel.setUserJourney(AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED)
             val result = serverData?.let {
                 val menuType = when (viewModel.workflowName) {
                     RMNCH.PNC -> {
@@ -721,8 +721,8 @@ class AssessmentRMNCHFragment :
         }
         viewModel.setAnalyticsData(
             UserDetail.startDateTime,
-            eventType = viewModel.workflowName.plus(AnalyticsDefinedParams.RMNCHAssessment),
-            eventName = AnalyticsDefinedParams.AssessmentCreation,
+            eventType = viewModel.workflowName.plus(AnalyticsDefinedParams.RMNCH_ASSESSMENT),
+            eventName = AnalyticsDefinedParams.ASSESSMENT_CREATION,
         )
     }
 
@@ -850,7 +850,7 @@ class AssessmentRMNCHFragment :
                 InformationLayoutFragment
                     .newInstance(id, titleById)
                     .show(childFragmentManager, InformationLayoutFragment.TAG)
-                viewModel.setUserJourney("$id ${AnalyticsDefinedParams.INFORMATIONDIALOUGE}")
+                viewModel.setUserJourney("$id ${AnalyticsDefinedParams.INFORMATION_DIALOUGE}")
             }
         }
     }

@@ -66,7 +66,7 @@ class BDCataractAssessmentFragment() : BaseFragment(), FormEventListener {
     }
 
     private fun initView() {
-        // viewModel.setUserJourney(AnalyticsDefinedParams.NCDASSESSMENT)
+        // viewModel.setUserJourney(AnalyticsDefinedParams.NCD_ASSESSMENT)
         replaceFragmentInId<BioDataFragment>(
             binding.bioDataFragmentContainer.id,
             tag = BioDataFragment.TAG,
@@ -176,7 +176,7 @@ class BDCataractAssessmentFragment() : BaseFragment(), FormEventListener {
                             memberDetail.dateOfBirth,
                             memberDetail.gender,
                         )
-                        viewModel.setUserJourney(AnalyticsDefinedParams.SUBMITBUTTONTRIGGERED)
+                        viewModel.setUserJourney(AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED)
                         viewModel.saveAssessment(serverData, assessmentMap, referralResult, viewModel.menuId)
                     }
                 }

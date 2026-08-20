@@ -8,6 +8,7 @@ import androidx.activity.viewModels
 import androidx.core.content.res.ResourcesCompat
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.SecuredPreference
@@ -451,4 +452,6 @@ class NurseMedicalReviewSummaryActivity : BaseActivity(), View.OnClickListener {
 //            name
 //        }
     }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.NCD_MEDICAL_REVIEW_SUMMARY_CREATION
 }

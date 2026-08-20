@@ -57,7 +57,7 @@ class AssessmentPregnantWomenRegistrationSummaryFragment : BaseFragment(), View.
         super.onViewCreated(view, savedInstanceState)
         setListeners()
         attachObservers()
-        viewModel.setUserJourney(AnalyticsDefinedParams.OtherSymptomsSummary)
+        viewModel.setUserJourney(AnalyticsDefinedParams.OTHER_SYMPTOMS_SUMMARY)
     }
 
     private fun setListeners() {
@@ -198,7 +198,7 @@ class AssessmentPregnantWomenRegistrationSummaryFragment : BaseFragment(), View.
                 withLocationCheck({
                     viewModel.fetchCurrentLocation(requireContext())
                     viewModel.updatePregnantWomanAssessmentDetails()
-                    viewModel.setUserJourney(AnalyticsDefinedParams.DONEBUTTONTRIGGERED)
+                    viewModel.setUserJourney(AnalyticsDefinedParams.DONE_BUTTON_TRIGGERED)
                 })
             }
         }

@@ -6,22 +6,22 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.textOrEmpty
 import org.medtroniclabs.uhis.appextensions.visible
-import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.CommonUtils.getContactNumber
 import org.medtroniclabs.uhis.data.UserProfile
 import org.medtroniclabs.uhis.databinding.FragmentProfileDialogBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.landing.viewmodel.LandingViewModel
 
-class ProfileDialogFragment : DialogFragment(), View.OnClickListener {
+class ProfileDialogFragment : BaseDialogFragment(), View.OnClickListener {
     private lateinit var binding: FragmentProfileDialogBinding
     private val viewModel: LandingViewModel by activityViewModels()
 
@@ -54,7 +54,7 @@ class ProfileDialogFragment : DialogFragment(), View.OnClickListener {
 
     private fun getData() {
         with(viewModel) {
-            setUserJourney(getString(R.string.profile))
+            setUserJourney(AnalyticsDefinedParams.USER_PROFILE_DIALOG)
             getUserProfile()
         }
     }

@@ -7,12 +7,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
-import androidx.fragment.app.DialogFragment
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.databinding.FragmentGeneralErrorDialogBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 
-class GeneralErrorDialog() : DialogFragment() {
+class GeneralErrorDialog() : BaseDialogFragment() {
     private var callback: ((isPositiveResult: Boolean) -> Unit)? = null
     var isNegativeButtonNeed: Boolean = false
 

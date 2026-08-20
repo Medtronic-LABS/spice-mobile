@@ -6,7 +6,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
-import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
@@ -22,15 +21,15 @@ import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.formgeneration.utility.CustomSpinnerAdapter
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientTypeViewModel
-import kotlin.getValue
 
 @AndroidEntryPoint
 class PatientTypeDialog(
     private val memberId: String,
     private val sites: ArrayList<HealthFacilityEntity>,
 ) :
-    DialogFragment(), View.OnClickListener {
+    BaseDialogFragment(), View.OnClickListener {
     private lateinit var binding: DialogControlledPatientStatusBinding
     private val viewModel: PatientTypeViewModel by activityViewModels()
 

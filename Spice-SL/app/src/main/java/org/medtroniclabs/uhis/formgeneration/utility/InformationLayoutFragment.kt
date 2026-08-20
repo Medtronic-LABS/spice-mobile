@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
-import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import org.medtroniclabs.uhis.R
@@ -16,6 +15,7 @@ import org.medtroniclabs.uhis.databinding.FragmentInformationLayoutBinding
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.formgeneration.model.InformationModel
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.Contraceptive
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.MUAC
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.PostTestCounselling
@@ -31,7 +31,7 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.muacCode
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.rdtTest
 import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 
-class InformationLayoutFragment : DialogFragment(), View.OnClickListener {
+class InformationLayoutFragment : BaseDialogFragment(), View.OnClickListener {
     lateinit var binding: FragmentInformationLayoutBinding
 
     private val viewModel: AssessmentViewModel by activityViewModels()
@@ -82,7 +82,7 @@ class InformationLayoutFragment : DialogFragment(), View.OnClickListener {
     private fun initializeViews() {
         binding.tvTitle.text = arguments?.getString(DefinedParams.TITLE) ?: getString(R.string.instructions)
         arguments?.getString(ID)?.let { informationType ->
-            viewModel.setUserJourney("$informationType  ${AnalyticsDefinedParams.INSTRUCTIONDIALOGUE}")
+            viewModel.setUserJourney("$informationType  ${AnalyticsDefinedParams.INSTRUCTION_DIALOGUE}")
         }
 
         // Check for custom information first

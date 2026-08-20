@@ -10,8 +10,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.HOUSEHOLDLISTSEARCHTRIGGERED
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.HOUSEHOLDS
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.HOUSEHOLD_LIST_SEARCH_TRIGGERED
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.hideKeyboard
 import org.medtroniclabs.uhis.appextensions.visible
@@ -72,10 +71,7 @@ class HouseholdSearchActivity : BaseActivity(), View.OnClickListener {
         )
     }
 
-    override fun onResume() {
-        super.onResume()
-        householdListViewModel.setUserJourney(HOUSEHOLDS)
-    }
+    override fun getUserJourney(): String = AnalyticsDefinedParams.HOUSEHOLDS
 
     private fun initViews() {
         binding.llExactSearch.btnSearch.gone()
@@ -167,14 +163,14 @@ class HouseholdSearchActivity : BaseActivity(), View.OnClickListener {
         when (view.id) {
             R.id.btnAddHousehold -> {
                 withLocationCheck({
-                    householdListViewModel.setUserJourney(AnalyticsDefinedParams.ADDHOUSEHOLDBUTTONTRIGGERED)
+                    householdListViewModel.setUserJourney(AnalyticsDefinedParams.ADD_HOUSEHOLD_BUTTON_TRIGGERED)
                     launchHouseholdActivity()
                 })
             }
 
             R.id.btnSearch -> {
                 withLocationCheck({
-                    householdListViewModel.setUserJourney(HOUSEHOLDLISTSEARCHTRIGGERED)
+                    householdListViewModel.setUserJourney(HOUSEHOLD_LIST_SEARCH_TRIGGERED)
                     val searchTerm = binding.llExactSearch.etSearchTerm.text
                         .toString()
                     householdListViewModel.setFilterLiveData(search = searchTerm)

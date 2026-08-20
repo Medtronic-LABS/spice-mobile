@@ -6,7 +6,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
@@ -14,12 +13,13 @@ import org.medtroniclabs.uhis.appextensions.invisible
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.databinding.FragmentSuccessDialogBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.household.HouseholdDefinedParams.IS_HOUSEHOLD
 import org.medtroniclabs.uhis.ui.household.HouseholdDefinedParams.IS_HOUSEHOLD_MEMBER
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseRegistrationViewModel
 import org.medtroniclabs.uhis.ui.landing.OnDialogDismissListener
 
-class SuccessDialogFragment : DialogFragment(), View.OnClickListener {
+class SuccessDialogFragment : BaseDialogFragment(), View.OnClickListener {
     private lateinit var binding: FragmentSuccessDialogBinding
     private var onDismissListener: OnDialogDismissListener? = null
     private val viewModel: HouseRegistrationViewModel by activityViewModels()
@@ -87,12 +87,12 @@ class SuccessDialogFragment : DialogFragment(), View.OnClickListener {
             binding.successMessage.text = arguments?.getString(DefinedParams.LABEL)
         }
         if (arguments?.getBoolean(IS_HOUSEHOLD) == true) {
-            viewModel.setUserJourney(AnalyticsDefinedParams.HouseHoldRegistrationSuccess)
+            viewModel.setUserJourney(AnalyticsDefinedParams.HOUSE_HOLD_REGISTRATION_SUCCESS)
             binding.successMessage.text = getString(R.string.household_successfully)
         }
 
         if (arguments?.getBoolean(IS_HOUSEHOLD_MEMBER) == true) {
-            viewModel.setUserJourney(AnalyticsDefinedParams.MemberRegistrationSuccess)
+            viewModel.setUserJourney(AnalyticsDefinedParams.MEMBER_REGISTRATION_SUCCESS)
             binding.successMessage.text = getString(R.string.member_registered_successfully)
         }
     }
@@ -100,7 +100,7 @@ class SuccessDialogFragment : DialogFragment(), View.OnClickListener {
     override fun onClick(view: View) {
         when (view.id) {
             binding.btnDone.id -> {
-                viewModel.setUserJourney(AnalyticsDefinedParams.OKAYBUTTONTRIGGERED)
+                viewModel.setUserJourney(AnalyticsDefinedParams.OKAY_BUTTON_TRIGGERED)
                 onDismissListener?.onDialogDismissListener(
                     arguments?.getBoolean(IS_HOUSEHOLD) == true,
                 )

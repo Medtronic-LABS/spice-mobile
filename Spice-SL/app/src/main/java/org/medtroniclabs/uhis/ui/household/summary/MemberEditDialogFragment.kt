@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
 import android.widget.AdapterView
-import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.common.DefinedParams
@@ -15,10 +14,11 @@ import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.databinding.FragmentMemberEditDialogBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.model.MemberDetailsSpinnerModel
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.household.MemberSelectionListener
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseHoldSummaryViewModel
 
-class MemberEditDialogFragment() : DialogFragment(), View.OnClickListener {
+class MemberEditDialogFragment() : BaseDialogFragment(), View.OnClickListener {
     private lateinit var binding: FragmentMemberEditDialogBinding
     private var listener: MemberSelectionListener? = null
     private val householdSummaryViewModel: HouseHoldSummaryViewModel by activityViewModels()
@@ -50,7 +50,7 @@ class MemberEditDialogFragment() : DialogFragment(), View.OnClickListener {
     ) {
         super.onViewCreated(view, savedInstanceState)
         isCancelable = false
-        householdSummaryViewModel.setUserJourney(AnalyticsDefinedParams.MEMBEREDITCHOOSERDIALOGUE)
+        householdSummaryViewModel.setUserJourney(AnalyticsDefinedParams.MEMBER_EDIT_CHOOSER_DIALOGUE)
         attachListeners()
         loadSpinnerData()
     }
@@ -123,13 +123,13 @@ class MemberEditDialogFragment() : DialogFragment(), View.OnClickListener {
                     true,
                     householdSummaryViewModel.selectedMemberDob,
                 )
-                householdSummaryViewModel.setUserJourney(AnalyticsDefinedParams.MEMBEREDITOKAYBUTTONTRIGGERED)
+                householdSummaryViewModel.setUserJourney(AnalyticsDefinedParams.MEMBER_EDIT_OKAY_BUTTON_TRIGGERED)
                 dismiss()
             }
 
             binding.imgClose.id -> {
                 dismiss()
-                householdSummaryViewModel.setUserJourney(AnalyticsDefinedParams.MEMBEREDITCLOSEBUTTONTRIGGERED)
+                householdSummaryViewModel.setUserJourney(AnalyticsDefinedParams.MEMBER_EDIT_CLOSE_BUTTON_TRIGGERED)
             }
         }
     }

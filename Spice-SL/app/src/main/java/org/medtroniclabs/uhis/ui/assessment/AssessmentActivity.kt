@@ -66,7 +66,7 @@ class AssessmentActivity : BaseActivity() {
                 backNavigation(false)
             },
             callbackHome = {
-                viewModel.setUserJourney(AnalyticsDefinedParams.ONHOMEBUTTONTRIGGERED)
+                viewModel.setUserJourney(AnalyticsDefinedParams.ON_HOME_BUTTON_TRIGGERED)
                 backNavigation(true)
             },
         )
@@ -202,13 +202,13 @@ class AssessmentActivity : BaseActivity() {
         }
 
         if (isHome) {
-            setupAnalytic(AnalyticsDefinedParams.HomeButtonClicked)
+            setupAnalytic(AnalyticsDefinedParams.HOME_BUTTON_CLICKED)
             val intent = Intent(this, LandingActivity::class.java)
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             startActivity(intent)
             finish()
         } else {
-            setupAnalytic(AnalyticsDefinedParams.BackButtonClicked)
+            setupAnalytic(AnalyticsDefinedParams.BACK_BUTTON_CLICKED)
             when (supportFragmentManager.findFragmentById(R.id.formsFragmentContainer)) {
                 else -> {
                     if (isFromSummary) {
@@ -224,7 +224,7 @@ class AssessmentActivity : BaseActivity() {
     private fun setupAnalytic(btnClickType: String) {
         val type = when (supportFragmentManager.findFragmentById(R.id.formsFragmentContainer)) {
             is AssessmentRMNCHFragment -> {
-                viewModel.workflowName.plus(AnalyticsDefinedParams.RMNCHAssessment)
+                viewModel.workflowName.plus(AnalyticsDefinedParams.RMNCH_ASSESSMENT)
             }
 
             is AssessmentPregnantWomenRegistrationFragment -> {
@@ -243,7 +243,7 @@ class AssessmentActivity : BaseActivity() {
             UserDetail.startDateTime,
             eventType = type,
             exitReason = btnClickType,
-            eventName = AnalyticsDefinedParams.AssessmentCreation,
+            eventName = AnalyticsDefinedParams.ASSESSMENT_CREATION,
             isCompleted = false,
         )
     }
@@ -499,20 +499,18 @@ class AssessmentActivity : BaseActivity() {
         } else {
             viewModel.followUpId = null
         }
-
-        viewModel.workflowName?.let {
-            viewModel.setUserJourney(getUserJourneyName(it))
-        }
     }
+
+    override fun getUserJourney(): String? = viewModel.workflowName?.let { getUserJourneyName(it) }
 
     private fun getUserJourneyName(it: String): String =
         when (it) {
             PNC -> {
-                AnalyticsDefinedParams.PNCMOTHERASSESSMENT
+                AnalyticsDefinedParams.PNC_MOTHER_ASSESSMENT
             }
 
             ChildHoodVisit -> {
-                AnalyticsDefinedParams.RMNCHCHILDASSESSMENT
+                AnalyticsDefinedParams.RMNCH_CHILD_ASSESSMENT
             }
 
             else -> {

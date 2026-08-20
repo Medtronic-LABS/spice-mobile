@@ -41,8 +41,9 @@ class OfflineSyncActivity : BaseActivity() {
 
         setListener()
         initObserver()
-        viewModel.setUserJourney(getString(R.string.offline_sync))
     }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.OFFLINE_SYNC_SCREEN
 
     private fun setListener() {
         binding.rvUnSyncedDetail.layoutManager = LinearLayoutManager(this)
@@ -50,7 +51,7 @@ class OfflineSyncActivity : BaseActivity() {
         binding.rvUnSyncedDetail.adapter = unSyncedCountAdapter
 
         binding.btnStart.setOnClickListener {
-            viewModel.setUserJourney(AnalyticsDefinedParams.STARTBUTTONTRIGGERED)
+            viewModel.setUserJourney(AnalyticsDefinedParams.START_BUTTON_TRIGGERED)
             if (isManualTriggerBlocked()) {
                 showAlreadyRunningPopup()
             } else {
@@ -59,20 +60,20 @@ class OfflineSyncActivity : BaseActivity() {
         }
 
         binding.btnCancel.setOnClickListener {
-            viewModel.setUserJourney(AnalyticsDefinedParams.CANCELBUTTONTRIGGERED)
+            viewModel.setUserJourney(AnalyticsDefinedParams.CANCEL_BUTTON_TRIGGERED)
             finish()
         }
 
         binding.btnOkay.setOnClickListener {
             if (binding.btnOkay.text.toString() == getString(R.string.retry)) {
-                viewModel.setUserJourney(AnalyticsDefinedParams.RETRYBUTTONTRIGGERED)
+                viewModel.setUserJourney(AnalyticsDefinedParams.RETRY_BUTTON_TRIGGERED)
                 val requestIds =
                     SecuredPreference.getStringArray(SecuredPreference.EnvironmentKey.OFFLINE_SYNC_REQUEST_ID.name)
                 requestIds?.let {
                     initiateGetStatus(it.toList())
                 }
             } else {
-                viewModel.setUserJourney(AnalyticsDefinedParams.OKAYBUTTONTRIGGERED)
+                viewModel.setUserJourney(AnalyticsDefinedParams.OKAY_BUTTON_TRIGGERED)
                 finish()
             }
         }

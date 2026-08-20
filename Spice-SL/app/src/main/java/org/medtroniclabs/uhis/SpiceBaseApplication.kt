@@ -203,12 +203,12 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
     }
 
     private fun getUserJourneyAnalytics() {
-        SecuredPreference.getString(AnalyticsDefinedParams.SessionId)?.let {
+        SecuredPreference.getString(AnalyticsDefinedParams.SESSION_ID)?.let {
             getUserJourneyList()
         } ?: run {
             UserDetail.referenceId = UUID.randomUUID().toString()
 //            UserDetail.role = SecuredPreference.getRole().toString()
-            SecuredPreference.putString(AnalyticsDefinedParams.SessionId, UserDetail.referenceId)
+            SecuredPreference.putString(AnalyticsDefinedParams.SESSION_ID, UserDetail.referenceId)
         }
     }
 
@@ -220,14 +220,14 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
             UserDetail.referenceId = UUID.randomUUID().toString()
             UserDetail.role = SecuredPreference.getRole() ?: ""
             SecuredPreference.putString(
-                AnalyticsDefinedParams.SessionId,
+                AnalyticsDefinedParams.SESSION_ID,
                 UserDetail.referenceId,
             )
 
             userAnalytics?.second?.forEach {
                 AnalyticsUtils.setUserJourneyData(
                     userId = it.value[0].userID,
-                    eventName = AnalyticsDefinedParams.SessionTracking,
+                    eventName = AnalyticsDefinedParams.SESSION_TRACKING,
                     referenceId = it.key,
                     userJourney = it.value,
                     analyticsRepository = analyticsRepository,

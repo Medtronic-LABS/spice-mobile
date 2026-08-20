@@ -15,6 +15,7 @@ import android.webkit.WebViewClient
 import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.TERMS_AND_CONDITIONS
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.DefinedParams.FhirMemberID
@@ -59,7 +60,6 @@ class ConsentFormActivity : BaseActivity(), View.OnClickListener {
             binding.btnAccept.gone()
             binding.btnSignature.visible()
         }
-        viewModel.setUserJourney(getString(R.string.terms_and_condition))
         binding.btnSignature.setOnClickListener {
             val dialog = ConsentSignatureDialogFragment().apply {
                 arguments = Bundle().apply {
@@ -177,4 +177,6 @@ class ConsentFormActivity : BaseActivity(), View.OnClickListener {
             }
         }
     }
+
+    override fun getUserJourney(): String = TERMS_AND_CONDITIONS
 }

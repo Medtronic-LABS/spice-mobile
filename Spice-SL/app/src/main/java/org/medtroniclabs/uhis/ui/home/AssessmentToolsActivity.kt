@@ -29,7 +29,7 @@ class AssessmentToolsActivity : BaseActivity() {
             title = getString(R.string.assessment),
             homeAndBackVisibility = Pair(true, true),
             callbackHome = {
-                toolsViewModel.setUserJourney(AnalyticsDefinedParams.ONHOMEBUTTONTRIGGERED)
+                toolsViewModel.setUserJourney(AnalyticsDefinedParams.ON_HOME_BUTTON_TRIGGERED)
                 val intent = Intent(this, LandingActivity::class.java)
                 intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 startActivity(intent)
@@ -39,10 +39,7 @@ class AssessmentToolsActivity : BaseActivity() {
         initializeView()
     }
 
-    override fun onResume() {
-        super.onResume()
-        toolsViewModel.setUserJourney(AnalyticsDefinedParams.ASSESSMENTTOOLSELECTION)
-    }
+    override fun getUserJourney(): String = AnalyticsDefinedParams.ASSESSMENT_TOOL_SELECTION
 
     private fun initializeView() {
         toolsViewModel.selectedHouseholdId = intent.getLongExtra(DefinedParams.HOUSEHOLD_ID, -1)

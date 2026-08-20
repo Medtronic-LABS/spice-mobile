@@ -7,10 +7,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
-import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.EnterSignatureorInitial
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.ENTER_SIGNATURE_OR_INITIAL
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.saveBitmapAsJpeg
 import org.medtroniclabs.uhis.appextensions.setTextChangeListener
@@ -22,10 +21,11 @@ import org.medtroniclabs.uhis.common.DefinedParams.VILLAGE_ID
 import org.medtroniclabs.uhis.common.DefinedParams.isCreateHouseholdForPhu
 import org.medtroniclabs.uhis.databinding.DialogConsentSignatureBinding
 import org.medtroniclabs.uhis.signature.view.SignatureView
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.household.HouseholdActivity
 import org.medtroniclabs.uhis.ui.household.viewmodel.ConsentFormViewModel
 
-class ConsentSignatureDialogFragment : DialogFragment() {
+class ConsentSignatureDialogFragment : BaseDialogFragment() {
     private lateinit var binding: DialogConsentSignatureBinding
     private var isSigned: Boolean = false
     private val viewModel: ConsentFormViewModel by activityViewModels()
@@ -66,7 +66,7 @@ class ConsentSignatureDialogFragment : DialogFragment() {
 
     private fun initializeView() {
         isCancelable = false
-        viewModel.setUserJourney(EnterSignatureorInitial)
+        viewModel.setUserJourney(ENTER_SIGNATURE_OR_INITIAL)
     }
 
     private fun setListeners() {
@@ -80,17 +80,17 @@ class ConsentSignatureDialogFragment : DialogFragment() {
         }
 
         binding.clTitleCard.ivClose.setOnClickListener {
-            viewModel.setUserJourney(AnalyticsDefinedParams.SIGNATUREDIALOGUEDISMISS)
+            viewModel.setUserJourney(AnalyticsDefinedParams.SIGNATURE_DIALOGUE_DISMISS)
             dismiss()
         }
 
         binding.btnCancel.setOnClickListener {
-            viewModel.setUserJourney(AnalyticsDefinedParams.SIGNATUREDIALOGUECANCEL)
+            viewModel.setUserJourney(AnalyticsDefinedParams.SIGNATURE_DIALOGUE_CANCEL)
             dismiss()
         }
 
         binding.btnConfirm.setOnClickListener {
-            viewModel.setUserJourney(AnalyticsDefinedParams.SIGNATUREDIALOGUECONFIRM)
+            viewModel.setUserJourney(AnalyticsDefinedParams.SIGNATURE_DIALOGUE_CONFIRM)
             onConfirm()
         }
     }

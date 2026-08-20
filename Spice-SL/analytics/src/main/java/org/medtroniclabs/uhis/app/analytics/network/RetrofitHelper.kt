@@ -34,8 +34,8 @@ object RetrofitHelper {
                 .request()
                 .newBuilder()
                 .apply {
-                    addHeader(AnalyticsDefinedParams.Authorization, headers)
-                    addHeader(AnalyticsDefinedParams.Client, AnalyticsDefinedParams.Client_Constant)
+                    addHeader(AnalyticsDefinedParams.AUTHORIZATION, headers)
+                    addHeader(AnalyticsDefinedParams.CLIENT, AnalyticsDefinedParams.CLIENT_CONSTANT)
                 }.build()
             chain.proceed(request)
         }

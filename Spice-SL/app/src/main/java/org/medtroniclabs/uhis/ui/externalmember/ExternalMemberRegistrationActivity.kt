@@ -77,7 +77,7 @@ class ExternalMemberRegistrationActivity : BaseActivity(), OnDialogDismissListen
             isNegativeButtonNeed = true,
         ) { isPositive ->
             if (isPositive) {
-                householdRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.ONHOMEBUTTONTRIGGERED)
+                householdRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.ON_HOME_BUTTON_TRIGGERED)
                 startActivityWithoutSplashScreen()
             }
         }
@@ -117,4 +117,7 @@ class ExternalMemberRegistrationActivity : BaseActivity(), OnDialogDismissListen
         super.onResume()
         getCurrentLocation()
     }
+
+    // Hosted ExternalMemberRegistrationFragment already logs its own journey.
+    override fun getUserJourney(): String? = null
 }

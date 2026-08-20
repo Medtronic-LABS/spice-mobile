@@ -4,16 +4,16 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.databinding.FragmentHouseholdDetailsBinding
 import org.medtroniclabs.uhis.databinding.SummaryListItemBinding
 import org.medtroniclabs.uhis.db.response.HouseHoldEntityWithLastActivity
+import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseHoldSummaryViewModel
 
-class HouseholdDetailsFragment : Fragment() {
+class HouseholdDetailsFragment : BaseFragment() {
     private lateinit var binding: FragmentHouseholdDetailsBinding
     private val householdSummaryViewModel: HouseHoldSummaryViewModel by activityViewModels()
 

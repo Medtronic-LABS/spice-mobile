@@ -62,7 +62,7 @@ class BDEyeCareAssessmentSummaryFragment : BaseFragment() {
         super.onViewCreated(view, savedInstanceState)
         initView()
         attachObservers()
-        viewModel.setUserJourney(AnalyticsDefinedParams.TBSummaryAssessement)
+        viewModel.setUserJourney(AnalyticsDefinedParams.TB_SUMMARY_ASSESSEMENT)
     }
 
     private fun initView() {

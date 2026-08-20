@@ -9,18 +9,18 @@ import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowInsets
 import android.view.WindowManager
-import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.data.registration.PrescriptionModel
 import org.medtroniclabs.uhis.databinding.DialogInstructionExpansionBinding
 import org.medtroniclabs.uhis.formgeneration.extension.customGetParcelable
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
+import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseMedicalReviewViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PrescriptionCopyViewModel
 import kotlin.getValue
 
-class InstructionExpansionDialog : DialogFragment(), View.OnClickListener {
+class InstructionExpansionDialog : BaseDialogFragment(), View.OnClickListener {
     private var model: PrescriptionModel? = null
     private val prescriptionViewModel: PrescriptionCopyViewModel by activityViewModels()
     private val nurseViewModel: NurseMedicalReviewViewModel by activityViewModels()
