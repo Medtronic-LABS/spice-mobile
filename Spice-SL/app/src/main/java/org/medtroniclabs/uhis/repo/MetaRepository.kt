@@ -654,8 +654,7 @@ class MetaRepository @Inject constructor(
         val spiceUserId = SecuredPreference.getUserId()
         SecuredPreference.putLong(SecuredPreference.EnvironmentKey.OLD_USER_ID.name, spiceUserId)
 
-        // For tele counselor there won't be any health facility
-        if (!changeFacility && !CommonUtils.isTeleCounselor()) {
+        if (!changeFacility) {
             healthFacility?.id?.let {
                 SecuredPreference.putLong(
                     SecuredPreference.EnvironmentKey.ORGANIZATION_ID.name,
