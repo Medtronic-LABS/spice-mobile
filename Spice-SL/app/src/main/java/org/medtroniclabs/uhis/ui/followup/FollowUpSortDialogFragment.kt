@@ -115,7 +115,10 @@ class FollowUpSortDialogFragment : BaseDialogFragment(), View.OnClickListener {
                 binding.rbLatestAssessment.isChecked ||
                 binding.rbBP.isChecked
             if (isAnyChecked && sortOrder != null) {
-                followUpViewModel.setUserJourney(AnalyticsDefinedParams.HOUSE_HOLD_SORT_APPLY_TRIGGERED)
+                followUpViewModel.setAnalyticsData(
+                    eventName = AnalyticsDefinedParams.REFERRED_SORT_APPLY_TRIGGERED,
+                    additionalParams = mapOf(AnalyticsDefinedParams.APPLIED_FILTERS to "sortOrder=$sortOrder"),
+                )
                 followUpViewModel.updateFollowUpFilter(
                     sortOrder = sortOrder,
                 )
@@ -131,7 +134,7 @@ class FollowUpSortDialogFragment : BaseDialogFragment(), View.OnClickListener {
     override fun onClick(view: View) {
         when (view.id) {
             binding.btnDone.id -> {
-                followUpViewModel.setUserJourney(AnalyticsDefinedParams.HOUSE_HOLD_SORT_RESET_TRIGGERED)
+                followUpViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.REFERRED_SORT_RESET_TRIGGERED)
                 dismiss()
                 followUpViewModel.updateFollowUpFilter(
                     sortOrder = FollowUpSortOrder.DEFAULT,
@@ -139,6 +142,7 @@ class FollowUpSortDialogFragment : BaseDialogFragment(), View.OnClickListener {
             }
 
             binding.labelHeader.ivClose.id -> {
+                followUpViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.REFERRED_SORT_CLOSE_TRIGGERED)
                 dismiss()
             }
 
@@ -158,4 +162,6 @@ class FollowUpSortDialogFragment : BaseDialogFragment(), View.OnClickListener {
     private fun handleResetButtons() {
         binding.btnReset.isEnabled = binding.rgSortCondition.checkedRadioButtonId != -1
     }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.REFERRED_SORT_DIALOG
 }

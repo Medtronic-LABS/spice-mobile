@@ -12,6 +12,7 @@ import android.view.WindowManager
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.activityViewModels
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.postError
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.data.model.ChipViewItemModel
@@ -82,9 +83,6 @@ class ConfirmDiagnosisDialog(val commonDialogInterface: CommonDialogInterface? =
             height = WindowManager.LayoutParams.MATCH_PARENT
             gravity = Gravity.CENTER
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            window?.setDecorFitsSystemWindows(false)
-        }
         binding.root.setOnApplyWindowInsetsListener { _, windowInsets ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 val imeHeight = windowInsets.getInsets(WindowInsets.Type.ime()).bottom
@@ -143,6 +141,9 @@ class ConfirmDiagnosisDialog(val commonDialogInterface: CommonDialogInterface? =
     override fun onClick(view: View?) {
         when (view?.id) {
             binding.labelHeader.ivClose.id -> {
+//                baseViewModel.setAnalyticsData(
+//                    UserDetail.startDateTime,
+//                )
                 dismiss()
             }
 
@@ -401,4 +402,6 @@ class ConfirmDiagnosisDialog(val commonDialogInterface: CommonDialogInterface? =
             binding.etCommentDiagnosis.setText(it.diagnosisComments ?: "")
         }
     }
+
+    override fun getUserJourney() = AnalyticsDefinedParams.CONFIRM_DIAGNOSIS_DIALOG
 }

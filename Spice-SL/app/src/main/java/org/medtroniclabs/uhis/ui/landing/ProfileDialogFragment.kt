@@ -54,10 +54,11 @@ class ProfileDialogFragment : BaseDialogFragment(), View.OnClickListener {
 
     private fun getData() {
         with(viewModel) {
-            setUserJourney(AnalyticsDefinedParams.USER_PROFILE_DIALOG)
             getUserProfile()
         }
     }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.USER_PROFILE_DIALOG
 
     private fun attachObservers() {
         viewModel.userProfileLiveData.observe(this) { resourceState ->

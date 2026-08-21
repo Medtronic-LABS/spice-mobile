@@ -197,4 +197,9 @@ class CheckBoxDialog() : BaseDialogFragment(), View.OnClickListener {
             }
         }
     }
+
+    /**
+     * Form related multi selection data, doesn't need a journey
+     */
+    override fun getUserJourney(): String? = null
 }

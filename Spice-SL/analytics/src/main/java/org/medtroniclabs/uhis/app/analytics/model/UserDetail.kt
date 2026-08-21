@@ -6,5 +6,5 @@ object UserDetail {
     var appVersion: String = ""
     var startDateTime: String = ""
     var userJourney: ArrayList<String>? = null
-    var referenceId: String = ""
+    var sessionId: String = ""
 }

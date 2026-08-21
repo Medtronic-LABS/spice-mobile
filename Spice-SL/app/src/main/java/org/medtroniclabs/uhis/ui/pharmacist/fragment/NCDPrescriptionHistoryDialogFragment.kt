@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
 import androidx.recyclerview.widget.LinearLayoutManager
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.data.DispensePrescriptionResponse
@@ -99,4 +100,6 @@ class NCDPrescriptionHistoryDialogFragment :
             binding.btnClose.id -> dismiss()
         }
     }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.PRESCRIPTION_HISTORY_DIALOG
 }

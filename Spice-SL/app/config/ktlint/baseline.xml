@@ -703,16 +703,13 @@
         <error line="88" column="9" source="standard:function-naming" />
     </file>
     <file name="src/main/java/org/medtroniclabs/uhis/ui/dialog/LanguagePreferenceDialog.kt">
-        <error line="145" column="21" source="standard:kdoc" />
+        <error line="156" column="21" source="standard:kdoc" />
     </file>
     <file name="src/main/java/org/medtroniclabs/uhis/ui/dialog/NCDSupportDialogFragment.kt">
-        <error line="25" column="17" source="standard:backing-property-naming" />
+        <error line="26" column="17" source="standard:backing-property-naming" />
     </file>
     <file name="src/main/java/org/medtroniclabs/uhis/ui/membersearch/datasource/MemberSearchDataSource.kt">
         <error line="63" column="9" source="standard:kdoc" />
-    </file>
-    <file name="src/main/java/org/medtroniclabs/uhis/ui/patient/fragment/DuplicationNudgeDialog.kt">
-        <error line="149" column="161" source="standard:max-line-length" />
     </file>
     <file name="src/main/java/org/medtroniclabs/uhis/ui/patient/fragment/NurseDashboardFragment.kt">
         <error line="149" column="9" source="standard:no-consecutive-comments" />

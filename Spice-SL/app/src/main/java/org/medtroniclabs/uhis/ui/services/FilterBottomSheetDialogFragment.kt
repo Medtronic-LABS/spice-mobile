@@ -11,7 +11,6 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.HOUSEHOLD_FILTER
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.data.model.ChipViewItemModel
@@ -156,7 +155,6 @@ class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(), View.On
     }
 
     private fun initView() {
-        viewModel.setUserJourney(HOUSEHOLD_FILTER)
         isFoPoFilterMode = viewModel.isFoPo
 
         binding.tvRegistrationStatus.gone()
@@ -307,7 +305,7 @@ class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(), View.On
             }
 
             R.id.btnCancel -> {
-                viewModel.setUserJourney(AnalyticsDefinedParams.HOUSEHOLD_FILTER_CANCEL_TRIGGERED)
+                viewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.SERVICES_FILTER_CANCEL_TRIGGERED)
                 viewModel.setFilterLiveData(
                     ssFilter = listOf(),
                     subVillagesFilter = listOf(),
@@ -329,7 +327,6 @@ class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(), View.On
     }
 
     private fun applyFilter() {
-        viewModel.setUserJourney(AnalyticsDefinedParams.HOUSEHOLD_FILTER_APPLY_TRIGGERED)
         val ssSelection = ssListTagView.getSelectedTags()
         val subSelection = subVillageListTagView.getSelectedTags()
         val filterSk = if (isFoPoFilterMode) {
@@ -342,12 +339,34 @@ class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(), View.On
         } else {
             null
         }
+        viewModel.setAnalyticsData(
+            eventName = AnalyticsDefinedParams.SERVICES_FILTER_APPLY_TRIGGERED,
+            additionalParams = mapOf(
+                AnalyticsDefinedParams.APPLIED_FILTERS to getAppliedFiltersSummary(ssSelection, subSelection, filterSk),
+            ),
+        )
         viewModel.setFilterLiveData(
             ssFilter = ssSelection,
             subVillagesFilter = subSelection,
             filterSk = filterSk,
         )
         dismiss()
+    }
+
+    private fun getAppliedFiltersSummary(
+        ssSelection: List<ChipViewItemModel>,
+        subVillageSelection: List<ChipViewItemModel>,
+        filterSk: Long?,
+    ): String {
+        val parts = mutableListOf<String>()
+        if (ssSelection.isNotEmpty()) {
+            parts.add("shashtyaShebika=${ssSelection.joinToString(",") { it.name }}")
+        }
+        if (subVillageSelection.isNotEmpty()) {
+            parts.add("subVillage=${subVillageSelection.joinToString(",") { it.name }}")
+        }
+        filterSk?.let { parts.add("shasthyaKormi=$it") }
+        return if (parts.isEmpty()) "No filters applied" else parts.joinToString(", ")
     }
 
     private fun showLoading() {
@@ -357,4 +376,6 @@ class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(), View.On
     private fun hideLoading() {
         binding.loadingProgress.visibility = View.GONE
     }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.SERVICES_FILTER_DIALOG
 }

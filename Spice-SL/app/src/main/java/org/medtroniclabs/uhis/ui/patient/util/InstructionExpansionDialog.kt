@@ -11,6 +11,7 @@ import android.view.WindowInsets
 import android.view.WindowManager
 import androidx.fragment.app.activityViewModels
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.data.registration.PrescriptionModel
 import org.medtroniclabs.uhis.databinding.DialogInstructionExpansionBinding
 import org.medtroniclabs.uhis.formgeneration.extension.customGetParcelable
@@ -18,7 +19,6 @@ import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseMedicalReviewViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PrescriptionCopyViewModel
-import kotlin.getValue
 
 class InstructionExpansionDialog : BaseDialogFragment(), View.OnClickListener {
     private var model: PrescriptionModel? = null
@@ -52,9 +52,6 @@ class InstructionExpansionDialog : BaseDialogFragment(), View.OnClickListener {
             width = WindowManager.LayoutParams.MATCH_PARENT
             height = WindowManager.LayoutParams.MATCH_PARENT
             gravity = Gravity.CENTER
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            window?.setDecorFitsSystemWindows(false)
         }
         binding.root.setOnApplyWindowInsetsListener { _, windowInsets ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -102,6 +99,7 @@ class InstructionExpansionDialog : BaseDialogFragment(), View.OnClickListener {
     override fun onClick(view: View) {
         when (view.id) {
             binding.btnDone.id -> {
+                baseViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.PRESCRIPTION_INSTRUCTION_DIALOG_DONE)
                 val instructionText = binding.etInstruction.text
                 model?.instructionEntered = instructionText.toString()
                 model?.isInstructionUpdated = true
@@ -111,8 +109,11 @@ class InstructionExpansionDialog : BaseDialogFragment(), View.OnClickListener {
             }
 
             binding.ivClose.id -> {
+                baseViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.PRESCRIPTION_INSTRUCTION_DIALOG_CLOSE)
                 dismiss()
             }
         }
     }
+
+    override fun getUserJourney() = AnalyticsDefinedParams.PRESCRIPTION_INSTRUCTION_DIALOG
 }

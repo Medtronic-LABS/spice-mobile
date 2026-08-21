@@ -225,7 +225,6 @@ class FollowUpFilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(),
     }
 
     private fun initView() {
-        viewModel.setUserJourney(AnalyticsDefinedParams.FOLLOW_UP_FILTER)
         // Hide village(sub-village) initially
         hideVillage()
 
@@ -536,7 +535,7 @@ class FollowUpFilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(),
             }
 
             R.id.btnCancel -> {
-                viewModel.setUserJourney(AnalyticsDefinedParams.CANCEL_BUTTON_TRIGGERED)
+                viewModel.setAnalyticsData(eventName = getFilterCancelEvent())
                 viewModel.updateFollowUpFilter(
                     selectedShashthyaShebikas = listOf(),
                     selectedUnions = listOf(),
@@ -572,6 +571,10 @@ class FollowUpFilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(),
     }
 
     private fun applyFilter() {
+        viewModel.setAnalyticsData(
+            eventName = getFilterApplyEvent(),
+            additionalParams = mapOf(AnalyticsDefinedParams.APPLIED_FILTERS to getAppliedFiltersSummary()),
+        )
         viewModel.updateFollowUpFilter(
             selectedShashthyaShebikas = ssListTagView.getSelectedTags(),
             selectedUnions = unionListTagView.getSelectedTags(),
@@ -588,8 +591,50 @@ class FollowUpFilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(),
             riskStatus = riskStatusTagView.getSelectedTags(),
             daysSinceLastCall = daysSinceLastCallTagView.getSelectedTags(),
         )
-        viewModel.setUserJourney(AnalyticsDefinedParams.APPLY_BUTTON_TRIGGERED)
         dismiss()
+    }
+
+    private fun getFilterCancelEvent(): String =
+        if (isReferredTab()) {
+            AnalyticsDefinedParams.REFERRED_FILTER_CANCEL_TRIGGERED
+        } else {
+            AnalyticsDefinedParams.SCHEDULED_VISIT_FILTER_CANCEL_TRIGGERED
+        }
+
+    private fun getFilterApplyEvent(): String =
+        if (isReferredTab()) {
+            AnalyticsDefinedParams.REFERRED_FILTER_APPLY_TRIGGERED
+        } else {
+            AnalyticsDefinedParams.SCHEDULED_VISIT_FILTER_APPLY_TRIGGERED
+        }
+
+    private fun getAppliedFiltersSummary(): String {
+        val parts = mutableListOf<String>()
+
+        fun addIfNotEmpty(
+            label: String,
+            tagView: TagListCustomView,
+        ) {
+            val selected = tagView.getSelectedTags()
+            if (selected.isNotEmpty()) {
+                parts.add("$label=${selected.joinToString(",") { it.name }}")
+            }
+        }
+        addIfNotEmpty("shashtyaShebika", ssListTagView)
+        addIfNotEmpty("union", unionListTagView)
+        addIfNotEmpty("village", villageListTagView)
+        addIfNotEmpty("dateRange", dataRangesListTagView)
+        addIfNotEmpty("referralReason", referralReasonTagView)
+        addIfNotEmpty("reason", ncdReasonTagView)
+        addIfNotEmpty("referredTo", ncdReferralToTagView)
+        addIfNotEmpty("remainingAttempt", remainingAttemptTagView)
+        addIfNotEmpty("callStatus", callStatusTagView)
+        addIfNotEmpty("cvdRisk", cvdRiskTagView)
+        addIfNotEmpty("riskStatus", riskStatusTagView)
+        addIfNotEmpty("daysSinceLastCall", daysSinceLastCallTagView)
+        if (binding.etFromDate.text.isNotEmpty()) parts.add("fromDate=${binding.etFromDate.text}")
+        if (binding.etToDate.text.isNotEmpty()) parts.add("toDate=${binding.etToDate.text}")
+        return if (parts.isEmpty()) "No filters applied" else parts.joinToString(", ")
     }
 
     private fun showDatePickerDialog(
@@ -654,4 +699,11 @@ class FollowUpFilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(),
         val localDate = LocalDate.now().atStartOfDay()
         return localDate.plusDays(2).toInstant(ZoneOffset.UTC).toEpochMilli()
     }
+
+    override fun getUserJourney(): String =
+        if (isReferredTab()) {
+            AnalyticsDefinedParams.REFERRED_FILTER_DIALOG
+        } else {
+            AnalyticsDefinedParams.SCHEDULED_VISIT_FILTER_DIALOG
+        }
 }

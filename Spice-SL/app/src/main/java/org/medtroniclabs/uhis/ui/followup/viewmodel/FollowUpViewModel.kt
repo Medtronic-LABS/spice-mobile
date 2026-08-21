@@ -327,14 +327,6 @@ class FollowUpViewModel @Inject constructor(
                     screeningRetryAttempts,
                     callDateDaysMagnitude,
                 )
-                setAnalyticsFollowUpData(
-                    it.id,
-                    it.patientId,
-                    callResultStatus,
-                    it.patientStatus,
-                    reason,
-                    SecuredPreference.getString(DefinedParams.FollowUpStartTiming),
-                )
                 addCallHistoryLiveData.postSuccess(true)
             }
         }

@@ -82,7 +82,7 @@ class InformationLayoutFragment : BaseDialogFragment(), View.OnClickListener {
     private fun initializeViews() {
         binding.tvTitle.text = arguments?.getString(DefinedParams.TITLE) ?: getString(R.string.instructions)
         arguments?.getString(ID)?.let { informationType ->
-            viewModel.setUserJourney("$informationType  ${AnalyticsDefinedParams.INSTRUCTION_DIALOGUE}")
+            viewModel.setUserJourney("$informationType  ${AnalyticsDefinedParams.INSTRUCTION_DIALOG}")
         }
 
         // Check for custom information first
@@ -170,4 +170,9 @@ class InformationLayoutFragment : BaseDialogFragment(), View.OnClickListener {
             WindowManager.LayoutParams.WRAP_CONTENT,
         )
     }
+
+    /**
+     * Already handled in initializeViews()
+     */
+    override fun getUserJourney(): String? = null
 }

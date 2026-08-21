@@ -3,7 +3,6 @@ package org.medtroniclabs.uhis
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
-import android.util.Log
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
@@ -91,7 +90,7 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
                 activityCount--
                 if (activityCount == 0) {
                     // App has gone to background
-                    Log.d("SpiceApp", "🌙 App in BACKGROUND")
+                    Timber.tag("SpiceApp").d("🌙 App in BACKGROUND")
                     SecuredPreference.putLong(
                         SecuredPreference.EnvironmentKey.BACKGROUNDTIMESTAMP.name,
                         System.currentTimeMillis(),
@@ -193,9 +192,9 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
     }
 
     private fun startUserJourneySession() {
-        UserDetail.referenceId = UUID.randomUUID().toString()
+        UserDetail.sessionId = UUID.randomUUID().toString()
         UserDetail.role = SecuredPreference.getRole()
-        SecuredPreference.putString(AnalyticsDefinedParams.SESSION_ID, UserDetail.referenceId)
+        SecuredPreference.putString(AnalyticsDefinedParams.SESSION_ID, UserDetail.sessionId)
     }
 
     override val workManagerConfiguration: Configuration

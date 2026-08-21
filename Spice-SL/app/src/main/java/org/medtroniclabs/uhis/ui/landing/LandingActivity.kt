@@ -8,7 +8,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
 import android.util.TypedValue
 import android.view.Menu
 import android.view.MenuItem
@@ -47,7 +46,6 @@ import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.model.UserDetail
 import org.medtroniclabs.uhis.app.analytics.upload.UploadWorker
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.HOME_SCREEN
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils.getAppVersion
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils.updateUserIdIfEmpty
 import org.medtroniclabs.uhis.appextensions.WORKER_UNIQUE_NAME
@@ -82,6 +80,7 @@ import org.medtroniclabs.uhis.ui.landing.adapter.PeerSupervisorNotificationAdapt
 import org.medtroniclabs.uhis.ui.landing.viewmodel.LandingViewModel
 import org.medtroniclabs.uhis.ui.landing.viewmodel.LanguagePreferenceViewModel
 import org.medtroniclabs.uhis.ui.services.ServicesActivity
+import timber.log.Timber
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -431,7 +430,7 @@ class LandingActivity :
                         cancelAllWorker()
                         startActivity(Intent(this@LandingActivity, LoginActivity::class.java))
                         finish()
-                        UserDetail.referenceId = UUID.randomUUID().toString()
+                        UserDetail.sessionId = UUID.randomUUID().toString()
                     }
                 }
 
@@ -534,7 +533,7 @@ class LandingActivity :
     }
 
     private fun startSyncWorker() {
-        if (CommonUtils.isChw() || CommonUtils.isCHCP()) {
+        if (CommonUtils.offlineUsers()) {
             startBackgroundOfflineSync()
             checkBGSyncStatus()
         }
@@ -818,7 +817,6 @@ class LandingActivity :
         }
     }
 
-    @SuppressLint("LogNotTimber")
     private fun schedulePeriodicUploadWork(context: Context) {
         val periodicRequest =
             PeriodicWorkRequestBuilder<UploadWorker>(60, TimeUnit.MINUTES)
@@ -827,7 +825,7 @@ class LandingActivity :
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .build()
 
-        Log.i("Analytics", "Periodic Request Added : ")
+        Timber.tag("Analytics").i("Periodic Request Added : ")
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
             "UploadWorker",
             ExistingPeriodicWorkPolicy.REPLACE,
@@ -861,8 +859,8 @@ class LandingActivity :
         resumeInProgressAppUpdateIfAny()
     }
 
-    // No analytics journey constant defined for the landing/home screen itself yet.
-    override fun getUserJourney(): String = HOME_SCREEN
+    // Individual fragments handle their own journey
+    override fun getUserJourney(): String? = null
 
     /**
      * Sequential entry point for the in-app update flow. The splash screen is held over the

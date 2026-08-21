@@ -11,7 +11,6 @@ import org.medtroniclabs.uhis.app.analytics.model.UserDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
 import org.medtroniclabs.uhis.common.SecuredPreference
-import org.medtroniclabs.uhis.data.offlinesync.model.FollowUpCallStatus
 import org.medtroniclabs.uhis.di.IoDispatcher
 import timber.log.Timber
 import java.util.UUID
@@ -35,47 +34,33 @@ open class BaseViewModel @Inject constructor(
             Timber.tag("Analytics").d("User Journey $userJourney")
             analyticsRepository.insertUserJourney(userJourney)
             if (userJourney == AnalyticsDefinedParams.LOGOUT) {
-                UserDetail.referenceId = UUID.randomUUID().toString()
+                UserDetail.sessionId = UUID.randomUUID().toString()
             }
         }
 
     fun setAnalyticsData(
-        startDate: String,
+        startDate: String? = null,
         eventType: String? = null,
         eventName: String,
         exitReason: String? = null,
         isCompleted: Boolean = true,
+        additionalParams: Map<String, Any?> = emptyMap(),
     ) {
         viewModelScope.launch(dispatcherIO) {
+            var startDate = startDate
+            if (startDate.isNullOrBlank()) {
+                startDate = UserDetail.startDateTime
+            }
             setUserDetails()
             val parameter = AnalyticsUtils.createEventParameter(
                 startDate,
                 eventType = eventType,
                 exitReason = exitReason,
+                sessionId = UserDetail.sessionId,
                 isCompleted = isCompleted.toString(),
-            )
+            ) + additionalParams
             analyticsRepository.logEvent(eventName, parameter, lastSyncDate())
         }
-    }
-
-    suspend fun setAnalyticsFollowUpData(
-        id: Long,
-        patientId: String?,
-        callStatus: FollowUpCallStatus,
-        patientStatus: String?,
-        unSuccessfulReason: String?,
-        startTiming: String?,
-    ) {
-        setUserDetails()
-        val parameter = AnalyticsUtils.createFollowUpEventParameter(
-            id,
-            patientId,
-            callStatus.name,
-            patientStatus,
-            unSuccessfulReason,
-            startTiming,
-        )
-        analyticsRepository.logEvent(AnalyticsDefinedParams.MY_PATIENT, parameter, lastSyncDate())
     }
 
     private fun setUserDetails() {

@@ -43,7 +43,7 @@ object AnalyticsUtils {
         exitReason: String? = null,
         isCompleted: String? = null,
         apiId: Int? = null,
-        referenceId: String? = null,
+        sessionId: String? = null,
         userJourney: ScreenDetails? = null,
         endTime: String? = getCurrentDateTimeInLocalTime(),
     ): Map<String, Any?> =
@@ -54,26 +54,8 @@ object AnalyticsUtils {
             AnalyticsDefinedParams.IS_COMPLETED to isCompleted,
             AnalyticsDefinedParams.EXIT_REASON to exitReason,
             AnalyticsDefinedParams.API_ID to apiId,
-            AnalyticsDefinedParams.REFERENCE_ID to referenceId,
+            AnalyticsDefinedParams.SESSION_ID to sessionId,
             AnalyticsDefinedParams.USER_JOURNEY to userJourney,
-        )
-
-    fun createFollowUpEventParameter(
-        id: Long,
-        patientId: String?,
-        callStatus: String,
-        patientStatus: String?,
-        unSuccessfulReason: String?,
-        startTiming: String?,
-    ): Map<String, Any?> =
-        mutableMapOf(
-            AnalyticsDefinedParams.FOLLOW_UP_ID to id,
-            AnalyticsDefinedParams.PATIENT_ID to patientId,
-            AnalyticsDefinedParams.CALL_STATUS to callStatus,
-            AnalyticsDefinedParams.PATIENT_STATUS to patientStatus,
-            AnalyticsDefinedParams.UN_SUCCESS_FULL_REASON to unSuccessfulReason,
-            AnalyticsDefinedParams.START_TIME to startTiming,
-            AnalyticsDefinedParams.END_TIME to getCurrentDateTimeInLocalTime(),
         )
 
     fun UserDetail.updateUserIdIfEmpty(userId: String): String =

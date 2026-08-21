@@ -32,6 +32,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.qrscanner.QRScanContract
@@ -287,6 +288,7 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
                     hideLoading()
                     fragmentVm.isCallRegistered.postValue(true)
                     resourceState.data?.phoneNumber?.let { phoneNumber ->
+                        fragmentVm.setUserJourney(AnalyticsDefinedParams.TELE_SUPPORT_CALL_BUTTON_CLICKED)
                         fragmentVm.triggerDial(phoneNumber)
                     }
                 }

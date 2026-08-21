@@ -9,7 +9,6 @@ import android.view.Window
 import android.view.WindowManager
 import androidx.fragment.app.activityViewModels
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.ENTER_SIGNATURE_OR_INITIAL
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.saveBitmapAsJpeg
 import org.medtroniclabs.uhis.appextensions.setTextChangeListener
@@ -66,7 +65,6 @@ class ConsentSignatureDialogFragment : BaseDialogFragment() {
 
     private fun initializeView() {
         isCancelable = false
-        viewModel.setUserJourney(ENTER_SIGNATURE_OR_INITIAL)
     }
 
     private fun setListeners() {
@@ -80,17 +78,17 @@ class ConsentSignatureDialogFragment : BaseDialogFragment() {
         }
 
         binding.clTitleCard.ivClose.setOnClickListener {
-            viewModel.setUserJourney(AnalyticsDefinedParams.SIGNATURE_DIALOGUE_DISMISS)
+            viewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.SIGNATURE_DIALOG_DISMISS)
             dismiss()
         }
 
         binding.btnCancel.setOnClickListener {
-            viewModel.setUserJourney(AnalyticsDefinedParams.SIGNATURE_DIALOGUE_CANCEL)
+            viewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.SIGNATURE_DIALOG_CANCEL)
             dismiss()
         }
 
         binding.btnConfirm.setOnClickListener {
-            viewModel.setUserJourney(AnalyticsDefinedParams.SIGNATURE_DIALOGUE_CONFIRM)
+            viewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.SIGNATURE_DIALOG_CONFIRM)
             onConfirm()
         }
     }
@@ -178,4 +176,6 @@ class ConsentSignatureDialogFragment : BaseDialogFragment() {
         }
         return signed
     }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.SIGNATURE_DIALOG
 }

@@ -46,4 +46,9 @@ class LoadingDialogFragment : BaseDialogFragment() {
             WindowManager.LayoutParams.WRAP_CONTENT,
         )
     }
+
+    /**
+     * A common message loading dialog, don't have any journey
+     */
+    override fun getUserJourney() = null
 }

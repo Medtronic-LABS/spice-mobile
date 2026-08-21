@@ -258,4 +258,9 @@ class NCDQuantityDifferenceDialogueFragment : BaseDialogFragment(), View.OnClick
         }
         return dropDownList
     }
+
+    /**
+     * A common message quantity discrepancy dialog, don't have any journey
+     */
+    override fun getUserJourney() = null
 }

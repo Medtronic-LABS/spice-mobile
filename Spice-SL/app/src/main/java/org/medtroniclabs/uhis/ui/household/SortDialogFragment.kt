@@ -123,7 +123,10 @@ class SortDialogFragment : BaseDialogFragment(), View.OnClickListener {
                 binding.rbLatestAssessment.isChecked ||
                 binding.rbBP.isChecked
             if (isAnyChecked && sortOrder != null) {
-                householdListViewModel.setUserJourney(AnalyticsDefinedParams.HOUSE_HOLD_SORT_APPLY_TRIGGERED)
+                householdListViewModel.setAnalyticsData(
+                    eventName = AnalyticsDefinedParams.HOUSE_HOLD_SORT_APPLY_TRIGGERED,
+                    additionalParams = mapOf(AnalyticsDefinedParams.APPLIED_FILTERS to "sortOrder=$sortOrder"),
+                )
                 householdListViewModel.setFilterLiveData(
                     sortOrder = sortOrder,
                 )
@@ -139,7 +142,7 @@ class SortDialogFragment : BaseDialogFragment(), View.OnClickListener {
     override fun onClick(view: View) {
         when (view.id) {
             binding.btnDone.id -> {
-                householdListViewModel.setUserJourney(AnalyticsDefinedParams.HOUSE_HOLD_SORT_RESET_TRIGGERED)
+                householdListViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.HOUSE_HOLD_SORT_RESET_TRIGGERED)
                 dismiss()
                 householdListViewModel.setFilterLiveData(
                     sortOrder = HouseholdSortOrder.DEFAULT,
@@ -147,6 +150,7 @@ class SortDialogFragment : BaseDialogFragment(), View.OnClickListener {
             }
 
             binding.labelHeader.ivClose.id -> {
+                householdListViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.HOUSE_HOLD_SORT_CLOSE_TRIGGERED)
                 dismiss()
             }
 
@@ -166,4 +170,6 @@ class SortDialogFragment : BaseDialogFragment(), View.OnClickListener {
     private fun handleResetButtons() {
         binding.btnReset.isEnabled = binding.rgSortCondition.checkedRadioButtonId != -1
     }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.HOUSE_HOLD_SORT_DIALOG
 }

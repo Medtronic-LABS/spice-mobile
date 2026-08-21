@@ -10,6 +10,7 @@ import android.widget.RadioButton
 import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.invisible
 import org.medtroniclabs.uhis.appextensions.loadAsGif
@@ -125,7 +126,13 @@ class LanguagePreferenceDialog :
 
     override fun onClick(view: View) {
         when (view.id) {
-            binding.labelHeader.ivClose.id, R.id.btnCancel -> {
+            binding.labelHeader.ivClose.id -> {
+                viewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.LANGUAGE_PREFERENCE_DIALOG_CLOSE)
+                dismiss()
+            }
+
+            R.id.btnCancel -> {
+                viewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.LANGUAGE_PREFERENCE_DIALOG_CANCEL)
                 dismiss()
             }
 
@@ -142,6 +149,10 @@ class LanguagePreferenceDialog :
                         ?.firstOrNull { it.id == cultureId }
 
                 culture?.let {
+                    viewModel.setAnalyticsData(
+                        eventName = AnalyticsDefinedParams.LANGUAGE_PREFERENCE_DIALOG_CONFIRM,
+                        additionalParams = mapOf(AnalyticsDefinedParams.SELECTED_LANGUAGE to it.name),
+                    )
                     /**
                      * Store the selected culture in the shared ViewModel.
                      * LandingActivity observes this value and proceeds with
@@ -175,4 +186,6 @@ class LanguagePreferenceDialog :
             }
         }
     }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.LANGUAGE_PREFERENCE_DIALOG
 }

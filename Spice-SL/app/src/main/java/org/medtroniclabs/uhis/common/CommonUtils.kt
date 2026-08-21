@@ -227,7 +227,7 @@ object CommonUtils {
 
     fun isChw(): Boolean = SecuredPreference.getUserDetails()?.roles?.any { it.name in CHWs } == true
 
-    fun offlineUsers(): Boolean = isChw() || isCHCP()
+    fun offlineUsers(): Boolean = isChw() || isCHCP() || isFoOrPo()
 
     fun isSk() = SecuredPreference.getUserDetails()?.roles?.any { it.name == SHASTIYA_KORMI } == true
 

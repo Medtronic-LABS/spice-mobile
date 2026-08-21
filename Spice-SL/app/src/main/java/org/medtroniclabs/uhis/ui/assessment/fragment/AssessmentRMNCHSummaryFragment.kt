@@ -516,7 +516,6 @@ class AssessmentRMNCHSummaryFragment : BaseFragment(), View.OnClickListener {
                     InformationLayoutFragment
                         .newInstance(id, translateTitle(titleCulture, title, isTranslationEnabled), customInformationList = instructionsList)
                         .show(childFragmentManager, InformationLayoutFragment.TAG)
-                    viewModel.setUserJourney("$id ${AnalyticsDefinedParams.INFORMATION_DIALOUGE}")
                 }
             }
             // Add to counselling card's content layout

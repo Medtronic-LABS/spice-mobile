@@ -87,20 +87,22 @@ class SuccessDialogFragment : BaseDialogFragment(), View.OnClickListener {
             binding.successMessage.text = arguments?.getString(DefinedParams.LABEL)
         }
         if (arguments?.getBoolean(IS_HOUSEHOLD) == true) {
-            viewModel.setUserJourney(AnalyticsDefinedParams.HOUSE_HOLD_REGISTRATION_SUCCESS)
             binding.successMessage.text = getString(R.string.household_successfully)
         }
 
         if (arguments?.getBoolean(IS_HOUSEHOLD_MEMBER) == true) {
-            viewModel.setUserJourney(AnalyticsDefinedParams.MEMBER_REGISTRATION_SUCCESS)
             binding.successMessage.text = getString(R.string.member_registered_successfully)
         }
     }
 
+    /**
+     * A common message related dialog, don't have any journey
+     */
+    override fun getUserJourney() = null
+
     override fun onClick(view: View) {
         when (view.id) {
             binding.btnDone.id -> {
-                viewModel.setUserJourney(AnalyticsDefinedParams.OKAY_BUTTON_TRIGGERED)
                 onDismissListener?.onDialogDismissListener(
                     arguments?.getBoolean(IS_HOUSEHOLD) == true,
                 )

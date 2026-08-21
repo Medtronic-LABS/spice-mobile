@@ -10,6 +10,7 @@ import android.view.WindowManager
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.activityViewModels
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.databinding.NcdDialogSupportFragmentBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
@@ -103,13 +104,17 @@ class NCDSupportDialogFragment : BaseDialogFragment(), View.OnClickListener {
     override fun onClick(view: View) {
         when (view.id) {
             binding.labelHeader.ivClose.id -> {
+                baseViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.SUPPORT_DIALOG_CLOSE)
                 dismiss()
             }
 
             R.id.btnSubmit -> {
+                baseViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.SUPPORT_DIALOG_SUBMIT)
                 dismiss()
                 listener?.onSubmitClicked(viewModel.enteredSupportReason)
             }
         }
     }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.SUPPORT_DIALOG
 }

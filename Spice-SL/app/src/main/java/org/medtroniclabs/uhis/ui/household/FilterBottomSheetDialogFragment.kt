@@ -10,9 +10,9 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.HOUSEHOLD_FILTER
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.visible
+import org.medtroniclabs.uhis.data.model.ChipViewItemModel
 import org.medtroniclabs.uhis.databinding.FragmentFilterBottomSheetDialogBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.ui.BaseBottomSheetDialogFragment
@@ -93,7 +93,6 @@ class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(), View.On
     }
 
     private fun initView() {
-        householdListViewModel.setUserJourney(HOUSEHOLD_FILTER)
         // Hide Household location
         binding.tvVillageTitle.gone()
         binding.villageChipGroup.gone()
@@ -137,7 +136,7 @@ class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(), View.On
             }
 
             R.id.btnCancel -> {
-                householdListViewModel.setUserJourney(AnalyticsDefinedParams.HOUSEHOLD_FILTER_CANCEL_TRIGGERED)
+                householdListViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.HOUSEHOLD_FILTER_CANCEL_TRIGGERED)
                 householdListViewModel.setFilterLiveData(
                     ssFilter = listOf(),
                     subVillagesFilter = listOf(),
@@ -150,11 +149,34 @@ class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(), View.On
     }
 
     private fun applyFilter() {
-        householdListViewModel.setUserJourney(AnalyticsDefinedParams.HOUSEHOLD_FILTER_APPLY_TRIGGERED)
+        val ssSelection = ssListTagView.getSelectedTags()
+        val subVillageSelection = subVillageListTagView.getSelectedTags()
+        householdListViewModel.setAnalyticsData(
+            eventName = AnalyticsDefinedParams.HOUSEHOLD_FILTER_APPLY_TRIGGERED,
+            additionalParams = mapOf(
+                AnalyticsDefinedParams.APPLIED_FILTERS to getAppliedFiltersSummary(ssSelection, subVillageSelection),
+            ),
+        )
         householdListViewModel.setFilterLiveData(
-            ssFilter = ssListTagView.getSelectedTags(),
-            subVillagesFilter = subVillageListTagView.getSelectedTags(),
+            ssFilter = ssSelection,
+            subVillagesFilter = subVillageSelection,
         )
         dismiss()
     }
+
+    private fun getAppliedFiltersSummary(
+        ssSelection: List<ChipViewItemModel>,
+        subVillageSelection: List<ChipViewItemModel>,
+    ): String {
+        val parts = mutableListOf<String>()
+        if (ssSelection.isNotEmpty()) {
+            parts.add("shashtyaShebika=${ssSelection.joinToString(",") { it.name }}")
+        }
+        if (subVillageSelection.isNotEmpty()) {
+            parts.add("subVillage=${subVillageSelection.joinToString(",") { it.name }}")
+        }
+        return if (parts.isEmpty()) "No filters applied" else parts.joinToString(", ")
+    }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.HOUSEHOLD_FILTER
 }

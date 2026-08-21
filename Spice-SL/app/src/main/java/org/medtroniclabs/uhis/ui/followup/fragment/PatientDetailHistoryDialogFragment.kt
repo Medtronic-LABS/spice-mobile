@@ -9,6 +9,7 @@ import androidx.core.os.bundleOf
 import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.CommonUtils.checkIsTablet
 import org.medtroniclabs.uhis.data.servicerecipient.PatientHistoryData
@@ -46,6 +47,7 @@ class PatientDetailHistoryDialogFragment() : BaseDialogFragment() {
             if (showCallButton) {
                 binding.btnCall.visible()
                 binding.btnCall.setOnClickListener {
+                    baseViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.TELE_SUPPORT_PATIENT_DIALOG_CALL)
                     dismiss()
                     viewModel.triggerCall()
                 }
@@ -53,6 +55,7 @@ class PatientDetailHistoryDialogFragment() : BaseDialogFragment() {
         }
 
         binding.btnClose.setOnClickListener {
+            baseViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.TELE_SUPPORT_PATIENT_DIALOG_CLOSE)
             dismiss()
         }
     }
@@ -95,4 +98,6 @@ class PatientDetailHistoryDialogFragment() : BaseDialogFragment() {
                 )
             }
     }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.TELE_SUPPORT_PATIENT_DIALOG
 }

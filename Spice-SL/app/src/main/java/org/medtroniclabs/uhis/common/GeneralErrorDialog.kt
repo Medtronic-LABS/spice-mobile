@@ -115,4 +115,9 @@ class GeneralErrorDialog() : BaseDialogFragment() {
             WindowManager.LayoutParams.WRAP_CONTENT,
         )
     }
+
+    /**
+     * A common message related dialog, don't have any journey
+     */
+    override fun getUserJourney() = null
 }

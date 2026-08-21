@@ -9,6 +9,7 @@ import android.widget.AdapterView
 import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.setDialogPercent
 import org.medtroniclabs.uhis.appextensions.setDialogPercentForWidth
 import org.medtroniclabs.uhis.common.CommonUtils
@@ -170,10 +171,12 @@ class PatientTypeDialog(
     override fun onClick(mView: View?) {
         when (mView?.id) {
             binding.labelHeader.ivClose.id, binding.btnCancel.id -> {
+                baseViewModel.setUserJourney(AnalyticsDefinedParams.DOWNWARD_REFERRAL_DIALOG_CLOSE)
                 closeDialog()
             }
 
             binding.btnSubmit.id -> {
+                baseViewModel.setUserJourney(AnalyticsDefinedParams.DOWNWARD_REFERRAL_DIALOG_SUBMIT)
                 val selectedItem =
                     adapter?.getData(position = binding.etSitesSpinner.selectedItemPosition)
                 val healthFacilityId = selectedItem
@@ -201,4 +204,6 @@ class PatientTypeDialog(
     fun hideLoading() {
         binding.loadingProgress.visibility = View.GONE
     }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.DOWNWARD_REFERRAL_DIALOG
 }

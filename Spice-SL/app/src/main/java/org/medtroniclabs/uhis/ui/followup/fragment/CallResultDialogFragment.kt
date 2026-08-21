@@ -13,6 +13,7 @@ import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.setDialogPercent
 import org.medtroniclabs.uhis.appextensions.showToast
 import org.medtroniclabs.uhis.common.CommonUtils
@@ -434,4 +435,6 @@ class CallResultDialogFragment : BaseDialogFragment(), View.OnClickListener {
             DefinedParams.COMPLIANCE_TYPE_OTHER,
         )
     }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.CALL_RESULT_DIALOG
 }

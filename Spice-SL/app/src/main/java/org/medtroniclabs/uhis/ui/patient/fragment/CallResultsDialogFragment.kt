@@ -16,6 +16,7 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.setDialogPercent
 import org.medtroniclabs.uhis.appextensions.showToast
@@ -519,4 +520,6 @@ class CallResultsDialogFragment : BaseDialogFragment(), View.OnClickListener {
             DefinedParams.DIED,
             DefinedParams.COMPLIANCE_TYPE_OTHER,
         )
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.CALL_RESULT_DIALOG
 }

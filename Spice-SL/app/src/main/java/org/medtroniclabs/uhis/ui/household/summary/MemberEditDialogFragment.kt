@@ -50,7 +50,6 @@ class MemberEditDialogFragment() : BaseDialogFragment(), View.OnClickListener {
     ) {
         super.onViewCreated(view, savedInstanceState)
         isCancelable = false
-        householdSummaryViewModel.setUserJourney(AnalyticsDefinedParams.MEMBER_EDIT_CHOOSER_DIALOGUE)
         attachListeners()
         loadSpinnerData()
     }
@@ -123,13 +122,13 @@ class MemberEditDialogFragment() : BaseDialogFragment(), View.OnClickListener {
                     true,
                     householdSummaryViewModel.selectedMemberDob,
                 )
-                householdSummaryViewModel.setUserJourney(AnalyticsDefinedParams.MEMBER_EDIT_OKAY_BUTTON_TRIGGERED)
+                householdSummaryViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.MEMBER_EDIT_OKAY_BUTTON_TRIGGERED)
                 dismiss()
             }
 
             binding.imgClose.id -> {
                 dismiss()
-                householdSummaryViewModel.setUserJourney(AnalyticsDefinedParams.MEMBER_EDIT_CLOSE_BUTTON_TRIGGERED)
+                householdSummaryViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.MEMBER_EDIT_CLOSE_BUTTON_TRIGGERED)
             }
         }
     }
@@ -141,4 +140,6 @@ class MemberEditDialogFragment() : BaseDialogFragment(), View.OnClickListener {
             WindowManager.LayoutParams.WRAP_CONTENT,
         )
     }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.MEMBER_EDIT_CHOOSER_DIALOG
 }

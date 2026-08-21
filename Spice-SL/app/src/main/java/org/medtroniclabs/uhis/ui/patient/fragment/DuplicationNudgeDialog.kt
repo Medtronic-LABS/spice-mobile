@@ -8,8 +8,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import androidx.core.content.ContextCompat
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.setDialogPercent
-import org.medtroniclabs.uhis.appextensions.setVisible
 import org.medtroniclabs.uhis.appextensions.textOrHyphen
 import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.CommonUtils
@@ -21,7 +21,7 @@ import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.mappingkey.Screening
 import org.medtroniclabs.uhis.ui.BaseDialogFragment
 
-class DuplicationNudgeDialog(private val callback: (doAssessment: Boolean) -> Unit) :
+class DuplicationNudgeDialog(private val callback: () -> Unit) :
     BaseDialogFragment(), View.OnClickListener {
     private lateinit var binding: DialogDuplicationNudgeBinding
 
@@ -33,7 +33,7 @@ class DuplicationNudgeDialog(private val callback: (doAssessment: Boolean) -> Un
         fun newInstance(
             patientInfo: String?,
             isFromEnrollment: Boolean,
-            callback: (doAssessment: Boolean) -> Unit,
+            callback: () -> Unit,
         ): DuplicationNudgeDialog {
             val args = Bundle()
             args.putString(PATIENT_INFO, patientInfo)
@@ -141,18 +141,6 @@ class DuplicationNudgeDialog(private val callback: (doAssessment: Boolean) -> Un
         }
     }
 
-    private fun doAssessment(sameAccount: Boolean) {
-        binding.apply {
-            applyMessageStyle(
-                org.medtroniclabs.uhis.R.drawable.bg_error_lite,
-                org.medtroniclabs.uhis.R.drawable.ic_error,
-                if (sameAccount) org.medtroniclabs.uhis.R.string.duplicate_patient_same_acct else org.medtroniclabs.uhis.R.string.duplicate_patient_different_acct,
-            )
-            primaryGroup.setVisible(sameAccount)
-            btnPrimary.text = getString(org.medtroniclabs.uhis.R.string.start_assessment)
-        }
-    }
-
     private fun applyMessageStyle(
         bg: Int,
         img: Int,
@@ -189,13 +177,22 @@ class DuplicationNudgeDialog(private val callback: (doAssessment: Boolean) -> Un
     override fun onClick(view: View?) {
         when (view?.id) {
             org.medtroniclabs.uhis.R.id.btnPrimary -> {
+                baseViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.DUPLICATE_PATIENT_NUDGE_DIALOG_PROCEED)
                 dismiss()
-                callback.invoke(binding.btnPrimary.text.equals(getString(org.medtroniclabs.uhis.R.string.start_assessment)))
+                callback.invoke()
             }
 
-            org.medtroniclabs.uhis.R.id.btnEdit, org.medtroniclabs.uhis.R.id.ivClose -> {
+            org.medtroniclabs.uhis.R.id.btnEdit -> {
+                baseViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.DUPLICATE_PATIENT_NUDGE_DIALOG_EDIT)
+                dismiss()
+            }
+
+            org.medtroniclabs.uhis.R.id.ivClose -> {
+                baseViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.DUPLICATE_PATIENT_NUDGE_DIALOG_CLOSE)
                 dismiss()
             }
         }
     }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.DUPLICATE_PATIENT_NUDGE_DIALOG
 }

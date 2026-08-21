@@ -6,7 +6,6 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -243,7 +242,7 @@ class EnrollmentFormFragmentBD : BaseFragment(), FormEventListener {
                                     responseMap,
                                 ),
                                 isFromEnrollment = true,
-                            ) { doAssessment ->
+                            ) {
                                 viewModel.isFromProceedEnrollment = true
                                 formGenerator.formSubmitAction(binding.btnSubmit)
                             }
@@ -406,7 +405,6 @@ class EnrollmentFormFragmentBD : BaseFragment(), FormEventListener {
     }
 
     override fun onPopulate(targetId: String) {
-        Log.e("TEST", "dddd")
     }
 
     override fun onCheckBoxDialogueClicked(
@@ -414,7 +412,6 @@ class EnrollmentFormFragmentBD : BaseFragment(), FormEventListener {
         formLayout: FormLayout,
         resultMap: Any?,
     ) {
-        Log.e("TEST", "dddd")
     }
 
     override fun onInstructionClicked(
@@ -694,7 +691,6 @@ class EnrollmentFormFragmentBD : BaseFragment(), FormEventListener {
         id: String,
         selectedId: Any?,
     ) {
-        Log.e("TEST", "dddd")
     }
 
     override fun onInformationHandling(
@@ -703,15 +699,12 @@ class EnrollmentFormFragmentBD : BaseFragment(), FormEventListener {
         enteredDays: Int?,
         resultMap: HashMap<String, Any>?,
     ) {
-        Log.e("TEST", "dddd")
     }
 
     override fun onAgeCheckForPregnancy() {
-        Log.e("TEST", "dddd")
     }
 
     override fun handleMandatoryCondition(formLayout: FormLayout?) {
-        Log.e("TEST", "dddd")
     }
 
     override fun onAgeUpdateListener(
@@ -719,7 +712,6 @@ class EnrollmentFormFragmentBD : BaseFragment(), FormEventListener {
         serverData: List<FormLayout>?,
         resultHashMap: HashMap<String, Any>,
     ) {
-        Log.e("TEST", "dddd")
     }
 
     override fun onQRScanRequested() {

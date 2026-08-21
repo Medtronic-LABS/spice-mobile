@@ -21,6 +21,7 @@ import com.google.android.material.chip.ChipGroup
 import com.google.gson.Gson
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.setDialogPercent
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
@@ -1019,8 +1020,68 @@ class FilterDialogFragment : BaseDialogFragment() {
             validateRegistrationCustomDate(filterModel, requestModel)
 
         if (isSubmit) {
+            getFilterApplyEvent()?.let { event ->
+                baseViewModel.setAnalyticsData(
+                    eventName = event,
+                    additionalParams = mapOf(
+                        AnalyticsDefinedParams.APPLIED_FILTERS to getAppliedFiltersSummary(requestModel),
+                    ),
+                )
+            }
             filterSortInterface?.filter(requestModel)
             dismiss()
+        }
+    }
+
+    private fun getFilterCloseEvent(): String? =
+        when (filterModel.origin) {
+            MenuConstants.MY_PATIENTS_MENU_ID.lowercase() -> AnalyticsDefinedParams.MY_PATIENTS_FILTER_CLOSE_TRIGGERED
+            UIConstants.FOLLOW_UP -> AnalyticsDefinedParams.TELE_SUPPORT_FILTER_CLOSE_TRIGGERED
+            else -> null
+        }
+
+    private fun getFilterResetEvent(): String? =
+        when (filterModel.origin) {
+            MenuConstants.MY_PATIENTS_MENU_ID.lowercase() -> AnalyticsDefinedParams.MY_PATIENTS_FILTER_RESET_TRIGGERED
+            UIConstants.FOLLOW_UP -> AnalyticsDefinedParams.TELE_SUPPORT_FILTER_RESET_TRIGGERED
+            else -> null
+        }
+
+    private fun getFilterApplyEvent(): String? =
+        when (filterModel.origin) {
+            MenuConstants.MY_PATIENTS_MENU_ID.lowercase() -> AnalyticsDefinedParams.MY_PATIENTS_FILTER_APPLY_TRIGGERED
+            UIConstants.FOLLOW_UP -> AnalyticsDefinedParams.TELE_SUPPORT_FILTER_APPLY_TRIGGERED
+            else -> null
+        }
+
+    private fun getAppliedFiltersSummary(requestModel: FilterModel): String {
+        val excludedKeys = setOf(
+            "origin",
+            "selectedTab",
+            "screeningReferral",
+            "isFromPcFilter",
+            "isDefaultPcFilter",
+            "customDate",
+            "customRegistrationDate",
+        )
+        val appliedFilters = StringConverter
+            .convertStringToMap(Gson().toJson(requestModel))
+            .orEmpty()
+            .filterKeys { it !in excludedKeys }
+            .filterValues { value ->
+                when (value) {
+                    null -> false
+                    is String -> value.isNotBlank()
+                    is Collection<*> -> value.isNotEmpty()
+                    is Map<*, *> -> value.isNotEmpty()
+                    else -> true
+                }
+            }
+
+        return if (appliedFilters.isEmpty()) {
+            "No filters applied"
+        } else {
+            appliedFilters.entries.joinToString(", ") { (key, value) -> "$key=$value" }
         }
     }
 
@@ -1097,43 +1158,59 @@ class FilterDialogFragment : BaseDialogFragment() {
 
     private val onClickListener = View.OnClickListener { v ->
         when (v?.id) {
-            R.id.ivClose -> dismiss()
+            R.id.ivClose -> {
+                getFilterCloseEvent()?.let { baseViewModel.setAnalyticsData(eventName = it) }
+                dismiss()
+            }
 
-            R.id.btnApply -> coreFunction(DefinedParams.FILTER_APPLY)
+            R.id.btnApply -> {
+                coreFunction(DefinedParams.FILTER_APPLY)
+            }
 
-            R.id.btnReset -> coreFunction(DefinedParams.FILTER_RESET)
+            R.id.btnReset -> {
+                getFilterResetEvent()?.let { baseViewModel.setAnalyticsData(eventName = it) }
+                coreFunction(DefinedParams.FILTER_RESET)
+            }
 
-            R.id.tvRegistrationFromDate -> showDatePickerDialog(
-                true,
-                binding.lRegistrationDate.tvRegistrationFromDate.text
-                    ?.toString(),
-                binding.lRegistrationDate.tvRegistrationFromDate,
-                binding.lRegistrationDate.tvRegistrationToDate,
-            )
+            R.id.tvRegistrationFromDate -> {
+                showDatePickerDialog(
+                    true,
+                    binding.lRegistrationDate.tvRegistrationFromDate.text
+                        ?.toString(),
+                    binding.lRegistrationDate.tvRegistrationFromDate,
+                    binding.lRegistrationDate.tvRegistrationToDate,
+                )
+            }
 
-            R.id.tvRegistrationToDate -> showDatePickerDialog(
-                false,
-                binding.lRegistrationDate.tvRegistrationToDate.text
-                    ?.toString(),
-                binding.lRegistrationDate.tvRegistrationFromDate,
-                binding.lRegistrationDate.tvRegistrationToDate,
-            )
+            R.id.tvRegistrationToDate -> {
+                showDatePickerDialog(
+                    false,
+                    binding.lRegistrationDate.tvRegistrationToDate.text
+                        ?.toString(),
+                    binding.lRegistrationDate.tvRegistrationFromDate,
+                    binding.lRegistrationDate.tvRegistrationToDate,
+                )
+            }
 
-            R.id.tvFromDate -> showDatePickerDialog(
-                true,
-                binding.lDateRange.tvFromDate.text
-                    ?.toString(),
-                binding.lDateRange.tvFromDate,
-                binding.lDateRange.tvToDate,
-            )
+            R.id.tvFromDate -> {
+                showDatePickerDialog(
+                    true,
+                    binding.lDateRange.tvFromDate.text
+                        ?.toString(),
+                    binding.lDateRange.tvFromDate,
+                    binding.lDateRange.tvToDate,
+                )
+            }
 
-            R.id.tvToDate -> showDatePickerDialog(
-                false,
-                binding.lDateRange.tvFromDate.text
-                    ?.toString(),
-                binding.lDateRange.tvFromDate,
-                binding.lDateRange.tvToDate,
-            )
+            R.id.tvToDate -> {
+                showDatePickerDialog(
+                    false,
+                    binding.lDateRange.tvFromDate.text
+                        ?.toString(),
+                    binding.lDateRange.tvFromDate,
+                    binding.lDateRange.tvToDate,
+                )
+            }
         }
     }
 
@@ -1560,4 +1637,11 @@ class FilterDialogFragment : BaseDialogFragment() {
             spinner.selectedItem.toString() != DefinedParams.DEFAULT_ID_LABEL
 
     private fun chipGroupAnySelected(chipGroup: ChipGroup): Boolean = chipGroup.checkedChipIds.isNotEmpty()
+
+    override fun getUserJourney(): String? =
+        when (filterModel.origin) {
+            MenuConstants.MY_PATIENTS_MENU_ID.lowercase() -> AnalyticsDefinedParams.MY_PATIENTS_FILTER_DIALOG
+            UIConstants.FOLLOW_UP -> AnalyticsDefinedParams.TELE_SUPPORT_FILTER_DIALOG
+            else -> null
+        }
 }

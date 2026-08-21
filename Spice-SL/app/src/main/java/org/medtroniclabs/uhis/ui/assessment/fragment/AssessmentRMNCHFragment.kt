@@ -850,7 +850,6 @@ class AssessmentRMNCHFragment :
                 InformationLayoutFragment
                     .newInstance(id, titleById)
                     .show(childFragmentManager, InformationLayoutFragment.TAG)
-                viewModel.setUserJourney("$id ${AnalyticsDefinedParams.INFORMATION_DIALOUGE}")
             }
         }
     }

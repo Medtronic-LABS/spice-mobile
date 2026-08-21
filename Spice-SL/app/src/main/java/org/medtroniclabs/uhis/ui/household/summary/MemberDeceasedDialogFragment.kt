@@ -15,7 +15,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import kotlinx.coroutines.launch
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.MEMBER_DECEASED
 import org.medtroniclabs.uhis.appextensions.getLongTime
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.startBackgroundOfflineSync
@@ -77,7 +76,6 @@ class MemberDeceasedDialogFragment : BaseDialogFragment(), View.OnClickListener 
     ) {
         super.onViewCreated(view, savedInstanceState)
         isCancelable = false
-        householdSummaryViewModel.setUserJourney(MEMBER_DECEASED)
         binding.etTypeOfDeath.setBackgroundResource(R.drawable.edittext_background)
         typeOfDeathAdapter = CustomSpinnerAdapter(requireContext(), SecuredPreference.getIsTranslationEnabled())
         binding.etTypeOfDeath.adapter = typeOfDeathAdapter
@@ -438,12 +436,12 @@ class MemberDeceasedDialogFragment : BaseDialogFragment(), View.OnClickListener 
                     getDeceasedReasonPayload(),
                 )
                 requireActivity().startBackgroundOfflineSync()
-                householdSummaryViewModel.setUserJourney(AnalyticsDefinedParams.MEMBER_DECEASED_SUMBIT_TRIGGERED)
+                householdSummaryViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.MEMBER_DECEASED_SUBMIT_TRIGGERED)
                 dismiss()
             }
 
             binding.imgClose.id -> {
-                householdSummaryViewModel.setUserJourney(AnalyticsDefinedParams.MEMBER_DECEASED_CLOSE_TRIGGERED)
+                householdSummaryViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.MEMBER_DECEASED_CLOSE_TRIGGERED)
                 dismiss()
             }
         }
@@ -456,6 +454,8 @@ class MemberDeceasedDialogFragment : BaseDialogFragment(), View.OnClickListener 
             WindowManager.LayoutParams.WRAP_CONTENT,
         )
     }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.MEMBER_DECEASED
 
     companion object {
         const val TAG = "MemberEditDialogFragment"

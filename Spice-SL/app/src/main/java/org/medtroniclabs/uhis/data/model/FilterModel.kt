@@ -43,7 +43,6 @@ data class FilterModel(
     var divisionId: Long? = null,
     var districtId: Long? = null,
     var upazilaIds: List<Long>? = null,
-    var allUpazila: List<ChiefDomEntity>? = null,
 )
 
 data class PatientFilterByDivisionDistrictUpazila(

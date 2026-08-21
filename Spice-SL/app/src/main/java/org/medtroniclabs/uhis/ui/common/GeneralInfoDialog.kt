@@ -84,4 +84,9 @@ class GeneralInfoDialog : BaseDialogFragment(), View.OnClickListener {
             binding.btnOkay.id, binding.ivClose.id -> dismiss()
         }
     }
+
+    /**
+     * A common message related dialog, don't have any journey
+     */
+    override fun getUserJourney() = null
 }

@@ -32,6 +32,7 @@ import org.medtroniclabs.uhis.ui.patient.viewmodel.PrescriptionRefillViewModel
 import kotlin.getValue
 
 @AndroidEntryPoint
+@Deprecated("We are using NCDPharmacistActivity")
 class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
     lateinit var binding: ActivityPrescriptionRefillBinding
 

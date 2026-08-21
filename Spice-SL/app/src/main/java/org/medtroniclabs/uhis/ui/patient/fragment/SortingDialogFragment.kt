@@ -9,9 +9,12 @@ import android.view.Window
 import android.view.WindowManager
 import android.widget.RadioButton
 import androidx.fragment.app.activityViewModels
+import com.google.gson.Gson
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.common.DefinedParams
+import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.data.model.SortModel
 import org.medtroniclabs.uhis.databinding.FragmentSortingDialogBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
@@ -149,6 +152,7 @@ class SortingDialogFragment : BaseDialogFragment(), View.OnClickListener {
                     } else {
                         null
                     }
+                // TODO
                 if (radioButton != null && radioButton.isChecked) {
                     applySort(
                         SortModel(
@@ -214,15 +218,47 @@ class SortingDialogFragment : BaseDialogFragment(), View.OnClickListener {
 
     override fun onClick(view: View) {
         when (view.id) {
-            binding.btnDone.id -> applySort(null)
-            binding.labelHeader.ivClose.id -> dismiss()
-            binding.btnReset.id -> doReset()
+            binding.btnDone.id -> {
+                baseViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.TELE_SUPPORT_SORT_RESET_TRIGGERED)
+                applySort(null)
+            }
+
+            binding.labelHeader.ivClose.id -> {
+                baseViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.TELE_SUPPORT_SORT_CLOSE_TRIGGERED)
+                dismiss()
+            }
+
+            binding.btnReset.id -> {
+                doReset()
+            }
         }
     }
 
     private fun applySort(sortModel: SortModel?) {
+        baseViewModel.setAnalyticsData(
+            eventName = AnalyticsDefinedParams.TELE_SUPPORT_SORT_APPLY_TRIGGERED,
+            additionalParams = mapOf(
+                AnalyticsDefinedParams.APPLIED_FILTERS to getAppliedSortSummary(sortModel),
+            ),
+        )
         filterSortInterface?.sort(sortModel)
         dismiss()
+    }
+
+    private fun getAppliedSortSummary(sortModel: SortModel?): String {
+        if (sortModel == null) return "No sort applied"
+        val excludedKeys = setOf("origin", "followUpType")
+        val appliedSort = StringConverter
+            .convertStringToMap(Gson().toJson(sortModel))
+            .orEmpty()
+            .filterKeys { it !in excludedKeys }
+            .filterValues { it != null }
+
+        return if (appliedSort.isEmpty()) {
+            "No sort applied"
+        } else {
+            appliedSort.entries.joinToString(", ") { (key, value) -> "$key=$value" }
+        }
     }
 
     private fun doReset() {
@@ -246,4 +282,6 @@ class SortingDialogFragment : BaseDialogFragment(), View.OnClickListener {
             throw RuntimeException()
         }
     }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.TELE_SUPPORT_SORT_DIALOG
 }

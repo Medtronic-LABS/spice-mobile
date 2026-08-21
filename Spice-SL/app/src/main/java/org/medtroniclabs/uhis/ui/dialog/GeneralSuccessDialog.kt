@@ -84,6 +84,11 @@ class GeneralSuccessDialog(private val callback: () -> Unit) : BaseDialogFragmen
         }
     }
 
+    /**
+     * A common message related dialog, don't have any journey
+     */
+    override fun getUserJourney() = null
+
     override fun onStart() {
         super.onStart()
         val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE

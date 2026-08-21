@@ -55,7 +55,7 @@ class AnalyticsRepository(private val ctx: Context) {
                 parameter = AnalyticsUtils.mapToString(
                     AnalyticsUtils.createEventParameter(
                         startTime = UserDetail.startDateTime,
-                        referenceId = UserDetail.referenceId,
+                        sessionId = UserDetail.sessionId,
                         endTime = null,
                         userJourney = ScreenDetails(
                             userJourney = userJourney,
@@ -65,7 +65,7 @@ class AnalyticsRepository(private val ctx: Context) {
                         ),
                     ),
                 ),
-                referenceId = UserDetail.referenceId,
+                referenceId = UserDetail.sessionId,
             ),
         )
 

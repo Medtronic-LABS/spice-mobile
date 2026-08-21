@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
 import androidx.recyclerview.widget.LinearLayoutManager
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.data.registration.PrescriptionRefillHistoryResponse
 import org.medtroniclabs.uhis.databinding.FragmentDialogPrescriptionHistoryBinding
 import org.medtroniclabs.uhis.formgeneration.extension.parcelableArrayList
@@ -96,4 +97,6 @@ class PrescriptionHistoryDialogFragment :
             binding.btnClose.id -> dismiss()
         }
     }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.PRESCRIPTION_HISTORY_DIALOG
 }

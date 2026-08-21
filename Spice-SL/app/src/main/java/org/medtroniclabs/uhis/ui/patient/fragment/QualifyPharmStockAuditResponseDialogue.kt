@@ -78,4 +78,9 @@ class QualifyPharmStockAuditResponseDialogue : BaseDialogFragment(), View.OnClic
 
         fun newInstance(): QualifyPharmStockAuditResponseDialogue = QualifyPharmStockAuditResponseDialogue()
     }
+
+    /**
+     * A common message related dialog, don't have any journey
+     */
+    override fun getUserJourney() = null
 }

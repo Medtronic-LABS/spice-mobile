@@ -9,6 +9,7 @@ import android.view.WindowManager
 import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.registration.LabTestModel
 import org.medtroniclabs.uhis.databinding.FragmentLabTestConfirmationDialogBinding
@@ -25,7 +26,6 @@ import kotlin.getValue
 class LabTestConfirmationDialog(private val model: LabTestModel) : BaseDialogFragment(), View.OnClickListener {
     companion object {
         const val TAG = "LabTestConfirmationDialog"
-        const val KEY_MODEL = "KEY_MODEL"
 
         @JvmStatic
         fun newInstance(model: LabTestModel): LabTestConfirmationDialog = LabTestConfirmationDialog(model)
@@ -78,14 +78,17 @@ class LabTestConfirmationDialog(private val model: LabTestModel) : BaseDialogFra
     override fun onClick(mView: View?) {
         when (mView?.id) {
             binding.labelHeader.ivClose.id -> {
+                baseViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.LAB_TEST_REVIEW_DIALOG_CLOSE)
                 dismiss()
             }
 
             binding.btnCancel.id -> {
+                baseViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.LAB_TEST_REVIEW_DIALOG_CANCEL)
                 dismiss()
             }
 
             binding.btnConfirm.id -> {
+                baseViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.LAB_TEST_REVIEW_DIALOG_CONFIRM)
                 if (connectivityManager.isNetworkAvailable()) {
                     val request = HashMap<String, Any>()
                     request[DefinedParams.COMMENT] = model.resultComments ?: ""
@@ -100,4 +103,6 @@ class LabTestConfirmationDialog(private val model: LabTestModel) : BaseDialogFra
             }
         }
     }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.LAB_TEST_REVIEW_DIALOG
 }

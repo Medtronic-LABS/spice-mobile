@@ -14,6 +14,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.postError
 import org.medtroniclabs.uhis.appextensions.setError
 import org.medtroniclabs.uhis.common.DateUtils
@@ -36,13 +37,11 @@ import org.medtroniclabs.uhis.ui.patient.adapter.LabTestResultsAdapter
 import org.medtroniclabs.uhis.ui.patient.util.ViewUtil.showDatePicker
 import org.medtroniclabs.uhis.ui.patient.viewmodel.LabTestViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseMedicalReviewViewModel
-import kotlin.getValue
 
 class AddLabTestResultDialog(
     private val labTestModel: LabTestModel,
     private val callback: (isPositiveResult: Boolean) -> Unit,
-) : BaseDialogFragment(),
-    View.OnClickListener {
+) : BaseDialogFragment(), View.OnClickListener {
     companion object {
         const val TAG = "AddLabTestResultDialog"
 
@@ -70,9 +69,6 @@ class AddLabTestResultDialog(
             width = WindowManager.LayoutParams.MATCH_PARENT
             height = WindowManager.LayoutParams.MATCH_PARENT
             gravity = Gravity.CENTER
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            window?.setDecorFitsSystemWindows(false)
         }
         binding.root.setOnApplyWindowInsetsListener { _, windowInsets ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -281,4 +277,6 @@ class AddLabTestResultDialog(
             }
         }
     }
+
+    override fun getUserJourney() = AnalyticsDefinedParams.LAB_TEST_RESULT_DIALOG
 }
