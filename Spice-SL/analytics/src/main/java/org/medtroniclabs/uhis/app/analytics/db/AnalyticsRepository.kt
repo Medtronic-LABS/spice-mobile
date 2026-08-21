@@ -2,8 +2,9 @@ package org.medtroniclabs.uhis.app.analytics.db
 
 import android.content.Context
 import org.medtroniclabs.uhis.app.analytics.model.Analytics
+import org.medtroniclabs.uhis.app.analytics.model.ScreenDetails
 import org.medtroniclabs.uhis.app.analytics.model.UserDetail
-import org.medtroniclabs.uhis.app.analytics.model.UserJourneyAnalytics
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
 
 class AnalyticsRepository(private val ctx: Context) {
@@ -45,22 +46,28 @@ class AnalyticsRepository(private val ctx: Context) {
 
     suspend fun getAllAnalytics(): List<Analytics> = dao.getAllAnalytics()
 
-    suspend fun insertUserJourney(userJourney: String) =
-        dao.insertUserJourneyAnalytics(
-            UserJourneyAnalytics(
+    suspend fun insertUserJourney(userJourney: String): Long =
+        dao.insertAnalytics(
+            Analytics(
                 userId = UserDetail.userId,
-                sessionId = UserDetail.referenceId,
-                userJourney = userJourney,
-                startTime = UserDetail.startDateTime,
-                userRole = UserDetail.role,
+                role = UserDetail.role,
+                eventType = AnalyticsDefinedParams.SESSION_TRACKING,
+                parameter = AnalyticsUtils.mapToString(
+                    AnalyticsUtils.createEventParameter(
+                        startTime = UserDetail.startDateTime,
+                        referenceId = UserDetail.referenceId,
+                        endTime = null,
+                        userJourney = ScreenDetails(
+                            userJourney = userJourney,
+                            startTime = UserDetail.startDateTime,
+                            userID = UserDetail.userId,
+                            userRole = UserDetail.role,
+                        ),
+                    ),
+                ),
+                referenceId = UserDetail.referenceId,
             ),
         )
 
-    suspend fun getUserJourneyAnalytics(): List<UserJourneyAnalytics> = dao.getUserJourney()
-
-    suspend fun deleteAllUserJourneys(referenceId: String) = dao.deleteAllUserJourneys(referenceId)
-
     suspend fun deleteAllAnalytics() = dao.deleteAllAnalytics()
-
-    suspend fun deleteAllUserJourneys() = dao.deleteAllUserJourneys()
 }

@@ -11,15 +11,8 @@ import androidx.fragment.app.FragmentManager
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import dagger.hilt.android.HiltAndroidApp
-import kotlinx.coroutines.DelicateCoroutinesApi
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
-import org.medtroniclabs.uhis.app.analytics.db.AnalyticsRepository
-import org.medtroniclabs.uhis.app.analytics.model.ScreenDetails
 import org.medtroniclabs.uhis.app.analytics.model.UserDetail
-import org.medtroniclabs.uhis.app.analytics.model.UserJourneyAnalytics
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
 import org.medtroniclabs.uhis.appextensions.isDebug
 import org.medtroniclabs.uhis.common.SPICE
 import org.medtroniclabs.uhis.common.SecuredPreference
@@ -36,9 +29,6 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
     @Inject
     lateinit var hiltWorkerFactory: HiltWorkerFactory
 
-    @Inject
-    lateinit var analyticsRepository: AnalyticsRepository
-
     private var activityCount = 0
 
     private var fragmentCallbacks =
@@ -49,7 +39,7 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
         initTimber()
         initPreference()
         saveApplicationType()
-        getUserJourneyAnalytics()
+        startUserJourneySession()
         handleAppForeground()
     }
 
@@ -90,7 +80,7 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
                                 SecuredPreference.EnvironmentKey.BACKGROUNDTIMESTAMP.name,
                                 0L,
                             )
-                            getUserJourneyAnalytics()
+                            startUserJourneySession()
                         }
                     }
                 }
@@ -202,72 +192,10 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
         }
     }
 
-    private fun getUserJourneyAnalytics() {
-        SecuredPreference.getString(AnalyticsDefinedParams.SESSION_ID)?.let {
-            getUserJourneyList()
-        } ?: run {
-            UserDetail.referenceId = UUID.randomUUID().toString()
-//            UserDetail.role = SecuredPreference.getRole().toString()
-            SecuredPreference.putString(AnalyticsDefinedParams.SESSION_ID, UserDetail.referenceId)
-        }
-    }
-
-    @OptIn(DelicateCoroutinesApi::class)
-    fun getUserJourneyList() {
-        GlobalScope.launch {
-            val list = analyticsRepository.getUserJourneyAnalytics()
-            val userAnalytics = groupingBySessionId(list)
-            UserDetail.referenceId = UUID.randomUUID().toString()
-            UserDetail.role = SecuredPreference.getRole() ?: ""
-            SecuredPreference.putString(
-                AnalyticsDefinedParams.SESSION_ID,
-                UserDetail.referenceId,
-            )
-
-            userAnalytics?.second?.forEach {
-                AnalyticsUtils.setUserJourneyData(
-                    userId = it.value[0].userID,
-                    eventName = AnalyticsDefinedParams.SESSION_TRACKING,
-                    referenceId = it.key,
-                    userJourney = it.value,
-                    analyticsRepository = analyticsRepository,
-                    lastSyncedAt = lastSyncDate(),
-                )
-            }
-            analyticsRepository.deleteAllUserJourneys(UserDetail.referenceId)
-        }
-    }
-
-    private fun lastSyncDate(): String {
-        val lastSyncedAt =
-            SecuredPreference.getString(SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED.name)
-        return lastSyncedAt ?: "--"
-    }
-
-    private fun groupingBySessionId(list: List<UserJourneyAnalytics>): Pair<String, MutableMap<String, List<ScreenDetails>>>? {
-        return when {
-            list.isNotEmpty() -> {
-                Pair(
-                    list[0].userId,
-                    list
-                        .groupBy(UserJourneyAnalytics::sessionId)
-                        .mapValues { (_, analyticsList) ->
-                            analyticsList.map {
-                                ScreenDetails(
-                                    it.userJourney,
-                                    it.startTime ?: "",
-                                    it.userId,
-                                    it.userRole,
-                                )
-                            }
-                        }.toMutableMap(),
-                )
-            }
-
-            else -> {
-                return null
-            }
-        }
+    private fun startUserJourneySession() {
+        UserDetail.referenceId = UUID.randomUUID().toString()
+        UserDetail.role = SecuredPreference.getRole()
+        SecuredPreference.putString(AnalyticsDefinedParams.SESSION_ID, UserDetail.referenceId)
     }
 
     override val workManagerConfiguration: Configuration

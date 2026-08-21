@@ -2,7 +2,6 @@ package org.medtroniclabs.uhis.app.analytics.utils
 
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
-import org.medtroniclabs.uhis.app.analytics.db.AnalyticsRepository
 import org.medtroniclabs.uhis.app.analytics.model.ScreenDetails
 import org.medtroniclabs.uhis.app.analytics.model.UserDetail
 import java.text.SimpleDateFormat
@@ -45,7 +44,7 @@ object AnalyticsUtils {
         isCompleted: String? = null,
         apiId: Int? = null,
         referenceId: String? = null,
-        userJourney: List<ScreenDetails>? = null,
+        userJourney: ScreenDetails? = null,
         endTime: String? = getCurrentDateTimeInLocalTime(),
     ): Map<String, Any?> =
         mutableMapOf(
@@ -95,25 +94,4 @@ object AnalyticsUtils {
             this.appVersion = versionName
             versionName
         }
-
-    suspend fun setUserJourneyData(
-        eventName: String,
-        referenceId: String?,
-        userJourney: List<ScreenDetails>?,
-        analyticsRepository: AnalyticsRepository,
-        userId: String,
-        lastSyncedAt: String? = null,
-    ) {
-        val parameter = createEventParameter(
-            endTime = null,
-            referenceId = referenceId,
-            userJourney = userJourney,
-        )
-        val role: String = if (!userJourney.isNullOrEmpty()) {
-            userJourney[0].userRole ?: UserDetail.role
-        } else {
-            UserDetail.role
-        }
-        analyticsRepository.logEvent(userId, userRole = role, eventName, parameter, lastSyncedAt)
-    }
 }

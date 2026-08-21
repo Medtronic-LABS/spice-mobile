@@ -5,7 +5,6 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import org.medtroniclabs.uhis.app.analytics.model.Analytics
-import org.medtroniclabs.uhis.app.analytics.model.UserJourneyAnalytics
 
 @Dao
 interface AnalyticsDao {
@@ -21,18 +20,6 @@ interface AnalyticsDao {
         eventType: String,
     ): String?
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertUserJourneyAnalytics(userJourneyAnalytics: UserJourneyAnalytics): Long
-
-    @Query("SELECT * FROM userJourneyAnalytics")
-    suspend fun getUserJourney(): List<UserJourneyAnalytics>
-
-    @Query("DELETE FROM userJourneyAnalytics WHERE sessionId !=:referenceId")
-    suspend fun deleteAllUserJourneys(referenceId: String)
-
     @Query("DELETE FROM analytics")
     suspend fun deleteAllAnalytics()
-
-    @Query("DELETE FROM userJourneyAnalytics")
-    suspend fun deleteAllUserJourneys()
 }
