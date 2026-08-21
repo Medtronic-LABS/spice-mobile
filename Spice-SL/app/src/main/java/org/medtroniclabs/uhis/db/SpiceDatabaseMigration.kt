@@ -152,11 +152,8 @@ object SpiceDatabaseMigration {
      * Adds [COLUMN_TXN_ID] to syncable entities so retries after a network interrupt can be
      * deduplicated on the server by stable client transaction id. Existing rows are backfilled
      * with UUIDs so in-flight unsynced records are covered immediately after upgrade.
-     *
-     * Note: version 9→10 already shipped (SubVillage district code via AutoMigration), so this
-     * is MIGRATION_10_11 rather than MIGRATION_9_10.
      */
-    val MIGRATION_10_11 = object : Migration(10, 11) {
+    val MIGRATION_9_10 = object : Migration(9, 10) {
         override fun migrate(db: SupportSQLiteDatabase) {
             val tablesWithId = listOf(
                 HOUSEHOLD,

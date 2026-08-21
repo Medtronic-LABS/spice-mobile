@@ -49,14 +49,12 @@ data class HouseHold(
     val householdHeadOccupation: String? = null,
     @ColumnInfo("other_occupation")
     val otherOccupation: String? = null,
-    val districtCode: String? = null, // District code for subVillage
     @ColumnInfo(name = COLUMN_TXN_ID)
     var txnId: String? = null,
 ) {
     @Ignore
     var provenance: ProvenanceDto = ProvenanceDto(
         modifiedDate = (updatedAt ?: 0L).convertToUtcDateTime(),
-        districtCode = districtCode,
     )
 
     @Ignore

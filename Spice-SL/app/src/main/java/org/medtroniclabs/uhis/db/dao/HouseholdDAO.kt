@@ -149,10 +149,8 @@ interface HouseholdDAO {
     )
 
     @Query(
-        "SELECT hh.*, ve.name as villageName, district.code as districtCode FROM HouseHold as hh " +
+        "SELECT hh.*, ve.name as villageName FROM HouseHold as hh " +
             "INNER JOIN VillageEntity AS ve ON hh.village_id = ve.id " +
-            "LEFT JOIN SubVillageEntity AS sv ON sv.id = hh.sub_village_id " +
-            "LEFT JOIN DistrictEntity AS district ON district.id = sv.districtId " +
             "WHERE hh.id NOT IN (:hhIds) AND hh.sync_status IN (:status)",
     )
     suspend fun getAllUnSyncedHouseHolds(

@@ -118,7 +118,9 @@ class OfflineSyncRepository @Inject constructor(
                     memberId = entity.memberId,
                     referred = entity.isReferred,
                     patientId = entity.patientId,
-                    provenance = ProvenanceDto(modifiedDate = entity.createdAt.convertToUtcDateTime(), districtCode = entity.districtCode),
+                    provenance = ProvenanceDto(
+                        modifiedDate = entity.createdAt.convertToUtcDateTime(),
+                    ),
                     latitude = entity.latitude,
                     longitude = entity.longitude,
                     customStatus = entity.status?.filter { it.isNotBlank() },

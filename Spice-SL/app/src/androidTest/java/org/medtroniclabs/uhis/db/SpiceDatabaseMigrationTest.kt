@@ -22,10 +22,8 @@ import org.medtroniclabs.uhis.db.entity.EntitiesName.RX_BUDDY_FOLLOW_UP_ENTITY
 import java.io.IOException
 
 /**
- * Instrumented migration coverage for the txnId column added in [SpiceDatabaseMigration.MIGRATION_10_11].
- *
- * Ticket text may say 9→10; that version bump already shipped for SubVillage district code.
- * txnId rides 10→11.
+ * Instrumented migration coverage for the txnId column added in [SpiceDatabaseMigration.MIGRATION_9_10].
+ * txnId rides 9→10.
  */
 @RunWith(AndroidJUnit4::class)
 class SpiceDatabaseMigrationTest {
@@ -40,8 +38,8 @@ class SpiceDatabaseMigrationTest {
 
     @Test
     @Throws(IOException::class)
-    fun migrate10To11_addsTxnIdColumnsAndBackfillsExistingRows() {
-        helper.createDatabase(TEST_DB, 10).apply {
+    fun migrate9To10_addsTxnIdColumnsAndBackfillsExistingRows() {
+        helper.createDatabase(TEST_DB, 9).apply {
             execSQL(
                 """
                 INSERT INTO $HOUSEHOLD (
@@ -131,9 +129,9 @@ class SpiceDatabaseMigrationTest {
         val db =
             helper.runMigrationsAndValidate(
                 TEST_DB,
-                11,
+                10,
                 true,
-                SpiceDatabaseMigration.MIGRATION_10_11,
+                SpiceDatabaseMigration.MIGRATION_9_10,
             )
 
         TXN_ID_TABLES.forEach { table ->

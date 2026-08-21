@@ -8,5 +8,4 @@ data class ProvenanceDto(
     val organizationId: String = SecuredPreference.getOrganizationFhirId(),
     var modifiedDate: String = System.currentTimeMillis().convertToUtcDateTime(),
     val spiceUserId: Long = SecuredPreference.getOldUserId(),
-    val districtCode: String? = null,
 )

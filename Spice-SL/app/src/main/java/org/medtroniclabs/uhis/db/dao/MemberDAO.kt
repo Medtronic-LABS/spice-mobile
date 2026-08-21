@@ -85,11 +85,10 @@ interface MemberDAO {
     suspend fun getDobAndGenderById(memberId: Long): MemberDobGenderModel
 
     @Query(
-        "SELECT hhm.*, hh.fhir_id as household_fhir_id, hh.village_id as village_id, ve.name as village_name, hh.sub_village_id as sub_village_id, sv.name as sub_village_name, district.code as districtCode, CASE WHEN lhhm.memberId IS NOT NULL AND lhhm.syncStatus IN (:status) THEN 1 ELSE NULL END AS assignHousehold FROM HouseHoldMember AS hhm " +
+        "SELECT hhm.*, hh.fhir_id as household_fhir_id, hh.village_id as village_id, ve.name as village_name, hh.sub_village_id as sub_village_id, sv.name as sub_village_name, CASE WHEN lhhm.memberId IS NOT NULL AND lhhm.syncStatus IN (:status) THEN 1 ELSE NULL END AS assignHousehold FROM HouseHoldMember AS hhm " +
             "INNER JOIN Household as hh ON hh.id = hhm.household_id " +
             "INNER JOIN VillageEntity AS ve ON hh.village_id = ve.id " +
             "LEFT JOIN SubVillageEntity AS sv ON hh.sub_village_id = sv.id " +
-            "LEFT JOIN DistrictEntity AS district ON district.id = sv.districtId " +
             "LEFT JOIN LinkHouseholdMember AS lhhm ON lhhm.memberId = hhm.fhir_id " +
             "WHERE hhm.id NOT IN (:memberIds) AND (hh.fhir_id IS NULL OR hhm.fhir_id IS NULL) AND hhm.household_id = :houseHoldId AND hhm.sync_status IN (:status)",
     )
@@ -103,11 +102,10 @@ interface MemberDAO {
     ): List<HouseHoldMember>
 
     @Query(
-        "SELECT hhm.*, hh.fhir_id as household_fhir_id, COALESCE(hh.village_id, hhm.villageId) as village_id, ve.name as village_name, COALESCE(hh.sub_village_id, hhm.sub_village_id) as sub_village_id, sv.name as sub_village_name, district.code as districtCode, CASE WHEN lhhm.memberId IS NOT NULL AND lhhm.syncStatus IN (:status) THEN 1 ELSE NULL END AS assignHousehold FROM HouseHoldMember AS hhm " +
+        "SELECT hhm.*, hh.fhir_id as household_fhir_id, COALESCE(hh.village_id, hhm.villageId) as village_id, ve.name as village_name, COALESCE(hh.sub_village_id, hhm.sub_village_id) as sub_village_id, sv.name as sub_village_name, CASE WHEN lhhm.memberId IS NOT NULL AND lhhm.syncStatus IN (:status) THEN 1 ELSE NULL END AS assignHousehold FROM HouseHoldMember AS hhm " +
             "LEFT JOIN Household as hh ON hh.id = hhm.household_id " +
             "LEFT JOIN VillageEntity AS ve ON ve.id = COALESCE(hh.village_id, hhm.villageId) " +
             "LEFT JOIN SubVillageEntity AS sv ON sv.id = COALESCE(hh.sub_village_id, hhm.sub_village_id) " +
-            "LEFT JOIN DistrictEntity AS district ON district.id = sv.districtId " +
             "LEFT JOIN LinkHouseholdMember AS lhhm ON lhhm.memberId = hhm.fhir_id " +
             "WHERE hhm.id NOT IN (:memberIds) AND (hh.id IS NULL OR hh.fhir_id IS NOT NULL) AND hhm.sync_status IN (:status)",
     )

@@ -1257,7 +1257,6 @@ class MetaRepository @Inject constructor(
                     name = subVillage.name,
                     code = subVillage.code,
                     villageId = subVillage.villageId,
-                    districtId = subVillage.districtId,
                 )
             }
             roomHelper.deleteAllSubVillages()
