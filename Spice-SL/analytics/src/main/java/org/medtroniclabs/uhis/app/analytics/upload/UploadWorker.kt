@@ -9,15 +9,16 @@ import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
 import org.medtroniclabs.uhis.app.analytics.db.AnalyticsRepository
-import org.medtroniclabs.uhis.app.analytics.model.Analytics
 import org.medtroniclabs.uhis.app.analytics.model.AnalyticsData
 import org.medtroniclabs.uhis.app.analytics.model.AnalyticsDetail
+import org.medtroniclabs.uhis.app.analytics.model.AnalyticsEvent
 import org.medtroniclabs.uhis.app.analytics.network.ApiService
 import org.medtroniclabs.uhis.app.analytics.network.RetrofitHelper
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
 import timber.log.Timber
 import java.io.File
+import java.io.FileOutputStream
 
 class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     private val repository: AnalyticsRepository = AnalyticsRepository(context)
@@ -28,166 +29,105 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         Timber.tag("Analytics").d("UploadingLogs")
         val headers = inputData.keyValueMap
         val baseUrl = inputData.getString(AnalyticsDefinedParams.BASE_URL)
-        val buildConfig = inputData.getString(AnalyticsDefinedParams.BUILD_CONFIG)
+        val buildType = inputData.getString(AnalyticsDefinedParams.BUILD_TYPE)
         stopIteration = false
-        generateAnalyticsReport(
+        val allUploaded = generateAnalyticsReport(
             baseUrl,
             headers[AnalyticsDefinedParams.AUTHORIZATION].toString(),
-            buildConfig,
+            buildType,
         )
-        return Result.success()
+        return if (allUploaded) Result.success() else Result.retry()
     }
 
-    private suspend fun getAllAnalyticsData(): AnalyticsData? {
+    private suspend fun getAllAnalyticsData(): Pair<AnalyticsData, List<Long>>? {
         val list = repository.getAllAnalytics()
-        val userAnalyticsMap = list
-            .groupBy(Analytics::userId)
-            .mapValues { (_, analyticsList) ->
-                val lastSyncDate =
-                    analyticsList.maxByOrNull { it.lastSyncDate ?: "--" }?.lastSyncDate ?: "--"
-                val role =
-                    analyticsList.first().role // Assuming role is consistent within a userId group
-                val analyticsMap = analyticsList
-                    .groupBy(Analytics::eventType)
-                    .mapValues { (_, eventList) ->
-                        eventList.map { JsonParser.parseString(it.parameter) }.toMutableList()
-                    }.toMutableMap()
-                val sessionTracking =
-                    analyticsList
-                        .filter { it.eventType == AnalyticsDefinedParams.SESSION_TRACKING }
-                        .map { JsonParser.parseString(it.parameter) }
-                        .toMutableList()
-                analyticsMap.remove(AnalyticsDefinedParams.SESSION_TRACKING)
-                Triple(analyticsMap, lastSyncDate, sessionTracking to role)
-            }
-        val userAnalyticsList = userAnalyticsMap.map { (userId, analyticsTriple) ->
-            val (analyticsMap, lastSyncDate, sessionTrackingRolePair) = analyticsTriple
-            val (sessionTracking, role) = sessionTrackingRolePair
-            AnalyticsDetail(
-                id = userId,
-                role = role,
-                lastSyncDate = lastSyncDate,
-                analytics = analyticsMap,
-                sessionTracking = sessionTracking,
+        if (list.isEmpty()) return null
+
+        val lastSyncDate = list.maxByOrNull { it.lastSyncDate ?: "--" }?.lastSyncDate ?: "--"
+        val events = list.map {
+            AnalyticsEvent(
+                eventId = it.eventId,
+                eventType = it.eventType,
+                parameter = JsonParser.parseString(it.parameter),
+                createdAt = it.createdAt,
+                sessionId = it.sessionId,
             )
         }
+        val analyticsDetail = AnalyticsDetail(
+            userId = list.first().userId,
+            role = list.first().role,
+            lastSyncDate = lastSyncDate,
+            analytics = events,
+        )
 
-        return if (userAnalyticsList.isNotEmpty()) {
-            AnalyticsData(userAnalytics = userAnalyticsList)
-        } else {
-            null
-        }
+        return AnalyticsData(userAnalytics = analyticsDetail) to list.map { it.id }
     }
 
-    // Generating & Saving the json file of analytics data in local
+    // Generating & Saving the json file of analytics data in local, then uploading any pending
+    // files. Returns true if every pending file ended up uploaded, false if any failed - the
+    // caller uses this to tell WorkManager whether to retry the whole run.
     private suspend fun generateAnalyticsReport(
         baseUrl: String?,
-        headers: Any?,
-        buildConfig: String?,
-    ) {
-        getAllAnalyticsData()?.let { analyticsData ->
+        authorizationToken: String,
+        buildType: String?,
+    ): Boolean {
+        getAllAnalyticsData()?.let { (analyticsData, ids) ->
             try {
-                val ids = analyticsData.userAnalytics.joinToString(separator = "_") { it.id }
-                val fileName = AnalyticsUtils.getAnalyticsFileName(ids)
-                applicationContext
-                    .openFileOutput(
-                        fileName,
-                        Context.MODE_PRIVATE,
-                    ).use { outputStream ->
-                        outputStream.write(Gson().toJson(analyticsData).toByteArray())
-                    }
-
-                Timber.tag("Analytics").d("Base URL : $baseUrl")
-                Timber.tag("Analytics").d("Header : $headers")
-                Timber.tag("Analytics").d("Build Config : $buildConfig")
-                Timber.tag("Analytics").d("Created file name : $fileName")
-
-                baseUrl?.let {
-                    uploadFileFilter(it, headers.toString(), buildConfig)
+                val fileName = AnalyticsUtils.getAnalyticsFileName(analyticsData.userAnalytics.userId)
+                FileOutputStream(File(analyticsDirectory(), fileName)).use { outputStream ->
+                    outputStream.write(Gson().toJson(analyticsData).toByteArray())
                 }
 
-                // Delete uploaded content
-                repository.deleteAllAnalytics()
+                Timber.tag("Analytics").d("Base URL : $baseUrl")
+                Timber.tag("Analytics").d("Header : $authorizationToken")
+                Timber.tag("Analytics").d("Build Config : $buildType")
+                Timber.tag("Analytics").d("Created file name : $fileName")
+
+                // Only the events written to this file are safe to remove from the DB;
+                // any events logged concurrently after the read above stay for the next run.
+                repository.deleteAnalyticsByIds(ids)
             } catch (e: Exception) {
-                e.printStackTrace()
+                Timber.tag("Analytics").e(e, "Failed to generate analytics report")
             }
         }
+
+        // Upload the file just written above along with any files left over from failed
+        // previous runs, even if there was no new data this time.
+        return baseUrl?.let {
+            uploadFileFilter(initializeApiService(it, authorizationToken, buildType))
+        } ?: true
     }
 
     // While extracting file from local Directory filtering based on userid
-    private suspend fun uploadFileFilter(
-        baseUrl: String,
-        headers: String,
-        buildConfig: String?,
-    ) {
+    private suspend fun uploadFileFilter(apiService: ApiService): Boolean {
         val filteredList = listFilesInDirectory()
         Timber.tag("Analytics").d("Total Logs files count : %s", filteredList.size)
-        filteredList.forEach {
-            if (!stopIteration) {
-                uploadFileApiCall(baseUrl, headers, it, buildConfig)
+        for (file in filteredList) {
+            if (stopIteration) break
+            if (!uploadFileApiCall(apiService, file)) {
+                stopIteration = true
             }
         }
+        return !stopIteration
     }
 
     private suspend fun uploadFileApiCall(
-        baseUrl: String,
-        header: String,
+        apiService: ApiService,
         file: File,
-        buildConfig: String?,
-    ) {
+    ): Boolean {
         val filePart = prepareFilePart(file)
-        val apiService = when (buildConfig) {
-            "debug" -> initializeApiService(baseUrl, header)
-            else -> initializeApiService(baseUrl, header)
-        }
-//            initializeApiService(baseUrl, header)
-        try {
-            retryApiCall(
-                3,
-                apiCall = {
-                    if (apiService != null) {
-                        val response = apiService.uploadFile(filePart)
-                        if (response.isSuccessful) {
-                            deleteUploadedFiles(file.name)
-                            true
-                        } else {
-                            false
-                        }
-                    } else {
-                        true
-                    }
-                },
-                onRetry = {
-                    // Handle the case on retry attempt
-                },
-                onFail = {
-                    stopIteration = true
-                    // Handle the case where all retry attempts failed
-                },
-            )
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
-
-    private suspend fun retryApiCall(
-        maxRetries: Int,
-        apiCall: suspend () -> Boolean,
-        onRetry: (retryCount: Int) -> Unit,
-        onFail: () -> Unit,
-    ) {
-        var retry = 0
-        var success = false
-        while (retry < maxRetries && !success) {
-            if (apiCall()) {
-                success = true
+        return try {
+            val response = apiService.uploadFile(filePart)
+            if (response.isSuccessful) {
+                deleteUploadedFiles(file.name)
+                true
             } else {
-                retry++
-                onRetry(retry)
+                Timber.tag("Analytics").w("Upload failed for %s with code %s", file.name, response.code())
+                false
             }
-        }
-        if (retry == maxRetries) {
-            onFail()
+        } catch (e: Exception) {
+            Timber.tag("Analytics").e(e, "Failed to upload file: %s", file.name)
+            false
         }
     }
 
@@ -200,12 +140,13 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
 
     private fun initializeApiService(
         baseUrl: String,
-        header: String,
-    ): ApiService = RetrofitHelper.initializeRetrofit(baseUrl, header)
+        authorizationToken: String,
+        buildType: String?,
+    ): ApiService = RetrofitHelper.initializeRetrofit(baseUrl, authorizationToken, buildType)
 
     private fun deleteUploadedFiles(fileName: String) {
         Timber.tag("Analytics").i("Need to Delete File Name : %s", fileName)
-        val file = File(applicationContext.filesDir, fileName)
+        val file = File(analyticsDirectory(), fileName)
         if (file.exists()) {
             val deleted = file.delete()
             if (deleted) {
@@ -218,11 +159,17 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         }
     }
 
-    private fun listFilesInDirectory(): List<File> {
-        val directory = applicationContext.filesDir
-        return directory
+    // Analytics report files live in their own subdirectory - isolated from the rest of the
+    // app's private storage, so listing/deleting here can never touch an unrelated file.
+    private fun analyticsDirectory(): File = File(applicationContext.filesDir, ANALYTICS_DIRECTORY_NAME).apply { mkdirs() }
+
+    private fun listFilesInDirectory(): List<File> =
+        analyticsDirectory()
             .listFiles()
-            ?.filter { it.name.contains("_analytics.json") }
+            ?.sortedBy { it.name }
             ?: emptyList()
+
+    companion object {
+        private const val ANALYTICS_DIRECTORY_NAME = "analytics_reports"
     }
 }

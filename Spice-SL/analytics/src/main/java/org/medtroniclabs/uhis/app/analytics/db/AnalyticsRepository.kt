@@ -6,48 +6,43 @@ import org.medtroniclabs.uhis.app.analytics.model.ScreenDetails
 import org.medtroniclabs.uhis.app.analytics.model.UserDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
+import timber.log.Timber
 
 class AnalyticsRepository(private val ctx: Context) {
     private val dao: AnalyticsDao by lazy {
         AnalyticsDatabase.getInstance(ctx).analyticsDao()
     }
 
+    // Analytics logging is best-effort and must never crash the caller (setAnalyticsData() is
+    // invoked from routine UI actions all over the app) - swallow DB failures here instead.
+    private suspend fun insertAnalyticsSafely(analytics: Analytics): Long =
+        try {
+            dao.insertAnalytics(analytics)
+        } catch (e: Exception) {
+            Timber.tag("Analytics").e(e, "Failed to insert analytics event: %s", analytics.eventType)
+            -1L
+        }
+
     suspend fun logEvent(
-        eventType: String,
+        eventName: String,
         parameter: Map<String, Any?>,
         lastSyncDate: String?,
     ): Long =
-        dao.insertAnalytics(
+        insertAnalyticsSafely(
             Analytics(
                 userId = UserDetail.userId,
                 role = UserDetail.role,
-                eventType = eventType,
+                eventType = eventName,
                 parameter = AnalyticsUtils.mapToString(parameter),
                 lastSyncDate = lastSyncDate,
-            ),
-        )
-
-    suspend fun logEvent(
-        userId: String,
-        userRole: String,
-        eventType: String,
-        parameter: Map<String, Any?>,
-        lastSyncDate: String?,
-    ): Long =
-        dao.insertAnalytics(
-            Analytics(
-                userId = userId,
-                role = userRole,
-                eventType = eventType,
-                parameter = AnalyticsUtils.mapToString(parameter),
-                lastSyncDate = lastSyncDate,
+                sessionId = UserDetail.sessionId,
             ),
         )
 
     suspend fun getAllAnalytics(): List<Analytics> = dao.getAllAnalytics()
 
     suspend fun insertUserJourney(userJourney: String): Long =
-        dao.insertAnalytics(
+        insertAnalyticsSafely(
             Analytics(
                 userId = UserDetail.userId,
                 role = UserDetail.role,
@@ -65,9 +60,9 @@ class AnalyticsRepository(private val ctx: Context) {
                         ),
                     ),
                 ),
-                referenceId = UserDetail.sessionId,
+                sessionId = UserDetail.sessionId,
             ),
         )
 
-    suspend fun deleteAllAnalytics() = dao.deleteAllAnalytics()
+    suspend fun deleteAnalyticsByIds(ids: List<Long>) = dao.deleteAnalyticsByIds(ids)
 }

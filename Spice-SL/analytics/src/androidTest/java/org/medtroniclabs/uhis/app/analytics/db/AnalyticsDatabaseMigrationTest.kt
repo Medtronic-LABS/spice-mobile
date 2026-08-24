@@ -24,11 +24,11 @@ class AnalyticsDatabaseMigrationTest {
     )
 
     @Test
-    fun migrate1To2_dropsUserJourneyAnalyticsTable_keepsExistingAnalyticsRows() {
+    fun migrate1To2_dropsUserJourneyAnalyticsTable_andRecreatesAnalyticsTableEmpty() {
         helper.createDatabase(dbName, 1).apply {
             execSQL(
-                "INSERT INTO analytics (userId, role, eventType, parameter, createdAt, updateAt) " +
-                    "VALUES ('user-1', 'nurse', 'sessionTracking', '{}', 'now', 'now')",
+                "INSERT INTO analytics (userId, role, eventType, parameter, referenceId, createdAt, updateAt) " +
+                    "VALUES ('user-1', 'nurse', 'sessionTracking', '{}', 'session-1', 'now', 'now')",
             )
             execSQL(
                 "INSERT INTO userJourneyAnalytics (userId, sessionId, userJourney) " +
@@ -44,10 +44,40 @@ class AnalyticsDatabaseMigrationTest {
             .use { it.count > 0 }
         assertFalse(userJourneyTableExists)
 
-        migratedDb.query("SELECT userId FROM analytics").use { cursor ->
+        // We drop and recreate rather than preserve old rows -
+        // tracking simply restarts clean after this update.
+        migratedDb.query("SELECT * FROM analytics").use { cursor ->
+            assertEquals(0, cursor.count)
+        }
+
+        val columnNames = migratedDb.query("PRAGMA table_info(analytics)").use { cursor ->
+            val nameIndex = cursor.getColumnIndex("name")
+            generateSequence { if (cursor.moveToNext()) cursor.getString(nameIndex) else null }.toSet()
+        }
+        assertEquals(
+            setOf(
+                "id",
+                "eventId",
+                "userId",
+                "role",
+                "eventType",
+                "parameter",
+                "sessionId",
+                "lastSyncDate",
+                "createdAt",
+                "updateAt",
+            ),
+            columnNames,
+        )
+
+        migratedDb.execSQL(
+            "INSERT INTO analytics (id, eventId, userId, role, eventType, parameter, sessionId, createdAt, updateAt) " +
+                "VALUES (1, 'event-1', 'user-1', 'nurse', 'sessionTracking', '{}', 'session-1', 'now', 'now')",
+        )
+        migratedDb.query("SELECT eventId, sessionId FROM analytics").use { cursor ->
             assertTrue(cursor.moveToFirst())
-            assertEquals("user-1", cursor.getString(0))
-            assertFalse(cursor.moveToNext())
+            assertEquals("event-1", cursor.getString(0))
+            assertEquals("session-1", cursor.getString(1))
         }
     }
 }

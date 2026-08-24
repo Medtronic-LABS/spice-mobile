@@ -11,15 +11,9 @@ interface AnalyticsDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAnalytics(analytics: Analytics): Long
 
-    @Query("SELECT * FROM analytics")
+    @Query("SELECT * FROM analytics ORDER BY id ASC")
     suspend fun getAllAnalytics(): List<Analytics>
 
-    @Query("SELECT parameter FROM analytics WHERE referenceId=:referenceId AND eventType=:eventType")
-    suspend fun getParameterByRefIdAndEvent(
-        referenceId: String,
-        eventType: String,
-    ): String?
-
-    @Query("DELETE FROM analytics")
-    suspend fun deleteAllAnalytics()
+    @Query("DELETE FROM analytics WHERE id IN (:ids)")
+    suspend fun deleteAnalyticsByIds(ids: List<Long>)
 }

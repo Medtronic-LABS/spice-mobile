@@ -25,12 +25,7 @@ import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.work.Constraints
 import androidx.work.Data
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.OneTimeWorkRequest
-import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.google.android.material.navigation.NavigationView
@@ -44,8 +39,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.medtroniclabs.uhis.BuildConfig
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.model.UserDetail
-import org.medtroniclabs.uhis.app.analytics.upload.UploadWorker
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils.getAppVersion
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils.updateUserIdIfEmpty
 import org.medtroniclabs.uhis.appextensions.WORKER_UNIQUE_NAME
@@ -80,9 +75,7 @@ import org.medtroniclabs.uhis.ui.landing.adapter.PeerSupervisorNotificationAdapt
 import org.medtroniclabs.uhis.ui.landing.viewmodel.LandingViewModel
 import org.medtroniclabs.uhis.ui.landing.viewmodel.LanguagePreferenceViewModel
 import org.medtroniclabs.uhis.ui.services.ServicesActivity
-import timber.log.Timber
 import java.util.UUID
-import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import kotlin.system.exitProcess
 
@@ -470,16 +463,7 @@ class LandingActivity :
     private fun onClickUploadLog() {
         if (viewModel.isNonProdEnv()) {
             binding.uploadLog.setOnClickListener {
-                val uploadWorkRequest = OneTimeWorkRequest
-                    .Builder(UploadWorker::class.java)
-                    .setInputData(periodicUploaderInputData())
-                    .setConstraints(
-                        Constraints
-                            .Builder()
-                            .setRequiredNetworkType(NetworkType.CONNECTED)
-                            .build(),
-                    ).build()
-                WorkManager.getInstance(this).enqueue(uploadWorkRequest)
+                AnalyticsUtils.enqueueOneTimeUploadWork(this, periodicUploaderInputData())
             }
         } else {
             binding.uploadLog.gone()
@@ -818,19 +802,7 @@ class LandingActivity :
     }
 
     private fun schedulePeriodicUploadWork(context: Context) {
-        val periodicRequest =
-            PeriodicWorkRequestBuilder<UploadWorker>(60, TimeUnit.MINUTES)
-                .setInputData(periodicUploaderInputData())
-                .setInitialDelay(0, TimeUnit.SECONDS)
-                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
-                .build()
-
-        Timber.tag("Analytics").i("Periodic Request Added : ")
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-            "UploadWorker",
-            ExistingPeriodicWorkPolicy.REPLACE,
-            periodicRequest,
-        )
+        AnalyticsUtils.schedulePeriodicUploadWork(context, periodicUploaderInputData())
     }
 
     private fun periodicUploaderInputData(): Data =
@@ -842,7 +814,7 @@ class LandingActivity :
                     NetworkConstants.BASE_URL,
                 )
                 putString(
-                    AnalyticsDefinedParams.BUILD_CONFIG,
+                    AnalyticsDefinedParams.BUILD_TYPE,
                     BuildConfig.BUILD_TYPE,
                 )
                 putAll(

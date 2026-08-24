@@ -1,6 +1,7 @@
 package org.medtroniclabs.uhis.app.analytics.utils
 
 object AnalyticsDefinedParams {
+    const val UPLOAD_WORKER_NAME = "UploadWorker"
     const val BASE_URL = "base_url"
     const val AUTHORIZATION = "Authorization"
     const val START_DATE = "startDate"
@@ -41,7 +42,7 @@ object AnalyticsDefinedParams {
     const val PATIENT_STATUS = "patientStatus"
     const val UN_SUCCESS_FULL_REASON = "unSuccessFullReason"
     const val PATIENT_ID = "patientID"
-    const val BUILD_CONFIG = "BuildConfiguration"
+    const val BUILD_TYPE = "BuildType"
     const val MEMBER_DECEASED = "Member Deceased Dialog"
     const val LOGOUT = "logout"
     const val HOUSEHOLD_FILTER = "Household Filter"

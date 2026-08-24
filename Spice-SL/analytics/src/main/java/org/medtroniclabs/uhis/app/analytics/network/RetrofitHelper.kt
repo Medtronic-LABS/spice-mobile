@@ -9,32 +9,39 @@ import retrofit2.converter.gson.GsonConverterFactory
 object RetrofitHelper {
     fun initializeRetrofit(
         baseUrl: String,
-        headers: String,
+        authorizationToken: String,
+        buildType: String?,
     ): ApiService {
         val retrofit = Retrofit
             .Builder()
             .baseUrl(baseUrl)
-            .client(createClient(headers))
+            .client(createClient(authorizationToken, buildType))
             .addConverterFactory(GsonConverterFactory.create())
             .build()
         return retrofit.create(ApiService::class.java)
     }
 
-    private fun createClient(headers: String): OkHttpClient =
+    private fun createClient(
+        authorizationToken: String,
+        buildType: String?,
+    ): OkHttpClient =
         OkHttpClient
             .Builder()
             .apply {
-                addHeaders(headers)
-                addLoggingInterceptor()
+                addHeaders(authorizationToken)
+                // Add logging interceptor only in case of debug build
+                if ("debug".equals(buildType, true)) {
+                    addLoggingInterceptor()
+                }
             }.build()
 
-    private fun OkHttpClient.Builder.addHeaders(headers: String): OkHttpClient.Builder {
+    private fun OkHttpClient.Builder.addHeaders(authorizationToken: String): OkHttpClient.Builder {
         addInterceptor { chain ->
             val request = chain
                 .request()
                 .newBuilder()
                 .apply {
-                    addHeader(AnalyticsDefinedParams.AUTHORIZATION, headers)
+                    addHeader(AnalyticsDefinedParams.AUTHORIZATION, authorizationToken)
                     addHeader(AnalyticsDefinedParams.CLIENT, AnalyticsDefinedParams.CLIENT_CONSTANT)
                 }.build()
             chain.proceed(request)

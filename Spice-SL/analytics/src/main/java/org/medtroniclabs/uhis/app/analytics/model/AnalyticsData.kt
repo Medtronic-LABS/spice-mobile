@@ -4,15 +4,22 @@ import com.google.gson.JsonElement
 
 data class AnalyticsData(
     val deviceDetails: DeviceDetail = DeviceDetail(),
-    val userAnalytics: List<AnalyticsDetail>,
+    val userAnalytics: AnalyticsDetail,
 )
 
 data class AnalyticsDetail(
-    val id: String,
+    val userId: String,
     val lastSyncDate: String,
     val role: String,
-    val analytics: MutableMap<String, MutableList<JsonElement>>,
-    val sessionTracking: MutableList<JsonElement>,
+    val analytics: List<AnalyticsEvent>,
+)
+
+data class AnalyticsEvent(
+    val eventId: String,
+    val eventType: String,
+    val parameter: JsonElement,
+    val createdAt: String,
+    val sessionId: String? = null,
 )
 
 data class DeviceDetail(

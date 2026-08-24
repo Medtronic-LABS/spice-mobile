@@ -4,10 +4,12 @@
 
 The `analytics` module is an offline-first Android library used by Spice Mobile to record application events and user journeys. Data is written to a local Room database, assembled into JSON report files, and uploaded to the analytics backend by WorkManager.
 
-The module supports two related kinds of tracking:
+The module supports two related kinds of tracking, both stored in the **same** `analytics` table:
 
 1. **Business events** — completed or abandoned workflows such as registrations, assessments, medical reviews, searches, calls, and API-related actions.
-2. **Session journeys** — ordered screen and UI-action histories such as opening a screen, pressing a button, applying a filter, navigating home, or logging out.
+2. **Session/journey steps** — individual screen and UI-action entries (opening a screen, pressing a button, applying a filter, navigating home, logging out), each recorded as its own `sessionTracking` event the moment it happens.
+
+There is no separate journey table and no batching/finalization step: every call to log an event or a journey step inserts one row directly.
 
 The module is included in the project through:
 
@@ -28,22 +30,18 @@ Activity / Fragment / ViewModel
        BaseViewModel
        /           \
       v             v
-Business event   Journey entry
+setAnalyticsData  setUserJourney
       |             |
       v             v
- analytics       userJourneyAnalytics
- Room table         Room table
-      ^             |
-      |             v
-      +---- Session aggregation
-             |
-             v
-       WorkManager UploadWorker
-             |
-             v
-      JSON report in app storage
-             |
-             v
+      +---- analytics Room table ----+
+                    |
+                    v
+     UploadWorker (WorkManager, every 15 min)
+                    |
+                    v
+      JSON report file (analytics_reports/ subdirectory)
+                    |
+                    v
       Multipart analytics API
 ```
 
@@ -51,16 +49,17 @@ Business event   Journey entry
 
 | Component | Responsibility |
 |---|---|
-| `BaseViewModel` | Main application-facing API for logging events and user journeys |
-| `UserDetail` | Process-wide mutable analytics context: user, role, session, version, and timing |
-| `AnalyticsUtils` | Builds standard payloads, handles JSON conversion, timestamps, and session-event creation |
-| `AnalyticsRepository` | Provides suspend functions for Room reads, inserts, and deletes |
+| `BaseViewModel` | Main application-facing API for logging events and journey steps |
+| `UserDetail` | Process-wide mutable analytics context: user, role, session, version, timing |
+| `AnalyticsUtils` | Builds standard payloads, WorkManager scheduling helpers, JSON/timestamp helpers |
+| `AnalyticsRepository` | Suspend functions for Room reads, inserts (crash-safe), and deletes |
 | `AnalyticsDao` | Defines database operations |
-| `AnalyticsDatabase` | Creates the standalone `mdt_analytics_db` Room database |
-| `SpiceBaseApplication` | Creates and rotates journey sessions and aggregates old journeys |
-| `UploadWorker` | Builds report files, uploads them, and manages uploaded files |
+| `AnalyticsDatabase` | Creates the standalone `mdt_analytics_db` Room database (version 2) |
+| `SpiceBaseApplication` | Starts the journey session on process start; runs one-time legacy-file cleanup |
+| `LandingActivity` | Builds the WorkManager input data and triggers scheduling via `AnalyticsUtils` |
+| `UploadWorker` | Builds report files, uploads them, manages uploaded/failed files |
 | `RetrofitHelper` / `ApiService` | Configures and invokes the analytics upload endpoint |
-| `AnalyticsDefinedParams` | Central catalog of event names, payload keys, and network keys |
+| `AnalyticsDefinedParams` | Central catalog of event names, payload keys, network keys, and WorkManager identifiers |
 
 ## 3. Dependencies
 
@@ -88,7 +87,7 @@ fun provideAnalyticsRepo(
 ): AnalyticsRepository = AnalyticsRepository(context)
 ```
 
-`BaseViewModel` uses field injection for this repository, while `SpiceBaseApplication` receives its own injected instance. `UploadWorker` directly constructs a repository using its application context.
+`BaseViewModel` uses field injection for this repository. `UploadWorker` directly constructs its own repository from the Worker's context (WorkManager passes an application-level `Context` into every `Worker`/`CoroutineWorker`).
 
 ### 4.2 User and application context
 
@@ -100,13 +99,10 @@ fun provideAnalyticsRepo(
 | `role` | Logged-in user's role |
 | `appVersion` | Application version included in reports |
 | `startDateTime` | Start time used by the current screen or workflow |
-| `referenceId` | UUID representing a journey session |
-| `eventName` | Temporarily selected event name for some workflows |
-| `userJourney` | Optional in-memory journey collection; currently not central to persistence |
+| `sessionId` | UUID identifying the current journey/app session |
+| `userJourney` | Legacy in-memory list; not used by the current persistence path |
 
-Before `BaseViewModel` records an event, it refreshes the user ID and role from `SecuredPreference`. Activities also set `startDateTime` when an analytics-enabled flow starts.
-
-The app version is initialized from package/build information during login and landing-screen setup.
+`SpiceBaseApplication.onCreate()` generates a fresh `sessionId` and refreshes `role` on every process start (`startUserJourneySession()`). `BaseViewModel.setUserJourney()` also rotates `sessionId` after logging a `LOGOUT` step, so the next session starts under a new id. Before logging an event, `BaseViewModel` refreshes `userId`/`role`/`startDateTime` from `SecuredPreference`.
 
 ## 5. Business-event flow
 
@@ -115,8 +111,8 @@ The common entry point is `BaseViewModel.setAnalyticsData()`:
 ```kotlin
 viewModel.setAnalyticsData(
     startDate = UserDetail.startDateTime,
-    eventType = AnalyticsDefinedParams.RMNCHAssessment,
-    eventName = AnalyticsDefinedParams.AssessmentCreation,
+    eventType = AnalyticsDefinedParams.RMNCH_ASSESSMENT,
+    eventName = AnalyticsDefinedParams.ASSESSMENT_CREATION,
     exitReason = null,
     isCompleted = true,
 )
@@ -126,11 +122,10 @@ Runtime sequence:
 
 1. The screen captures a workflow start time.
 2. The screen or ViewModel calls `setAnalyticsData()`.
-3. `BaseViewModel` refreshes `UserDetail.userId`, `role`, and the global timestamp.
-4. `AnalyticsUtils.createEventParameter()` creates a standard parameter map.
-5. The current local time becomes `endTime`.
-6. `AnalyticsRepository.logEvent()` serializes the parameter map with Gson.
-7. An `Analytics` row is inserted into the `analytics` table.
+3. `BaseViewModel` refreshes `UserDetail.userId`, `role`, and `startDateTime`.
+4. `AnalyticsUtils.createEventParameter()` builds a standard parameter map, merged with any `additionalParams`.
+5. `AnalyticsRepository.logEvent()` serializes the parameter map with Gson and inserts an `Analytics` row.
+6. The insert goes through `insertAnalyticsSafely()`, which catches any exception, logs it, and returns `-1L` instead of propagating — a DB failure here can never crash the calling screen.
 
 ### Standard business-event payload
 
@@ -142,7 +137,7 @@ Runtime sequence:
   "isCompleted": "true",
   "exitReason": null,
   "apiId": null,
-  "referenceId": null,
+  "sessionId": "45aec0cf-6b26-4d56-a546-e69dfd9bfe0c",
   "userJourney": null
 }
 ```
@@ -150,110 +145,55 @@ Runtime sequence:
 Notes:
 
 - Date/time strings use `yyyy-MM-dd HH:mm:ss`.
-- `startTime` and `endTime` use device local time in event payloads.
-- The entity's `createdAt` and `updateAt` fields use UTC.
-- `isCompleted` is stored as a string (`"true"` or `"false"`), not a JSON boolean.
-- Optional keys are retained with `null` values.
-- The method's `eventName` becomes the database/export grouping key called `eventType` in the entity.
-- The optional payload-level `eventType` describes the sub-flow or workflow category.
+- `startTime` and `endTime` use device local time inside the payload.
+- The entity's `createdAt`/`updateAt` columns use UTC.
+- `isCompleted` is stored as a string (`"true"`/`"false"`), not a JSON boolean.
+- Optional keys are retained with `null` values so the payload shape stays stable.
+- The method's `eventName` becomes the row's `eventType` column — the grouping key used in the report.
+- The optional payload-level `eventType` field describes a sub-flow/workflow category and is independent of the entity column of the same name.
 
-### Follow-up event flow
+## 6. Session/journey flow
 
-`BaseViewModel.setAnalyticsFollowUpData()` records follow-up calls under the `myPatient` analytics event. Its payload contains:
-
-```json
-{
-  "followUpId": 123,
-  "patientID": "patient-id",
-  "callStatus": "SUCCESSFUL",
-  "patientStatus": "ACTIVE",
-  "unSuccessFullReason": null,
-  "startTime": "2026-08-11 10:00:00",
-  "endTime": "2026-08-11 10:05:00"
-}
-```
-
-## 6. User-journey and session flow
-
-> **Upload behavior:** `UserJourneyAnalytics` rows are never uploaded directly. `UploadWorker` reads only the `analytics` table. Journey rows must first be grouped and converted into an `Analytics` row whose event type is `sessionTracking`.
-
-### 6.1 Recording journey entries
-
-Screens record journey steps through:
+> There is no separate journey table and no session-finalization step. Each call to `setUserJourney()` inserts one `sessionTracking` `Analytics` row immediately, so every journey step already flows through the same report pipeline as business events.
 
 ```kotlin
 viewModel.setUserJourney(AnalyticsDefinedParams.HOUSEHOLDS)
-viewModel.setUserJourney(AnalyticsDefinedParams.SEARCHBUTTONTRIGGERED)
-viewModel.setUserJourney(AnalyticsDefinedParams.SUBMITBUTTONTRIGGERED)
+viewModel.setUserJourney(AnalyticsDefinedParams.HOUSEHOLD_LIST_SEARCH_TRIGGERED)
+viewModel.setUserJourney(AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED)
 ```
 
-`setUserJourney()` performs the following actions on the ViewModel's I/O dispatcher:
+`setUserJourney()` performs the following on the ViewModel's I/O dispatcher:
 
-1. Refreshes the user ID, role, and timestamp.
-2. Reads the current session UUID from `UserDetail.referenceId`.
-3. Inserts one `UserJourneyAnalytics` row.
-4. If the action is `logout`, creates a new in-memory session UUID after inserting the logout entry.
+1. Refreshes `userId`, `role`, and `startDateTime`.
+2. Calls `AnalyticsRepository.insertUserJourney(userJourney)`, which builds one `Analytics` row with `eventType = AnalyticsDefinedParams.SESSION_TRACKING` and a payload containing a single `ScreenDetails` object for that step.
+3. If the step name is `AnalyticsDefinedParams.LOGOUT`, generates a new `UserDetail.sessionId` afterward so later steps belong to a new session.
 
-Every journey row contains:
+Every journey row's payload carries:
 
-- User ID
-- User role
-- Session UUID
-- Journey step/event name
-- Step timestamp
+- `sessionId` — the session UUID active when the step was recorded.
+- A single `ScreenDetails` object under `userJourney`: the step name, its local timestamp, user id, and role.
 
-### 6.2 Creating and rotating sessions
-
-`SpiceBaseApplication` manages journey sessions.
-
-On application startup:
-
-- If no session preference exists, it creates a UUID and saves it under the `referenceId` key.
-- If a session preference already exists, it processes stored journey entries and rotates to a new UUID.
-
-The application also tracks foreground/background transitions. If the app returns to the foreground after being in the background for at least two minutes, it processes stored journeys and starts a new session.
-
-### 6.3 Converting journeys to analytics events
-
-During session processing:
-
-1. All `userJourneyAnalytics` rows are loaded.
-2. Rows are grouped by `sessionId`.
-3. Each group is converted to a list of `ScreenDetails`.
-4. A new event named `sessionTracking` is inserted into the `analytics` table.
-5. The session UUID is placed in the payload's `referenceId`.
-6. The ordered journey list is placed in `userJourney`.
-7. Old journey rows are deleted.
-
-The current active session is therefore not guaranteed to appear in the next periodic upload. If the app remains continuously in the foreground, `UploadWorker` may run before session conversion. The journey becomes eligible for upload only after conversion occurs during eligible startup processing or after the app returns from at least two minutes in the background.
-
-Example session payload:
+### Example journey-step payload
 
 ```json
 {
-  "startTime": null,
-  "endTime": null,
+  "startTime": "2026-08-12 12:21:46",
+  "endTime": "2026-08-12 12:21:46",
   "eventType": null,
   "isCompleted": null,
   "exitReason": null,
   "apiId": null,
-  "referenceId": "45aec0cf-6b26-4d56-a546-e69dfd9bfe0c",
-  "userJourney": [
-    {
-      "userJourney": "Household List Screen",
-      "startTime": "2026-08-11 10:00:00",
-      "userID": "123",
-      "userRole": "Nurse"
-    },
-    {
-      "userJourney": "Search Button Triggered",
-      "startTime": "2026-08-11 10:00:10",
-      "userID": "123",
-      "userRole": "Nurse"
-    }
-  ]
+  "sessionId": "cc780534-7736-427c-b4f9-200f2fcdfb3a",
+  "userJourney": {
+    "userJourney": "HOME",
+    "startTime": "2026-08-12 12:21:46",
+    "userID": "407",
+    "userRole": "SHASTIYA_KORMI"
+  }
 }
 ```
+
+Because each step is its own row, reconstructing an ordered journey means grouping the uploaded events by `sessionId` and sorting by `createdAt` (or `eventId` insertion order) on the receiving side — the mobile app no longer pre-groups steps into one array before upload.
 
 ## 7. Local persistence
 
@@ -261,48 +201,40 @@ Analytics uses a standalone Room database:
 
 ```text
 Database name: mdt_analytics_db
-Schema version: 1
+Schema version: 2
 ```
 
-### 7.1 `analytics` table
+### 7.1 `analytics` table (the only table)
 
 | Column | Type/behavior | Description |
 |---|---|---|
-| `id` | Auto-generated primary key | Local row ID |
+| `id` | Auto-generated `Long` primary key | Local row identity; used only for `deleteAnalyticsByIds()` |
+| `eventId` | `String`, defaults to `UUID.randomUUID()` at construction | Stable per-event identifier generated once, at insert time — intended as a future backend dedup key |
 | `userId` | String | User who generated the event |
 | `role` | String | User role at event time |
-| `eventType` | String | Top-level event name used for report grouping |
+| `eventType` | String | Top-level event name (report grouping key) |
 | `parameter` | JSON string | Event-specific payload |
-| `referenceId` | Nullable string | Entity-level reference; currently not populated by repository logging |
+| `sessionId` | Nullable string | Groups events/steps by app session; also carried into the uploaded payload |
 | `lastSyncDate` | Nullable string | Last known server synchronization date |
-| `createdAt` | UTC string | Entity creation time |
-| `updateAt` | UTC string | Entity update time |
+| `createdAt` | UTC string | Row creation time |
+| `updateAt` | UTC string | Row update time |
 
-### 7.2 `userJourneyAnalytics` table
+Room inserts use `OnConflictStrategy.REPLACE`. Since `id` auto-generates, ordinary logging always produces new rows. `getAllAnalytics()` reads with `ORDER BY id ASC`, so report generation always processes events in the order they were inserted.
 
-| Column | Type/behavior | Description |
-|---|---|---|
-| `id` | Auto-generated primary key | Local row ID |
-| `userId` | String | User who performed the step |
-| `sessionId` | String | Journey-session UUID |
-| `userJourney` | String | Screen or UI action name |
-| `startTime` | Nullable string | Local timestamp for the step |
-| `userRole` | Nullable string | User role at the time of the step |
+### 7.2 Schema history
 
-Room inserts use `OnConflictStrategy.REPLACE`. With auto-generated IDs, ordinary logging produces new rows.
+- **Version 1**: original schema, plus a separate `userJourneyAnalytics` table for journey steps and a `referenceId` column on `analytics`.
+- **Version 2** (`MIGRATION_1_2`): drops `userJourneyAnalytics` entirely and **drops and recreates** `analytics` with the current column set (`eventId` added, `referenceId` renamed to `sessionId`). Existing rows are **not preserved** across this migration — acceptable because the table holds no PII and tracking simply restarts clean after the update. Any future schema change must add its own migration before bumping the version.
 
 ## 8. Report-generation flow
 
-`UploadWorker.getAllAnalyticsData()` builds the export model:
+`UploadWorker.getAllAnalyticsData()` builds the export model for whatever is currently in the table:
 
-1. Reads all rows from `analytics`.
-2. Groups rows by `userId`.
-3. Selects a role from the first row in each user group.
-4. Selects the maximum `lastSyncDate` value for the group.
-5. Groups remaining rows by their entity-level `eventType`.
-6. Parses each stored `parameter` JSON string back into a JSON element.
-7. Moves `sessionTracking` events into a dedicated list.
-8. Adds application and device details.
+1. Reads all rows via `AnalyticsRepository.getAllAnalytics()` (ordered by `id`).
+2. Returns `null` if there are no rows — the caller then skips straight to uploading any already-written files.
+3. Otherwise, maps every row to a flat `AnalyticsEvent` (`eventId`, `eventType`, `parameter` parsed back into a `JsonElement`, `createdAt`, `sessionId`).
+4. Picks `userId`/`role` from the first row and the maximum `lastSyncDate` across all rows.
+5. Wraps everything into one `AnalyticsDetail`, plus the list of local row `id`s that need deleting once the file is safely written.
 
 The export model is:
 
@@ -312,114 +244,124 @@ AnalyticsData
 |  |- appVersion
 |  |- deviceName
 |  `- apiVersion
-`- userAnalytics[]
-   |- id (user ID)
+`- userAnalytics (single object, not a list)
+   |- userId
    |- role
    |- lastSyncDate
-   |- analytics { eventName: [payloads] }
-   `- sessionTracking [payloads]
+   `- analytics[]           (flat, chronologically ordered - business events and
+                              sessionTracking journey steps interleaved as-is)
 ```
 
 ### Example report
 
 ```json
 {
-    "deviceDetails": {
-        "apiVersion": 37,
-        "appVersion": "1.3.0",
-        "deviceName": "sdk_gphone16k_arm64"
-    },
-    "userAnalytics": [
-        {
-            "analytics": {
-                "assessmentCreation": [
-                    {
-                        "startTime": "2026-08-11 10:00:00",
-                        "endTime": "2026-08-11 10:02:15",
-                        "eventType": "rmnchAssessment",
-                        "isCompleted": "true",
-                        "exitReason": null,
-                        "apiId": null,
-                        "referenceId": null,
-                        "userJourney": null
-                    }
-                ]
-            },
-            "id": "407",
-            "lastSyncDate": "2026-08-12T06:51:56+00:00",
-            "role": "SHASTIYA_KORMI",
-            "sessionTracking": [
-                {
-                    "referenceId": "cc780534-7736-427c-b4f9-200f2fcdfb3a",
-                    "userJourney": [
-                        {
-                            "startTime": "2026-08-12 12:21:46",
-                            "userID": "407",
-                            "userJourney": "HOME",
-                            "userRole": "SHASTIYA_KORMI"
-                        }
-                    ]
-                }
-            ]
-        }
+  "deviceDetails": {
+    "apiVersion": 37,
+    "appVersion": "1.3.0",
+    "deviceName": "sdk_gphone16k_arm64"
+  },
+  "userAnalytics": {
+    "userId": "407",
+    "lastSyncDate": "2026-08-12T06:51:56+00:00",
+    "role": "SHASTIYA_KORMI",
+    "analytics": [
+      {
+        "eventId": "8f14e45f-ceea-467e-adde-6a05a75c1b2f",
+        "eventType": "assessmentCreation",
+        "parameter": {
+          "startTime": "2026-08-11 10:00:00",
+          "endTime": "2026-08-11 10:02:15",
+          "eventType": "rmnchAssessment",
+          "isCompleted": "true",
+          "exitReason": null,
+          "apiId": null,
+          "sessionId": "45aec0cf-6b26-4d56-a546-e69dfd9bfe0c",
+          "userJourney": null
+        },
+        "createdAt": "2026-08-11T10:02:15+00:00",
+        "sessionId": "45aec0cf-6b26-4d56-a546-e69dfd9bfe0c"
+      },
+      {
+        "eventId": "cc780534-7736-427c-b4f9-200f2fcdfb3a",
+        "eventType": "sessionTracking",
+        "parameter": {
+          "startTime": "2026-08-12 12:21:46",
+          "endTime": "2026-08-12 12:21:46",
+          "eventType": null,
+          "isCompleted": null,
+          "exitReason": null,
+          "apiId": null,
+          "sessionId": "cc780534-7736-427c-b4f9-200f2fcdfb3a",
+          "userJourney": {
+            "userJourney": "HOME",
+            "startTime": "2026-08-12 12:21:46",
+            "userID": "407",
+            "userRole": "SHASTIYA_KORMI"
+          }
+        },
+        "createdAt": "2026-08-12T12:21:46+00:00",
+        "sessionId": "cc780534-7736-427c-b4f9-200f2fcdfb3a"
+      }
     ]
+  }
 }
 ```
 
 ### Report storage and filename
 
-Reports are written to the application's private internal-files directory using `Context.openFileOutput()`.
-
-Filename format:
+Reports are written into a dedicated subdirectory of the app's private internal storage, **not** the shared `filesDir` root:
 
 ```text
-yyyy_MM_dd_HH_mm_ss_<joined-user-ids>_analytics.json
+<filesDir>/analytics_reports/yyyy_MM_dd_HH_mm_ss_<userId>_analytics.json
 ```
 
 Example:
 
 ```text
-2026_08_11_10_30_00_123_456_analytics.json
+analytics_reports/2026_08_11_10_30_00_407_analytics.json
 ```
 
-The timestamp in the filename uses UTC.
+The timestamp in the filename uses UTC. Keeping these files in their own subdirectory means `UploadWorker` never needs to filter the app's entire private-storage root by filename to find them — anything in `analytics_reports/` is unambiguously a pending report.
+
+A one-time cleanup (`AnalyticsUtils.deleteLegacyAnalyticsFiles()`, called from `SpiceBaseApplication.onCreate()` on every process start) removes any leftover report files still sitting at the old root-level location from before this subdirectory was introduced. It is a cheap no-op once those are gone.
 
 ## 9. Upload scheduling
 
-`LandingActivity` schedules analytics uploads after the authenticated landing screen is initialized.
+`LandingActivity` builds the WorkManager input data and asks `AnalyticsUtils` to schedule/trigger `UploadWorker`; the module itself owns all WorkManager request-building.
 
 ### Periodic upload
 
 ```text
 Worker: UploadWorker
-Unique name: UploadWorker
-Interval: 60 minutes
+Unique name: AnalyticsDefinedParams.UPLOAD_WORKER_NAME ("UploadWorker")
+Interval: 15 minutes
 Network constraint: CONNECTED
-Existing-work policy: REPLACE
+Existing-work policy: UPDATE
 Initial delay: 0 seconds
 ```
 
 The worker input contains:
 
 - Base URL
-- Build configuration
+- Build type
 - Current authorization token
 
-Because the unique-work policy is `REPLACE`, opening/recreating `LandingActivity` replaces the existing periodic request with a newly configured request.
+`ExistingPeriodicWorkPolicy.UPDATE` means every app open refreshes the full spec — interval, constraints, and `inputData` (including the auth token) — on the existing registration:
+
+- If nothing is registered yet, it's inserted fresh (first launch, or after an uninstall/reinstall).
+- If a registration already exists (including an old one still on the pre-update 60-minute interval), its spec is replaced with the current one going forward.
+- If the worker is **currently executing** a run, the update is deferred until that run finishes — an app relaunch never interrupts an in-flight upload or backoff wait.
+
+This is scheduled from `LandingActivity.onCreate()` on every authenticated app launch.
 
 ### Manual upload
 
-Non-production environments expose an upload-log click action. It creates a one-time `UploadWorker` request with the same network constraint and input data.
+Non-production environments expose an upload-log click action (`LandingActivity.onClickUploadLog()`) that calls `AnalyticsUtils.enqueueOneTimeUploadWork()` — a one-time `UploadWorker` request with the same network constraint and input data, independent of the periodic registration.
 
 ## 10. Network upload
 
-The worker searches the app's internal-files directory for every filename containing:
-
-```text
-_analytics.json
-```
-
-Each file is uploaded as multipart form data.
+`UploadWorker` lists every file in the `analytics_reports/` subdirectory, sorted by filename (chronological, since names are timestamp-prefixed), and attempts each in order:
 
 ```http
 POST {baseUrl}/spice-service/in-app-analytics/upload-file
@@ -435,18 +377,20 @@ name: file
 media type: application/json
 ```
 
+A single `ApiService`/`OkHttpClient` is built once per `doWork()` run (not once per file). The OkHttp logging interceptor (`BODY` level) is only attached when `buildType == "debug"`.
+
 ### Retry and cleanup behavior
 
-- An unsuccessful HTTP response is retried immediately up to three times.
-- On a successful HTTP response, the uploaded JSON file is deleted.
-- After a report file has been created and upload processing returns, all rows in the `analytics` table are deleted.
-- If upload fails, the JSON file normally remains in internal storage for a future run.
-- After three unsuccessful responses for one file, the worker stops processing later files during that run.
-- The worker returns `Result.success()` regardless of upload outcome.
+- Each file gets **one** upload attempt per worker run — the previous internal 3-attempt retry loop has been removed in favor of WorkManager's own backoff (see below).
+- On a successful HTTP response, the uploaded JSON file is deleted immediately.
+- The `analytics` rows for a report are deleted right after that report's file is **written**, independent of whether the upload later succeeds — so a failed upload never leaves those rows stuck in the DB; the file itself is the sole retry artifact from then on.
+- Any event logged concurrently *after* the DB read but before the delete is preserved for the next run (deletion targets the specific row ids read that batch, not the whole table).
+- After the first failed file in a run, the worker stops attempting the remaining files that run (`stopIteration`); they're picked up on the next scheduled run.
+- `doWork()` returns `Result.retry()` if any file failed to upload that run, or `Result.success()` if everything currently pending was uploaded (or there was nothing to upload). `Result.retry()` triggers WorkManager's default exponential backoff (starting at 30 seconds, capped at 5 hours) before the next attempt.
 
 ## 11. Event catalog
 
-`AnalyticsDefinedParams` is the central event/key catalog. It includes event names for areas such as:
+`AnalyticsDefinedParams` is the central event/key catalog, plus WorkManager identifiers (`UPLOAD_WORKER_NAME`). It includes event names for areas such as:
 
 - Household and member registration
 - Patient search and filters
@@ -496,7 +440,7 @@ viewModel.setAnalyticsData(
     startDate = UserDetail.startDateTime,
     eventType = AnalyticsDefinedParams.MY_NEW_FLOW,
     eventName = AnalyticsDefinedParams.MY_NEW_EVENT,
-    exitReason = AnalyticsDefinedParams.BackButtonClicked,
+    exitReason = AnalyticsDefinedParams.CANCEL_BUTTON_CLICKED,
     isCompleted = false,
 )
 ```
@@ -512,7 +456,7 @@ val parameter = mapOf(
 )
 
 analyticsRepository.logEvent(
-    eventType = AnalyticsDefinedParams.MY_NEW_EVENT,
+    eventName = AnalyticsDefinedParams.MY_NEW_EVENT,
     parameter = parameter,
     lastSyncDate = lastSyncDate,
 )
@@ -524,43 +468,27 @@ The calling code must ensure that `UserDetail.userId` and `UserDetail.role` are 
 
 ### WorkManager result handling
 
-`UploadWorker.doWork()` always returns `Result.success()`. Exceptions are printed or caught internally, so WorkManager does not apply backoff or retry the job based on failures. Persistence of the JSON file is the current retry mechanism.
-
-### Database-to-file handoff
-
-Room rows are deleted after report generation and upload processing returns, even when not every file was uploaded successfully. The retained report file therefore becomes the only local copy of those events.
-
-### Exception retry behavior
-
-The explicit three-attempt loop handles non-successful HTTP responses. A thrown network exception exits that file's upload attempt through the surrounding catch and does not run all three attempts.
+`UploadWorker.doWork()` returns `Result.retry()`/`Result.success()` based on whether every pending file was uploaded that run. It does **not** currently distinguish a failure to *generate* a new report (e.g. disk I/O error while writing the file) from a successful upload pass — if report generation fails but there happened to be nothing else pending to upload, the run still reports success. The underlying data isn't lost (rows aren't deleted until the file write succeeds), so the next scheduled run simply tries again.
 
 ### Mutable global state
 
-`UserDetail` is a mutable singleton. Its values are process-local and can be empty after process recreation until the app repopulates them. Concurrent operations can also overwrite shared fields such as `startDateTime` and `eventName`.
+`UserDetail` is a mutable singleton. Its values are process-local and can be empty after process recreation until the app repopulates them. Concurrent operations can also overwrite shared fields such as `startDateTime`.
 
 ### Logging
 
-The analytics Retrofit client enables OkHttp `BODY` logging for all build configurations. Analytics file contents may therefore be written to device logs unless logging is restricted at runtime.
+The analytics Retrofit client enables OkHttp `BODY` logging only when `buildType == "debug"`. Analytics file contents are not logged in non-debug builds.
 
 ### Date handling
 
 Dates are stored as formatted strings without an explicit offset in the value. Event payloads use local time, while entity timestamps and report filenames use UTC. `lastSyncDate` selection uses string comparison and therefore assumes a consistent, lexicographically sortable format.
 
-### Session lifecycle
-
-A session is rotated after at least two minutes in the background, but the previous session ID remains in preferences until application code processes it. Journey entries depend on the in-memory `UserDetail.referenceId` being initialized correctly.
-
-### Schema migrations
-
-The database is version 1 and does not configure a migration or destructive fallback. Any schema change must add a Room migration before increasing the version.
-
 ### Event naming consistency
 
 The event catalog contains different capitalization and spacing conventions. Since the report groups events by exact string value, spelling or capitalization differences produce separate analytics groups.
 
-### README compatibility
+### `eventId` is not yet enforced anywhere
 
-The older module README refers to a public `AnalyticsRepository.generateAnalyticsReport()` function. Report generation now exists privately inside `UploadWorker`; callers should schedule the worker instead.
+Every row gets a stable `eventId` (UUID) generated once at insert time, intended to let a future backend deduplicate retried/re-uploaded reports. No backend or ingestion tool consumes this yet — the field is forward-compatible plumbing, not an active guarantee.
 
 ## 14. File map
 
@@ -568,6 +496,7 @@ The older module README refers to a public `AnalyticsRepository.generateAnalytic
 analytics/
 |- README.md
 |- ANALYTICS_DOCUMENTATION.md
+|- CLIENT_ANALYTICS_PRODUCT_GUIDE.md
 |- build.gradle.kts
 `- src/main/java/org/medtroniclabs/uhis/app/analytics/
    |- db/
@@ -575,10 +504,10 @@ analytics/
    |  |- AnalyticsDatabase.kt
    |  `- AnalyticsRepository.kt
    |- model/
-   |  |- Analytics.kt
-   |  |- AnalyticsData.kt
-   |  |- UserDetail.kt
-   |  `- UserJourneyAnalytics.kt
+   |  |- Analytics.kt              Room entity (the only table)
+   |  |- AnalyticsData.kt          Upload/export DTOs (AnalyticsData, AnalyticsDetail, AnalyticsEvent, DeviceDetail)
+   |  |- ScreenDetails.kt          Single journey-step payload shape
+   |  `- UserDetail.kt
    |- network/
    |  |- ApiService.kt
    |  `- RetrofitHelper.kt
@@ -586,33 +515,32 @@ analytics/
    |  `- UploadWorker.kt
    `- utils/
       |- AnalyticsDefinedParams.kt
-      `- AnalyticsUtils.kt
+      `- AnalyticsUtils.kt         Also owns WorkManager scheduling helpers
 ```
 
 Application integration points:
 
 ```text
 app/src/main/java/org/medtroniclabs/uhis/
-|- SpiceBaseApplication.kt        Session creation and aggregation
+|- SpiceBaseApplication.kt        Session start, legacy-file cleanup
 |- di/AppModule.kt                Repository dependency injection
 `- ui/
    |- BaseActivity.kt             Common workflow start timestamp
    |- BaseViewModel.kt            Public event/journey logging entry points
-   `- landing/LandingActivity.kt  Periodic and manual upload scheduling
+   `- landing/LandingActivity.kt  Builds WorkManager input data, triggers scheduling
 ```
 
 ## 15. Verification checklist
 
 When changing analytics behavior, verify the following:
 
-- The event is inserted into the intended Room table.
+- The event is inserted into the `analytics` table with the intended `eventType`.
 - User ID and role are populated.
 - Start and end times represent the intended workflow duration.
 - The event constant is stable and consistently spelled.
-- Session journeys retain their expected order.
-- The generated JSON separates `analytics` and `sessionTracking` correctly.
-- The report filename matches `_analytics.json` filtering.
+- The generated report's `analytics` array contains the expected events, including `eventId`.
+- The report filename lives under `analytics_reports/` and matches the timestamp/`userId` convention.
 - Upload requests include `Authorization` and `client: mob`.
 - A successful upload deletes the file.
-- A failed upload leaves a recoverable JSON file.
+- A failed upload leaves a recoverable JSON file and stops that run's remaining files.
 - Database migrations are supplied for schema changes.

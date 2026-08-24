@@ -1,14 +1,80 @@
 package org.medtroniclabs.uhis.app.analytics.utils
 
+import android.content.Context
+import androidx.work.Constraints
+import androidx.work.Data
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequest
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import org.medtroniclabs.uhis.app.analytics.model.ScreenDetails
 import org.medtroniclabs.uhis.app.analytics.model.UserDetail
+import org.medtroniclabs.uhis.app.analytics.upload.UploadWorker
+import timber.log.Timber
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
+import java.util.concurrent.TimeUnit
 
 object AnalyticsUtils {
+    private val uploadWorkConstraints: Constraints
+        get() = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+
+    // UPDATE: refreshes the full spec (interval, constraints, inputData incl. auth token) of an
+    // existing registration on every app open - without interrupting a run/backoff wait already
+    // in flight, and without needing a manual cancel step. Falls back to inserting fresh if
+    // nothing is registered yet.
+    fun schedulePeriodicUploadWork(
+        context: Context,
+        inputData: Data,
+    ) {
+        val periodicRequest =
+            PeriodicWorkRequestBuilder<UploadWorker>(15, TimeUnit.MINUTES)
+                .setInputData(inputData)
+                .setInitialDelay(0, TimeUnit.SECONDS)
+                .setConstraints(uploadWorkConstraints)
+                .build()
+
+        Timber.tag("Analytics").i("Periodic Request Added : ")
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+            AnalyticsDefinedParams.UPLOAD_WORKER_NAME,
+            ExistingPeriodicWorkPolicy.UPDATE,
+            periodicRequest,
+        )
+    }
+
+    fun enqueueOneTimeUploadWork(
+        context: Context,
+        inputData: Data,
+    ) {
+        val uploadWorkRequest = OneTimeWorkRequest
+            .Builder(UploadWorker::class.java)
+            .setInputData(inputData)
+            .setConstraints(uploadWorkConstraints)
+            .build()
+        WorkManager.getInstance(context).enqueue(uploadWorkRequest)
+    }
+
+    // One-time cleanup: pre-migration report files lived directly in filesDir root, filtered
+    // by name since that directory is shared with the rest of the app. They've since moved to
+    // their own subdirectory (UploadWorker's analyticsDirectory()) - anything still matching
+    // this old naming convention at the root is a leftover from before that change.
+    fun deleteLegacyAnalyticsFiles(context: Context) {
+        context.filesDir
+            .listFiles()
+            ?.filter { it.isFile && it.name.contains("_analytics.json") }
+            ?.forEach { file ->
+                if (file.delete()) {
+                    Timber.tag("Analytics").i("Deleted legacy analytics file: ${file.name}")
+                } else {
+                    Timber.tag("Analytics").w("Failed to delete legacy analytics file: ${file.name}")
+                }
+            }
+    }
+
     fun mapToString(map: Map<String, Any?>): String = Gson().toJson(map)
 
     fun stringToMap(input: String): Map<String, Any> {

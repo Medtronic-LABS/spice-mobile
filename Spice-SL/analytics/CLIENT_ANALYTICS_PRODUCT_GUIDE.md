@@ -6,13 +6,13 @@
 Spice Mobile screen or workflow
               |
               v
-Event / journey collection
+Event / journey-step collection
               |
               v
 Private local application storage
               |
               v
-Session finalization and JSON report creation
+JSON report creation
               |
               v
 Authenticated multipart upload
@@ -36,44 +36,41 @@ This design provides the following benefits:
 - Events can be delivered in batches instead of one network request per action.
 - Temporary network problems do not prevent local capture.
 
-Analytics uses a dedicated local database. Generated reports are stored in the application's private internal-files area rather than a public download folder.
+Analytics uses a dedicated local database. Generated reports are stored in a dedicated subfolder of the application's private internal-files area rather than a public download folder.
 
 Storage usage depends on event volume, payload size, offline duration, and upload success. These factors should be monitored during pilot and production rollout.
 
-### 2.2 Journey finalization
+### 2.2 Journey steps are recorded immediately
 
-User journeys require an additional step before they can be included in a report.
+Earlier revisions of this document described a two-stage process where journey steps were collected separately and only converted into a report event during periodic session processing. **That intermediate stage no longer exists.** Each journey step (a screen becoming visible, a button press, a search, etc.) is written directly into the same local store as business events, at the moment it happens, tagged with the session ID active at that time.
 
 ```text
-Journey steps stored locally
-    -> grouped by session
-    -> converted to a sessionTracking event
-    -> included in a JSON report
+Journey step occurs
+    -> saved immediately as its own record, tagged with the current session ID
+    -> included in the next report as-is
     -> uploaded to the analytics service
 ```
 
-Raw journey rows are not uploaded directly. The application first groups them by session and converts each group into a finalized `sessionTracking` event.
-
-Session processing currently occurs during eligible application-start processing or when the application returns to the foreground after being in the background for at least two minutes.
-
-An active journey is therefore not guaranteed to appear in the next scheduled report. If the app remains continuously in the foreground, report delivery may run before the current journey has been finalized. The journey becomes eligible after session processing and is delivered in a later successful upload.
+Because each step is captured as a standalone record rather than assembled into one ordered list beforehand, the receiving platform is responsible for grouping steps by session ID and ordering them (by timestamp) if it needs to reconstruct a journey.
 
 ### 2.3 Session identifier naming
 
-The same session identifier has different field names at two stages:
+A single field name now carries the session identifier through the whole pipeline:
 
 | Stage | Field | Meaning |
 |---|---|---|
-| Local journey database | `sessionId` | Groups journey steps on the device |
-| Uploaded JSON | `referenceId` | Identifies the finalized journey session |
+| Local device storage | `sessionId` | Groups events and journey steps on the device |
+| Uploaded JSON | `sessionId` | Same identifier, carried through unchanged into the upload |
 
-The current exported contract does not contain a separate `sessionId` property. Within `sessionTracking`, `referenceId` is the session ID.
+Earlier versions of this document described a field name change between local storage (`sessionId`) and the uploaded payload (`referenceId`). That distinction has been removed — the field is called `sessionId` at every stage now.
+
+A new session ID is generated each time the app process starts, and again immediately after a logout step is recorded — so a fresh session ID always applies to whatever the user does next.
 
 ## 3. JSON report contract
 
 ### 3.1 Complete payload example
 
-The following payload is based on a Spice Mobile development upload. It retains the captured device, user, and session data and adds a representative workflow event to demonstrate the complete contract. Transport headers and authorization data are excluded.
+The following payload illustrates the current contract with representative business-event and journey-step entries. Transport headers and authorization data are excluded.
 
 ```json
 {
@@ -82,40 +79,50 @@ The following payload is based on a Spice Mobile development upload. It retains 
     "appVersion": "1.3.0",
     "deviceName": "sdk_gphone16k_arm64"
   },
-  "userAnalytics": [
-    {
-      "analytics": {
-        "assessmentCreation": [
-          {
-            "startTime": "2026-08-11 10:00:00",
-            "endTime": "2026-08-11 10:02:15",
-            "eventType": "rmnchAssessment",
-            "isCompleted": "true",
-            "exitReason": null,
-            "apiId": null,
-            "referenceId": null,
-            "userJourney": null
-          }
-        ]
+  "userAnalytics": {
+    "userId": "407",
+    "lastSyncDate": "2026-08-12T06:51:56+00:00",
+    "role": "SHASTIYA_KORMI",
+    "analytics": [
+      {
+        "eventId": "8f14e45f-ceea-467e-adde-6a05a75c1b2f",
+        "eventType": "assessmentCreation",
+        "parameter": {
+          "startTime": "2026-08-11 10:00:00",
+          "endTime": "2026-08-11 10:02:15",
+          "eventType": "rmnchAssessment",
+          "isCompleted": "true",
+          "exitReason": null,
+          "apiId": null,
+          "sessionId": "45aec0cf-6b26-4d56-a546-e69dfd9bfe0c",
+          "userJourney": null
+        },
+        "createdAt": "2026-08-11T10:02:15+00:00",
+        "sessionId": "45aec0cf-6b26-4d56-a546-e69dfd9bfe0c"
       },
-      "id": "407",
-      "lastSyncDate": "2026-08-12T06:51:56+00:00",
-      "role": "SHASTIYA_KORMI",
-      "sessionTracking": [
-        {
-          "referenceId": "cc780534-7736-427c-b4f9-200f2fcdfb3a",
-          "userJourney": [
-            {
-              "startTime": "2026-08-12 12:21:46",
-              "userID": "407",
-              "userJourney": "HOME",
-              "userRole": "SHASTIYA_KORMI"
-            }
-          ]
-        }
-      ]
-    }
-  ]
+      {
+        "eventId": "cc780534-7736-427c-b4f9-200f2fcdfb3a",
+        "eventType": "sessionTracking",
+        "parameter": {
+          "startTime": "2026-08-12 12:21:46",
+          "endTime": "2026-08-12 12:21:46",
+          "eventType": null,
+          "isCompleted": null,
+          "exitReason": null,
+          "apiId": null,
+          "sessionId": "cc780534-7736-427c-b4f9-200f2fcdfb3a",
+          "userJourney": {
+            "userJourney": "HOME",
+            "startTime": "2026-08-12 12:21:46",
+            "userID": "407",
+            "userRole": "SHASTIYA_KORMI"
+          }
+        },
+        "createdAt": "2026-08-12T12:21:46+00:00",
+        "sessionId": "cc780534-7736-427c-b4f9-200f2fcdfb3a"
+      }
+    ]
+  }
 }
 ```
 
@@ -124,36 +131,29 @@ The following payload is based on a Spice Mobile development upload. It retains 
 | JSON field | Meaning |
 |---|---|
 | `deviceDetails` | Application and Android environment that generated the report |
-| `userAnalytics[].id` | Application user ID |
-| `userAnalytics[].role` | User role at the time of collection |
-| `analytics` | Standard workflow events grouped by event name |
-| `assessmentCreation` | Event name; its value is an array of matching event payloads |
-| `eventType` | Related workflow or sub-flow |
-| `startTime`, `endTime` | Event timestamps used to estimate workflow duration |
-| `isCompleted` | Whether the workflow was completed |
-| `exitReason` | Reason an incomplete workflow was left, when supplied |
-| `referenceId` in a standard event | Optional event-level reference; it is null in this example |
-| `sessionTracking` | Finalized user-journey sessions |
-| `sessionTracking[].referenceId` | Session ID for the enclosed journey |
-| `userJourney` | Ordered screens and actions recorded in the session |
+| `userAnalytics.userId` | Application user ID for this report |
+| `userAnalytics.role` | User role at the time of collection |
+| `userAnalytics.lastSyncDate` | Most recent known server-sync date among the included events |
+| `userAnalytics.analytics[]` | A **flat, chronologically ordered** list mixing business events and journey steps together |
+| `analytics[].eventId` | A stable identifier generated once when the event was first recorded on the device — intended as a future deduplication key if the same report is ever received more than once |
+| `analytics[].eventType` | The event or journey-step name (business events use their own name; journey steps use `sessionTracking`) |
+| `analytics[].parameter` | The event-specific payload — for business events, workflow details; for journey steps, a single `userJourney` object |
+| `analytics[].createdAt` | UTC timestamp the record was created on the device |
+| `analytics[].sessionId` | Session ID active when the record was created |
+| `parameter.startTime`, `parameter.endTime` | Event timestamps used to estimate workflow duration (device-local time) |
+| `parameter.isCompleted` | Whether the workflow was completed (business events only) |
+| `parameter.exitReason` | Reason an incomplete workflow was left, when supplied |
+| `parameter.userJourney` | For a journey-step record: a single object naming the step, its timestamp, user id, and role |
 
-The session ID in this example is:
+Multiple business events of the same type appear as separate entries in `analytics[]`, each with its own `eventId` — they are not grouped into an array under a shared key.
 
-```text
-cc780534-7736-427c-b4f9-200f2fcdfb3a
-```
-
-Multiple occurrences of the same event are appended to its event array. Different event names appear as separate keys inside `analytics`.
-
-The `referenceId` inside a standard workflow event is separate from `sessionTracking[].referenceId`. For a finalized journey, the latter is the session ID.
-
-Event and journey timestamps use device-local formatted time, while `lastSyncDate` may include a UTC offset. The receiving platform should normalize timestamps before calculating durations or comparing events across time zones.
+Event and journey timestamps use device-local formatted time inside `parameter`, while `createdAt` and `lastSyncDate` use UTC. The receiving platform should normalize timestamps before calculating durations or comparing events across time zones, and should group `analytics[]` entries by `sessionId` if it needs to reconstruct an ordered journey.
 
 ## 4. Report delivery
 
 ### 4.1 Scheduling
 
-The current application schedules analytics delivery every 60 minutes. Android determines the exact execution time based on system and network conditions, so delivery may not occur at the exact scheduled minute.
+The application schedules analytics delivery every **15 minutes** (previously 60 minutes). Android determines the exact execution time based on system and network conditions, so delivery may not occur at the exact scheduled minute. Every app open also refreshes the schedule's authorization token and configuration in place, without interrupting a delivery that's already in progress.
 
 ### 4.2 Network request
 
@@ -171,10 +171,10 @@ Each report is sent as a JSON file using a multipart HTTP request.
 
 ### 4.3 Success, failure, and retry
 
-- A successfully uploaded report file is removed from local storage.
-- A request that receives an unsuccessful HTTP response is attempted up to three times during the current background run.
-- A report that is not successfully delivered generally remains locally for a future attempt.
-- A failure for one report can stop later reports from being attempted during that run.
+- A successfully uploaded report file is removed from local storage immediately.
+- The locally stored events behind a report are cleared from the device as soon as that report file is written — successfully or not — so a failed upload never leaves those events "stuck"; the written file itself becomes the sole retry artifact.
+- Each report file gets one upload attempt per delivery run. A failed attempt is retried on a later scheduled run, using Android's standard exponential backoff (an increasing wait before the next attempt, capped at a few hours) rather than immediate repeated retries.
+- A failure for one report file stops later report files from being attempted during that same run; they are picked up on the next run.
 
 This retained-file approach supports intermittent connectivity. Deployments requiring stronger delivery guarantees should add monitoring for report age, retry count, failed delivery, and local queue growth.
 
@@ -182,27 +182,23 @@ This retained-file approach supports intermittent connectivity. Deployments requ
 
 ### Does analytics require continuous internet access?
 
-No. Selected events and journey steps are saved locally first and delivered later when network conditions allow.
+No. Events and journey steps are saved locally first and delivered later when network conditions allow.
 
 ### Does analytics interrupt normal work when the receiving service is unavailable?
 
-Collection is separated from delivery. A temporary service outage does not require each user action to wait for a live analytics request.
+Collection is separated from delivery. A temporary service outage does not require each user action to wait for a live analytics request, and cannot crash or block the app — local logging failures are caught and swallowed on-device.
 
 ### How often is delivery scheduled?
 
-Every 60 minutes in the current application. Android controls the exact execution time.
+Every 15 minutes in the current application. Android controls the exact execution time, and opening the app refreshes the schedule's token/configuration without disrupting an in-progress delivery.
 
 ### Are user journeys uploaded?
 
-Yes, after finalization. Journey steps are grouped by session and converted into `sessionTracking` events. Raw journey rows are not directly uploaded.
+Yes. Each journey step is saved and uploaded as its own record, tagged with a session ID, rather than being pre-assembled into one ordered list on the device. The receiving platform groups and orders steps by session ID if a reconstructed journey is needed.
 
 ### Where is the session ID in the JSON?
 
-It is stored as `sessionTracking[].referenceId`. The local field is called `sessionId`, but the exported field is called `referenceId`.
-
-### Will the current active journey appear in the next upload?
-
-Not always. The journey must first be finalized by session processing and may therefore appear in a later successful report.
+It is `sessionId`, both on the local device and in the uploaded payload — the same field name at every stage.
 
 ### What happens after successful delivery?
 
@@ -210,7 +206,11 @@ The corresponding report file is removed from private local storage.
 
 ### What happens if delivery fails?
 
-The report generally remains locally for a future attempt. Production deployments should monitor undelivered report age and queue size.
+The report file remains locally and is retried on a later scheduled run. Production deployments should monitor undelivered report age and queue size.
+
+### Can duplicate reports appear on the receiving platform?
+
+It's possible in rare edge cases (e.g. the app process is killed between a successful upload and the local file being deleted). Each event carries a stable `eventId`, generated once on the device, specifically so a receiving platform can deduplicate on that field if this matters for a given deployment. No backend currently implements this deduplication — it is available for the receiving platform to use.
 
 ### Does the solution include dashboards?
 

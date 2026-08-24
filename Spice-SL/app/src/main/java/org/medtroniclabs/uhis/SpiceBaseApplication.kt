@@ -12,6 +12,7 @@ import androidx.work.Configuration
 import dagger.hilt.android.HiltAndroidApp
 import org.medtroniclabs.uhis.app.analytics.model.UserDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
 import org.medtroniclabs.uhis.appextensions.isDebug
 import org.medtroniclabs.uhis.common.SPICE
 import org.medtroniclabs.uhis.common.SecuredPreference
@@ -40,6 +41,7 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
         saveApplicationType()
         startUserJourneySession()
         handleAppForeground()
+        AnalyticsUtils.deleteLegacyAnalyticsFiles(applicationContext)
     }
 
     private fun logActivityState(

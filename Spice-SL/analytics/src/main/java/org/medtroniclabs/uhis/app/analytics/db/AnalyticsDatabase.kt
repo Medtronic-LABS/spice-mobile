@@ -15,9 +15,28 @@ abstract class AnalyticsDatabase : RoomDatabase() {
     companion object {
         private const val DB_NAME = "mdt_analytics_db"
 
+        // No PII in this table, so we drop and recreate rather than preserve old rows -
+        // tracking simply restarts clean after this update.
         internal val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("DROP TABLE IF EXISTS userJourneyAnalytics")
+                db.execSQL("DROP TABLE IF EXISTS analytics")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS analytics (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        eventId TEXT NOT NULL,
+                        userId TEXT NOT NULL,
+                        role TEXT NOT NULL,
+                        eventType TEXT NOT NULL,
+                        parameter TEXT NOT NULL,
+                        sessionId TEXT,
+                        lastSyncDate TEXT,
+                        createdAt TEXT NOT NULL,
+                        updateAt TEXT NOT NULL
+                    )
+                    """.trimIndent(),
+                )
             }
         }
 
