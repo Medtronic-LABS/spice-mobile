@@ -29,7 +29,6 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.FACILITY_TYP
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.FACILITY_TYPE_UPAZILA
 import org.medtroniclabs.uhis.ui.boarding.repo.MetaRepository
 import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams
-import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams.FU_TYPE_HH_VISIT
 import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams.FU_TYPE_REFERRED
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -86,15 +85,15 @@ class FollowUpViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            createNewFollowUpFilter(0)
+            createNewFollowUpFilter()
         }
         observeSearch {
             updateFollowUpFilter(search = it)
         }
     }
 
-    fun createNewFollowUpFilter(pageType: Int) {
-        val filter = FollowUpFilter(type = getFollowUpType(pageType))
+    fun createNewFollowUpFilter() {
+        val filter = FollowUpFilter(type = getFollowUpType())
         filterLiveData.postValue(filter)
     }
 
@@ -121,7 +120,7 @@ class FollowUpViewModel @Inject constructor(
         filter.apply {
             // Update Page
             pageType?.let {
-                this.type = getFollowUpType(it)
+                this.type = getFollowUpType()
             }
 
             // Update search
@@ -198,13 +197,9 @@ class FollowUpViewModel @Inject constructor(
     }
 
     /**
-     * For CHCP, only REFERRED tab is required, hence for 0 and CHCP, we are returning REFERRED
+     * Only REFERRED tab is required, hence we are returning REFERRED
      */
-    fun getFollowUpType(type: Int): String =
-        when (type) {
-            0 -> if (isChcp) FU_TYPE_REFERRED else FU_TYPE_HH_VISIT
-            else -> FU_TYPE_REFERRED
-        }
+    fun getFollowUpType(): String = FU_TYPE_REFERRED
 
     fun getFilterData(): FollowUpFilter? = filterLiveData.value
 
