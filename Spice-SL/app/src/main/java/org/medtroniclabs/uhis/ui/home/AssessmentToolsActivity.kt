@@ -29,7 +29,10 @@ class AssessmentToolsActivity : BaseActivity() {
             title = getString(R.string.assessment),
             homeAndBackVisibility = Pair(true, true),
             callbackHome = {
-                toolsViewModel.setUserJourney(AnalyticsDefinedParams.ON_HOME_BUTTON_TRIGGERED)
+                toolsViewModel.setAnalyticsData(
+                    eventName = "${AnalyticsDefinedParams.ASSESSMENT_TOOL_SELECTION} ${AnalyticsDefinedParams.ON_HOME_BUTTON_TRIGGERED}",
+                    isCompleted = false,
+                )
                 val intent = Intent(this, LandingActivity::class.java)
                 intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 startActivity(intent)

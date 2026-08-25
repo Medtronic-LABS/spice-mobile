@@ -7,7 +7,7 @@ import android.os.Looper
 import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
-import org.medtroniclabs.uhis.app.analytics.model.UserDetail
+import org.medtroniclabs.uhis.app.analytics.model.AppAnalyticDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.cancelAllWorker
 import org.medtroniclabs.uhis.common.SecuredPreference
@@ -156,10 +156,9 @@ class ForgetPasswordActivity : BaseActivity() {
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             startActivity(intent)
             finish()
-            UserDetail.sessionId = UUID.randomUUID().toString()
+            AppAnalyticDetail.sessionId = UUID.randomUUID().toString()
         }
     }
 
-    // No analytics journey constant defined for this screen yet.
     override fun getUserJourney(): String = AnalyticsDefinedParams.FORGOT_PASSWORD_SCREEN
 }

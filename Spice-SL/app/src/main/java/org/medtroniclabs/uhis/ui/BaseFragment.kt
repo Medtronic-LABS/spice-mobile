@@ -11,6 +11,7 @@ import android.view.inputmethod.InputMethodManager
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.commit
 import androidx.fragment.app.replace
 import dagger.hilt.android.AndroidEntryPoint
@@ -24,7 +25,7 @@ import org.medtroniclabs.uhis.ui.patient.util.NCDMRUtil
 import javax.inject.Inject
 
 @AndroidEntryPoint
-open class BaseFragment : Fragment() {
+abstract class BaseFragment : Fragment() {
     @Inject
     lateinit var connectivityManager: ConnectivityManager
 
@@ -33,6 +34,8 @@ open class BaseFragment : Fragment() {
      * If it is true that means user is using the app in second language (other than english)
      */
     protected var isTranslationEnabled: Boolean = false
+
+    private val baseViewModel: BaseViewModel by activityViewModels()
 
     open fun showLoading() {
         (requireActivity() as BaseActivity).showLoading()
@@ -45,6 +48,17 @@ open class BaseFragment : Fragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         isTranslationEnabled = SecuredPreference.getIsTranslationEnabled()
+    }
+
+    /**
+     * Screen-identifying analytics constant for this Activity, logged automatically on [onResume].
+     * Return null (with a comment explaining why) if this screen should not report a journey.
+     */
+    abstract fun getUserJourney(): String?
+
+    override fun onResume() {
+        super.onResume()
+        getUserJourney()?.let { baseViewModel.setUserJourney(it) }
     }
 
     fun showProgress() {

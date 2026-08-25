@@ -64,7 +64,6 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
 
     override fun onResume() {
         super.onResume()
-        viewModel.setUserJourney(AnalyticsDefinedParams.HOME_SCREEN)
         isDeeplink(arguments?.getBoolean(DefinedParams.IS_DEEP_LINK, false))
     }
 
@@ -106,6 +105,12 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
         menuId: String,
         subModule: String?,
     ) {
+        viewModel.setAnalyticsData(
+            eventName = AnalyticsDefinedParams.HOME_MENU_ITEM_TRIGGERED,
+            additionalParams = mapOf(
+                AnalyticsDefinedParams.SELECTED_MENU_ID to menuId,
+            ),
+        )
         when (menuId) {
             MenuConstants.HOUSEHOLD_MENU_ID -> {
                 startActivity(Intent(requireContext(), HouseholdSearchActivity::class.java))
@@ -221,4 +226,6 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
             startActivity(intent)
         }
     }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.HOME_SCREEN
 }

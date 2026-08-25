@@ -87,4 +87,9 @@ class ResetPasswordFragment : BaseFragment(), View.OnClickListener {
         binding.tvEmailError.gone()
         withNetworkAvailability(online = { viewModel.resetEmail(emailOrPhoneNumber) })
     }
+
+    /**
+     * Handled from activity
+     */
+    override fun getUserJourney(): String? = null
 }

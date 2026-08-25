@@ -35,7 +35,7 @@ import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.dashboard.DashboardConstants
 import org.medtroniclabs.uhis.ui.externalmember.ExternalMemberRegistrationActivity
 import org.medtroniclabs.uhis.ui.household.MemberSelectionListener
-import org.medtroniclabs.uhis.ui.household.summary.MemberSummaryActivity
+import org.medtroniclabs.uhis.ui.member.MemberSummaryActivity
 import org.medtroniclabs.uhis.ui.patient.UIConstants
 import org.medtroniclabs.uhis.ui.services.viewmodel.ServicesViewModel
 import org.medtroniclabs.uhis.common.DefinedParams as CommonDefinedParams
@@ -293,6 +293,9 @@ class ServicesActivity : BaseActivity(), View.OnClickListener, MemberSelectionLi
     override fun onClick(view: View) {
         when (view.id) {
             R.id.btnFilter -> {
+                servicesViewModel.setAnalyticsData(
+                    eventName = "${AnalyticsDefinedParams.SERVICES} ${AnalyticsDefinedParams.FILTER_TRIGGERED}",
+                )
                 hideKeyboard(view)
                 withLocationCheck {
                     FilterBottomSheetDialogFragment
@@ -301,29 +304,22 @@ class ServicesActivity : BaseActivity(), View.OnClickListener, MemberSelectionLi
                 }
             }
 
-            R.id.btnSearch -> {
-                withLocationCheck {
-                    servicesViewModel.setUserJourney(AnalyticsDefinedParams.SERVICES_SEARCH_TRIGGERED)
-                    val searchTerm = binding.llExactSearch.etSearchTerm.text
-                        .toString()
-                    servicesViewModel.setFilterLiveData(search = searchTerm)
-                }
-            }
-
             R.id.btnQrSearch -> {
                 withLocationCheck({
-                    servicesViewModel.setUserJourney(AnalyticsDefinedParams.SERVICES_QR_SEARCH_TRIGGERED)
+                    servicesViewModel.setAnalyticsData(
+                        eventName = "${AnalyticsDefinedParams.SERVICES} ${AnalyticsDefinedParams.QR_SEARCH_TRIGGERED}",
+                    )
                     launchQrScanner()
                 })
             }
 
             R.id.btnAddExternalMember -> {
                 withLocationCheck {
-                    servicesViewModel.setUserJourney(
-                        if (isExternalMember) {
-                            "ADD_EXTERNAL_MEMBER_BUTTON_TRIGGERED"
+                    servicesViewModel.setAnalyticsData(
+                        eventName = if (isExternalMember) {
+                            AnalyticsDefinedParams.ADD_EXTERNAL_MEMBER_BUTTON_TRIGGERED
                         } else {
-                            "ADD_MEMBER_BUTTON_FO_PO"
+                            AnalyticsDefinedParams.ADD_MEMBER_BUTTON_FO_PO
                         },
                     )
                     val intent = Intent(this, ExternalMemberRegistrationActivity::class.java)

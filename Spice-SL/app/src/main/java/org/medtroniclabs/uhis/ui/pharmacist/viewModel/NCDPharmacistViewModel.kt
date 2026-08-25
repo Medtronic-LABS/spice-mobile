@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
-import org.medtroniclabs.uhis.app.analytics.model.UserDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.postError
 import org.medtroniclabs.uhis.appextensions.postLoading
@@ -91,7 +90,6 @@ class NCDPharmacistViewModel @Inject constructor(
             )
             updatePrescriptionLiveData.postLoading()
             setAnalyticsData(
-                UserDetail.startDateTime,
                 eventName = AnalyticsDefinedParams.NCD_PRESCRIPTION_UPDATED,
                 isCompleted = true,
             )

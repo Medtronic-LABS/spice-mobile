@@ -1,4 +1,4 @@
-package org.medtroniclabs.uhis.ui.household.summary
+package org.medtroniclabs.uhis.ui.member
 
 import android.content.Intent
 import android.graphics.Color
@@ -34,7 +34,7 @@ import org.medtroniclabs.uhis.ui.externalmember.ExternalMemberRegistrationActivi
 import org.medtroniclabs.uhis.ui.externalmember.ExternalMemberRegistrationFragment
 import org.medtroniclabs.uhis.ui.household.HouseholdActivity
 import org.medtroniclabs.uhis.ui.household.HouseholdDefinedParams.IS_FROM_HOUSEHOLD_REGISTRATION
-import org.medtroniclabs.uhis.ui.household.viewmodel.MemberSummaryViewModel
+import org.medtroniclabs.uhis.ui.household.summary.HouseholdSummaryActivity
 
 class MemberDetailsFragment : BaseFragment(), View.OnClickListener {
     private lateinit var binding: FragmentMemberDetailsBinding
@@ -354,4 +354,9 @@ class MemberDetailsFragment : BaseFragment(), View.OnClickListener {
             }
         }
     }
+
+    /**
+     * Handled from activity
+     */
+    override fun getUserJourney(): String? = null
 }

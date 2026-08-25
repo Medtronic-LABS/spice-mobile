@@ -57,12 +57,13 @@ class AssessmentPregnantWomenRegistrationSummaryFragment : BaseFragment(), View.
         super.onViewCreated(view, savedInstanceState)
         setListeners()
         attachObservers()
-        viewModel.setUserJourney(AnalyticsDefinedParams.OTHER_SYMPTOMS_SUMMARY)
     }
 
     private fun setListeners() {
         binding.btnDone.safeClickListener(this)
     }
+
+    override fun getUserJourney(): String = "${viewModel.eventName} ${AnalyticsDefinedParams.SUMMARY} ${AnalyticsDefinedParams.SCREEN}"
 
     private fun attachObservers() {
         viewModel.assessmentStringLiveData.value?.let {
@@ -198,7 +199,10 @@ class AssessmentPregnantWomenRegistrationSummaryFragment : BaseFragment(), View.
                 withLocationCheck({
                     viewModel.fetchCurrentLocation(requireContext())
                     viewModel.updatePregnantWomanAssessmentDetails()
-                    viewModel.setUserJourney(AnalyticsDefinedParams.DONE_BUTTON_TRIGGERED)
+                    viewModel.setAnalyticsData(
+                        eventName = "${viewModel.eventName} ${AnalyticsDefinedParams.SUMMARY} ${AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED}",
+                        isCompleted = true,
+                    )
                 })
             }
         }

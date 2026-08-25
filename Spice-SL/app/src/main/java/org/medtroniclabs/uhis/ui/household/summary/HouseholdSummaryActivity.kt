@@ -25,6 +25,7 @@ import org.medtroniclabs.uhis.ui.household.HouseholdDefinedParams
 import org.medtroniclabs.uhis.ui.household.MemberSelectionListener
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseHoldSummaryViewModel
 import org.medtroniclabs.uhis.ui.landing.OnDialogDismissListener
+import org.medtroniclabs.uhis.ui.member.MemberSummaryActivity
 
 class HouseholdSummaryActivity : BaseActivity(), MemberSelectionListener, View.OnClickListener, OnDialogDismissListener {
     private lateinit var binding: ActivityHouseholdSummaryBinding
@@ -210,7 +211,7 @@ class HouseholdSummaryActivity : BaseActivity(), MemberSelectionListener, View.O
     }
 
     private fun finishRegistrationFlow() {
-        householdSummaryViewModel.setUserJourney(AnalyticsDefinedParams.FINISH_BUTTON_TRIGGERED)
+        householdSummaryViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.FINISH_BUTTON_TRIGGERED)
         householdSummaryViewModel.householdCardDetailLiveData.value?.let {
             val existingFragment =
                 supportFragmentManager.findFragmentByTag(SuccessDialogFragment.TAG)

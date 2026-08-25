@@ -11,6 +11,7 @@ import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.google.android.flexbox.JustifyContent
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.databinding.FragmentToolsMenuBinding
@@ -153,6 +154,13 @@ class ToolsMenuFragment : BaseFragment(), MenuSelectionListener {
         menuId: String,
         subModule: String?,
     ) {
+        viewModel.setAnalyticsData(
+            eventName = AnalyticsDefinedParams.ASSESSMENT_TOOL_MENU_ITEM_TRIGGERED,
+            additionalParams = mapOf(
+                AnalyticsDefinedParams.SELECTED_MENU_ID to menuId,
+                AnalyticsDefinedParams.SELECTED_SUB_MODULE to subModule,
+            ),
+        )
         val selectedMenu = menuItems.firstOrNull {
             it.menuId == menuId && it.subModule == subModule
         }
@@ -229,6 +237,11 @@ class ToolsMenuFragment : BaseFragment(), MenuSelectionListener {
     private fun getOrigin(): String = requireArguments().getString(DefinedParams.ORIGIN) ?: ""
 
     private fun getEncounterReference(): String = requireArguments().getString(EncounterReference) ?: ""
+
+    /**
+     * Handled from activity
+     */
+    override fun getUserJourney(): String? = null
 }
 
 private fun MenuEntity.copyWithResolvedLabels(

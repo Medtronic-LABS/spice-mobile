@@ -10,8 +10,6 @@ data class Analytics(
     @PrimaryKey(autoGenerate = true)
     var id: Long = 0,
     val eventId: String = UUID.randomUUID().toString(),
-    val userId: String,
-    val role: String,
     val eventType: String,
     val parameter: String,
     val sessionId: String? = null,

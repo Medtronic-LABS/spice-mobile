@@ -12,7 +12,6 @@ import androidx.core.net.toUri
 import androidx.fragment.app.activityViewModels
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.CALL_BUTTON_CLICKED
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.visible
@@ -25,7 +24,7 @@ import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams.FU_TYPE_HH_VISIT
 import org.medtroniclabs.uhis.ui.followup.adapter.PatientListAdapter
 import org.medtroniclabs.uhis.ui.followup.viewmodel.FollowUpViewModel
 import org.medtroniclabs.uhis.ui.home.AssessmentToolsActivity
-import org.medtroniclabs.uhis.ui.household.summary.MemberSummaryActivity
+import org.medtroniclabs.uhis.ui.member.MemberSummaryActivity
 
 class FollowUpPatientListFragment : BaseFragment() {
     private lateinit var binding: FragmentFollowUpMyPatientListBinding
@@ -129,7 +128,9 @@ class FollowUpPatientListFragment : BaseFragment() {
                 val dialIntent = Intent(Intent.ACTION_DIAL)
                 dialIntent.data = "tel:$phoneNumber".toUri()
                 dialerLauncher.launch(dialIntent)
-                viewModel.setUserJourney(CALL_BUTTON_CLICKED)
+                viewModel.setAnalyticsData(
+                    eventName = AnalyticsDefinedParams.REFERRED_CALL_BUTTON_TRIGGERED,
+                )
             }
         }
     }
@@ -143,7 +144,9 @@ class FollowUpPatientListFragment : BaseFragment() {
                 intent.putExtra(MenuConstants.FOLLOW_UP, true)
                 intent.putExtra(DefinedParams.DOB, data.dateOfBirth)
                 startActivity(intent)
-                viewModel.setUserJourney(AnalyticsDefinedParams.START_ASSESSMENT_TRIGGERED)
+                viewModel.setAnalyticsData(
+                    eventName = AnalyticsDefinedParams.START_ASSESSMENT_TRIGGERED,
+                )
             } else {
                 showErrorDialogue(
                     getString(R.string.alert),
@@ -153,4 +156,9 @@ class FollowUpPatientListFragment : BaseFragment() {
             }
         }
     }
+
+    /**
+     * Handled from activity
+     */
+    override fun getUserJourney(): String? = null
 }

@@ -171,12 +171,12 @@ class PatientTypeDialog(
     override fun onClick(mView: View?) {
         when (mView?.id) {
             binding.labelHeader.ivClose.id, binding.btnCancel.id -> {
-                baseViewModel.setUserJourney(AnalyticsDefinedParams.DOWNWARD_REFERRAL_DIALOG_CLOSE)
+                baseViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.DOWNWARD_REFERRAL_DIALOG_CLOSE)
                 closeDialog()
             }
 
             binding.btnSubmit.id -> {
-                baseViewModel.setUserJourney(AnalyticsDefinedParams.DOWNWARD_REFERRAL_DIALOG_SUBMIT)
+                baseViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.DOWNWARD_REFERRAL_DIALOG_SUBMIT)
                 val selectedItem =
                     adapter?.getData(position = binding.etSitesSpinner.selectedItemPosition)
                 val healthFacilityId = selectedItem

@@ -605,6 +605,11 @@ class NCDPatientEditFragment : BaseFragment(), FormEventListener, View.OnClickLi
         }
     }
 
+    /**
+     * Handled from the activity.
+     */
+    override fun getUserJourney(): String? = null
+
     companion object {
         const val TAG = "NCDPatientEditFragment"
         private const val REGISTRATION_FORM_ASSET = "registration.json"

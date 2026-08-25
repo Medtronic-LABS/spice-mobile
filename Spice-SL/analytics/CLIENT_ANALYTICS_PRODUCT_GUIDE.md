@@ -111,12 +111,7 @@ The following payload illustrates the current contract with representative busin
           "exitReason": null,
           "apiId": null,
           "sessionId": "cc780534-7736-427c-b4f9-200f2fcdfb3a",
-          "userJourney": {
-            "userJourney": "HOME",
-            "startTime": "2026-08-12 12:21:46",
-            "userID": "407",
-            "userRole": "SHASTIYA_KORMI"
-          }
+          "userJourney": "HOME"
         },
         "createdAt": "2026-08-12T12:21:46+00:00",
         "sessionId": "cc780534-7736-427c-b4f9-200f2fcdfb3a"
@@ -137,13 +132,13 @@ The following payload illustrates the current contract with representative busin
 | `userAnalytics.analytics[]` | A **flat, chronologically ordered** list mixing business events and journey steps together |
 | `analytics[].eventId` | A stable identifier generated once when the event was first recorded on the device — intended as a future deduplication key if the same report is ever received more than once |
 | `analytics[].eventType` | The event or journey-step name (business events use their own name; journey steps use `sessionTracking`) |
-| `analytics[].parameter` | The event-specific payload — for business events, workflow details; for journey steps, a single `userJourney` object |
+| `analytics[].parameter` | The event-specific payload — for business events, workflow details; for journey steps, the step name |
 | `analytics[].createdAt` | UTC timestamp the record was created on the device |
 | `analytics[].sessionId` | Session ID active when the record was created |
 | `parameter.startTime`, `parameter.endTime` | Event timestamps used to estimate workflow duration (device-local time) |
 | `parameter.isCompleted` | Whether the workflow was completed (business events only) |
 | `parameter.exitReason` | Reason an incomplete workflow was left, when supplied |
-| `parameter.userJourney` | For a journey-step record: a single object naming the step, its timestamp, user id, and role |
+| `parameter.userJourney` | For a journey-step record: the step name as a plain string. User ID and role aren't repeated here — the device has one logged-in user at a time, and that identity is already carried once at the report level (`userAnalytics.userId`/`role`) |
 
 Multiple business events of the same type appear as separate entries in `analytics[]`, each with its own `eventId` — they are not grouped into an array under a shared key.
 
@@ -153,7 +148,9 @@ Event and journey timestamps use device-local formatted time inside `parameter`,
 
 ### 4.1 Scheduling
 
-The application schedules analytics delivery every **15 minutes** (previously 60 minutes). Android determines the exact execution time based on system and network conditions, so delivery may not occur at the exact scheduled minute. Every app open also refreshes the schedule's authorization token and configuration in place, without interrupting a delivery that's already in progress.
+The application schedules analytics delivery every **15 minutes** (previously 60 minutes). Android determines the exact execution time based on system and network conditions, so delivery may not occur at the exact scheduled minute. Every app open also refreshes the schedule's authorization and configuration in place, without interrupting a delivery that's already in progress.
+
+In addition to that fixed schedule, delivery is also triggered opportunistically whenever the user sends the app to the background - so in the common case, data reaches the server soon after the user finishes a session rather than waiting for the next 15-minute tick. This is purely additive: if a delivery attempt is already in progress, the extra trigger is simply skipped rather than starting a duplicate one.
 
 ### 4.2 Network request
 
@@ -190,7 +187,7 @@ Collection is separated from delivery. A temporary service outage does not requi
 
 ### How often is delivery scheduled?
 
-Every 15 minutes in the current application. Android controls the exact execution time, and opening the app refreshes the schedule's token/configuration without disrupting an in-progress delivery.
+Every 15 minutes in the current application. Android controls the exact execution time, and opening the app refreshes the schedule's configuration without disrupting an in-progress delivery. Delivery is also triggered when the app is sent to the background, so most sessions upload sooner than the next 15-minute tick in practice.
 
 ### Are user journeys uploaded?
 

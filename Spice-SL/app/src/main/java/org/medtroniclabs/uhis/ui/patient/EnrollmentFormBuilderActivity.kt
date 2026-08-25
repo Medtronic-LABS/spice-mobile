@@ -14,7 +14,7 @@ import org.medtroniclabs.uhis.databinding.ActivityEnrollmentFormBuilderBinding
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.landing.LandingActivity
-import org.medtroniclabs.uhis.ui.patient.fragment.EnrollmentFormFragmentBD
+import org.medtroniclabs.uhis.ui.patient.fragment.EnrollmentFormFragment
 import org.medtroniclabs.uhis.ui.patient.fragment.EnrollmentSummaryFragment
 import org.medtroniclabs.uhis.ui.patient.viewmodel.EnrollmentFormBuilderViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientDetailViewModel
@@ -50,7 +50,7 @@ class EnrollmentFormBuilderActivity : BaseActivity() {
         if (savedInstanceState == null) {
             supportFragmentManager.commit {
                 setReorderingAllowed(true)
-                add<EnrollmentFormFragmentBD>(binding.fragmentContainerView.id)
+                add<EnrollmentFormFragment>(binding.fragmentContainerView.id)
             }
         }
         getIntentValues()
@@ -85,6 +85,10 @@ class EnrollmentFormBuilderActivity : BaseActivity() {
         } else {
             showErrorDialogue(getString(R.string.alert), getString(R.string.exit_reason), isNegativeButtonNeed = true) {
                 if (it) {
+                    viewModel.setAnalyticsData(
+                        eventName = "${AnalyticsDefinedParams.NCD_CONFIRM_DIAGNOSIS_CREATION} ${AnalyticsDefinedParams.BACK_BUTTON_TRIGGERED}",
+                        isCompleted = false,
+                    )
                     finish()
                 }
             }

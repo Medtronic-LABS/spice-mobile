@@ -43,12 +43,14 @@ class AssessmentFamilyPlanningFragment : BaseFragment(), FormEventListener, View
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
+        viewModel.eventName = AnalyticsDefinedParams.FAMILY_PLANNING
         initView()
         getFormDataForWorkflow()
         setListeners()
         attachObservers()
-        viewModel.setUserJourney(AnalyticsDefinedParams.FAMILY_PLANNING)
     }
+
+    override fun getUserJourney(): String = "${viewModel.eventName} ${AnalyticsDefinedParams.SCREEN}"
 
     private fun initView() {
         replaceFragmentInId<BioDataFragment>(
@@ -137,7 +139,10 @@ class AssessmentFamilyPlanningFragment : BaseFragment(), FormEventListener, View
                 )
             }
             result?.second?.let {
-                viewModel.setUserJourney(AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED)
+                viewModel.setAnalyticsData(
+                    eventName = "${viewModel.eventName} ${AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED}",
+                    isCompleted = true,
+                )
                 viewModel.saveAssessment(serverData, it, null, viewModel.menuId)
             }
         }

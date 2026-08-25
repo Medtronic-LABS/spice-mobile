@@ -17,6 +17,7 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.logging.HttpLoggingInterceptor
 import org.medtroniclabs.uhis.BuildConfig
+import org.medtroniclabs.uhis.app.analytics.auth.AuthTokenProvider
 import org.medtroniclabs.uhis.app.analytics.db.AnalyticsRepository
 import org.medtroniclabs.uhis.common.AppConstants
 import org.medtroniclabs.uhis.common.DefinedParams
@@ -178,6 +179,10 @@ object AppModule {
     fun provideAnalyticsRepo(
         @ApplicationContext context: Context,
     ): AnalyticsRepository = AnalyticsRepository(context)
+
+    @Singleton
+    @Provides
+    fun provideAuthTokenProvider(tokenProvider: SecuredPreferenceAuthTokenProvider): AuthTokenProvider = tokenProvider
 
     @Singleton
     @Provides

@@ -8,6 +8,8 @@ import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.delay
+import org.medtroniclabs.uhis.app.analytics.db.AnalyticsRepository
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.hideNotification
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineConstant.KEY_REQUESTS_ID
@@ -23,6 +25,7 @@ class GetSyncStatusWorker @AssistedInject constructor(
     @Assisted userParameter: WorkerParameters,
     private val roomHelper: RoomHelper,
     private val offlineSyncRepository: OfflineSyncRepository,
+    private val analyticsRepository: AnalyticsRepository,
 ) : CoroutineWorker(context, userParameter) {
     @Inject
     lateinit var connectivityManager: ConnectivityManager
@@ -33,8 +36,16 @@ class GetSyncStatusWorker @AssistedInject constructor(
     override suspend fun doWork(): Result {
         val context = applicationContext
         val requestIds = inputData.getStringArray(KEY_REQUESTS_ID)
+        analyticsRepository.logEvent(
+            eventName = AnalyticsDefinedParams.GET_SYNC_STATUS_STARTED,
+            additionalParams = mapOf(AnalyticsDefinedParams.SYNC_REQUEST_ID_COUNT to requestIds?.size.toString()),
+        )
         repeat(retryCount) {
             if (!connectivityManager.isNetworkAvailable()) {
+                analyticsRepository.logEvent(
+                    eventName = AnalyticsDefinedParams.GET_SYNC_STATUS_FAILED_NETWORK_UNAVAILABLE,
+                    isCompleted = false,
+                )
                 return Result.failure(getFailure())
             }
 
@@ -50,8 +61,13 @@ class GetSyncStatusWorker @AssistedInject constructor(
                 val lastSyncedAt =
                     SecuredPreference.getString(SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED.name)
                 return if (offlineSyncRepository.fetchSyncedData(villageIds, lastSyncedAt)) {
+                    analyticsRepository.logEvent(AnalyticsDefinedParams.GET_SYNC_STATUS_SUCCESS)
                     Result.success()
                 } else {
+                    analyticsRepository.logEvent(
+                        eventName = AnalyticsDefinedParams.GET_SYNC_STATUS_FAILED_FETCH,
+                        isCompleted = false,
+                    )
                     Result.failure()
                 }
             } else {
@@ -59,6 +75,10 @@ class GetSyncStatusWorker @AssistedInject constructor(
             }
         }
         context.hideNotification()
+        analyticsRepository.logEvent(
+            eventName = AnalyticsDefinedParams.GET_SYNC_STATUS_FAILED_RETRIES_EXHAUSTED,
+            isCompleted = false,
+        )
         return Result.failure()
     }
 

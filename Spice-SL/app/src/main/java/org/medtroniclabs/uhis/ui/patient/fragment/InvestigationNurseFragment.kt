@@ -770,4 +770,9 @@ class InvestigationNurseFragment :
             }
         }
     }
+
+    /**
+     * Handled from activity
+     */
+    override fun getUserJourney(): String? = null
 }

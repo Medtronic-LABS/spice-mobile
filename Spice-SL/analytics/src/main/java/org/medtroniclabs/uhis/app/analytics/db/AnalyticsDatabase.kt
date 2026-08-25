@@ -26,8 +26,6 @@ abstract class AnalyticsDatabase : RoomDatabase() {
                     CREATE TABLE IF NOT EXISTS analytics (
                         id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
                         eventId TEXT NOT NULL,
-                        userId TEXT NOT NULL,
-                        role TEXT NOT NULL,
                         eventType TEXT NOT NULL,
                         parameter TEXT NOT NULL,
                         sessionId TEXT,

@@ -7,9 +7,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.view.children
 import androidx.fragment.app.activityViewModels
-import org.medtroniclabs.uhis.app.analytics.model.UserDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.CommonUtils
@@ -66,12 +64,13 @@ class AssessmentPregnantWomenRegistrationFragment :
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
+        viewModel.eventName = AnalyticsDefinedParams.PREGNANT_WOMEN_PROFILE_ASSESSMENT
         initView()
         attachObservers()
         setListener()
-        UserDetail.startDateTime = AnalyticsUtils.getCurrentDateTimeInLocalTime()
-        viewModel.setUserJourney(AnalyticsDefinedParams.PREGNANT_WOMEN_PROFILE)
     }
+
+    override fun getUserJourney(): String = "${viewModel.eventName} ${AnalyticsDefinedParams.SCREEN}"
 
     private fun attachObservers() {
         viewModel.formLayoutsLiveData.observe(viewLifecycleOwner) { resourceState ->
@@ -372,11 +371,6 @@ class AssessmentPregnantWomenRegistrationFragment :
                 }
             }
         }
-        viewModel.setAnalyticsData(
-            UserDetail.startDateTime,
-            eventType = AnalyticsDefinedParams.PREGNANT_WOMEN_PROFILE,
-            eventName = AnalyticsDefinedParams.ASSESSMENT_CREATION,
-        )
     }
 
     override fun onRenderingComplete() {
@@ -416,7 +410,10 @@ class AssessmentPregnantWomenRegistrationFragment :
         when (view.id) {
             binding.btnSubmit.id -> {
                 withLocationCheck({
-                    viewModel.setUserJourney(AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED)
+                    viewModel.setAnalyticsData(
+                        eventName = "${viewModel.eventName} ${AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED}",
+                        isCompleted = true,
+                    )
                     viewModel.fetchCurrentLocation(requireContext())
                     formGenerator.formSubmitAction(view)
                 })

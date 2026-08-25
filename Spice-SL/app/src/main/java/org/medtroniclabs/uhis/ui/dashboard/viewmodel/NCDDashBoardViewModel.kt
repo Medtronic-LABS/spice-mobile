@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
-import org.medtroniclabs.uhis.app.analytics.model.UserDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.common.CommonUtils
@@ -44,7 +43,6 @@ class NCDDashBoardViewModel @Inject constructor(
         viewModelScope.launch(dispatcherIO) {
             userDashboardDetails.postLoading()
             setAnalyticsData(
-                UserDetail.startDateTime,
                 eventName = AnalyticsDefinedParams.NCD_DASH_BOARD_COUNT,
                 isCompleted = true,
             )

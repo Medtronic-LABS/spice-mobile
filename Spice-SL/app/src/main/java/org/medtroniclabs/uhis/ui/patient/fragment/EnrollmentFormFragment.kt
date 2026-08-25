@@ -60,7 +60,7 @@ import org.medtroniclabs.uhis.ui.patient.UIConstants
 import org.medtroniclabs.uhis.ui.patient.viewmodel.EnrollmentFormBuilderViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientDetailViewModel
 
-class EnrollmentFormFragmentBD : BaseFragment(), FormEventListener {
+class EnrollmentFormFragment : BaseFragment(), FormEventListener {
     private lateinit var binding: FragmentEnrollmentFormBinding
     private val viewModel: EnrollmentFormBuilderViewModel by activityViewModels()
     private val patientDetailsViewModel: PatientDetailViewModel by activityViewModels()
@@ -107,7 +107,6 @@ class EnrollmentFormFragmentBD : BaseFragment(), FormEventListener {
     }
 
     private fun initView() {
-        // viewModel.setUserJourney(AnalyticsDefinedParams.NCD_ASSESSMENT)
         formGenerator = FormGenerator(
             requireContext(),
             binding.llForm,
@@ -750,4 +749,9 @@ class EnrollmentFormFragmentBD : BaseFragment(), FormEventListener {
             },
         )
     }
+
+    /**
+     * Handled from activity
+     */
+    override fun getUserJourney(): String? = null
 }

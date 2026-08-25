@@ -37,7 +37,9 @@ class NCDDashboardViewActivity : BaseActivity() {
     }
 
     private fun onMoreIconClicked(view: View) {
-        viewModel.setUserJourney(ON_MORE_BUTTON_TRIGGERED)
+        viewModel.setAnalyticsData(
+            eventName = "$DASHBOARD_SCREEN $ON_MORE_BUTTON_TRIGGERED",
+        )
         val popupMenu = PopupMenu(this, view)
         popupMenu.menuInflater.inflate(R.menu.dashboard_menu, popupMenu.menu)
         popupMenu.safePopupMenuClickListener(object :
@@ -66,6 +68,5 @@ class NCDDashboardViewActivity : BaseActivity() {
         )
     }
 
-    // No analytics journey constant defined for this screen yet.
     override fun getUserJourney(): String = DASHBOARD_SCREEN
 }

@@ -36,14 +36,14 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.TYPE_OF_GLAS
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.utils.ReferralStatus
 import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 
-class BDEyeCareAssessmentSummaryFragment : BaseFragment() {
+class EyeCareAssessmentSummaryFragment : BaseFragment() {
     private val viewModel: AssessmentViewModel by activityViewModels()
     private lateinit var binding: FragmentBdNcdSummaryBinding
 
     companion object {
-        const val TAG = "BDEyeCareAssessmentSummaryFragment"
+        const val TAG = "EyeCareAssessmentSummaryFragment"
 
-        fun newInstance(): BDEyeCareAssessmentSummaryFragment = BDEyeCareAssessmentSummaryFragment()
+        fun newInstance(): EyeCareAssessmentSummaryFragment = EyeCareAssessmentSummaryFragment()
     }
 
     override fun onCreateView(
@@ -62,16 +62,21 @@ class BDEyeCareAssessmentSummaryFragment : BaseFragment() {
         super.onViewCreated(view, savedInstanceState)
         initView()
         attachObservers()
-        viewModel.setUserJourney(AnalyticsDefinedParams.TB_SUMMARY_ASSESSEMENT)
     }
 
     private fun initView() {
         viewModel.otherAssessmentDetails[REFERRED_SITE] = SecuredPreference.getOrganizationFhirId()
 
         binding.btnDone.setOnClickListener {
+            viewModel.setAnalyticsData(
+                eventName = "${viewModel.eventName} ${AnalyticsDefinedParams.SUMMARY} ${AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED}",
+                isCompleted = true,
+            )
             viewModel.updateOtherAssessmentDetails()
         }
     }
+
+    override fun getUserJourney(): String = "${viewModel.eventName} ${AnalyticsDefinedParams.SUMMARY} ${AnalyticsDefinedParams.SCREEN}"
 
     private fun attachObservers() {
         viewModel.assessmentStringLiveData.value?.let {

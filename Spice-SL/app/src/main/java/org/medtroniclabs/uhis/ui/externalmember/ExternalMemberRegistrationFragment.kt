@@ -24,9 +24,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.medtroniclabs.uhis.R
-import org.medtroniclabs.uhis.app.analytics.model.UserDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
 import org.medtroniclabs.uhis.appextensions.startBackgroundOfflineSync
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
@@ -102,20 +100,19 @@ class ExternalMemberRegistrationFragment : BaseFragment(), FormEventListener, Vi
         setListener()
         initializeFlow()
         attachObserver()
-        if (editMemberId == -1L) {
+        householdRegistrationViewModel.eventName = if (editMemberId == -1L) {
             if (CommonUtils.isFoPoOrChcp()) {
-                memberRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.ADD_NEW_MEMBER)
+                AnalyticsDefinedParams.ADD_NEW_MEMBER
             } else {
-                memberRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.ADD_EXTERNAL_MEMBER)
+                AnalyticsDefinedParams.ADD_EXTERNAL_MEMBER
             }
         } else {
             if (CommonUtils.isFoPoOrChcp()) {
-                memberRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.EDIT_NEW_MEMBER)
+                AnalyticsDefinedParams.EDIT_NEW_MEMBER
             } else {
-                memberRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.EDIT_EXTERNAL_MEMBER)
+                AnalyticsDefinedParams.EDIT_EXTERNAL_MEMBER
             }
         }
-        UserDetail.startDateTime = AnalyticsUtils.getCurrentDateTimeInLocalTime()
         withLocationCheck({}, shouldHideProgress = true)
     }
 
@@ -354,25 +351,6 @@ class ExternalMemberRegistrationFragment : BaseFragment(), FormEventListener, Vi
                 }
 
                 ResourceState.SUCCESS -> {
-                    val (title, startDate) = if (editMemberId == -1L) {
-                        if (CommonUtils.isFoPoOrChcp()) {
-                            AnalyticsDefinedParams.ADD_NEW_MEMBER
-                        } else {
-                            AnalyticsDefinedParams.ADD_EXTERNAL_MEMBER
-                        }
-                    } else {
-                        if (CommonUtils.isFoPoOrChcp()) {
-                            AnalyticsDefinedParams.EDIT_NEW_MEMBER
-                        } else {
-                            AnalyticsDefinedParams.EDIT_EXTERNAL_MEMBER
-                        }
-                    } to AnalyticsUtils.getCurrentDateTimeInLocalTime()
-                    memberRegistrationViewModel.setAnalyticsData(
-                        startDate,
-                        eventName = title,
-                        isCompleted = true,
-                    )
-
                     (activity as BaseActivity?)?.hideLoading()
                     resourceState.data?.let {
                         launchAssessmentOrSuccessPage()
@@ -881,9 +859,13 @@ class ExternalMemberRegistrationFragment : BaseFragment(), FormEventListener, Vi
     ) {
         resultMap?.let { map ->
             if (memberRegistrationViewModel.startAssessment == true) {
-                memberRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.START_ASSESSMENT_TRIGGERED)
+                memberRegistrationViewModel.setAnalyticsData(
+                    eventName = "${householdRegistrationViewModel.eventName} ${AnalyticsDefinedParams.START_ASSESSMENT_TRIGGERED}",
+                )
             } else {
-                memberRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED)
+                memberRegistrationViewModel.setAnalyticsData(
+                    eventName = "${householdRegistrationViewModel.eventName} ${AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED}",
+                )
             }
 
             formGenerator.hideError(MemberRegistration.DATE_OF_BIRTH)
@@ -946,6 +928,8 @@ class ExternalMemberRegistrationFragment : BaseFragment(), FormEventListener, Vi
     }
 
     fun getEnteredInputs(): Boolean = formGenerator.getResultMap().isNotEmpty()
+
+    override fun getUserJourney() = householdRegistrationViewModel.eventName + " ${AnalyticsDefinedParams.SCREEN}"
 
     companion object {
         const val ARG_IS_EDIT_MODE = "isEditMode"

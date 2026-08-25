@@ -7,7 +7,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.medtroniclabs.uhis.app.analytics.db.AnalyticsRepository
-import org.medtroniclabs.uhis.app.analytics.model.UserDetail
+import org.medtroniclabs.uhis.app.analytics.model.AppAnalyticDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
 import org.medtroniclabs.uhis.common.SecuredPreference
@@ -34,7 +34,7 @@ open class BaseViewModel @Inject constructor(
             Timber.tag("Analytics").d("User Journey $userJourney")
             analyticsRepository.insertUserJourney(userJourney)
             if (userJourney == AnalyticsDefinedParams.LOGOUT) {
-                UserDetail.sessionId = UUID.randomUUID().toString()
+                AppAnalyticDetail.sessionId = UUID.randomUUID().toString()
             }
         }
 
@@ -42,21 +42,19 @@ open class BaseViewModel @Inject constructor(
         startDate: String? = null,
         eventType: String? = null,
         eventName: String,
-        exitReason: String? = null,
         isCompleted: Boolean = true,
         additionalParams: Map<String, Any?> = emptyMap(),
     ) {
         viewModelScope.launch(dispatcherIO) {
             var startDate = startDate
             if (startDate.isNullOrBlank()) {
-                startDate = UserDetail.startDateTime
+                startDate = AppAnalyticDetail.startDateTime
             }
             setUserDetails()
             val parameter = AnalyticsUtils.createEventParameter(
                 startDate,
                 eventType = eventType,
-                exitReason = exitReason,
-                sessionId = UserDetail.sessionId,
+                sessionId = AppAnalyticDetail.sessionId,
                 isCompleted = isCompleted.toString(),
             ) + additionalParams
             analyticsRepository.logEvent(eventName, parameter, lastSyncDate())
@@ -64,9 +62,7 @@ open class BaseViewModel @Inject constructor(
     }
 
     private fun setUserDetails() {
-        UserDetail.userId = SecuredPreference.getUserId().toString()
-        UserDetail.role = SecuredPreference.getRole()
-        UserDetail.startDateTime = AnalyticsUtils.getCurrentDateTimeInLocalTime()
+        AppAnalyticDetail.startDateTime = AnalyticsUtils.getCurrentDateTimeInLocalTime()
     }
 
     private fun lastSyncDate(): String {

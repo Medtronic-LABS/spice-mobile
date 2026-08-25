@@ -10,7 +10,6 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
-import org.medtroniclabs.uhis.app.analytics.model.UserDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.HOUSEHOLD_CREATION
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.HOUSEHOLD_EDIT
@@ -302,10 +301,8 @@ class HouseHoldRegistrationFragment : BaseFragment(), View.OnClickListener, Form
         if (householdRegistrationViewModel.householdId != -1L) {
             binding.btnNext.text = getString(R.string.submit)
             householdRegistrationViewModel.eventName = HOUSEHOLD_EDIT
-            householdRegistrationViewModel.setUserJourney(HOUSEHOLD_EDIT)
         } else {
             householdRegistrationViewModel.eventName = HOUSEHOLD_CREATION
-            householdRegistrationViewModel.setUserJourney(HOUSEHOLD_CREATION)
         }
         formGenerator = FormGenerator(
             requireContext(),
@@ -368,11 +365,8 @@ class HouseHoldRegistrationFragment : BaseFragment(), View.OnClickListener, Form
             }
 
             R.id.btnCancel -> {
-                householdRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.CANCEL_BUTTON_TRIGGERED)
                 householdRegistrationViewModel.setAnalyticsData(
-                    UserDetail.startDateTime,
-                    eventName = if (householdRegistrationViewModel.householdId != -1L) HOUSEHOLD_EDIT else HOUSEHOLD_CREATION,
-                    exitReason = AnalyticsDefinedParams.CANCEL_BUTTON_CLICKED,
+                    eventName = "${householdRegistrationViewModel.eventName} ${AnalyticsDefinedParams.CANCEL_BUTTON_TRIGGERED}",
                     isCompleted = false,
                 )
                 onDismissListener?.onDialogDismissListener()
@@ -439,16 +433,13 @@ class HouseHoldRegistrationFragment : BaseFragment(), View.OnClickListener, Form
         serverData: List<FormLayout>?,
     ) {
         resultMap?.let { map ->
+            householdRegistrationViewModel.setAnalyticsData(
+                eventName = "${householdRegistrationViewModel.eventName} ${AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED}",
+                isCompleted = true,
+            )
             if (householdRegistrationViewModel.householdId != -1L) {
-                householdRegistrationViewModel.setAnalyticsData(
-                    UserDetail.startDateTime,
-                    eventName = HOUSEHOLD_EDIT,
-                    isCompleted = true,
-                )
-                householdRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED)
                 householdRegistrationViewModel.updateHousehold(map)
             } else {
-                householdRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.NEXT_BUTTON_TRIGGERED)
                 householdRegistrationViewModel.registerHousehold(map)
             }
         }
@@ -508,4 +499,6 @@ class HouseHoldRegistrationFragment : BaseFragment(), View.OnClickListener, Form
     }
 
     fun getHouseHoldEnteredInputs(): Boolean = formGenerator.getResultMap().isNotEmpty()
+
+    override fun getUserJourney(): String = householdRegistrationViewModel.eventName + " ${AnalyticsDefinedParams.SCREEN}"
 }

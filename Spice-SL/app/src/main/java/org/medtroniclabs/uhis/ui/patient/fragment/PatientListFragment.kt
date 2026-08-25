@@ -48,6 +48,7 @@ import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.BaseFragment
+import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.followup.fragment.PatientDetailHistoryDialogFragment
 import org.medtroniclabs.uhis.ui.patient.CallRegisterInterface
 import org.medtroniclabs.uhis.ui.patient.EnrollmentFormBuilderActivity
@@ -133,6 +134,28 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
         binding.btnEnrol.visibility = handleRegistrationBtnVisibility(fragmentVm.origin == UIConstants.ENROLLMENT_UNIQUE_ID)
 
         binding.llExactSearch.qrSearchGrp.visibility = if (isFollowUp()) View.GONE else View.VISIBLE
+
+        fragmentVm.eventName = when (fragmentVm.origin) {
+            MenuConstants.MY_PATIENTS_MENU_ID -> {
+                AnalyticsDefinedParams.MY_PATIENTS_SCREEN
+            }
+
+            MenuConstants.ENROLLMENT -> {
+                AnalyticsDefinedParams.REGISTRATION_SCREEN
+            }
+
+            MenuConstants.DISPENSE -> {
+                AnalyticsDefinedParams.DISPENSE_SEARCH_SCREEN
+            }
+
+            UIConstants.FOLLOW_UP -> {
+                "${AnalyticsDefinedParams.TELE_SUPPORT_SCREEN} ${fragmentVm.followUpType}"
+            }
+
+            else -> {
+                ""
+            }
+        }
     }
 
     override fun onResume() {
@@ -288,7 +311,9 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
                     hideLoading()
                     fragmentVm.isCallRegistered.postValue(true)
                     resourceState.data?.phoneNumber?.let { phoneNumber ->
-                        fragmentVm.setUserJourney(AnalyticsDefinedParams.TELE_SUPPORT_CALL_BUTTON_CLICKED)
+                        fragmentVm.setAnalyticsData(
+                            eventName = "${AnalyticsDefinedParams.TELE_SUPPORT_CALL_BUTTON_TRIGGERED} ${fragmentVm.followUpType}",
+                        )
                         fragmentVm.triggerDial(phoneNumber)
                     }
                 }
@@ -666,12 +691,18 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
     private val clickListener = View.OnClickListener { v ->
         when (v) {
             binding.llExactSearch.btnSearch -> {
+                fragmentVm.setAnalyticsData(
+                    eventName = fragmentVm.eventName + " ${AnalyticsDefinedParams.SEARCH_TRIGGERED}",
+                )
                 hideKeyboard(v)
                 performExactSearch()
                 networkAvailability()
             }
 
             binding.llExactSearch.ivQRSearch -> {
+                fragmentVm.setAnalyticsData(
+                    eventName = "${fragmentVm.eventName} ${AnalyticsDefinedParams.QR_SEARCH_TRIGGERED}",
+                )
                 try {
                     if (ContextCompat.checkSelfPermission(
                             requireContext(),
@@ -697,6 +728,9 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
 
             binding.llSortFilter.btnFilter -> {
                 activityVm.filter = filterModel()
+                fragmentVm.setAnalyticsData(
+                    eventName = fragmentVm.eventName + " ${AnalyticsDefinedParams.FILTER_TRIGGERED}",
+                )
                 FilterDialogFragment
                     .newInstance()
                     .show(childFragmentManager, FilterDialogFragment.TAG)
@@ -704,6 +738,9 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
 
             binding.llSortFilter.btnSort -> {
                 activityVm.sort = sortModel()
+                fragmentVm.setAnalyticsData(
+                    eventName = fragmentVm.eventName + " ${AnalyticsDefinedParams.SORT_TRIGGERED}",
+                )
                 SortingDialogFragment
                     .newInstance()
                     .show(childFragmentManager, SortingDialogFragment.TAG)
@@ -883,4 +920,6 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
         clearQrSearch()
         callPatientsAPI()
     }
+
+    override fun getUserJourney(): String = fragmentVm.eventName
 }

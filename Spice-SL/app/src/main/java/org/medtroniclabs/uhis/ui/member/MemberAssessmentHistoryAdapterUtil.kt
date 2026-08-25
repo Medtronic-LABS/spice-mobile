@@ -1,4 +1,4 @@
-package org.medtroniclabs.uhis.ui.household.adapter
+package org.medtroniclabs.uhis.ui.member
 
 import android.content.Context
 import android.graphics.Color
@@ -15,19 +15,20 @@ import org.medtroniclabs.uhis.ui.assessment.FamilyPlanning
 import org.medtroniclabs.uhis.ui.assessment.PregnancyOutcome
 import org.medtroniclabs.uhis.ui.assessment.utils.AssessmentUtil
 import org.medtroniclabs.uhis.ui.assessment.utils.EnrollmentObservationFormatter
-import org.medtroniclabs.uhis.ui.household.adapter.MemberAssessmentHistoryAdapterUtil.shouldShowNextFollowUpDate
-import org.medtroniclabs.uhis.ui.household.adapter.MemberAssessmentHistoryAdapterUtil.shouldShowReferralStatus
+import org.medtroniclabs.uhis.ui.household.adapter.SummaryItem
+import org.medtroniclabs.uhis.ui.member.MemberAssessmentHistoryAdapterUtil.shouldShowNextFollowUpDate
+import org.medtroniclabs.uhis.ui.member.MemberAssessmentHistoryAdapterUtil.shouldShowReferralStatus
 
 /**
  * Builds the label/value rows shown for a single member assessment history entry.
  *
  * Used by [MemberAssessmentHistoryAdapter] to turn a [MemberAssessmentHistoryEntity]
- * into a list of [SummaryItem]s. Common fields (service name, provider, date, status) are
+ * into a list of [org.medtroniclabs.uhis.ui.household.adapter.SummaryItem]s. Common fields (service name, provider, date, status) are
  * always included; additional rows and visibility rules depend on [MemberAssessmentHistoryEntity.serviceProvided].
  */
 object MemberAssessmentHistoryAdapterUtil {
     /**
-     * Returns the ordered [SummaryItem] list for [history].
+     * Returns the ordered [org.medtroniclabs.uhis.ui.household.adapter.SummaryItem] list for [history].
      *
      * Always includes service name (with ANC/PNC visit number when present), provider,
      * visit date, and a service-specific status row. High-risk pregnancy/PNC statuses are
@@ -133,7 +134,10 @@ object MemberAssessmentHistoryAdapterUtil {
             summaryItems.add(
                 SummaryItem(
                     statusLabel,
-                    CommonUtils.getStringElse(currentStatus, context.getString(R.string.separator_double_hyphen)),
+                    CommonUtils.getStringElse(
+                        currentStatus,
+                        context.getString(R.string.separator_double_hyphen),
+                    ),
                     valueColor = statusColor,
                 ),
             )
@@ -192,7 +196,11 @@ object MemberAssessmentHistoryAdapterUtil {
                 summaryItems.add(
                     SummaryItem(
                         context.getString(R.string.complications_during_delivery),
-                        if (AssessmentDefinedParams.YES.equals(observations?.anyComplicationsDuringDelivery.orEmpty(), true)) {
+                        if (AssessmentDefinedParams.YES.equals(
+                                observations?.anyComplicationsDuringDelivery.orEmpty(),
+                                true,
+                            )
+                        ) {
                             context.getString(R.string.present)
                         } else {
                             context.getString(R.string.na)

@@ -39,6 +39,11 @@ class PregnancyDetailsRMNCHFragment : BaseFragment() {
         fun newInstance(): PregnancyDetailsRMNCHFragment = PregnancyDetailsRMNCHFragment()
     }
 
+    /**
+     * Embedded within the parent assessment fragment, which reports the journey
+     */
+    override fun getUserJourney(): String? = null
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,

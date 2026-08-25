@@ -81,12 +81,13 @@ class AssessmentPregnancyOutcomeSummaryFragment : BaseFragment(), View.OnClickLi
         super.onViewCreated(view, savedInstanceState)
         setListeners()
         attachObservers()
-        viewModel.setUserJourney(AnalyticsDefinedParams.PREGNANCY_OUTCOME_SUMMARY)
     }
 
     private fun setListeners() {
         binding.btnDone.safeClickListener(this)
     }
+
+    override fun getUserJourney(): String = "${viewModel.eventName} ${AnalyticsDefinedParams.SUMMARY} ${AnalyticsDefinedParams.SCREEN}"
 
     private fun attachObservers() {
         // Load pregnancy details to get EDD for preterm calculation
@@ -520,7 +521,10 @@ class AssessmentPregnancyOutcomeSummaryFragment : BaseFragment(), View.OnClickLi
                 withLocationCheck({
                     viewModel.fetchCurrentLocation(requireContext())
                     viewModel.updatePregnantWomanAssessmentDetails()
-                    viewModel.setUserJourney(AnalyticsDefinedParams.DONE_BUTTON_TRIGGERED)
+                    viewModel.setAnalyticsData(
+                        eventName = "${viewModel.eventName} ${AnalyticsDefinedParams.SUMMARY} ${AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED}",
+                        isCompleted = true,
+                    )
                 })
             }
         }

@@ -38,6 +38,7 @@ class ExternalMemberRegistrationActivity : BaseActivity(), OnDialogDismissListen
                 if (validateFormInputs()) {
                     backNavigation()
                 } else {
+                    logExitEventAnalytics()
                     onBackPressPopStack()
                 }
             },
@@ -65,6 +66,7 @@ class ExternalMemberRegistrationActivity : BaseActivity(), OnDialogDismissListen
             isNegativeButtonNeed = true,
         ) { isPositive ->
             if (isPositive) {
+                logExitEventAnalytics()
                 onBackPressPopStack()
             }
         }
@@ -77,10 +79,20 @@ class ExternalMemberRegistrationActivity : BaseActivity(), OnDialogDismissListen
             isNegativeButtonNeed = true,
         ) { isPositive ->
             if (isPositive) {
-                householdRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.ON_HOME_BUTTON_TRIGGERED)
+                householdRegistrationViewModel.setAnalyticsData(
+                    eventName = "${householdRegistrationViewModel.eventName} ${AnalyticsDefinedParams.ON_HOME_BUTTON_TRIGGERED}",
+                    isCompleted = false,
+                )
                 startActivityWithoutSplashScreen()
             }
         }
+    }
+
+    private fun logExitEventAnalytics() {
+        householdRegistrationViewModel.setAnalyticsData(
+            eventName = "${householdRegistrationViewModel.eventName} ${AnalyticsDefinedParams.BACK_BUTTON_TRIGGERED}",
+            isCompleted = false,
+        )
     }
 
     private fun onBackPressPopStack() {

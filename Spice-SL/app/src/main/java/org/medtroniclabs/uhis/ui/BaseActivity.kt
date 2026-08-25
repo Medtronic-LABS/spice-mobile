@@ -29,7 +29,7 @@ import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.BuildConfig
 import org.medtroniclabs.uhis.R
-import org.medtroniclabs.uhis.app.analytics.model.UserDetail
+import org.medtroniclabs.uhis.app.analytics.model.AppAnalyticDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
 import org.medtroniclabs.uhis.appextensions.isFineAndCoarseLocationPermissionGranted
@@ -77,7 +77,7 @@ abstract class BaseActivity : SpiceRootActivity(), ImeInset {
             false,
             imeInset = this,
         )
-        UserDetail.startDateTime = AnalyticsUtils.getCurrentDateTimeInLocalTime()
+        AppAnalyticDetail.startDateTime = AnalyticsUtils.getCurrentDateTimeInLocalTime()
         setListener()
     }
 
@@ -142,7 +142,10 @@ abstract class BaseActivity : SpiceRootActivity(), ImeInset {
     private fun checkVisibility(isVisible: Boolean): Int = if (isVisible) View.VISIBLE else View.INVISIBLE
 
     fun redirectToHome() {
-        baseViewModel.setUserJourney(AnalyticsDefinedParams.ON_HOME_BUTTON_TRIGGERED)
+        baseViewModel.setAnalyticsData(
+            eventName = AnalyticsDefinedParams.ON_HOME_BUTTON_TRIGGERED,
+            isCompleted = false,
+        )
         startAsNewActivity(Intent(this, LandingActivity::class.java))
     }
 

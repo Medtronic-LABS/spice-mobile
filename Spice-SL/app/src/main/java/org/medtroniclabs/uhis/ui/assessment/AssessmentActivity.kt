@@ -6,7 +6,6 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
-import org.medtroniclabs.uhis.app.analytics.model.UserDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.showToast
 import org.medtroniclabs.uhis.appextensions.startBackgroundOfflineSync
@@ -20,7 +19,6 @@ import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.SignedNumberDialog
-import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.OtherSymptoms
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.Summary
 import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentFamilyPlanningFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentFamilyPlanningSummaryFragment
@@ -30,12 +28,12 @@ import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentPregnantWomenRegi
 import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentPregnantWomenRegistrationSummaryFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentRMNCHFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentRMNCHSummaryFragment
-import org.medtroniclabs.uhis.ui.assessment.fragment.BDCataractAssessmentFragment
-import org.medtroniclabs.uhis.ui.assessment.fragment.BDCataractAssessmentSummaryFragment
-import org.medtroniclabs.uhis.ui.assessment.fragment.BDEyeCareAssessmentFragment
-import org.medtroniclabs.uhis.ui.assessment.fragment.BDEyeCareAssessmentSummaryFragment
-import org.medtroniclabs.uhis.ui.assessment.fragment.BDNCDAssessmentFragment
-import org.medtroniclabs.uhis.ui.assessment.fragment.BDNCDAssessmentSummaryFragment
+import org.medtroniclabs.uhis.ui.assessment.fragment.CataractAssessmentFragment
+import org.medtroniclabs.uhis.ui.assessment.fragment.CataractAssessmentSummaryFragment
+import org.medtroniclabs.uhis.ui.assessment.fragment.EyeCareAssessmentFragment
+import org.medtroniclabs.uhis.ui.assessment.fragment.EyeCareAssessmentSummaryFragment
+import org.medtroniclabs.uhis.ui.assessment.fragment.NCDAssessmentFragment
+import org.medtroniclabs.uhis.ui.assessment.fragment.NCDAssessmentSummaryFragment
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.ANC
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.ChildHoodVisit
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.PNC
@@ -66,7 +64,6 @@ class AssessmentActivity : BaseActivity() {
                 backNavigation(false)
             },
             callbackHome = {
-                viewModel.setUserJourney(AnalyticsDefinedParams.ON_HOME_BUTTON_TRIGGERED)
                 backNavigation(true)
             },
         )
@@ -116,7 +113,6 @@ class AssessmentActivity : BaseActivity() {
                 isNegativeButtonNeed = true,
             ) { isPositive ->
                 if (isPositive) {
-                    viewModel.isAssessmentCancelLiveData.value = true
                     navigationHandling(isHome, backButtonStatus.second)
                 }
             }
@@ -163,27 +159,27 @@ class AssessmentActivity : BaseActivity() {
                 return Pair(false, true)
             }
 
-            is BDNCDAssessmentFragment -> {
+            is NCDAssessmentFragment -> {
                 return Pair(fragment.getCurrentAnsweredStatus(), false)
             }
 
-            is BDEyeCareAssessmentFragment -> {
+            is EyeCareAssessmentFragment -> {
                 return Pair(fragment.getCurrentAnsweredStatus(), false)
             }
 
-            is BDCataractAssessmentFragment -> {
+            is CataractAssessmentFragment -> {
                 return Pair(fragment.getCurrentAnsweredStatus(), false)
             }
 
-            is BDNCDAssessmentSummaryFragment -> {
+            is NCDAssessmentSummaryFragment -> {
                 return Pair(fragment.getCurrentAnsweredStatus(), true)
             }
 
-            is BDEyeCareAssessmentSummaryFragment -> {
+            is EyeCareAssessmentSummaryFragment -> {
                 return Pair(fragment.getCurrentAnsweredStatus(), true)
             }
 
-            is BDCataractAssessmentSummaryFragment -> {
+            is CataractAssessmentSummaryFragment -> {
                 return Pair(fragment.getCurrentAnsweredStatus(), true)
             }
 
@@ -202,13 +198,19 @@ class AssessmentActivity : BaseActivity() {
         }
 
         if (isHome) {
-            setupAnalytic(AnalyticsDefinedParams.HOME_BUTTON_CLICKED)
+            viewModel.setAnalyticsData(
+                eventName = "${viewModel.eventName} ${AnalyticsDefinedParams.ON_HOME_BUTTON_TRIGGERED}",
+                isCompleted = false,
+            )
             val intent = Intent(this, LandingActivity::class.java)
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             startActivity(intent)
             finish()
         } else {
-            setupAnalytic(AnalyticsDefinedParams.BACK_BUTTON_CLICKED)
+            viewModel.setAnalyticsData(
+                eventName = "${viewModel.eventName} ${AnalyticsDefinedParams.BACK_BUTTON_TRIGGERED}",
+                isCompleted = false,
+            )
             when (supportFragmentManager.findFragmentById(R.id.formsFragmentContainer)) {
                 else -> {
                     if (isFromSummary) {
@@ -219,33 +221,6 @@ class AssessmentActivity : BaseActivity() {
                 }
             }
         }
-    }
-
-    private fun setupAnalytic(btnClickType: String) {
-        val type = when (supportFragmentManager.findFragmentById(R.id.formsFragmentContainer)) {
-            is AssessmentRMNCHFragment -> {
-                viewModel.workflowName.plus(AnalyticsDefinedParams.RMNCH_ASSESSMENT)
-            }
-
-            is AssessmentPregnantWomenRegistrationFragment -> {
-                AnalyticsDefinedParams.PREGNANT_WOMEN_PROFILE
-            }
-
-            is AssessmentPregnancyOutcomeFragment -> {
-                AnalyticsDefinedParams.PREGNANCY_OUTCOME
-            }
-
-            else -> {
-                ""
-            }
-        }
-        viewModel.setAnalyticsData(
-            UserDetail.startDateTime,
-            eventType = type,
-            exitReason = btnClickType,
-            eventName = AnalyticsDefinedParams.ASSESSMENT_CREATION,
-            isCompleted = false,
-        )
     }
 
     private fun loadSummaryFragment() {
@@ -265,9 +240,9 @@ class AssessmentActivity : BaseActivity() {
             MenuConstants.NCD_MENU_ID -> {
                 setTitle(Summary.capitalizeFirstChar())
                 hideBackButton()
-                replaceFragmentInId<BDNCDAssessmentSummaryFragment>(
+                replaceFragmentInId<NCDAssessmentSummaryFragment>(
                     binding.formsFragmentContainer.id,
-                    tag = BDNCDAssessmentSummaryFragment.TAG,
+                    tag = NCDAssessmentSummaryFragment.TAG,
                 )
             }
 
@@ -301,18 +276,18 @@ class AssessmentActivity : BaseActivity() {
             MenuConstants.EYE_CARE_MENU_ID -> {
                 setTitle(Summary.capitalizeFirstChar())
                 hideBackButton()
-                replaceFragmentInId<BDEyeCareAssessmentSummaryFragment>(
+                replaceFragmentInId<EyeCareAssessmentSummaryFragment>(
                     binding.formsFragmentContainer.id,
-                    tag = BDEyeCareAssessmentSummaryFragment.TAG,
+                    tag = EyeCareAssessmentSummaryFragment.TAG,
                 )
             }
 
             MenuConstants.CATARACT_MENU_ID -> {
                 setTitle(Summary.capitalizeFirstChar())
                 hideBackButton()
-                replaceFragmentInId<BDCataractAssessmentSummaryFragment>(
+                replaceFragmentInId<CataractAssessmentSummaryFragment>(
                     binding.formsFragmentContainer.id,
-                    tag = BDCataractAssessmentSummaryFragment.TAG,
+                    tag = CataractAssessmentSummaryFragment.TAG,
                 )
             }
         }
@@ -336,10 +311,10 @@ class AssessmentActivity : BaseActivity() {
                 setTitle(getString(R.string.ncd))
                 bundle.putString(Screening.type, MenuConstants.NCD_MENU_ID)
                 showLoading()
-                replaceFragmentInId<BDNCDAssessmentFragment>(
+                replaceFragmentInId<NCDAssessmentFragment>(
                     binding.formsFragmentContainer.id,
                     bundle = bundle,
-                    tag = BDNCDAssessmentFragment.TAG,
+                    tag = NCDAssessmentFragment.TAG,
                 )
             }
 
@@ -347,10 +322,10 @@ class AssessmentActivity : BaseActivity() {
                 setTitle(getString(R.string.eye_care))
                 bundle.putString(Screening.type, MenuConstants.EYE_CARE_MENU_ID)
                 showLoading()
-                replaceFragmentInId<BDEyeCareAssessmentFragment>(
+                replaceFragmentInId<EyeCareAssessmentFragment>(
                     binding.formsFragmentContainer.id,
                     bundle = bundle,
-                    tag = BDEyeCareAssessmentFragment.TAG,
+                    tag = EyeCareAssessmentFragment.TAG,
                 )
             }
 
@@ -358,10 +333,10 @@ class AssessmentActivity : BaseActivity() {
                 setTitle(getString(R.string.cataract))
                 bundle.putString(Screening.type, MenuConstants.CATARACT_MENU_ID)
                 showLoading()
-                replaceFragmentInId<BDCataractAssessmentFragment>(
+                replaceFragmentInId<CataractAssessmentFragment>(
                     binding.formsFragmentContainer.id,
                     bundle = bundle,
-                    tag = BDCataractAssessmentFragment.TAG,
+                    tag = CataractAssessmentFragment.TAG,
                 )
             }
 
@@ -501,22 +476,10 @@ class AssessmentActivity : BaseActivity() {
         }
     }
 
-    override fun getUserJourney(): String? = viewModel.workflowName?.let { getUserJourneyName(it) }
-
-    private fun getUserJourneyName(it: String): String =
-        when (it) {
-            PNC -> {
-                AnalyticsDefinedParams.PNC_MOTHER_ASSESSMENT
-            }
-
-            ChildHoodVisit -> {
-                AnalyticsDefinedParams.RMNCH_CHILD_ASSESSMENT
-            }
-
-            else -> {
-                it.plus(getString(R.string.assessment))
-            }
-        }
+    /**
+     * Handled internally by fragments
+     */
+    override fun getUserJourney(): String? = null
 
     private val onBackPressedCallback: OnBackPressedCallback =
         object : OnBackPressedCallback(true) {

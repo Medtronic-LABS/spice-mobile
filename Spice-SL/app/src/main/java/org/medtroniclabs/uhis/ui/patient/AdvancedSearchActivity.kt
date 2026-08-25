@@ -317,12 +317,8 @@ open class AdvancedSearchActivity : BaseActivity() {
         viewPager.adapter = viewPager.adapter
     }
 
-    override fun getUserJourney(): String? =
-        when (patientListViewModel.origin) {
-            UIConstants.FOLLOW_UP -> AnalyticsDefinedParams.TELE_SUPPORT_SCREEN
-            MenuConstants.MY_PATIENTS_MENU_ID -> AnalyticsDefinedParams.MY_PATIENTS_SCREEN
-            MenuConstants.ENROLLMENT -> AnalyticsDefinedParams.REGISTRATION_SCREEN
-            MenuConstants.DISPENSE -> AnalyticsDefinedParams.DISPENSE_SEARCH_SCREEN
-            else -> null
-        }
+    /**
+     * Handled from internal fragments
+     */
+    override fun getUserJourney(): String? = null
 }

@@ -291,5 +291,5 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
         }
     }
 
-    override fun getUserJourney(): String = AnalyticsDefinedParams.PERSCRIPTION_SCREEN
+    override fun getUserJourney(): String = AnalyticsDefinedParams.PRESCRIPTION_SCREEN
 }

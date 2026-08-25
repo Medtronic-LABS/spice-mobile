@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
-import org.medtroniclabs.uhis.app.analytics.model.UserDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.di.IoDispatcher
@@ -37,7 +36,6 @@ class NCDPatientEditViewModel @Inject constructor(
         viewModelScope.launch(dispatcherIO) {
             updatePatientMap.postLoading()
             setAnalyticsData(
-                UserDetail.startDateTime,
                 eventName = AnalyticsDefinedParams.NCD_PATIENT_EDIT,
                 isCompleted = true,
             )

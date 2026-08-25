@@ -4,14 +4,14 @@ import android.content.Context
 import androidx.work.Constraints
 import androidx.work.Data
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequest
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
-import org.medtroniclabs.uhis.app.analytics.model.ScreenDetails
-import org.medtroniclabs.uhis.app.analytics.model.UserDetail
+import org.medtroniclabs.uhis.app.analytics.model.AppAnalyticDetail
 import org.medtroniclabs.uhis.app.analytics.upload.UploadWorker
 import timber.log.Timber
 import java.text.SimpleDateFormat
@@ -46,6 +46,8 @@ object AnalyticsUtils {
         )
     }
 
+    // KEEP: if a flush is already pending/running (e.g. rapid background/foreground switches),
+    // this just no-ops instead of stacking up redundant upload attempts.
     fun enqueueOneTimeUploadWork(
         context: Context,
         inputData: Data,
@@ -55,7 +57,11 @@ object AnalyticsUtils {
             .setInputData(inputData)
             .setConstraints(uploadWorkConstraints)
             .build()
-        WorkManager.getInstance(context).enqueue(uploadWorkRequest)
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            AnalyticsDefinedParams.UPLOAD_WORKER_FLUSH_NAME,
+            ExistingWorkPolicy.KEEP,
+            uploadWorkRequest,
+        )
     }
 
     // One-time cleanup: pre-migration report files lived directly in filesDir root, filtered
@@ -106,11 +112,9 @@ object AnalyticsUtils {
     fun createEventParameter(
         startTime: String? = null,
         eventType: String? = null,
-        exitReason: String? = null,
         isCompleted: String? = null,
-        apiId: Int? = null,
         sessionId: String? = null,
-        userJourney: ScreenDetails? = null,
+        userJourney: String? = null,
         endTime: String? = getCurrentDateTimeInLocalTime(),
     ): Map<String, Any?> =
         mutableMapOf(
@@ -118,17 +122,9 @@ object AnalyticsUtils {
             AnalyticsDefinedParams.END_TIME to endTime,
             AnalyticsDefinedParams.EVENT_TYPE to eventType,
             AnalyticsDefinedParams.IS_COMPLETED to isCompleted,
-            AnalyticsDefinedParams.EXIT_REASON to exitReason,
-            AnalyticsDefinedParams.API_ID to apiId,
             AnalyticsDefinedParams.SESSION_ID to sessionId,
             AnalyticsDefinedParams.USER_JOURNEY to userJourney,
         )
-
-    fun UserDetail.updateUserIdIfEmpty(userId: String): String =
-        this.userId.ifEmpty {
-            this.userId = userId
-            userId
-        }
 
     fun getCurrentDateTimeInLocalTime(): String {
         val currentTime = System.currentTimeMillis()
@@ -137,7 +133,7 @@ object AnalyticsUtils {
         return dateFormat.format(currentTime)
     }
 
-    fun UserDetail.getAppVersion(versionName: String): String =
+    fun AppAnalyticDetail.getAppVersion(versionName: String): String =
         this.appVersion.ifEmpty {
             this.appVersion = versionName
             versionName

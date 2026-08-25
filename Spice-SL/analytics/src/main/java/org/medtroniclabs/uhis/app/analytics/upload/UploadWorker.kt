@@ -1,13 +1,19 @@
 package org.medtroniclabs.uhis.app.analytics.upload
 
 import android.content.Context
+import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.google.gson.Gson
 import com.google.gson.JsonParser
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
+import org.medtroniclabs.uhis.app.analytics.auth.AuthTokenProvider
 import org.medtroniclabs.uhis.app.analytics.db.AnalyticsRepository
 import org.medtroniclabs.uhis.app.analytics.model.AnalyticsData
 import org.medtroniclabs.uhis.app.analytics.model.AnalyticsDetail
@@ -20,26 +26,41 @@ import timber.log.Timber
 import java.io.File
 import java.io.FileOutputStream
 
-class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+@HiltWorker
+class UploadWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted params: WorkerParameters,
+    private val authTokenProvider: AuthTokenProvider,
+) : CoroutineWorker(context, params) {
     private val repository: AnalyticsRepository = AnalyticsRepository(context)
 
     private var stopIteration = false
 
     override suspend fun doWork(): Result {
         Timber.tag("Analytics").d("UploadingLogs")
-        val headers = inputData.keyValueMap
         val baseUrl = inputData.getString(AnalyticsDefinedParams.BASE_URL)
         val buildType = inputData.getString(AnalyticsDefinedParams.BUILD_TYPE)
+        val userId = inputData.getString(AnalyticsDefinedParams.USER_ID).orEmpty()
+        val role = inputData.getString(AnalyticsDefinedParams.ROLE).orEmpty()
         stopIteration = false
-        val allUploaded = generateAnalyticsReport(
-            baseUrl,
-            headers[AnalyticsDefinedParams.AUTHORIZATION].toString(),
-            buildType,
-        )
+        // uploadMutex lives on the companion object, so it's shared across every UploadWorker
+        // instance in this process - the periodic and flush schedules never run this block concurrently.
+        val allUploaded = uploadMutex.withLock {
+            generateAnalyticsReport(
+                baseUrl,
+                authTokenProvider.getToken(),
+                buildType,
+                userId,
+                role,
+            )
+        }
         return if (allUploaded) Result.success() else Result.retry()
     }
 
-    private suspend fun getAllAnalyticsData(): Pair<AnalyticsData, List<Long>>? {
+    private suspend fun getAllAnalyticsData(
+        userId: String,
+        role: String,
+    ): Pair<AnalyticsData, List<Long>>? {
         val list = repository.getAllAnalytics()
         if (list.isEmpty()) return null
 
@@ -54,8 +75,8 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
             )
         }
         val analyticsDetail = AnalyticsDetail(
-            userId = list.first().userId,
-            role = list.first().role,
+            userId = userId,
+            role = role,
             lastSyncDate = lastSyncDate,
             analytics = events,
         )
@@ -70,8 +91,10 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         baseUrl: String?,
         authorizationToken: String,
         buildType: String?,
+        userId: String,
+        role: String,
     ): Boolean {
-        getAllAnalyticsData()?.let { (analyticsData, ids) ->
+        getAllAnalyticsData(userId, role)?.let { (analyticsData, ids) ->
             try {
                 val fileName = AnalyticsUtils.getAnalyticsFileName(analyticsData.userAnalytics.userId)
                 FileOutputStream(File(analyticsDirectory(), fileName)).use { outputStream ->
@@ -79,7 +102,6 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
                 }
 
                 Timber.tag("Analytics").d("Base URL : $baseUrl")
-                Timber.tag("Analytics").d("Header : $authorizationToken")
                 Timber.tag("Analytics").d("Build Config : $buildType")
                 Timber.tag("Analytics").d("Created file name : $fileName")
 
@@ -171,5 +193,6 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
 
     companion object {
         private const val ANALYTICS_DIRECTORY_NAME = "analytics_reports"
+        private val uploadMutex = Mutex()
     }
 }

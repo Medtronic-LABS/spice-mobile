@@ -41,7 +41,7 @@ import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.externalmember.ExternalMemberRegistrationActivity
 import org.medtroniclabs.uhis.ui.household.MemberSelectionListener
-import org.medtroniclabs.uhis.ui.household.summary.MemberSummaryActivity
+import org.medtroniclabs.uhis.ui.member.MemberSummaryActivity
 import org.medtroniclabs.uhis.ui.membersearch.adapter.MemberSearchAdapter
 import org.medtroniclabs.uhis.ui.membersearch.viewmodel.MemberSearchViewModel
 import org.medtroniclabs.uhis.ui.patient.UIConstants
@@ -184,7 +184,7 @@ class MemberSearchActivity : BaseActivity(), View.OnClickListener, MemberSelecti
         return dropdownList
     }
 
-    override fun getUserJourney(): String = AnalyticsDefinedParams.SERVICES
+    override fun getUserJourney(): String = AnalyticsDefinedParams.MY_PATIENTS_SCREEN
 
     private fun initViews() {
         binding.llExactSearch.clBtnQrSearch.visible()
@@ -320,6 +320,9 @@ class MemberSearchActivity : BaseActivity(), View.OnClickListener, MemberSelecti
     override fun onClick(view: View) {
         when (view.id) {
             R.id.btnFilter -> {
+                viewModel.setAnalyticsData(
+                    eventName = "${AnalyticsDefinedParams.MY_PATIENTS_SCREEN} ${AnalyticsDefinedParams.FILTER_TRIGGERED}",
+                )
                 hideKeyboard(view)
                 withLocationCheck {
                     FilterBottomSheetDialogFragment
@@ -330,7 +333,7 @@ class MemberSearchActivity : BaseActivity(), View.OnClickListener, MemberSelecti
 
             R.id.btnAddMember -> {
                 withLocationCheck {
-                    viewModel.setUserJourney("ADD_MEMBER_BUTTON_FO_PO")
+                    viewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.ADD_MEMBER_BUTTON_FO_PO)
                     startActivity(
                         Intent(this, ExternalMemberRegistrationActivity::class.java).apply {
                             putExtra(CommonDefinedParams.ENTRY_POINT, ENTRY_POINT_MEMBER_SEARCH)
@@ -340,7 +343,9 @@ class MemberSearchActivity : BaseActivity(), View.OnClickListener, MemberSelecti
             }
 
             R.id.btnQrSearch -> {
-                viewModel.setUserJourney(AnalyticsDefinedParams.SERVICES_QR_SEARCH_TRIGGERED)
+                viewModel.setAnalyticsData(
+                    eventName = "${AnalyticsDefinedParams.MY_PATIENTS_SCREEN} ${AnalyticsDefinedParams.QR_SEARCH_TRIGGERED}",
+                )
                 launchQrScanner()
             }
         }

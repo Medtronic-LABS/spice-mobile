@@ -32,6 +32,5 @@ class NurseDashboardActivity : BaseActivity() {
         }
     }
 
-    // No analytics journey constant defined for this screen yet.
     override fun getUserJourney(): String = DASHBOARD_SCREEN
 }

@@ -14,9 +14,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import com.google.gson.JsonParser
 import org.medtroniclabs.uhis.R
-import org.medtroniclabs.uhis.app.analytics.model.UserDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
 import org.medtroniclabs.uhis.appextensions.getLongTime
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.visible
@@ -123,12 +121,19 @@ class AssessmentRMNCHFragment :
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
+        viewModel.eventName = when (viewModel.workflowName) {
+            RMNCH.PNC -> AnalyticsDefinedParams.PNC_ASSESSMENT
+            RMNCH.ANC -> AnalyticsDefinedParams.ANC_ASSESSMENT
+            RMNCH.ChildHoodVisit -> AnalyticsDefinedParams.CHILD_HOOD_ASSESSMENT
+            else -> ""
+        }
         initView()
         viewModel.getNearestHealthFacility()
         attachObservers()
         setListener()
-        UserDetail.startDateTime = AnalyticsUtils.getCurrentDateTimeInLocalTime()
     }
+
+    override fun getUserJourney(): String = "${viewModel.eventName} ${AnalyticsDefinedParams.SCREEN}"
 
     private fun setListener() {
         binding.btnSubmit.safeClickListener(this)
@@ -185,18 +190,6 @@ class AssessmentRMNCHFragment :
 
                 RMNCH.ChildHoodVisit -> {
                     manageChildFormBasedOnPregnancyDetail(detail)
-                }
-            }
-        }
-
-        viewModel.isAssessmentCancelLiveData.observe(viewLifecycleOwner) {
-            if (it) {
-                formGenerator.getViewByTag(MUAC)?.apply {
-                    val background = background as? GradientDrawable
-                    background?.setStroke(
-                        resources.getDimensionPixelSize(R.dimen._1sdp),
-                        context.getColor(R.color.edittext_stroke),
-                    )
                 }
             }
         }
@@ -694,7 +687,10 @@ class AssessmentRMNCHFragment :
         serverData: List<FormLayout>?,
     ) {
         resultMap?.let { details ->
-            viewModel.setUserJourney(AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED)
+            viewModel.setAnalyticsData(
+                eventName = "${viewModel.eventName} ${AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED}",
+                isCompleted = true,
+            )
             val result = serverData?.let {
                 val menuType = when (viewModel.workflowName) {
                     RMNCH.PNC -> {
@@ -719,11 +715,6 @@ class AssessmentRMNCHFragment :
                 handleNextPregnancyFlow(serverData, second)
             }
         }
-        viewModel.setAnalyticsData(
-            UserDetail.startDateTime,
-            eventType = viewModel.workflowName.plus(AnalyticsDefinedParams.RMNCH_ASSESSMENT),
-            eventName = AnalyticsDefinedParams.ASSESSMENT_CREATION,
-        )
     }
 
     private fun handleNextPregnancyFlow(

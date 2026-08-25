@@ -385,7 +385,7 @@ class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(), View.On
             }
 
             R.id.btnCancel -> {
-                viewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.MY_PATIENTS_FILTER_RESET_TRIGGERED)
+                viewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.MY_PATIENTS_FILTER_CANCEL_TRIGGERED)
                 if (isChcp) {
                     clearChcpFilter()
                 } else {

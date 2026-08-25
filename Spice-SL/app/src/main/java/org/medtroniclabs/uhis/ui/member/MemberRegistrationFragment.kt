@@ -24,11 +24,9 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
-import org.medtroniclabs.uhis.app.analytics.model.UserDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.ADD_NEW_MEMBER
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.EDIT_NEW_MEMBER
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.startBackgroundOfflineSync
 import org.medtroniclabs.uhis.appextensions.visible
@@ -103,20 +101,18 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
         initializeFlow()
         attachObserver()
         handleAddNewMember()
-        val eventType =
-            if (householdRegistrationViewModel.isMemberRegistration || householdRegistrationViewModel.memberID != -1L) {
-                if (householdRegistrationViewModel.isMemberRegistration) {
-                    ADD_NEW_MEMBER
-                } else {
-                    EDIT_NEW_MEMBER
-                }
+        val eventType = if (memberRegistrationViewModel.addNewMember) {
+            if (householdRegistrationViewModel.isMemberRegistration && householdRegistrationViewModel.memberID != -1L) {
+                EDIT_NEW_MEMBER
             } else {
-                AnalyticsDefinedParams.MEMBER_REGISTRATION
+                ADD_NEW_MEMBER
             }
+        } else {
+            AnalyticsDefinedParams.HOUSEHOLD_HEAD_REGISTRATION
+        }
 
         memberRegistrationViewModel.loadHouseholdHeadPhone(householdRegistrationViewModel.householdId)
         householdRegistrationViewModel.eventName = eventType
-        memberRegistrationViewModel.setUserJourney(eventType)
 
         onPhuAddMember()
         withLocationCheck({}, shouldHideProgress = true)
@@ -139,27 +135,6 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
                 }
 
                 ResourceState.SUCCESS -> {
-                    val (title, startDate) = if (memberRegistrationViewModel.addNewMember) {
-                        val type =
-                            if (householdRegistrationViewModel.isMemberRegistration && householdRegistrationViewModel.memberID != -1L) {
-                                EDIT_NEW_MEMBER
-                            } else {
-                                ADD_NEW_MEMBER
-                            }
-                        type to UserDetail.startDateTime
-                    } else {
-                        AnalyticsDefinedParams.HOUSEHOLD_CREATION to (
-                            arguments?.getString(
-                                AnalyticsDefinedParams.START_DATE,
-                            ) ?: ""
-                        )
-                    }
-                    memberRegistrationViewModel.setAnalyticsData(
-                        startDate,
-                        eventName = title,
-                        isCompleted = true,
-                    )
-
                     (activity as BaseActivity?)?.hideLoading()
                     resourceState.data?.let {
                         launchSummaryOrAssessmentPage()
@@ -631,7 +606,6 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
     private fun handleAddNewMember() {
         memberRegistrationViewModel.addNewMember =
             arguments?.getBoolean(ADD_NEW_MEMBER, false) ?: false
-        UserDetail.startDateTime = AnalyticsUtils.getCurrentDateTimeInLocalTime()
     }
 
     override fun loadLocalCache(
@@ -669,9 +643,13 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
     ) {
         resultMap?.let { map ->
             if (memberRegistrationViewModel.startAssessment == true) {
-                memberRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.START_ASSESSMENT_TRIGGERED)
+                memberRegistrationViewModel.setAnalyticsData(
+                    eventName = "${householdRegistrationViewModel.eventName} ${AnalyticsDefinedParams.START_ASSESSMENT_TRIGGERED}",
+                )
             } else {
-                memberRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED)
+                memberRegistrationViewModel.setAnalyticsData(
+                    eventName = "${householdRegistrationViewModel.eventName} ${AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED}",
+                )
             }
             // Hide Error message
             formGenerator.hideError(MemberRegistration.DATE_OF_BIRTH)
@@ -866,4 +844,6 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
     }
 
     fun getEnteredInputs(): Boolean = formGenerator.getResultMap().isNotEmpty()
+
+    override fun getUserJourney(): String = householdRegistrationViewModel.eventName + " ${AnalyticsDefinedParams.SCREEN}"
 }

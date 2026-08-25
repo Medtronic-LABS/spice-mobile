@@ -165,4 +165,9 @@ class NurseDiagnosesFragment : BaseFragment() {
             binding.llSelfCare,
         )
     }
+
+    /**
+     * Handled from activity
+     */
+    override fun getUserJourney(): String? = null
 }

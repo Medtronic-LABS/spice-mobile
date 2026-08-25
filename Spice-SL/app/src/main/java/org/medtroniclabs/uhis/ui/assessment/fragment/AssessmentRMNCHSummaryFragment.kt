@@ -18,7 +18,6 @@ import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.activityViewModels
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.DONE_BUTTON_TRIGGERED
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.startBackgroundOfflineSync
 import org.medtroniclabs.uhis.appextensions.visible
@@ -81,22 +80,12 @@ class AssessmentRMNCHSummaryFragment : BaseFragment(), View.OnClickListener {
         super.onViewCreated(view, savedInstanceState)
         setListener()
         initSummaryViewByWorkFlowName()
-        viewModel.setUserJourney(getUserJourneyName())
         binding.etNextFollowUpDate.background = ContextCompat.getDrawable(requireContext(), R.drawable.edittext_background)
         val background = binding.etNextFollowUpDate.background as? GradientDrawable
         background?.setStroke(resources.getDimensionPixelSize(R.dimen._1sdp), ContextCompat.getColor(requireContext(), R.color.edittext_stroke))
     }
 
-    private fun getUserJourneyName(): String =
-        when (viewModel.workflowName) {
-            ChildHoodVisit -> {
-                "${viewModel.workflowName}${AnalyticsDefinedParams.RMNCH_CHILD_ASSESSMENT_SUMMARY}"
-            }
-
-            else -> {
-                "${viewModel.workflowName}${AnalyticsDefinedParams.RMNCH_SUMMARY_ASSESSMENT}"
-            }
-        }
+    override fun getUserJourney(): String = "${viewModel.eventName} ${AnalyticsDefinedParams.SUMMARY} ${AnalyticsDefinedParams.SCREEN}"
 
     private fun setListener() {
         binding.btnDone.safeClickListener(this)
@@ -906,7 +895,10 @@ class AssessmentRMNCHSummaryFragment : BaseFragment(), View.OnClickListener {
         } else {
             viewModel.updateOtherAssessmentDetails()
         }
-        viewModel.setUserJourney(DONE_BUTTON_TRIGGERED)
+        viewModel.setAnalyticsData(
+            eventName = "${viewModel.eventName} ${AnalyticsDefinedParams.SUMMARY} ${AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED}",
+            isCompleted = true,
+        )
     }
 
     override fun onClick(v: View) {

@@ -7,6 +7,8 @@ import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.delay
+import org.medtroniclabs.uhis.app.analytics.db.AnalyticsRepository
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.hideNotification
 import org.medtroniclabs.uhis.appextensions.showNotification
 import org.medtroniclabs.uhis.common.SecuredPreference
@@ -21,6 +23,7 @@ class ScheduledSyncWork @AssistedInject constructor(
     @Assisted userParameter: WorkerParameters,
     private val roomHelper: RoomHelper,
     private val offlineSyncRepository: OfflineSyncRepository,
+    private val analyticsRepository: AnalyticsRepository,
 ) : CoroutineWorker(context, userParameter) {
     // For automatic
     private val syncDelay = 10 * 1000L // 10 Sec
@@ -30,16 +33,19 @@ class ScheduledSyncWork @AssistedInject constructor(
     override suspend fun doWork(): Result {
         val context = applicationContext
         context.showNotification()
+        analyticsRepository.logEvent(AnalyticsDefinedParams.SCHEDULED_SYNC_STARTED)
 
         // 1. Update status for old request Id
         if (!getSyncStatus()) {
             context.hideNotification()
+            logScheduledSyncFailure("getSyncStatus")
             return Result.failure()
         }
 
         // 2. Post Local changes and Get Status
         if (!postLocalChanges()) {
             context.hideNotification()
+            logScheduledSyncFailure("postLocalChanges")
             return Result.failure()
         }
 
@@ -48,10 +54,20 @@ class ScheduledSyncWork @AssistedInject constructor(
         // 3. Fetch Sync data with last synced at
         context.hideNotification()
         return if (fetchSyncedData()) {
+            analyticsRepository.logEvent(AnalyticsDefinedParams.SCHEDULED_SYNC_SUCCESS)
             Result.success()
         } else {
+            logScheduledSyncFailure("fetchSyncedData")
             Result.failure()
         }
+    }
+
+    private suspend fun logScheduledSyncFailure(stage: String) {
+        analyticsRepository.logEvent(
+            eventName = AnalyticsDefinedParams.SCHEDULED_SYNC_FAILED,
+            isCompleted = false,
+            additionalParams = mapOf(AnalyticsDefinedParams.SYNC_STAGE to stage),
+        )
     }
 
     private suspend fun getSyncStatus(): Boolean {

@@ -107,6 +107,10 @@ class NurseMedicalReviewActivity : BaseActivity(), View.OnClickListener {
             isNegativeButtonNeed = true,
         ) { isPositive ->
             if (isPositive) {
+                viewModel.setAnalyticsData(
+                    eventName = "${AnalyticsDefinedParams.MEDICAL_REVIEW_SCREEN} ${AnalyticsDefinedParams.BACK_BUTTON_TRIGGERED}",
+                    isCompleted = false,
+                )
                 finish()
             }
         }

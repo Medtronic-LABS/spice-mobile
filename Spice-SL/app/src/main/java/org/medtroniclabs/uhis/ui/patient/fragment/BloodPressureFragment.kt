@@ -432,4 +432,9 @@ class BloodPressureFragment : BaseFragment(), View.OnClickListener {
         }
         return isValid
     }
+
+    /**
+     * Handled from activity
+     */
+    override fun getUserJourney(): String? = null
 }

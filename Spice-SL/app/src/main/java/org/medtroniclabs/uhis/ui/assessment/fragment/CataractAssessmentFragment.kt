@@ -5,8 +5,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
+import org.medtroniclabs.uhis.common.CVDRiskCalculator
 import org.medtroniclabs.uhis.data.model.RecommendedDosageListModel
 import org.medtroniclabs.uhis.databinding.FragmentAssessmentBinding
 import org.medtroniclabs.uhis.formgeneration.FormGenerator
@@ -17,20 +20,24 @@ import org.medtroniclabs.uhis.mappingkey.Screening
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.MenuConstants
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.CATARACT
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.NCD_SERVICE_PROVIDED
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.YES
+import org.medtroniclabs.uhis.ui.assessment.referrallogic.ReferralResultGenerator
+import org.medtroniclabs.uhis.ui.assessment.utils.AssessmentUtil
 import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
-import kotlin.getValue
 
 @AndroidEntryPoint
-class BDEyeCareAssessmentFragment() : BaseFragment(), FormEventListener {
+class CataractAssessmentFragment() : BaseFragment(), FormEventListener {
     private lateinit var binding: FragmentAssessmentBinding
 
     private lateinit var formGenerator: FormGenerator
     private val viewModel: AssessmentViewModel by activityViewModels()
 
     companion object {
-        const val TAG: String = "BDEyeCareAssessmentFragment"
+        const val TAG: String = "CataractAssessmentFragment"
 
-        fun newInstance(): BDEyeCareAssessmentFragment = BDEyeCareAssessmentFragment()
+        fun newInstance(): CataractAssessmentFragment = CataractAssessmentFragment()
     }
 
     override fun onCreateView(
@@ -47,19 +54,21 @@ class BDEyeCareAssessmentFragment() : BaseFragment(), FormEventListener {
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
+        viewModel.eventName = AnalyticsDefinedParams.CATARACT_ASSESSMENT
         initView()
         getFormDataForWorkflow()
         setListeners()
         attachObservers()
     }
 
+    override fun getUserJourney(): String = "${viewModel.eventName} ${AnalyticsDefinedParams.SCREEN}"
+
     private fun getFormDataForWorkflow() {
-        viewModel.getFormData(MenuConstants.EYE_CARE_MENU_ID)
-        // viewModel.getNearestHealthFacility()
+        viewModel.getFormData(MenuConstants.CATARACT_MENU_ID)
+        viewModel.getNearestHealthFacility()
     }
 
     private fun initView() {
-        // viewModel.setUserJourney(AnalyticsDefinedParams.NCD_ASSESSMENT)
         replaceFragmentInId<BioDataFragment>(
             binding.bioDataFragmentContainer.id,
             tag = BioDataFragment.TAG,
@@ -137,31 +146,78 @@ class BDEyeCareAssessmentFragment() : BaseFragment(), FormEventListener {
         serverData: List<FormLayout>?,
     ) {
         resultMap?.let { details ->
-            // val referralResult = ReferralResultGenerator().calculateNCDStatus(requireContext(), details)
             val result = serverData?.let {
                 FormResultComposer().groupValues(
                     serverData = it,
                     details,
-                    MenuConstants.EYE_CARE_MENU_ID,
+                    MenuConstants.CATARACT_MENU_ID,
                 )
             }
-            result?.second?.let { map ->
-                viewModel.setUserJourney(AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED)
-                viewModel.saveAssessment(serverData, map, null, viewModel.menuId)
+
+            viewModel.memberDetailsLiveData.value?.data?.let { memberDetail ->
+                result?.second?.let { assessmentMap ->
+                    lifecycleScope.launch {
+                        val ncdMap = assessmentMap[CATARACT] as HashMap<String, Any>
+                        val bpResult = AssessmentUtil.calculateAverageBloodPressure(ncdMap)
+                        val bgResult = AssessmentUtil.addDateAndTimeForGlucose(ncdMap)
+
+                        viewModel.isFollowupVisit = viewModel.getLastServiceHistory(MenuConstants.CATARACT_MENU_ID) != null
+                        val referralResult =
+                            ReferralResultGenerator().computeReferralResultForBDNCD(
+                                ncdMap,
+                                bpResult,
+                                bgResult,
+                                AssessmentUtil.getSymptomsList(ncdMap),
+                                viewModel.isFollowupVisit,
+                            )
+
+                        val riskModels = viewModel.loadRiskClassificationModels()
+                        CVDRiskCalculator.calculateCVDRiskFactor(
+                            ncdMap,
+                            riskModels,
+                            memberDetail.dateOfBirth,
+                            memberDetail.gender,
+                        )
+                        viewModel.setAnalyticsData(
+                            eventName = "${viewModel.eventName} ${AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED}",
+                            isCompleted = true,
+                        )
+                        viewModel.saveAssessment(serverData, assessmentMap, referralResult, viewModel.menuId)
+                    }
+                }
             }
         }
     }
 
+    fun getCurrentAnsweredStatus(): Boolean = formGenerator.getResultMap().isNotEmpty()
+
     override fun onRenderingComplete() {
+        lifecycleScope.launch {
+            prefillHeightAndWeightFromObservations()
+        }
     }
 
     override fun onUpdateInstruction(
         id: String,
         selectedId: Any?,
     ) {
+        if (id == NCD_SERVICE_PROVIDED && YES.equals(selectedId?.toString(), true)) {
+            lifecycleScope.launch {
+                prefillHeightAndWeightFromObservations()
+            }
+        }
     }
 
-    fun getCurrentAnsweredStatus(): Boolean = formGenerator.getResultMap().isNotEmpty()
+    private suspend fun prefillHeightAndWeightFromObservations() {
+        val (height, weight) = viewModel.getLatestHeightWeightFromServiceHistory() ?: return
+        AssessmentUtil.prefillHeightAndWeight(
+            formGenerator,
+            height,
+            weight,
+            isHeightReadOnly = height != null,
+        )
+        viewModel.renderBMIValue(requireContext(), formGenerator, formGenerator.getResultMap())
+    }
 
     override fun onInformationHandling(
         id: String,

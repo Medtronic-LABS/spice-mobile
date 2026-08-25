@@ -10,10 +10,11 @@ import androidx.fragment.app.FragmentManager
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import dagger.hilt.android.HiltAndroidApp
-import org.medtroniclabs.uhis.app.analytics.model.UserDetail
+import org.medtroniclabs.uhis.app.analytics.model.AppAnalyticDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
 import org.medtroniclabs.uhis.appextensions.isDebug
+import org.medtroniclabs.uhis.common.AnalyticsInputDataFactory
 import org.medtroniclabs.uhis.common.SPICE
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.log.CrashReportingTree
@@ -98,6 +99,7 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
                         System.currentTimeMillis(),
                     )
                     // End session tracking, etc.
+                    flushAnalyticsIfLoggedIn()
                 }
             }
 
@@ -124,6 +126,14 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
                 unRegisterFragmentLifecycleCallbacks(activity as? AppCompatActivity)
             }
         })
+    }
+
+    // Opportunistic flush so queued events reach the server sooner than the 15-min periodic
+    // worker would - additive to it, not a replacement (see AnalyticsUtils.enqueueOneTimeUploadWork's
+    // KEEP policy, which no-ops if a flush is already pending/running).
+    private fun flushAnalyticsIfLoggedIn() {
+        if (SecuredPreference.getString(SecuredPreference.EnvironmentKey.TOKEN.toString()).isNullOrEmpty()) return
+        AnalyticsUtils.enqueueOneTimeUploadWork(applicationContext, AnalyticsInputDataFactory.build())
     }
 
     private fun registerFragmentLifecycleCallbacks(activity: AppCompatActivity?) {
@@ -194,9 +204,8 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
     }
 
     private fun startUserJourneySession() {
-        UserDetail.sessionId = UUID.randomUUID().toString()
-        UserDetail.role = SecuredPreference.getRole()
-        SecuredPreference.putString(AnalyticsDefinedParams.SESSION_ID, UserDetail.sessionId)
+        AppAnalyticDetail.sessionId = UUID.randomUUID().toString()
+        SecuredPreference.putString(AnalyticsDefinedParams.SESSION_ID, AppAnalyticDetail.sessionId)
     }
 
     override val workManagerConfiguration: Configuration

@@ -6,7 +6,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
-import org.medtroniclabs.uhis.app.analytics.model.UserDetail
+import org.medtroniclabs.uhis.app.analytics.model.AppAnalyticDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.startBackgroundOfflineSync
 import org.medtroniclabs.uhis.common.DefinedParams
@@ -85,10 +85,7 @@ class HouseholdActivity : BaseActivity(), OnDialogDismissListener {
 
     private fun logExitEventAnalytics() {
         householdRegistrationViewModel.setAnalyticsData(
-            UserDetail.startDateTime,
-            eventType = AnalyticsDefinedParams.HOUSEHOLD_CREATION,
-            eventName = householdRegistrationViewModel.eventName,
-            exitReason = AnalyticsDefinedParams.BACK_BUTTON_CLICKED,
+            eventName = "${householdRegistrationViewModel.eventName} ${AnalyticsDefinedParams.BACK_BUTTON_TRIGGERED}",
             isCompleted = false,
         )
         this@HouseholdActivity.finish()
@@ -127,7 +124,7 @@ class HouseholdActivity : BaseActivity(), OnDialogDismissListener {
                 putLong(FhirMemberID, memberFhirId)
                 putString(
                     AnalyticsDefinedParams.START_DATE,
-                    UserDetail.startDateTime,
+                    AppAnalyticDetail.startDateTime,
                 )
             }
             launchMemberRegistrationFragment(arguments)
@@ -185,7 +182,7 @@ class HouseholdActivity : BaseActivity(), OnDialogDismissListener {
                             putLong(FhirMemberID, memberFhirId)
                             putString(
                                 AnalyticsDefinedParams.START_DATE,
-                                UserDetail.startDateTime,
+                                AppAnalyticDetail.startDateTime,
                             )
                         }
                         // Check if this is the first member (household head registration)

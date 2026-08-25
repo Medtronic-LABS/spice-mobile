@@ -215,7 +215,6 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
         }
     }
 
-    // No analytics journey constant defined for this screen yet.
     override fun getUserJourney(): String = TERMS_AND_CONDITIONS
 
     private val onBackPressedCallback: OnBackPressedCallback = object : OnBackPressedCallback(true) {

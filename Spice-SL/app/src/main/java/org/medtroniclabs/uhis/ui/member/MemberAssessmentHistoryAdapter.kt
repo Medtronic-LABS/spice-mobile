@@ -1,4 +1,4 @@
-package org.medtroniclabs.uhis.ui.household.adapter
+package org.medtroniclabs.uhis.ui.member
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -9,6 +9,7 @@ import org.medtroniclabs.uhis.databinding.SummaryListItemBinding
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
 import org.medtroniclabs.uhis.db.entity.PregnancyDetail
 import org.medtroniclabs.uhis.formgeneration.extension.px
+import kotlin.collections.forEach
 
 /**
  * Adapter for showing member assessment history

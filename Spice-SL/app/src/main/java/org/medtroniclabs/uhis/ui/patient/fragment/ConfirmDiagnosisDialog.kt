@@ -141,17 +141,23 @@ class ConfirmDiagnosisDialog(val commonDialogInterface: CommonDialogInterface? =
     override fun onClick(view: View?) {
         when (view?.id) {
             binding.labelHeader.ivClose.id -> {
-//                baseViewModel.setAnalyticsData(
-//                    UserDetail.startDateTime,
-//                )
+                baseViewModel.setAnalyticsData(
+                    eventName = "${AnalyticsDefinedParams.CONFIRM_DIAGNOSIS_DIALOG} ${AnalyticsDefinedParams.ON_CLOSE_TRIGGERED}",
+                )
                 dismiss()
             }
 
             R.id.btnCancel -> {
+                baseViewModel.setAnalyticsData(
+                    eventName = "${AnalyticsDefinedParams.CONFIRM_DIAGNOSIS_DIALOG} ${AnalyticsDefinedParams.ON_CANCEL_TRIGGERED}",
+                )
                 dismiss()
             }
 
             R.id.btnConfirm -> {
+                baseViewModel.setAnalyticsData(
+                    eventName = "${AnalyticsDefinedParams.CONFIRM_DIAGNOSIS_DIALOG} ${AnalyticsDefinedParams.ON_CONFIRM_TRIGGERED}",
+                )
                 saveDiagnosis()
             }
         }

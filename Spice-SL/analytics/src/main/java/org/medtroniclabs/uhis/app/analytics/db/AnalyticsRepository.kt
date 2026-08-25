@@ -2,8 +2,7 @@ package org.medtroniclabs.uhis.app.analytics.db
 
 import android.content.Context
 import org.medtroniclabs.uhis.app.analytics.model.Analytics
-import org.medtroniclabs.uhis.app.analytics.model.ScreenDetails
-import org.medtroniclabs.uhis.app.analytics.model.UserDetail
+import org.medtroniclabs.uhis.app.analytics.model.AppAnalyticDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
 import timber.log.Timber
@@ -30,37 +29,46 @@ class AnalyticsRepository(private val ctx: Context) {
     ): Long =
         insertAnalyticsSafely(
             Analytics(
-                userId = UserDetail.userId,
-                role = UserDetail.role,
                 eventType = eventName,
                 parameter = AnalyticsUtils.mapToString(parameter),
                 lastSyncDate = lastSyncDate,
-                sessionId = UserDetail.sessionId,
+                sessionId = AppAnalyticDetail.sessionId,
             ),
         )
+
+    // Convenience overload for callers with no BaseViewModel (Workers, plain Repositories) -
+    // builds the parameter map the same way BaseViewModel.setAnalyticsData() does, so those
+    // call sites don't have to duplicate that logic themselves.
+    suspend fun logEvent(
+        eventName: String,
+        isCompleted: Boolean = true,
+        additionalParams: Map<String, Any?> = emptyMap(),
+        lastSyncDate: String? = null,
+    ): Long {
+        val startTime = AppAnalyticDetail.startDateTime.ifEmpty { AnalyticsUtils.getCurrentDateTimeInLocalTime() }
+        val parameter = AnalyticsUtils.createEventParameter(
+            startTime = startTime,
+            sessionId = AppAnalyticDetail.sessionId,
+            isCompleted = isCompleted.toString(),
+        ) + additionalParams
+        return logEvent(eventName, parameter, lastSyncDate)
+    }
 
     suspend fun getAllAnalytics(): List<Analytics> = dao.getAllAnalytics()
 
     suspend fun insertUserJourney(userJourney: String): Long =
         insertAnalyticsSafely(
             Analytics(
-                userId = UserDetail.userId,
-                role = UserDetail.role,
                 eventType = AnalyticsDefinedParams.SESSION_TRACKING,
                 parameter = AnalyticsUtils.mapToString(
                     AnalyticsUtils.createEventParameter(
-                        startTime = UserDetail.startDateTime,
-                        sessionId = UserDetail.sessionId,
+                        startTime = AppAnalyticDetail.startDateTime,
+                        sessionId = AppAnalyticDetail.sessionId,
                         endTime = null,
-                        userJourney = ScreenDetails(
-                            userJourney = userJourney,
-                            startTime = UserDetail.startDateTime,
-                            userID = UserDetail.userId,
-                            userRole = UserDetail.role,
-                        ),
+                        userJourney = userJourney,
                     ),
                 ),
-                sessionId = UserDetail.sessionId,
+                sessionId = AppAnalyticDetail.sessionId,
             ),
         )
 

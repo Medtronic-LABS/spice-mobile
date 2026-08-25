@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DateUtils.DATE_FORMAT_ddMMMyyyy
 import org.medtroniclabs.uhis.common.DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
@@ -375,6 +376,13 @@ class NurseDashboardFragment : BaseFragment(), View.OnClickListener, FilterSortI
                     }
                 }
                 if (!binding.etFrom.text.isNullOrEmpty() && !binding.etTo.text.isNullOrEmpty()) {
+                    viewModel.setAnalyticsData(
+                        eventName = AnalyticsDefinedParams.DASHBOARD_DATE_RANGE_APPLY_TRIGGERED,
+                        additionalParams = mapOf(
+                            AnalyticsDefinedParams.DASHBOARD_DATE_RANGE_FROM to binding.etFrom.text?.toString(),
+                            AnalyticsDefinedParams.DASHBOARD_DATE_RANGE_TO to binding.etTo.text?.toString(),
+                        ),
+                    )
                     getDashboardList(
                         true,
                     )
@@ -451,4 +459,9 @@ class NurseDashboardFragment : BaseFragment(), View.OnClickListener, FilterSortI
 
     override fun sort(sortModel: SortModel?) {
     }
+
+    /**
+     * Handled from activity
+     */
+    override fun getUserJourney(): String? = null
 }

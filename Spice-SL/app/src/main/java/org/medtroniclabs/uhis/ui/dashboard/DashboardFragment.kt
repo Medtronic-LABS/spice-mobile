@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.captureAndShare
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.visible
@@ -418,6 +419,13 @@ class DashboardFragment : BaseFragment(), View.OnClickListener {
                     }
                 }
             if (hasCompleteDateRange()) {
+                viewModel.setAnalyticsData(
+                    eventName = AnalyticsDefinedParams.DASHBOARD_DATE_RANGE_APPLY_TRIGGERED,
+                    additionalParams = mapOf(
+                        AnalyticsDefinedParams.DASHBOARD_DATE_RANGE_FROM to binding.etFromDate.text?.toString(),
+                        AnalyticsDefinedParams.DASHBOARD_DATE_RANGE_TO to binding.etToDate.text?.toString(),
+                    ),
+                )
                 loadDashboardWithCustomDateRange()
             }
         }
@@ -470,6 +478,11 @@ class DashboardFragment : BaseFragment(), View.OnClickListener {
             }
         }
     }
+
+    /**
+     * Handled from activity
+     */
+    override fun getUserJourney(): String? = null
 
     companion object {
         const val TAG = "DashboardFragment"

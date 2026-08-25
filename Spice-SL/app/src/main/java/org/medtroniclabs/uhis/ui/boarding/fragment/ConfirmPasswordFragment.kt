@@ -124,4 +124,9 @@ class ConfirmPasswordFragment : BaseFragment(), View.OnClickListener {
             hide.hideSoftInputFromWindow(v.windowToken, 0)
         }
     }
+
+    /**
+     * Handled from activity
+     */
+    override fun getUserJourney(): String? = null
 }

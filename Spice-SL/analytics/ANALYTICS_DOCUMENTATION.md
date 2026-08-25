@@ -24,19 +24,24 @@ implementation(project(":analytics"))
 ## 2. High-level architecture
 
 ```text
-Activity / Fragment / ViewModel
-             |
-             v
-       BaseViewModel
-       /           \
-      v             v
+Activity / Fragment / ViewModel / Worker / Repository
+             |                        |
+             v                        v
+       BaseViewModel        AnalyticsRepository.logEvent()
+       /           \        (convenience overload for callers
+      v             v        outside ViewModel scope)
 setAnalyticsData  setUserJourney
       |             |
       v             v
       +---- analytics Room table ----+
                     |
                     v
-     UploadWorker (WorkManager, every 15 min)
+     UploadWorker (Hilt-injected, WorkManager)
+        - Periodic: every 15 minutes
+        - Flush: on app backgrounded (SpiceBaseApplication),
+          or manual (non-prod upload-log button)
+        - Fetches the auth token from AuthTokenProvider at
+          execution time (never persisted in WorkManager's Data)
                     |
                     v
       JSON report file (analytics_reports/ subdirectory)
@@ -49,15 +54,19 @@ setAnalyticsData  setUserJourney
 
 | Component | Responsibility |
 |---|---|
-| `BaseViewModel` | Main application-facing API for logging events and journey steps |
+| `BaseViewModel` | Main application-facing API for logging events and journey steps, from ViewModel scope |
+| `AnalyticsRepository.logEvent()` (convenience overload) | Same event-logging capability for callers with no `BaseViewModel` (Workers, plain `@Singleton` Repositories) |
 | `UserDetail` | Process-wide mutable analytics context: user, role, session, version, timing |
 | `AnalyticsUtils` | Builds standard payloads, WorkManager scheduling helpers, JSON/timestamp helpers |
 | `AnalyticsRepository` | Suspend functions for Room reads, inserts (crash-safe), and deletes |
 | `AnalyticsDao` | Defines database operations |
 | `AnalyticsDatabase` | Creates the standalone `mdt_analytics_db` Room database (version 2) |
-| `SpiceBaseApplication` | Starts the journey session on process start; runs one-time legacy-file cleanup |
-| `LandingActivity` | Builds the WorkManager input data and triggers scheduling via `AnalyticsUtils` |
-| `UploadWorker` | Builds report files, uploads them, manages uploaded/failed files |
+| `AuthTokenProvider` | Interface (analytics module) letting `UploadWorker` fetch the current auth token at execution time, without the token ever being copied into WorkManager's `Data` |
+| `SecuredPreferenceAuthTokenProvider` | `app`-module implementation of `AuthTokenProvider`, backed by encrypted `SecuredPreference`; bound via Hilt in `AppModule` |
+| `AnalyticsInputDataFactory` | `app`-module helper building the WorkManager `Data` (base URL, build type, userId, role) shared by the periodic schedule and the background-flush trigger |
+| `SpiceBaseApplication` | Starts the journey session on process start; runs one-time legacy-file cleanup; triggers a background-flush upload whenever the app is backgrounded |
+| `LandingActivity` | Triggers periodic scheduling and the manual (non-prod) one-time upload, both via `AnalyticsInputDataFactory`/`AnalyticsUtils` |
+| `UploadWorker` | `@HiltWorker` - builds report files, uploads them, manages uploaded/failed files |
 | `RetrofitHelper` / `ApiService` | Configures and invokes the analytics upload endpoint |
 | `AnalyticsDefinedParams` | Central catalog of event names, payload keys, network keys, and WorkManager identifiers |
 
@@ -87,7 +96,9 @@ fun provideAnalyticsRepo(
 ): AnalyticsRepository = AnalyticsRepository(context)
 ```
 
-`BaseViewModel` uses field injection for this repository. `UploadWorker` directly constructs its own repository from the Worker's context (WorkManager passes an application-level `Context` into every `Worker`/`CoroutineWorker`).
+`BaseViewModel` uses field injection for this repository. `UploadWorker` directly constructs its own repository from the Worker's context (WorkManager passes an application-level `Context` into every `Worker`/`CoroutineWorker`) - only `AuthTokenProvider` is Hilt-injected into `UploadWorker`'s constructor (via `@HiltWorker`/`@AssistedInject`), not `AnalyticsRepository` itself.
+
+Outside `BaseViewModel`, callers (Workers, plain `@Singleton` Repositories such as `OfflineSyncRepository`) get `AnalyticsRepository` through ordinary Hilt constructor injection and call its `logEvent(eventName, isCompleted, additionalParams, lastSyncDate)` convenience overload - see section 12.4.
 
 ### 4.2 User and application context
 
@@ -165,13 +176,13 @@ viewModel.setUserJourney(AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED)
 `setUserJourney()` performs the following on the ViewModel's I/O dispatcher:
 
 1. Refreshes `userId`, `role`, and `startDateTime`.
-2. Calls `AnalyticsRepository.insertUserJourney(userJourney)`, which builds one `Analytics` row with `eventType = AnalyticsDefinedParams.SESSION_TRACKING` and a payload containing a single `ScreenDetails` object for that step.
+2. Calls `AnalyticsRepository.insertUserJourney(userJourney)`, which builds one `Analytics` row with `eventType = AnalyticsDefinedParams.SESSION_TRACKING` and a payload carrying the step name directly under `userJourney`.
 3. If the step name is `AnalyticsDefinedParams.LOGOUT`, generates a new `UserDetail.sessionId` afterward so later steps belong to a new session.
 
 Every journey row's payload carries:
 
 - `sessionId` — the session UUID active when the step was recorded.
-- A single `ScreenDetails` object under `userJourney`: the step name, its local timestamp, user id, and role.
+- The step name as a plain string under `userJourney` (user id/role aren't repeated per step - the app has one logged-in user at a time, so that's already covered by the batch-level `userAnalytics.userId`/`role` in the upload payload - see section 8).
 
 ### Example journey-step payload
 
@@ -184,12 +195,7 @@ Every journey row's payload carries:
   "exitReason": null,
   "apiId": null,
   "sessionId": "cc780534-7736-427c-b4f9-200f2fcdfb3a",
-  "userJourney": {
-    "userJourney": "HOME",
-    "startTime": "2026-08-12 12:21:46",
-    "userID": "407",
-    "userRole": "SHASTIYA_KORMI"
-  }
+  "userJourney": "HOME"
 }
 ```
 
@@ -210,8 +216,6 @@ Schema version: 2
 |---|---|---|
 | `id` | Auto-generated `Long` primary key | Local row identity; used only for `deleteAnalyticsByIds()` |
 | `eventId` | `String`, defaults to `UUID.randomUUID()` at construction | Stable per-event identifier generated once, at insert time — intended as a future backend dedup key |
-| `userId` | String | User who generated the event |
-| `role` | String | User role at event time |
 | `eventType` | String | Top-level event name (report grouping key) |
 | `parameter` | JSON string | Event-specific payload |
 | `sessionId` | Nullable string | Groups events/steps by app session; also carried into the uploaded payload |
@@ -221,19 +225,21 @@ Schema version: 2
 
 Room inserts use `OnConflictStrategy.REPLACE`. Since `id` auto-generates, ordinary logging always produces new rows. `getAllAnalytics()` reads with `ORDER BY id ASC`, so report generation always processes events in the order they were inserted.
 
+There is no `userId`/`role` column on this table. The app has exactly one logged-in user at a time, so per-row attribution would just duplicate the same value on every event; `userId`/`role` are instead attached once, at the batch level, in the upload payload (`userAnalytics.userId`/`role` — see section 8) sourced from the WorkManager input `Data` rather than from stored rows.
+
 ### 7.2 Schema history
 
 - **Version 1**: original schema, plus a separate `userJourneyAnalytics` table for journey steps and a `referenceId` column on `analytics`.
-- **Version 2** (`MIGRATION_1_2`): drops `userJourneyAnalytics` entirely and **drops and recreates** `analytics` with the current column set (`eventId` added, `referenceId` renamed to `sessionId`). Existing rows are **not preserved** across this migration — acceptable because the table holds no PII and tracking simply restarts clean after the update. Any future schema change must add its own migration before bumping the version.
+- **Version 2** (`MIGRATION_1_2`): drops `userJourneyAnalytics` entirely and **drops and recreates** `analytics` with the current column set (`eventId` added, `referenceId` renamed to `sessionId`, and no `userId`/`role` columns - removed for the same single-logged-in-user reasoning above). Existing rows are **not preserved** across this migration — acceptable because the table holds no PII and tracking simply restarts clean after the update. Because schema version 2 has not shipped yet, its migration is amended in place rather than adding a new version - once version 2 ships, any further schema change must add its own migration before bumping the version.
 
 ## 8. Report-generation flow
 
-`UploadWorker.getAllAnalyticsData()` builds the export model for whatever is currently in the table:
+`UploadWorker.getAllAnalyticsData(userId, role)` builds the export model for whatever is currently in the table:
 
 1. Reads all rows via `AnalyticsRepository.getAllAnalytics()` (ordered by `id`).
 2. Returns `null` if there are no rows — the caller then skips straight to uploading any already-written files.
 3. Otherwise, maps every row to a flat `AnalyticsEvent` (`eventId`, `eventType`, `parameter` parsed back into a `JsonElement`, `createdAt`, `sessionId`).
-4. Picks `userId`/`role` from the first row and the maximum `lastSyncDate` across all rows.
+4. Uses the `userId`/`role` passed in from `doWork()`'s `inputData` (see section 9 - refreshed from `SecuredPreference` at schedule/flush time, not read from the DB rows), plus the maximum `lastSyncDate` across all rows.
 5. Wraps everything into one `AnalyticsDetail`, plus the list of local row `id`s that need deleting once the file is safely written.
 
 The export model is:
@@ -293,12 +299,7 @@ AnalyticsData
           "exitReason": null,
           "apiId": null,
           "sessionId": "cc780534-7736-427c-b4f9-200f2fcdfb3a",
-          "userJourney": {
-            "userJourney": "HOME",
-            "startTime": "2026-08-12 12:21:46",
-            "userID": "407",
-            "userRole": "SHASTIYA_KORMI"
-          }
+          "userJourney": "HOME"
         },
         "createdAt": "2026-08-12T12:21:46+00:00",
         "sessionId": "cc780534-7736-427c-b4f9-200f2fcdfb3a"
@@ -328,7 +329,16 @@ A one-time cleanup (`AnalyticsUtils.deleteLegacyAnalyticsFiles()`, called from `
 
 ## 9. Upload scheduling
 
-`LandingActivity` builds the WorkManager input data and asks `AnalyticsUtils` to schedule/trigger `UploadWorker`; the module itself owns all WorkManager request-building.
+`AnalyticsInputDataFactory` (app module) builds the WorkManager input `Data` shared by every trigger below, and `AnalyticsUtils` (analytics module) owns all WorkManager request-building.
+
+The input `Data` contains:
+
+- Base URL
+- Build type
+- `userId` (from `SecuredPreference.getUserId()`)
+- `role` (from `SecuredPreference.getRole()`)
+
+Notably, **the auth token is not included** — `UploadWorker` fetches it at execution time via the Hilt-injected `AuthTokenProvider` instead (see section 10), specifically so the token is never copied into WorkManager's own (unencrypted) `Data` persistence.
 
 ### Periodic upload
 
@@ -341,13 +351,7 @@ Existing-work policy: UPDATE
 Initial delay: 0 seconds
 ```
 
-The worker input contains:
-
-- Base URL
-- Build type
-- Current authorization token
-
-`ExistingPeriodicWorkPolicy.UPDATE` means every app open refreshes the full spec — interval, constraints, and `inputData` (including the auth token) — on the existing registration:
+`ExistingPeriodicWorkPolicy.UPDATE` means every app open refreshes the full spec — interval, constraints, and `inputData` — on the existing registration:
 
 - If nothing is registered yet, it's inserted fresh (first launch, or after an uninstall/reinstall).
 - If a registration already exists (including an old one still on the pre-update 60-minute interval), its spec is replaced with the current one going forward.
@@ -355,9 +359,20 @@ The worker input contains:
 
 This is scheduled from `LandingActivity.onCreate()` on every authenticated app launch.
 
+### Background-flush upload
+
+`SpiceBaseApplication` also triggers a one-time `UploadWorker` request whenever the app is backgrounded (its existing `activityCount == 0` signal in `onActivityStopped`), so most data reaches the server sooner than waiting for the next periodic tick — additive to, not a replacement for, the periodic schedule above.
+
+```text
+Unique name: AnalyticsDefinedParams.UPLOAD_WORKER_FLUSH_NAME ("UploadWorkerFlush")
+Existing-work policy: KEEP
+```
+
+`ExistingWorkPolicy.KEEP` means if a flush is already pending/running, a rapid background/foreground switch just no-ops instead of stacking up redundant upload attempts. The trigger is skipped entirely if no auth token is present (user not logged in).
+
 ### Manual upload
 
-Non-production environments expose an upload-log click action (`LandingActivity.onClickUploadLog()`) that calls `AnalyticsUtils.enqueueOneTimeUploadWork()` — a one-time `UploadWorker` request with the same network constraint and input data, independent of the periodic registration.
+Non-production environments expose an upload-log click action (`LandingActivity.onClickUploadLog()`) that calls `AnalyticsUtils.enqueueOneTimeUploadWork()` — using the same `UPLOAD_WORKER_FLUSH_NAME`/`KEEP` unique-work request as the background-flush trigger above, independent of the periodic registration.
 
 ## 10. Network upload
 
@@ -369,6 +384,8 @@ Authorization: <token>
 client: mob
 Content-Type: multipart/form-data
 ```
+
+The `<token>` value comes from `AuthTokenProvider.getToken()` (Hilt-injected into `UploadWorker`, implemented by `SecuredPreferenceAuthTokenProvider` in the `app` module), called fresh at the point of upload rather than sourced from `inputData`.
 
 Multipart field:
 
@@ -390,7 +407,7 @@ A single `ApiService`/`OkHttpClient` is built once per `doWork()` run (not once 
 
 ## 11. Event catalog
 
-`AnalyticsDefinedParams` is the central event/key catalog, plus WorkManager identifiers (`UPLOAD_WORKER_NAME`). It includes event names for areas such as:
+`AnalyticsDefinedParams` is the central event/key catalog, plus WorkManager identifiers (`UPLOAD_WORKER_NAME`, `UPLOAD_WORKER_FLUSH_NAME`). It includes event names for areas such as:
 
 - Household and member registration
 - Patient search and filters
@@ -403,6 +420,7 @@ A single `ApiService`/`OkHttpClient` is built once per `doWork()` run (not once 
 - Follow-up calls
 - Referrals and patient transfers
 - Dialog, button, navigation, and session actions
+- Offline sync (Worker/Repository-level, not tied to a screen) — `ScheduledSyncWork`, `GetSyncStatusWorker`, and `OfflineSyncRepository.postOfflineUnSyncedChanges` log sync start/success/failure events (e.g. `SCHEDULED_SYNC_STARTED`, `GET_SYNC_STATUS_FAILED_NETWORK_UNAVAILABLE`, `POST_OFFLINE_SYNC_TRIGGERED`) via the `AnalyticsRepository.logEvent()` convenience overload, since these classes have no `BaseViewModel` to call through
 
 New event names should be added to this catalog and reused at call sites instead of introducing repeated string literals.
 
@@ -445,9 +463,21 @@ viewModel.setAnalyticsData(
 )
 ```
 
-### 12.4 Direct repository usage
+### 12.4 Direct repository usage (Workers, plain Repositories)
 
-For payloads not supported by `BaseViewModel`, construct a parameter map and log it on an I/O coroutine:
+For callers with no `BaseViewModel` - Workers, `@Singleton` Repositories - inject `AnalyticsRepository` via ordinary Hilt constructor injection and use the convenience `logEvent` overload, which builds the standard parameter map the same way `BaseViewModel.setAnalyticsData()` does:
+
+```kotlin
+analyticsRepository.logEvent(
+    eventName = AnalyticsDefinedParams.MY_NEW_EVENT,
+    isCompleted = false,
+    additionalParams = mapOf(AnalyticsDefinedParams.SYNC_STAGE to "someStage"),
+)
+```
+
+See `ScheduledSyncWork`, `GetSyncStatusWorker`, and `OfflineSyncRepository` for real usage.
+
+For payloads that don't fit even that shape, construct the parameter map directly and use the lower-level overload:
 
 ```kotlin
 val parameter = mapOf(
@@ -462,8 +492,6 @@ analyticsRepository.logEvent(
 )
 ```
 
-The calling code must ensure that `UserDetail.userId` and `UserDetail.role` are populated before using this overload.
-
 ## 13. Operational considerations and known limitations
 
 ### WorkManager result handling
@@ -476,7 +504,11 @@ The calling code must ensure that `UserDetail.userId` and `UserDetail.role` are 
 
 ### Logging
 
-The analytics Retrofit client enables OkHttp `BODY` logging only when `buildType == "debug"`. Analytics file contents are not logged in non-debug builds.
+The analytics Retrofit client enables OkHttp `BODY` logging only when `buildType == "debug"`. Analytics file contents are not logged in non-debug builds. This does mean the `Authorization` header is visible in Logcat on debug builds — accepted as low-risk since it's debug-only.
+
+### Token handling
+
+`UploadWorker` fetches the auth token via `AuthTokenProvider` at the point of upload rather than receiving it through WorkManager's `Data`, specifically so it's never persisted in WorkManager's own (unencrypted) internal database. `userId`/`role`, by contrast, are still passed through `Data` — they aren't secrets, and are already sourced from `SecuredPreference` at schedule/flush time (see section 9).
 
 ### Date handling
 
@@ -499,20 +531,21 @@ analytics/
 |- CLIENT_ANALYTICS_PRODUCT_GUIDE.md
 |- build.gradle.kts
 `- src/main/java/org/medtroniclabs/uhis/app/analytics/
+   |- auth/
+   |  `- AuthTokenProvider.kt     Interface: fetch the auth token at upload time, not via Data
    |- db/
    |  |- AnalyticsDao.kt
    |  |- AnalyticsDatabase.kt
-   |  `- AnalyticsRepository.kt
+   |  `- AnalyticsRepository.kt   Includes the logEvent() convenience overload for non-ViewModel callers
    |- model/
    |  |- Analytics.kt              Room entity (the only table)
    |  |- AnalyticsData.kt          Upload/export DTOs (AnalyticsData, AnalyticsDetail, AnalyticsEvent, DeviceDetail)
-   |  |- ScreenDetails.kt          Single journey-step payload shape
    |  `- UserDetail.kt
    |- network/
    |  |- ApiService.kt
    |  `- RetrofitHelper.kt
    |- upload/
-   |  `- UploadWorker.kt
+   |  `- UploadWorker.kt          @HiltWorker; injects AuthTokenProvider
    `- utils/
       |- AnalyticsDefinedParams.kt
       `- AnalyticsUtils.kt         Also owns WorkManager scheduling helpers
@@ -522,12 +555,18 @@ Application integration points:
 
 ```text
 app/src/main/java/org/medtroniclabs/uhis/
-|- SpiceBaseApplication.kt        Session start, legacy-file cleanup
-|- di/AppModule.kt                Repository dependency injection
+|- SpiceBaseApplication.kt              Session start, legacy-file cleanup, background-flush trigger
+|- common/AnalyticsInputDataFactory.kt  Builds the WorkManager Data shared by periodic schedule + flush trigger
+|- di/AppModule.kt                      Repository/AuthTokenProvider dependency injection
+|- di/SecuredPreferenceAuthTokenProvider.kt   AuthTokenProvider impl, backed by SecuredPreference
+|- offlinesync/
+|  |- ScheduledSyncWork.kt              Logs sync start/success/failure via AnalyticsRepository
+|  `- GetSyncStatusWorker.kt            Logs sync status-check start/success/failure via AnalyticsRepository
+|- repo/OfflineSyncRepository.kt        postOfflineUnSyncedChanges() logs trigger/exception events
 `- ui/
    |- BaseActivity.kt             Common workflow start timestamp
    |- BaseViewModel.kt            Public event/journey logging entry points
-   `- landing/LandingActivity.kt  Builds WorkManager input data, triggers scheduling
+   `- landing/LandingActivity.kt  Triggers periodic scheduling and manual one-time upload
 ```
 
 ## 15. Verification checklist
@@ -535,7 +574,7 @@ app/src/main/java/org/medtroniclabs/uhis/
 When changing analytics behavior, verify the following:
 
 - The event is inserted into the `analytics` table with the intended `eventType`.
-- User ID and role are populated.
+- The WorkManager input `Data` (`AnalyticsInputDataFactory`) carries the current `userId`/`role` for the batch-level `userAnalytics` object in the report - not per-row, since the table itself has no `userId`/`role` columns.
 - Start and end times represent the intended workflow duration.
 - The event constant is stable and consistently spelled.
 - The generated report's `analytics` array contains the expected events, including `eventId`.
@@ -544,3 +583,5 @@ When changing analytics behavior, verify the following:
 - A successful upload deletes the file.
 - A failed upload leaves a recoverable JSON file and stops that run's remaining files.
 - Database migrations are supplied for schema changes.
+- The auth token still comes from `AuthTokenProvider.getToken()` at upload time, never from WorkManager's `Data`.
+- The background-flush trigger (`UPLOAD_WORKER_FLUSH_NAME`, `KEEP` policy) still no-ops correctly when a flush is already pending/running.

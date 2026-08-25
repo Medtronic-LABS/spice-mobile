@@ -1,4 +1,4 @@
-package org.medtroniclabs.uhis.ui.assessment.fragment
+package org.medtroniclabs.uhis.ui.patient.fragment
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -50,7 +50,8 @@ class SymptomsChooseDialog : BaseDialogFragment(), View.OnClickListener {
 
     private fun attachObserver() {
         viewModel.symptomListResponse.observe(viewLifecycleOwner) {
-            binding.rvSymptom.adapter = SymptomAdapter(getSymptomModelList(it), SecuredPreference.getIsTranslationEnabled())
+            binding.rvSymptom.adapter =
+                SymptomAdapter(getSymptomModelList(it), SecuredPreference.getIsTranslationEnabled())
         }
     }
 

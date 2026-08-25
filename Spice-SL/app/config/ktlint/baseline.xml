@@ -712,7 +712,7 @@
         <error line="63" column="9" source="standard:kdoc" />
     </file>
     <file name="src/main/java/org/medtroniclabs/uhis/ui/patient/fragment/NurseDashboardFragment.kt">
-        <error line="149" column="9" source="standard:no-consecutive-comments" />
+        <error line="150" column="9" source="standard:no-consecutive-comments" />
     </file>
     <file name="src/main/java/org/medtroniclabs/uhis/ui/patient/util/NCDMRUtil.kt">
         <error line="23" column="15" source="standard:property-naming" />

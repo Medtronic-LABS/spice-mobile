@@ -8,6 +8,8 @@ import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import okhttp3.ResponseBody
+import org.medtroniclabs.uhis.app.analytics.db.AnalyticsRepository
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.convertToUtcDateTime
 import org.medtroniclabs.uhis.appextensions.postError
 import org.medtroniclabs.uhis.appextensions.postSuccess
@@ -77,6 +79,7 @@ private data class PendingOfflineSyncBatch(
 class OfflineSyncRepository @Inject constructor(
     private var apiHelper: ApiHelper,
     private var roomHelper: RoomHelper,
+    private var analyticsRepository: AnalyticsRepository,
 ) {
     private val mutex = Mutex()
 
@@ -249,9 +252,10 @@ class OfflineSyncRepository @Inject constructor(
 
             val villageIds = roomHelper.getAllSubVillageIds()
             // Fetch Synced Data
-            val isInitialDataSuccess = fetchSyncedData(villageIds, null, onProgress)
+            val isInitialDataSuccess = measureTimedValue { fetchSyncedData(villageIds, null, onProgress) }
+            Timber.tag("bug_n_bug").d("Total time taken for response + data storage : ${isInitialDataSuccess.duration.inWholeSeconds}")
 
-            if (isInitialDataSuccess) {
+            if (isInitialDataSuccess.value) {
                 liveData.postSuccess(true)
             } else {
                 liveData.postError("Something went wrong")
@@ -267,66 +271,70 @@ class OfflineSyncRepository @Inject constructor(
         serverLastSyncedAt: String? = null,
         onProgress: ((Int) -> Unit)? = null,
     ): Boolean {
-        val syncedResponse = getSyncedEntities(villageIds, serverLastSyncedAt)
-        if (!syncedResponse.isSuccessful) {
+        val syncedResponse = measureTimedValue { getSyncedEntities(villageIds, serverLastSyncedAt) }
+        Timber.tag("bug_n_bug").d("Time taken for fetch synced API : ${syncedResponse.duration.inWholeSeconds}")
+        if (!syncedResponse.value.isSuccessful) {
             return false
         }
         onProgress?.invoke(ResourceLoadingSyncProgress.SYNCED_PAYLOAD_RECEIVED)
 
-        val responseInitialDownload = parseSyncedDataResponse(syncedResponse.body()?.string()) ?: return false
+        val responseInitialDownload = parseSyncedDataResponse(syncedResponse.value.body()?.string()) ?: return false
 
-        val assessmentHistory = if (CommonUtils.isFoPoOrChcp()) {
-            val memberIds = mutableSetOf<Long>()
-            val history = mutableListOf<MemberAssessmentHistoryEntity>()
+        val assessmentHistory = measureTimedValue {
+            if (CommonUtils.isFoPoOrChcp()) {
+                val memberIds = mutableSetOf<Long>()
+                val history = mutableListOf<MemberAssessmentHistoryEntity>()
 
-            memberIds.addAll(extractSyncedMemberIds(responseInitialDownload.members))
+                memberIds.addAll(extractSyncedMemberIds(responseInitialDownload.members))
 
-            // First fetch practitioner based records
-            // and based on those members, we can fetch assessment history to get relevant records
-            // This case arises when a member is not registered by the logged member, but they provided service,
-            // and we are not able to fetch their history to calculate some of dashboard like Link to Care
-            val assessmentHistoryResponse = fetchMemberAssessmentHistory(
-                lastSyncedAt = serverLastSyncedAt,
-                practitionerId = SecuredPreference.getUserFhirId(),
-            )
-            if (!assessmentHistoryResponse.isSuccessful) {
-                return false
-            }
-            history.addAll(assessmentHistoryResponse.body() ?: emptyList())
-
-            // Add member ids from assessment history to fetch relevant records
-            memberIds.addAll(extractAssessmentHistoryMemberIds(history))
-
-            // Add members who received NCD service
-            memberIds.addAll(roomHelper.getMembersFromAssessmentHistoryWhoReceivedNCD())
-
-            // Now fetch based on member ids
-            if (memberIds.isNotEmpty()) {
+                // First fetch practitioner based records
+                // and based on those members, we can fetch assessment history to get relevant records
+                // This case arises when a member is not registered by the logged member, but they provided service,
+                // and we are not able to fetch their history to calculate some of dashboard like Link to Care
                 val assessmentHistoryResponse = fetchMemberAssessmentHistory(
                     lastSyncedAt = serverLastSyncedAt,
-                    memberIds = memberIds.toList(),
+                    practitionerId = SecuredPreference.getUserFhirId(),
                 )
                 if (!assessmentHistoryResponse.isSuccessful) {
                     return false
                 }
                 history.addAll(assessmentHistoryResponse.body() ?: emptyList())
-            }
 
-            history
-        } else {
-            val assessmentHistoryResponse = fetchMemberAssessmentHistory(
-                villageList = villageIds,
-                lastSyncedAt = serverLastSyncedAt,
-            )
-            if (!assessmentHistoryResponse.isSuccessful) {
-                return false
+                // Add member ids from assessment history to fetch relevant records
+                memberIds.addAll(extractAssessmentHistoryMemberIds(history))
+
+                // Add members who received NCD service
+                memberIds.addAll(roomHelper.getMembersFromAssessmentHistoryWhoReceivedNCD())
+
+                // Now fetch based on member ids
+                if (memberIds.isNotEmpty()) {
+                    val assessmentHistoryResponse = fetchMemberAssessmentHistory(
+                        lastSyncedAt = serverLastSyncedAt,
+                        memberIds = memberIds.toList(),
+                    )
+                    if (!assessmentHistoryResponse.isSuccessful) {
+                        return false
+                    }
+                    history.addAll(assessmentHistoryResponse.body() ?: emptyList())
+                }
+
+                history
+            } else {
+                val assessmentHistoryResponse = fetchMemberAssessmentHistory(
+                    villageList = villageIds,
+                    lastSyncedAt = serverLastSyncedAt,
+                )
+                if (!assessmentHistoryResponse.isSuccessful) {
+                    return false
+                }
+                assessmentHistoryResponse.body() ?: emptyList()
             }
-            assessmentHistoryResponse.body() ?: emptyList()
         }
+        Timber.tag("bug_n_bug").d("Time taken for assessment history API : ${assessmentHistory.duration.inWholeSeconds}")
         onProgress?.invoke(ResourceLoadingSyncProgress.ASSESSMENT_HISTORY_RECEIVED)
 
-        val downloadTime = measureTime { saveRequestInitialDownload(responseInitialDownload, assessmentHistory) }
-        Timber.tag("bug_n_bug").d("Time taken for whole response : ${downloadTime.inWholeSeconds}")
+        val downloadTime = measureTime { saveRequestInitialDownload(responseInitialDownload, assessmentHistory.value) }
+        Timber.tag("bug_n_bug").d("Time taken for data storage : ${downloadTime.inWholeSeconds}")
         onProgress?.invoke(ResourceLoadingSyncProgress.LOCAL_PERSIST_COMPLETE)
         return true
     }
@@ -665,6 +673,17 @@ class OfflineSyncRepository @Inject constructor(
             return listOf()
         }
 
+        analyticsRepository.logEvent(
+            eventName = AnalyticsDefinedParams.POST_OFFLINE_SYNC_TRIGGERED,
+            additionalParams = mapOf(
+                AnalyticsDefinedParams.SYNC_MODE to syncMode,
+                AnalyticsDefinedParams.SYNC_HOUSEHOLD_COUNT to houseHoldList.size.toString(),
+                AnalyticsDefinedParams.SYNC_HOUSEHOLD_MEMBER_COUNT to otherMembers.size.toString(),
+                AnalyticsDefinedParams.SYNC_ASSESSMENT_COUNT to otherAssessments.size.toString(),
+                AnalyticsDefinedParams.SYNC_FOLLOW_UP_COUNT to allFollowUps.size.toString(),
+            ),
+        )
+
         // Safety net: every outbound create/edit must carry a txnId for server-side dedupe.
         // Persist any backfill so a crashed retry reuses the same id.
         ensureOutboundTxnIds(houseHoldList, otherMembers, otherAssessments, allFollowUps)
@@ -715,9 +734,16 @@ class OfflineSyncRepository @Inject constructor(
 
         try {
             apiHelper.postOfflineSync(request)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
             // Nothing more to do here - the pending batch is already saved either way, and the
             // status-check poll is what determines the real outcome, not this call's result.
+            // Still log it, though - otherwise a real network failure here leaves no trace at all.
+            analyticsRepository.logEvent(
+                eventName = AnalyticsDefinedParams.POST_OFFLINE_SYNC_API_EXCEPTION,
+                isCompleted = false,
+                additionalParams = mapOf(AnalyticsDefinedParams.SYNC_MODE to syncMode),
+            )
+            Timber.tag("OfflineSync").w(e, "postOfflineSync threw for requestId=$requestId")
         }
 
         return listOf(requestId)

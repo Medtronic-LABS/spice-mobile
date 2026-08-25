@@ -77,4 +77,9 @@ class HouseholdDetailsFragment : BaseFragment() {
         view.tvValue.text = value
         binding.llDetails.addView(view.root)
     }
+
+    /**
+     * Handled from activity
+     */
+    override fun getUserJourney(): String? = null
 }

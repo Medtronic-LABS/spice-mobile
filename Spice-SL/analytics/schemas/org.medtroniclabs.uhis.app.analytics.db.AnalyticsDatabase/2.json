@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "51934562cfccb93d0a333bd85dc5b69d",
+    "identityHash": "e8a05626f5ea435e2b892f32a17c5973",
     "entities": [
       {
         "tableName": "analytics",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `eventId` TEXT NOT NULL, `userId` TEXT NOT NULL, `role` TEXT NOT NULL, `eventType` TEXT NOT NULL, `parameter` TEXT NOT NULL, `sessionId` TEXT, `lastSyncDate` TEXT, `createdAt` TEXT NOT NULL, `updateAt` TEXT NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `eventId` TEXT NOT NULL, `eventType` TEXT NOT NULL, `parameter` TEXT NOT NULL, `sessionId` TEXT, `lastSyncDate` TEXT, `createdAt` TEXT NOT NULL, `updateAt` TEXT NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -17,18 +17,6 @@
           {
             "fieldPath": "eventId",
             "columnName": "eventId",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "userId",
-            "columnName": "userId",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "role",
-            "columnName": "role",
             "affinity": "TEXT",
             "notNull": true
           },
@@ -77,7 +65,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '51934562cfccb93d0a333bd85dc5b69d')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'e8a05626f5ea435e2b892f32a17c5973')"
     ]
   }
 }

@@ -10,7 +10,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.HOUSEHOLD_LIST_SEARCH_TRIGGERED
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.hideKeyboard
 import org.medtroniclabs.uhis.appextensions.visible
@@ -94,7 +93,6 @@ class HouseholdSearchActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun setListeners() {
-        binding.llExactSearch.btnSearch.safeClickListener(this)
         binding.btnAddHousehold.safeClickListener(this)
         binding.llFilter.btnFilter.safeClickListener(this)
         binding.llFilter.btnSort.safeClickListener(this)
@@ -163,21 +161,17 @@ class HouseholdSearchActivity : BaseActivity(), View.OnClickListener {
         when (view.id) {
             R.id.btnAddHousehold -> {
                 withLocationCheck({
-                    householdListViewModel.setUserJourney(AnalyticsDefinedParams.ADD_HOUSEHOLD_BUTTON_TRIGGERED)
+                    householdListViewModel.setAnalyticsData(
+                        eventName = AnalyticsDefinedParams.ADD_HOUSEHOLD_BUTTON_TRIGGERED,
+                    )
                     launchHouseholdActivity()
                 })
             }
 
-            R.id.btnSearch -> {
-                withLocationCheck({
-                    householdListViewModel.setUserJourney(HOUSEHOLD_LIST_SEARCH_TRIGGERED)
-                    val searchTerm = binding.llExactSearch.etSearchTerm.text
-                        .toString()
-                    householdListViewModel.setFilterLiveData(search = searchTerm)
-                })
-            }
-
             R.id.btnFilter -> {
+                householdListViewModel.setAnalyticsData(
+                    eventName = "${AnalyticsDefinedParams.HOUSEHOLDS} ${AnalyticsDefinedParams.FILTER_TRIGGERED}",
+                )
                 hideKeyboard(view)
                 withLocationCheck({
                     FilterBottomSheetDialogFragment
@@ -187,6 +181,9 @@ class HouseholdSearchActivity : BaseActivity(), View.OnClickListener {
             }
 
             R.id.btnSort -> {
+                householdListViewModel.setAnalyticsData(
+                    eventName = "${AnalyticsDefinedParams.HOUSEHOLDS} ${AnalyticsDefinedParams.SORT_TRIGGERED}",
+                )
                 hideKeyboard(view)
                 handleSortClick()
             }

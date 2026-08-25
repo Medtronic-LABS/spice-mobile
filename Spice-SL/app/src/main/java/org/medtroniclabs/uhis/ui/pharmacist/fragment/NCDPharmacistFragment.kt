@@ -90,4 +90,9 @@ class NCDPharmacistFragment : BaseFragment() {
             }
         }
     }
+
+    /**
+     * Handled from activity
+     */
+    override fun getUserJourney(): String? = null
 }

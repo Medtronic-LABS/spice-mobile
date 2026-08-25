@@ -8,7 +8,7 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import org.medtroniclabs.uhis.R
-import org.medtroniclabs.uhis.app.analytics.model.UserDetail
+import org.medtroniclabs.uhis.app.analytics.model.AppAnalyticDetail
 import org.medtroniclabs.uhis.appextensions.cancelAllWorker
 import org.medtroniclabs.uhis.common.AppConstants
 import org.medtroniclabs.uhis.common.DefinedParams
@@ -70,7 +70,7 @@ open class SpiceRootActivity : AppCompatActivity() {
                         val i = Intent(context, LoginActivity::class.java)
                         i.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                         context.startActivity(i)
-                        UserDetail.sessionId = UUID.randomUUID().toString()
+                        AppAnalyticDetail.sessionId = UUID.randomUUID().toString()
                     }
                 }
             }

@@ -411,4 +411,9 @@ class NurseBioDataFragment : BaseFragment(), View.OnClickListener {
                 }
             }
         }
+
+    /**
+     * Handled from activity
+     */
+    override fun getUserJourney(): String? = null
 }

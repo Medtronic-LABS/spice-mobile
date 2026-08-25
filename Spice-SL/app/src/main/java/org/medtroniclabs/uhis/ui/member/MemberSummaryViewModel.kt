@@ -1,4 +1,4 @@
-package org.medtroniclabs.uhis.ui.household.viewmodel
+package org.medtroniclabs.uhis.ui.member
 
 import android.content.Intent
 import androidx.lifecycle.MediatorLiveData

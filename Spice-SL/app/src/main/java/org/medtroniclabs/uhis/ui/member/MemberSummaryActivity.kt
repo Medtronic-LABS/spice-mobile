@@ -1,4 +1,4 @@
-package org.medtroniclabs.uhis.ui.household.summary
+package org.medtroniclabs.uhis.ui.member
 
 import android.content.Intent
 import android.os.Bundle
@@ -33,8 +33,6 @@ import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.SignedNumberDialog
 import org.medtroniclabs.uhis.ui.home.AssessmentToolsActivity
 import org.medtroniclabs.uhis.ui.household.adapter.DateSelectionAdapter
-import org.medtroniclabs.uhis.ui.household.adapter.MemberAssessmentHistoryAdapter
-import org.medtroniclabs.uhis.ui.household.viewmodel.MemberSummaryViewModel
 
 /**
  * Screen to display member details with services they have received
@@ -215,6 +213,5 @@ class MemberSummaryActivity : BaseActivity(), View.OnClickListener {
         )
     }
 
-    // No analytics journey constant defined for this screen yet.
     override fun getUserJourney(): String = MEMBER_DETAILS_SCREEN
 }

@@ -63,12 +63,7 @@ class FollowUpMyPatientActivity : BaseActivity() {
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
     }
 
-    override fun getUserJourney(): String =
-        if (CommonUtils.isCHCP()) {
-            AnalyticsDefinedParams.TELE_SUPPORT_SCREEN
-        } else {
-            AnalyticsDefinedParams.MY_FOLLOW_UP_PATIENTS
-        }
+    override fun getUserJourney(): String = AnalyticsDefinedParams.FOLLOW_UP_PATIENTS
 
     private fun setTabLayout() {
         // For CHCP only referred tab is needed for tele support,
@@ -174,11 +169,17 @@ class FollowUpMyPatientActivity : BaseActivity() {
         with(binding) {
             llFilter.btnSort.text = getString(R.string.sort)
             llFilter.btnFilter.safeClickListener {
+                viewModel.setAnalyticsData(
+                    eventName = "${AnalyticsDefinedParams.FOLLOW_UP_PATIENTS} ${AnalyticsDefinedParams.FILTER_TRIGGERED}",
+                )
                 FollowUpFilterBottomSheetDialogFragment
                     .newInstance()
                     .show(supportFragmentManager, FollowUpFilterBottomSheetDialogFragment.TAG)
             }
             llFilter.btnSort.safeClickListener {
+                viewModel.setAnalyticsData(
+                    eventName = "${AnalyticsDefinedParams.FOLLOW_UP_PATIENTS} ${AnalyticsDefinedParams.SORT_TRIGGERED}",
+                )
                 handleFollowUpSortClick()
             }
             llExactSearch.btnSearch.gone()

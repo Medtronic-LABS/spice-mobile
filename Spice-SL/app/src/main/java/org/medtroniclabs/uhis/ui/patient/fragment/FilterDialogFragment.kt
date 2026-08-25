@@ -77,6 +77,8 @@ class FilterDialogFragment : BaseDialogFragment() {
 
     var filterSortInterface: FilterSortInterface? = null
 
+    var teleSupportEventName: String = ""
+
     private lateinit var binding: FragmentFilterDialogBinding
 
     companion object {
@@ -140,6 +142,7 @@ class FilterDialogFragment : BaseDialogFragment() {
             // touchView.setOnTouchListener(touchListener)
         }
         coreFunction(DefinedParams.FILTER_INIT_PREFILL)
+        teleSupportEventName = "${AnalyticsDefinedParams.TELE_SUPPORT_FILTER} ${filterModel.selectedTab}"
     }
 
     private fun setObservers() {
@@ -1036,21 +1039,21 @@ class FilterDialogFragment : BaseDialogFragment() {
     private fun getFilterCloseEvent(): String? =
         when (filterModel.origin) {
             MenuConstants.MY_PATIENTS_MENU_ID.lowercase() -> AnalyticsDefinedParams.MY_PATIENTS_FILTER_CLOSE_TRIGGERED
-            UIConstants.FOLLOW_UP -> AnalyticsDefinedParams.TELE_SUPPORT_FILTER_CLOSE_TRIGGERED
+            UIConstants.FOLLOW_UP -> "$teleSupportEventName ${AnalyticsDefinedParams.ON_CLOSE_TRIGGERED}"
             else -> null
         }
 
     private fun getFilterResetEvent(): String? =
         when (filterModel.origin) {
             MenuConstants.MY_PATIENTS_MENU_ID.lowercase() -> AnalyticsDefinedParams.MY_PATIENTS_FILTER_RESET_TRIGGERED
-            UIConstants.FOLLOW_UP -> AnalyticsDefinedParams.TELE_SUPPORT_FILTER_RESET_TRIGGERED
+            UIConstants.FOLLOW_UP -> "$teleSupportEventName ${AnalyticsDefinedParams.ON_RESET_TRIGGERED}"
             else -> null
         }
 
     private fun getFilterApplyEvent(): String? =
         when (filterModel.origin) {
             MenuConstants.MY_PATIENTS_MENU_ID.lowercase() -> AnalyticsDefinedParams.MY_PATIENTS_FILTER_APPLY_TRIGGERED
-            UIConstants.FOLLOW_UP -> AnalyticsDefinedParams.TELE_SUPPORT_FILTER_APPLY_TRIGGERED
+            UIConstants.FOLLOW_UP -> "$teleSupportEventName ${AnalyticsDefinedParams.ON_APPLY_TRIGGERED}"
             else -> null
         }
 
@@ -1070,7 +1073,6 @@ class FilterDialogFragment : BaseDialogFragment() {
             .filterKeys { it !in excludedKeys }
             .filterValues { value ->
                 when (value) {
-                    null -> false
                     is String -> value.isNotBlank()
                     is Collection<*> -> value.isNotEmpty()
                     is Map<*, *> -> value.isNotEmpty()
@@ -1641,7 +1643,7 @@ class FilterDialogFragment : BaseDialogFragment() {
     override fun getUserJourney(): String? =
         when (filterModel.origin) {
             MenuConstants.MY_PATIENTS_MENU_ID.lowercase() -> AnalyticsDefinedParams.MY_PATIENTS_FILTER_DIALOG
-            UIConstants.FOLLOW_UP -> AnalyticsDefinedParams.TELE_SUPPORT_FILTER_DIALOG
+            UIConstants.FOLLOW_UP -> "$teleSupportEventName ${AnalyticsDefinedParams.DIALOG}"
             else -> null
         }
 }

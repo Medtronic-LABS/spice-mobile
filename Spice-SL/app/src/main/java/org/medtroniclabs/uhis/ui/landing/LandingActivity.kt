@@ -25,7 +25,6 @@ import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.work.Data
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.google.android.material.navigation.NavigationView
@@ -38,11 +37,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.medtroniclabs.uhis.BuildConfig
 import org.medtroniclabs.uhis.R
-import org.medtroniclabs.uhis.app.analytics.model.UserDetail
+import org.medtroniclabs.uhis.app.analytics.model.AppAnalyticDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils.getAppVersion
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils.updateUserIdIfEmpty
 import org.medtroniclabs.uhis.appextensions.WORKER_UNIQUE_NAME
 import org.medtroniclabs.uhis.appextensions.cancelAllWorker
 import org.medtroniclabs.uhis.appextensions.gone
@@ -51,6 +49,7 @@ import org.medtroniclabs.uhis.appextensions.openPlayStore
 import org.medtroniclabs.uhis.appextensions.setError
 import org.medtroniclabs.uhis.appextensions.startBackgroundOfflineSync
 import org.medtroniclabs.uhis.appextensions.visible
+import org.medtroniclabs.uhis.common.AnalyticsInputDataFactory
 import org.medtroniclabs.uhis.common.ApiManager
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams
@@ -62,7 +61,6 @@ import org.medtroniclabs.uhis.data.ncd.PeerSupervisorNotificationResponse
 import org.medtroniclabs.uhis.databinding.ActivityLandingBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.model.CultureLocaleModel
-import org.medtroniclabs.uhis.network.NetworkConstants
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.PrivacyPolicyFragment
@@ -156,8 +154,7 @@ class LandingActivity :
         updateSideBarFooter()
         schedulePeriodicUploadWork(this)
         onClickUploadLog()
-        UserDetail.updateUserIdIfEmpty(SecuredPreference.getUserId().toString())
-        UserDetail.getAppVersion(BuildConfig.VERSION_NAME)
+        AppAnalyticDetail.getAppVersion(BuildConfig.VERSION_NAME)
         attachObserver()
         runAppVersionCheck()
         // Deeplink for directly goes to Search patient
@@ -423,7 +420,7 @@ class LandingActivity :
                         cancelAllWorker()
                         startActivity(Intent(this@LandingActivity, LoginActivity::class.java))
                         finish()
-                        UserDetail.sessionId = UUID.randomUUID().toString()
+                        AppAnalyticDetail.sessionId = UUID.randomUUID().toString()
                     }
                 }
 
@@ -463,7 +460,7 @@ class LandingActivity :
     private fun onClickUploadLog() {
         if (viewModel.isNonProdEnv()) {
             binding.uploadLog.setOnClickListener {
-                AnalyticsUtils.enqueueOneTimeUploadWork(this, periodicUploaderInputData())
+                AnalyticsUtils.enqueueOneTimeUploadWork(this, AnalyticsInputDataFactory.build())
             }
         } else {
             binding.uploadLog.gone()
@@ -478,12 +475,6 @@ class LandingActivity :
         }
 
     private fun backHandelFlow() {
-        viewModel.setAnalyticsData(
-            UserDetail.startDateTime,
-            eventName = AnalyticsDefinedParams.HOUSEHOLD_CREATION,
-            exitReason = AnalyticsDefinedParams.CANCEL_BUTTON_CLICKED,
-            isCompleted = false,
-        )
         if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
             binding.drawerLayout.closeDrawer(GravityCompat.START)
         } else {
@@ -802,29 +793,8 @@ class LandingActivity :
     }
 
     private fun schedulePeriodicUploadWork(context: Context) {
-        AnalyticsUtils.schedulePeriodicUploadWork(context, periodicUploaderInputData())
+        AnalyticsUtils.schedulePeriodicUploadWork(context, AnalyticsInputDataFactory.build())
     }
-
-    private fun periodicUploaderInputData(): Data =
-        Data
-            .Builder()
-            .apply {
-                putString(
-                    AnalyticsDefinedParams.BASE_URL,
-                    NetworkConstants.BASE_URL,
-                )
-                putString(
-                    AnalyticsDefinedParams.BUILD_TYPE,
-                    BuildConfig.BUILD_TYPE,
-                )
-                putAll(
-                    mapOf(
-                        AnalyticsDefinedParams.AUTHORIZATION to SecuredPreference.getString(
-                            SecuredPreference.EnvironmentKey.TOKEN.toString(),
-                        ),
-                    ),
-                )
-            }.build()
 
     override fun onResume() {
         super.onResume()

@@ -126,6 +126,7 @@ class PatientListViewModel @Inject constructor(
 
     var selectedNavTab: String? = null
     var callStartTime: Long? = null
+    var eventName: String = ""
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager

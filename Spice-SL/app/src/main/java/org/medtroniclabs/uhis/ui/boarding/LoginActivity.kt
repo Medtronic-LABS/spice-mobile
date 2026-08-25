@@ -12,7 +12,7 @@ import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.BuildConfig
 import org.medtroniclabs.uhis.R
-import org.medtroniclabs.uhis.app.analytics.model.UserDetail
+import org.medtroniclabs.uhis.app.analytics.model.AppAnalyticDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.LOGIN_SCREEN
 import org.medtroniclabs.uhis.appextensions.getStringForLocale
 import org.medtroniclabs.uhis.appextensions.hideKeyboard
@@ -52,7 +52,7 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
 
         // 3. Set app version name
         val packageInfo = applicationContext.packageManager.getPackageInfo(packageName, 0)
-        UserDetail.appVersion = packageInfo.versionName ?: ""
+        AppAnalyticDetail.appVersion = packageInfo.versionName ?: ""
     }
 
     override fun consumeImeInsets(): Boolean = true
@@ -345,6 +345,5 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
         ) { _ ->
         }
 
-    // No analytics journey constant defined for this screen yet.
     override fun getUserJourney(): String = LOGIN_SCREEN
 }

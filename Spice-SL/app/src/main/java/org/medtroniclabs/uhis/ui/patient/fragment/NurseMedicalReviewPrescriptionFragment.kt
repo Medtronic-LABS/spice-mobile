@@ -1724,4 +1724,9 @@ class NurseMedicalReviewPrescriptionFragment :
     }
 
     fun repeatedPrescriptionView(): View? = binding.addCardPrescriptionLayout
+
+    /**
+     * Handled from activity
+     */
+    override fun getUserJourney(): String? = null
 }

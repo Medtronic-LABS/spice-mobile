@@ -23,7 +23,7 @@ data class AnalyticsEvent(
 )
 
 data class DeviceDetail(
-    val appVersion: String = UserDetail.appVersion,
+    val appVersion: String = AppAnalyticDetail.appVersion,
     val deviceName: String = android.os.Build.MODEL,
     val apiVersion: Int = android.os.Build.VERSION.SDK_INT,
 )

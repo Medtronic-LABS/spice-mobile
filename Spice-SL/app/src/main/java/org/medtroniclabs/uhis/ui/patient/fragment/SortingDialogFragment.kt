@@ -35,6 +35,8 @@ class SortingDialogFragment : BaseDialogFragment(), View.OnClickListener {
     @Inject
     lateinit var connectivityManager: ConnectivityManager
 
+    var eventName = ""
+
     companion object {
         const val TAG = "SortingDialogFragment"
 
@@ -66,6 +68,7 @@ class SortingDialogFragment : BaseDialogFragment(), View.OnClickListener {
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
+        eventName = AnalyticsDefinedParams.TELE_SUPPORT_SORT + " ${activityVm.sort?.followUpType.orEmpty()}"
         initializeViews()
         prefillValues()
         setListeners()
@@ -219,12 +222,16 @@ class SortingDialogFragment : BaseDialogFragment(), View.OnClickListener {
     override fun onClick(view: View) {
         when (view.id) {
             binding.btnDone.id -> {
-                baseViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.TELE_SUPPORT_SORT_RESET_TRIGGERED)
+                baseViewModel.setAnalyticsData(
+                    eventName = "$eventName ${AnalyticsDefinedParams.ON_RESET_TRIGGERED}",
+                )
                 applySort(null)
             }
 
             binding.labelHeader.ivClose.id -> {
-                baseViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.TELE_SUPPORT_SORT_CLOSE_TRIGGERED)
+                baseViewModel.setAnalyticsData(
+                    eventName = "$eventName ${AnalyticsDefinedParams.ON_CLOSE_TRIGGERED}",
+                )
                 dismiss()
             }
 
@@ -236,7 +243,7 @@ class SortingDialogFragment : BaseDialogFragment(), View.OnClickListener {
 
     private fun applySort(sortModel: SortModel?) {
         baseViewModel.setAnalyticsData(
-            eventName = AnalyticsDefinedParams.TELE_SUPPORT_SORT_APPLY_TRIGGERED,
+            eventName = "$eventName ${AnalyticsDefinedParams.ON_APPLY_TRIGGERED}",
             additionalParams = mapOf(
                 AnalyticsDefinedParams.APPLIED_FILTERS to getAppliedSortSummary(sortModel),
             ),
@@ -283,5 +290,5 @@ class SortingDialogFragment : BaseDialogFragment(), View.OnClickListener {
         }
     }
 
-    override fun getUserJourney(): String = AnalyticsDefinedParams.TELE_SUPPORT_SORT_DIALOG
+    override fun getUserJourney(): String = "$eventName ${AnalyticsDefinedParams.DIALOG}"
 }

@@ -51,7 +51,7 @@ import kotlin.math.roundToInt
  *
  * Used when persisting assessment history ([org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel])
  * so service-specific vitals and answers can be stored and later displayed in history summaries
- * ([org.medtroniclabs.uhis.ui.household.adapter.MemberAssessmentHistoryAdapterUtil]).
+ * ([org.medtroniclabs.uhis.ui.member.MemberAssessmentHistoryAdapterUtil]).
  *
  * Each supported [menuId] has a dedicated builder that reads nested keys from [assessmentMap].
  * Returns `null` when the service is unsupported or no displayable observation values are found.

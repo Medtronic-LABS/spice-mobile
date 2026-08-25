@@ -172,6 +172,7 @@ class AssessmentViewModel @Inject constructor(
         set(value) {
             _assessmentDaysMagnitude.value = value
         }
+    var eventName: String = ""
 
     init {
         SecuredPreference.getFollowUpCriteria()?.let { followUpCriteria ->

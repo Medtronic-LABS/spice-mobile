@@ -10,9 +10,7 @@ import android.widget.Toast
 import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
-import org.medtroniclabs.uhis.app.analytics.model.UserDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.DefinedParams
@@ -79,12 +77,13 @@ class AssessmentPregnancyOutcomeFragment :
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
+        viewModel.eventName = AnalyticsDefinedParams.PREGNANCY_OUTCOME_ASSESSMENT
         initView()
         attachObservers()
         setListener()
-        UserDetail.startDateTime = AnalyticsUtils.getCurrentDateTimeInLocalTime()
-        viewModel.setUserJourney(AnalyticsDefinedParams.PREGNANCY_OUTCOME)
     }
+
+    override fun getUserJourney(): String = "${viewModel.eventName} ${AnalyticsDefinedParams.SCREEN}"
 
     private fun attachObservers() {
         // Load pregnancy details to get EDD for preterm calculation
@@ -670,11 +669,6 @@ class AssessmentPregnancyOutcomeFragment :
                 viewModel.saveAssessment(serverData, cleanedDetails, referralResult, viewModel.menuId)
             }
         }
-        viewModel.setAnalyticsData(
-            UserDetail.startDateTime,
-            eventType = AnalyticsDefinedParams.PREGNANCY_OUTCOME,
-            eventName = AnalyticsDefinedParams.ASSESSMENT_CREATION,
-        )
     }
 
     override fun onRenderingComplete() {
@@ -718,7 +712,10 @@ class AssessmentPregnancyOutcomeFragment :
         when (view.id) {
             binding.btnSubmit.id -> {
                 withLocationCheck({
-                    viewModel.setUserJourney(AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED)
+                    viewModel.setAnalyticsData(
+                        eventName = "${viewModel.eventName} ${AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED}",
+                        isCompleted = true,
+                    )
                     viewModel.fetchCurrentLocation(requireContext())
                     formGenerator.formSubmitAction(view)
                 })

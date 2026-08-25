@@ -13,6 +13,7 @@ import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.BuildConfig
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.loadAsGif
 import org.medtroniclabs.uhis.appextensions.resetImageView
 import org.medtroniclabs.uhis.databinding.FragmentPrivacyPolicyBinding
@@ -41,7 +42,6 @@ class PrivacyPolicyFragment : BaseFragment() {
     ) {
         super.onViewCreated(view, savedInstanceState)
         initView()
-        viewModel.setUserJourney(getString(R.string.privacy_policy))
     }
 
     private fun initView() {
@@ -129,4 +129,6 @@ class PrivacyPolicyFragment : BaseFragment() {
             resetImageView()
         }
     }
+
+    override fun getUserJourney(): String = AnalyticsDefinedParams.PRIVACY_POLICY_SCREEN
 }

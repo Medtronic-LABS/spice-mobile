@@ -58,8 +58,6 @@ class AnalyticsDatabaseMigrationTest {
             setOf(
                 "id",
                 "eventId",
-                "userId",
-                "role",
                 "eventType",
                 "parameter",
                 "sessionId",
@@ -71,8 +69,8 @@ class AnalyticsDatabaseMigrationTest {
         )
 
         migratedDb.execSQL(
-            "INSERT INTO analytics (id, eventId, userId, role, eventType, parameter, sessionId, createdAt, updateAt) " +
-                "VALUES (1, 'event-1', 'user-1', 'nurse', 'sessionTracking', '{}', 'session-1', 'now', 'now')",
+            "INSERT INTO analytics (id, eventId, eventType, parameter, sessionId, createdAt, updateAt) " +
+                "VALUES (1, 'event-1', 'sessionTracking', '{}', 'session-1', 'now', 'now')",
         )
         migratedDb.query("SELECT eventId, sessionId FROM analytics").use { cursor ->
             assertTrue(cursor.moveToFirst())

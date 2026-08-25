@@ -240,10 +240,17 @@ class NCDPharmacistActivity : BaseActivity(), View.OnClickListener {
     override fun onClick(v: View?) {
         when (v?.id) {
             binding.bottomView.btnDone.id -> {
+                viewModel.setAnalyticsData(
+                    eventName = "${AnalyticsDefinedParams.DISPENSE_MEDICATION} ${AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED}",
+                )
                 validateCountDifference()
             }
 
             binding.bottomView.btnCancel.id -> {
+                viewModel.setAnalyticsData(
+                    eventName = "${AnalyticsDefinedParams.DISPENSE_MEDICATION} ${AnalyticsDefinedParams.CANCEL_BUTTON_TRIGGERED}",
+                    isCompleted = false,
+                )
                 finish()
             }
         }
