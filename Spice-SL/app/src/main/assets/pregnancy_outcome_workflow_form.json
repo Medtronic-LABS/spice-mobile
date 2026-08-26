@@ -436,14 +436,9 @@
                     "cultureValue": "এফ ডাব্লিউ ভি"
                 },
                 {
-                    "id": "csbaBrac",
-                    "name": "CSBA-BRAC (Community based Skilled birth attendant)",
-                    "cultureValue": "সি এস বি এ (ব্র্যাক)"
-                },
-                {
-                    "id": "csbaOther",
-                    "name": "CSBA-Other (Community based Skilled birth attendant)",
-                    "cultureValue": "সি এস বি এ (অন্যান্য)"
+                    "id": "csba",
+                    "name": "CSBA (Community Based Skilled Birth Attendant)",
+                    "cultureValue": "সি এস বি এ"
                 },
                 {
                     "id": "healthWorker",

@@ -13,7 +13,6 @@ import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.HH_VISIT_TAB
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.REFERRED_TAB
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.startBackgroundOfflineSync
@@ -66,29 +65,19 @@ class FollowUpMyPatientActivity : BaseActivity() {
     override fun getUserJourney(): String = AnalyticsDefinedParams.FOLLOW_UP_PATIENTS
 
     private fun setTabLayout() {
-        // For CHCP only referred tab is needed for tele support,
-        // hence keeping count to 1
+        // Since there will be only one tab, returning count as 1
         binding.viewPager.adapter = FollowUpPatientListAdapter(
             supportFragmentManager,
             lifecycle,
-            if (viewModel.isChcp) {
-                1
-            } else {
-                2
-            },
+            1,
         )
         TabLayoutMediator(binding.llExactSearch.tabLayout, binding.viewPager) { tab, position ->
             when (position) {
-                0 -> tab.text = if (viewModel.isChcp) getString(R.string.referred) else getString(R.string.scheduled_visit)
-                1 -> tab.text = getString(R.string.referred)
+                0 -> tab.text = getString(R.string.referred)
             }
         }.attach()
-        // For CHCP since there will be only 1 tab, hide tab layout
-        if (viewModel.isChcp) {
-            binding.llExactSearch.tabLayout.gone()
-        } else {
-            binding.llExactSearch.tabLayout.visible()
-        }
+        // Since there will be only one tab, hiding tab layout
+        binding.llExactSearch.tabLayout.gone()
 
         binding.llExactSearch.tabLayout
             .getTabAt(0)
@@ -122,12 +111,6 @@ class FollowUpMyPatientActivity : BaseActivity() {
                     )
                     viewModel.clearSubVillages()
                     binding.viewPager.currentItem = it.position
-                    val tabName = viewModel.getFollowUpType(it.position)
-                    if (tabName == FU_TYPE_REFERRED) {
-                        binding.llFilter.btnSort.visible()
-                    } else {
-                        binding.llFilter.btnSort.gone()
-                    }
                     getUserJourney(it.position)?.let { userJourney ->
                         viewModel.setUserJourney(userJourney)
                     }
@@ -153,15 +136,12 @@ class FollowUpMyPatientActivity : BaseActivity() {
         }
         // Since there is only referred tab,
         // we are making sorting button visible by default
-        if (viewModel.isChcp) {
-            binding.llFilter.btnSort.visible()
-        }
+        binding.llFilter.btnSort.visible()
     }
 
     private fun getUserJourney(position: Int): String? =
         when (position) {
-            0 -> if (viewModel.isChcp) REFERRED_TAB else HH_VISIT_TAB
-            1 -> REFERRED_TAB
+            0 -> REFERRED_TAB
             else -> null
         }
 
