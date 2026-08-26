@@ -13,7 +13,6 @@ import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.REFERRED_TAB
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.startBackgroundOfflineSync
 import org.medtroniclabs.uhis.appextensions.visible
@@ -111,9 +110,6 @@ class FollowUpMyPatientActivity : BaseActivity() {
                     )
                     viewModel.clearSubVillages()
                     binding.viewPager.currentItem = it.position
-                    getUserJourney(it.position)?.let { userJourney ->
-                        viewModel.setUserJourney(userJourney)
-                    }
                     setTabTypeface(
                         it,
                         ResourcesCompat.getFont(applicationContext, R.font.inter_bold),
@@ -131,19 +127,12 @@ class FollowUpMyPatientActivity : BaseActivity() {
         })
 
         binding.llExactSearch.tabLayout.getTabAt(0)?.let {
-            getUserJourney(0)?.let { userJourney -> viewModel.setUserJourney(userJourney) }
             setTabTypeface(it, ResourcesCompat.getFont(applicationContext, R.font.inter_bold))
         }
         // Since there is only referred tab,
         // we are making sorting button visible by default
         binding.llFilter.btnSort.visible()
     }
-
-    private fun getUserJourney(position: Int): String? =
-        when (position) {
-            0 -> REFERRED_TAB
-            else -> null
-        }
 
     private fun initView() {
         with(binding) {
