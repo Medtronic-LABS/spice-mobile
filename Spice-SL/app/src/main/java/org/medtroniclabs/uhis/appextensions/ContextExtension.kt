@@ -123,7 +123,7 @@ fun Context.showNotification(
         .Builder(this, channelId)
         .setContentTitle(title)
         .setContentText(message)
-        .setSmallIcon(R.drawable.ic_splash_icon)
+        .setSmallIcon(R.mipmap.ic_launcher)
         .build()
 
     notificationManager.notify(NOTIFICATION_ID, notification)
