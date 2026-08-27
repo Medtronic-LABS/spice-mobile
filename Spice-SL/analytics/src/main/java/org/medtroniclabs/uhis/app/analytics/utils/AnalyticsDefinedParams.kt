@@ -188,6 +188,13 @@ object AnalyticsDefinedParams {
     const val DASHBOARD_DATE_RANGE_FROM = "fromDate"
     const val DASHBOARD_DATE_RANGE_TO = "toDate"
 
+    const val MEMBER_ASSESSMENT_HISTORY_PREVIOUS_DATE_TRIGGERED = "Member Assessment History Previous Date Triggered"
+    const val MEMBER_ASSESSMENT_HISTORY_NEXT_DATE_TRIGGERED = "Member Assessment History Next Date Triggered"
+    const val MEMBER_ASSESSMENT_HISTORY_DATE_SELECTED_TRIGGERED = "Member Assessment History Date Selected Triggered"
+    const val MEMBER_ASSESSMENT_HISTORY_SELECTED_DATE = "selectedVisitDate"
+    const val MEMBER_ASSESSMENT_HISTORY_MIN_DATE = "historyMinDate"
+    const val MEMBER_ASSESSMENT_HISTORY_MAX_DATE = "historyMaxDate"
+
     // Offline sync worker/repository events
     const val SCHEDULED_SYNC_STARTED = "Scheduled Sync Started"
     const val SCHEDULED_SYNC_SUCCESS = "Scheduled Sync Success"

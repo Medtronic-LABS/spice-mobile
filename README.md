@@ -1,4 +1,4 @@
-# SPICE Android Application
+# UHIS Android Application
 
 A comprehensive Android application for healthcare management and patient care, built with modern Android development practices.
 
@@ -16,7 +16,7 @@ A comprehensive Android application for healthcare management and patient care, 
 
 ## Overview
 
-SPICE (Sierra Leone Primary Care Initiative) is a comprehensive healthcare management application designed for community health workers, medical professionals, and healthcare administrators. The application supports patient registration, medical reviews, household management, and various healthcare workflows.
+UHIS is a comprehensive healthcare management application designed for community health workers, medical professionals, and healthcare administrators. The application supports patient registration, medical reviews, household management, and various healthcare workflows.
 
 ### Key Features
 - **Patient Management**: Registration, search, and medical history tracking
@@ -76,8 +76,8 @@ git --version
 - **Processor**: Multi-core processor (Intel i5/AMD Ryzen 5 or better)
 
 ### Android Development
-- **Android SDK**: API level 23 (Android 6.0) to API level 34 (Android 14)
-- **Target SDK**: API level 34
+- **Android SDK**: API level 23 (Android 6.0) to API level 37
+- **Target SDK**: API level 37
 - **Minimum SDK**: API level 23
 
 ## Installation Guide
@@ -95,13 +95,9 @@ ls -la
 
 ### Step 2: Open in Android Studio
 
-You can open the project from either the repository root or the Spice-SL folder:
-
 1. Launch Android Studio
 2. Select **File** → **Open** (or "Open an existing Android Studio project")
-3. Navigate to your clone and choose:
-   - **Repository root** (`spice_mobile`) – recommended; Gradle is configured so the app and analytics modules are included from `Spice-SL/`
-   - Or the **Spice-SL** directory if you prefer to open only that subfolder
+3. Navigate to your clone and open the **Spice-SL** directory
 4. Click **OK** and let Gradle sync
 
 ### Step 3: Configure Java Version
@@ -131,10 +127,10 @@ Environment-specific values (such as server URLs, salts, API keys, etc.) are man
 
     ```properties
     # Development flavor only
-    SL_DEV_API_BASE_URL=https://your-dev-api-url.dev/
-    SL_DEV_ADMIN_BASE_URL=https://your-dev-admin-url.dev/
-    SL_DEV_SALT_KEY=YOUR_DEV_SALT_KEY
-    SL_DEV_DB_ENCRYPTION_KEY=YOUR_DEV_DB_ENCRYPTION_KEY
+    UHIS_DEV_API_BASE_URL=https://your-dev-api-url.dev/
+    UHIS_DEV_ADMIN_BASE_URL=https://your-dev-admin-url.dev/
+    UHIS_DEV_SALT_KEY=YOUR_DEV_SALT_KEY
+    UHIS_DEV_DB_ENCRYPTION_KEY=YOUR_DEV_DB_ENCRYPTION_KEY
 
     STAGE_JKS_ALIAS=your_dev_key_alias
     STAGE_JKS_KEY_PASSWORD=your_dev_key_password
@@ -151,9 +147,11 @@ Environment-specific values (such as server URLs, salts, API keys, etc.) are man
 
 The application supports multiple product flavors:
 
-- **africa**: For African region deployments
-- **sl**: For Sierra Leone deployments  
-- **tiberbu**: For Tiberbu health deployments
+- **dev**: For development server
+- **qa**: For qa server
+- **staging**: For staging server
+- **bracStaging**: For training server
+- **prod**: For production server
 
 Select the appropriate flavor for your deployment:
 
@@ -183,8 +181,6 @@ Select the appropriate flavor for your deployment:
 ### Build Variants
 - **Debug**: Development version with debugging enabled
 - **Release**: Production version with optimizations
-- **Staging**: Testing version for staging environment
-- **Training**: Training environment version
 
 ## Running the Application
 
@@ -229,7 +225,7 @@ Select the appropriate flavor for your deployment:
 Spice-SL/
 ├── app/                          # Main application module
 │   ├── src/main/
-│   │   ├── java/com/medtroniclabs/spice/
+│   │   ├── java/org/medtroniclabs/uhis/
 │   │   │   ├── ui/               # User interface components
 │   │   │   ├── data/             # Data models and repositories
 │   │   │   ├── db/               # Database entities and DAOs

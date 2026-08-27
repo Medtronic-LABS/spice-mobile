@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.SnapHelper
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.MEMBER_DETAILS_SCREEN
 import org.medtroniclabs.uhis.appextensions.adjustHeightToView
 import org.medtroniclabs.uhis.appextensions.gone
@@ -164,18 +165,29 @@ class MemberSummaryActivity : BaseActivity(), View.OnClickListener {
                 intent.putExtra(DefinedParams.DOB, memberSummaryViewModel.dateOfBirth)
                 intent.putExtra(DefinedParams.ENTRY_POINT, memberSummaryViewModel.entryPoint)
                 startActivity(intent)
+                memberSummaryViewModel.setAnalyticsData(
+                    eventName = MEMBER_DETAILS_SCREEN + AnalyticsDefinedParams.START_ASSESSMENT_TRIGGERED,
+                )
             }
 
             binding.ivLeftArrow.id -> {
                 val newPosition = binding.rvServiceHistory.navigateToPrevious()
                 binding.ivLeftArrow.isEnabled = newPosition > 0
                 binding.ivRightArrow.isEnabled = true
+                logAssessmentHistoryDateEvent(
+                    AnalyticsDefinedParams.MEMBER_ASSESSMENT_HISTORY_PREVIOUS_DATE_TRIGGERED,
+                    newPosition,
+                )
             }
 
             binding.ivRightArrow.id -> {
                 val newPosition = binding.rvServiceHistory.navigateToNext()
                 binding.ivLeftArrow.isEnabled = true
                 binding.ivRightArrow.isEnabled = newPosition < adapter.itemCount - 1
+                logAssessmentHistoryDateEvent(
+                    AnalyticsDefinedParams.MEMBER_ASSESSMENT_HISTORY_NEXT_DATE_TRIGGERED,
+                    newPosition,
+                )
             }
 
             binding.ivDate.id -> {
@@ -202,6 +214,10 @@ class MemberSummaryActivity : BaseActivity(), View.OnClickListener {
             binding.ivLeftArrow.isEnabled = position > 0
             binding.ivRightArrow.isEnabled = position < adapter.itemCount - 1
             binding.rvServiceHistory.smoothScrollToPosition(position)
+            logAssessmentHistoryDateEvent(
+                AnalyticsDefinedParams.MEMBER_ASSESSMENT_HISTORY_DATE_SELECTED_TRIGGERED,
+                position,
+            )
         }
         dateSelectionBinding.rvDateList.adapter = adapter
         PopupWindowCompat.showAsDropDown(
@@ -210,6 +226,22 @@ class MemberSummaryActivity : BaseActivity(), View.OnClickListener {
             0,
             0,
             GravityCompat.START,
+        )
+    }
+
+    private fun logAssessmentHistoryDateEvent(
+        eventName: String,
+        position: Int,
+    ) {
+        val selectedDate = history?.getOrNull(position)?.visitDate
+        val visitDates = history?.mapNotNull { it.visitDate }
+        memberSummaryViewModel.setAnalyticsData(
+            eventName = eventName,
+            additionalParams = mapOf(
+                AnalyticsDefinedParams.MEMBER_ASSESSMENT_HISTORY_SELECTED_DATE to selectedDate,
+                AnalyticsDefinedParams.MEMBER_ASSESSMENT_HISTORY_MIN_DATE to visitDates?.lastOrNull(),
+                AnalyticsDefinedParams.MEMBER_ASSESSMENT_HISTORY_MAX_DATE to visitDates?.firstOrNull(),
+            ),
         )
     }
 
