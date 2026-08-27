@@ -127,6 +127,10 @@ class MemberSearchActivity : BaseActivity(), View.OnClickListener, MemberSelecti
             val item = spinnerAdapter.getData(position)
             val id = item?.get(DefinedParams.ID) as? ServiceStaticFilter
             if (id != null) {
+                viewModel.setAnalyticsData(
+                    eventName = "${AnalyticsDefinedParams.MY_PATIENTS_SCREEN} ${AnalyticsDefinedParams.DROPDOWN_FILTER_TRIGGERED}",
+                    additionalParams = mapOf(AnalyticsDefinedParams.APPLIED_FILTERS to id.value),
+                )
                 viewModel.updateFilter(staticFilter = id)
             }
         }

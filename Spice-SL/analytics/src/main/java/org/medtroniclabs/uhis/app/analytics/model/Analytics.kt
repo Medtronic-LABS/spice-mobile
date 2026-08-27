@@ -13,7 +13,6 @@ data class Analytics(
     val eventType: String,
     val parameter: String,
     val sessionId: String? = null,
-    val lastSyncDate: String? = null,
     val createdAt: String = getCurrentDateTimeInUTC(),
     var updateAt: String = getCurrentDateTimeInUTC(),
 )

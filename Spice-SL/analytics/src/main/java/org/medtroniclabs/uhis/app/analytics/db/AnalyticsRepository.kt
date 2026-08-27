@@ -25,13 +25,11 @@ class AnalyticsRepository(private val ctx: Context) {
     suspend fun logEvent(
         eventName: String,
         parameter: Map<String, Any?>,
-        lastSyncDate: String?,
     ): Long =
         insertAnalyticsSafely(
             Analytics(
                 eventType = eventName,
                 parameter = AnalyticsUtils.mapToString(parameter),
-                lastSyncDate = lastSyncDate,
                 sessionId = AppAnalyticDetail.sessionId,
             ),
         )
@@ -43,15 +41,13 @@ class AnalyticsRepository(private val ctx: Context) {
         eventName: String,
         isCompleted: Boolean = true,
         additionalParams: Map<String, Any?> = emptyMap(),
-        lastSyncDate: String? = null,
     ): Long {
         val startTime = AppAnalyticDetail.startDateTime.ifEmpty { AnalyticsUtils.getCurrentDateTimeInLocalTime() }
         val parameter = AnalyticsUtils.createEventParameter(
             startTime = startTime,
-            sessionId = AppAnalyticDetail.sessionId,
             isCompleted = isCompleted.toString(),
         ) + additionalParams
-        return logEvent(eventName, parameter, lastSyncDate)
+        return logEvent(eventName, parameter)
     }
 
     suspend fun getAllAnalytics(): List<Analytics> = dao.getAllAnalytics()
@@ -63,7 +59,6 @@ class AnalyticsRepository(private val ctx: Context) {
                 parameter = AnalyticsUtils.mapToString(
                     AnalyticsUtils.createEventParameter(
                         startTime = AppAnalyticDetail.startDateTime,
-                        sessionId = AppAnalyticDetail.sessionId,
                         endTime = null,
                         userJourney = userJourney,
                     ),

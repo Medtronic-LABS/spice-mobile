@@ -305,7 +305,7 @@ class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(), View.On
             }
 
             R.id.btnCancel -> {
-                viewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.SERVICES_FILTER_CANCEL_TRIGGERED)
+                viewModel.setAnalyticsData(eventName = getBaseEvent() + " ${AnalyticsDefinedParams.ON_CANCEL_TRIGGERED}")
                 viewModel.setFilterLiveData(
                     ssFilter = listOf(),
                     subVillagesFilter = listOf(),
@@ -340,7 +340,7 @@ class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(), View.On
             null
         }
         viewModel.setAnalyticsData(
-            eventName = AnalyticsDefinedParams.SERVICES_FILTER_APPLY_TRIGGERED,
+            eventName = getBaseEvent() + " ${AnalyticsDefinedParams.ON_APPLY_TRIGGERED}",
             additionalParams = mapOf(
                 AnalyticsDefinedParams.APPLIED_FILTERS to getAppliedFiltersSummary(ssSelection, subSelection, filterSk),
             ),
@@ -377,5 +377,7 @@ class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(), View.On
         binding.loadingProgress.visibility = View.GONE
     }
 
-    override fun getUserJourney(): String = AnalyticsDefinedParams.SERVICES_FILTER_DIALOG
+    private fun getBaseEvent() = if (viewModel.isExternalMember) AnalyticsDefinedParams.EXTERNAL_MEMBER_FILTERS else AnalyticsDefinedParams.SERVICES_FILTER
+
+    override fun getUserJourney(): String = getBaseEvent() + " ${AnalyticsDefinedParams.DIALOG}"
 }

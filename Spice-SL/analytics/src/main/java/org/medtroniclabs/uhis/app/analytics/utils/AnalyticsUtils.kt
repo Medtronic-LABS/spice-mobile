@@ -113,7 +113,6 @@ object AnalyticsUtils {
         startTime: String? = null,
         eventType: String? = null,
         isCompleted: String? = null,
-        sessionId: String? = null,
         userJourney: String? = null,
         endTime: String? = getCurrentDateTimeInLocalTime(),
     ): Map<String, Any?> =
@@ -122,7 +121,6 @@ object AnalyticsUtils {
             AnalyticsDefinedParams.END_TIME to endTime,
             AnalyticsDefinedParams.EVENT_TYPE to eventType,
             AnalyticsDefinedParams.IS_COMPLETED to isCompleted,
-            AnalyticsDefinedParams.SESSION_ID to sessionId,
             AnalyticsDefinedParams.USER_JOURNEY to userJourney,
         )
 

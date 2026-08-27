@@ -10,7 +10,6 @@ import org.medtroniclabs.uhis.app.analytics.db.AnalyticsRepository
 import org.medtroniclabs.uhis.app.analytics.model.AppAnalyticDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
-import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.di.IoDispatcher
 import timber.log.Timber
 import java.util.UUID
@@ -54,21 +53,14 @@ open class BaseViewModel @Inject constructor(
             val parameter = AnalyticsUtils.createEventParameter(
                 startDate,
                 eventType = eventType,
-                sessionId = AppAnalyticDetail.sessionId,
                 isCompleted = isCompleted.toString(),
             ) + additionalParams
-            analyticsRepository.logEvent(eventName, parameter, lastSyncDate())
+            analyticsRepository.logEvent(eventName, parameter)
         }
     }
 
     private fun setUserDetails() {
         AppAnalyticDetail.startDateTime = AnalyticsUtils.getCurrentDateTimeInLocalTime()
-    }
-
-    private fun lastSyncDate(): String {
-        val lastSyncedAt =
-            SecuredPreference.getString(SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED.name)
-        return lastSyncedAt ?: "--"
     }
 
     override fun onCleared() {

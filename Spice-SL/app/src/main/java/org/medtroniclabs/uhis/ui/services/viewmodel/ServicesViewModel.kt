@@ -59,6 +59,11 @@ class ServicesViewModel @Inject constructor(
         private set
 
     /**
+     * Flag to indicate if this is external member mode
+     */
+    var isExternalMember: Boolean = false
+
+    /**
      * Static filters enabled for the flow/user
      */
     private val staticFilters = mutableListOf<ServiceStaticFilter>()
@@ -140,7 +145,7 @@ class ServicesViewModel @Inject constructor(
      * When [isExternalMember] is true, no filters are added because the screen is scoped
      * to external members only and the dropdown is hidden.
      */
-    fun initializeAllowedDropdown(isExternalMember: Boolean = false) {
+    fun initializeAllowedDropdown() {
         if (!isExternalMember) {
             staticFilters.add(ServiceStaticFilter.ALL_MEMBERS)
             if (!isFoPo) {

@@ -51,10 +51,6 @@ class ServicesActivity : BaseActivity(), View.OnClickListener, MemberSelectionLi
 
     private lateinit var adapter: ServiceMembersAdapter
 
-    /**
-     * Flag to indicate if this is external member mode
-     */
-    private var isExternalMember = false
     private var preSelectedSsIds: LongArray = longArrayOf()
     private var preSelectedSubVillageIds: LongArray = longArrayOf()
     private var preSelectedStaticFilter: ServiceStaticFilter? = null
@@ -75,22 +71,22 @@ class ServicesActivity : BaseActivity(), View.OnClickListener, MemberSelectionLi
         binding = ActivityServicesBinding.inflate(layoutInflater)
 
         // Check if this is external member mode
-        isExternalMember = intent.getBooleanExtra(IS_EXTERNAL_MEMBER, false)
+        servicesViewModel.isExternalMember = intent.getBooleanExtra(IS_EXTERNAL_MEMBER, false)
 
-        servicesViewModel.initializeAllowedDropdown(isExternalMember)
+        servicesViewModel.initializeAllowedDropdown()
 
         preSelectedSsIds = intent.getLongArrayExtra(DashboardConstants.EXTRA_DASHBOARD_SS_IDS) ?: longArrayOf()
         preSelectedSubVillageIds = intent.getLongArrayExtra(DashboardConstants.EXTRA_DASHBOARD_SUB_VILLAGE_IDS) ?: longArrayOf()
         preSelectedStaticFilter = intent.getStringExtra(DashboardConstants.EXTRA_DASHBOARD_STATIC_FILTER)?.let {
             runCatching { ServiceStaticFilter.valueOf(it) }.getOrNull()
         }
-        if (servicesViewModel.isFoPo && !isExternalMember) {
+        if (servicesViewModel.isFoPo && !servicesViewModel.isExternalMember) {
             if (preSelectedStaticFilter != null && preSelectedStaticFilter !in servicesViewModel.getStaticFilters()) {
                 preSelectedStaticFilter = null
             }
         }
         servicesViewModel.initializeFilter(
-            isExternalMember = isExternalMember,
+            isExternalMember = servicesViewModel.isExternalMember,
             ssFilter = preSelectedSsIds.map { ChipViewItemModel(id = it, name = "") },
             subVillagesFilter = preSelectedSubVillageIds.map { ChipViewItemModel(id = it, name = "") },
             staticFilter = preSelectedStaticFilter,
@@ -98,7 +94,7 @@ class ServicesActivity : BaseActivity(), View.OnClickListener, MemberSelectionLi
 
         val title =
             when {
-                isExternalMember -> getString(R.string.external_member)
+                servicesViewModel.isExternalMember -> getString(R.string.external_member)
                 else -> getString(R.string.service_recipient_list)
             }
 
@@ -112,14 +108,16 @@ class ServicesActivity : BaseActivity(), View.OnClickListener, MemberSelectionLi
         attachObserver()
     }
 
-    override fun getUserJourney(): String = AnalyticsDefinedParams.SERVICES
+    override fun getUserJourney(): String =
+        (if (servicesViewModel.isExternalMember) AnalyticsDefinedParams.EXTERNAL_MEMBERS else AnalyticsDefinedParams.SERVICES) +
+            " ${AnalyticsDefinedParams.SCREEN}"
 
     private fun initViews() {
         binding.llExactSearch.clBtnQrSearch.visible()
         binding.llFilter.btnFilter.text = getString(R.string.filter)
 
         // Update search hint for external members
-        val searchHint = if (isExternalMember) {
+        val searchHint = if (servicesViewModel.isExternalMember) {
             getString(R.string.member_name_or_phone)
         } else {
             getString(R.string.household_name_or_no)
@@ -133,7 +131,7 @@ class ServicesActivity : BaseActivity(), View.OnClickListener, MemberSelectionLi
         }
 
         // Show/hide button and dropdown for external members
-        if (isExternalMember) {
+        if (servicesViewModel.isExternalMember) {
             binding.tvMemberTypes.gone()
             binding.viewMemberTypes.gone()
             binding.bottomNavigationView.visible()
@@ -163,6 +161,10 @@ class ServicesActivity : BaseActivity(), View.OnClickListener, MemberSelectionLi
             val item = spinnerAdapter.getData(position)
             val id = item?.get(DefinedParams.ID) as? ServiceStaticFilter
             if (id != null) {
+                servicesViewModel.setAnalyticsData(
+                    eventName = "${AnalyticsDefinedParams.SERVICES} ${AnalyticsDefinedParams.DROPDOWN_FILTER_TRIGGERED}",
+                    additionalParams = mapOf(AnalyticsDefinedParams.APPLIED_FILTERS to id.value),
+                )
                 servicesViewModel.setFilterLiveData(staticFilter = id)
             }
         }
@@ -265,7 +267,7 @@ class ServicesActivity : BaseActivity(), View.OnClickListener, MemberSelectionLi
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     filteredMembersResource.data?.let { filteredMembersUiData ->
-                        if (!isExternalMember) {
+                        if (!servicesViewModel.isExternalMember) {
                             setDropDownData(filteredMembersUiData.counts)
                         }
                         setMembers(filteredMembersUiData.members)
@@ -294,7 +296,7 @@ class ServicesActivity : BaseActivity(), View.OnClickListener, MemberSelectionLi
         when (view.id) {
             R.id.btnFilter -> {
                 servicesViewModel.setAnalyticsData(
-                    eventName = "${AnalyticsDefinedParams.SERVICES} ${AnalyticsDefinedParams.FILTER_TRIGGERED}",
+                    eventName = "${getUserJourney()} ${AnalyticsDefinedParams.FILTER_TRIGGERED}",
                 )
                 hideKeyboard(view)
                 withLocationCheck {
@@ -305,18 +307,18 @@ class ServicesActivity : BaseActivity(), View.OnClickListener, MemberSelectionLi
             }
 
             R.id.btnQrSearch -> {
-                withLocationCheck({
+                withLocationCheck {
                     servicesViewModel.setAnalyticsData(
-                        eventName = "${AnalyticsDefinedParams.SERVICES} ${AnalyticsDefinedParams.QR_SEARCH_TRIGGERED}",
+                        eventName = "${getUserJourney()} ${AnalyticsDefinedParams.QR_SEARCH_TRIGGERED}",
                     )
                     launchQrScanner()
-                })
+                }
             }
 
             R.id.btnAddExternalMember -> {
                 withLocationCheck {
                     servicesViewModel.setAnalyticsData(
-                        eventName = if (isExternalMember) {
+                        eventName = if (servicesViewModel.isExternalMember) {
                             AnalyticsDefinedParams.ADD_EXTERNAL_MEMBER_BUTTON_TRIGGERED
                         } else {
                             AnalyticsDefinedParams.ADD_MEMBER_BUTTON_FO_PO
@@ -338,7 +340,7 @@ class ServicesActivity : BaseActivity(), View.OnClickListener, MemberSelectionLi
             } else {
                 startScanning()
             }
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             // error block
         }
     }
@@ -391,7 +393,7 @@ class ServicesActivity : BaseActivity(), View.OnClickListener, MemberSelectionLi
         intent.putExtra(CommonDefinedParams.DOB, dateOfBirth)
         // Add entry point for navigation only if not external member,
         // for external members navigation has been handled differently
-        if (!isExternalMember) {
+        if (!servicesViewModel.isExternalMember) {
             intent.putExtra(CommonDefinedParams.ENTRY_POINT, ENTRY_POINT_SERVICES)
         }
         startActivity(intent)

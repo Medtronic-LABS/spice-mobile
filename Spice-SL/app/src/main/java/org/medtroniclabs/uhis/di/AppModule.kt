@@ -18,6 +18,7 @@ import okhttp3.Response
 import okhttp3.logging.HttpLoggingInterceptor
 import org.medtroniclabs.uhis.BuildConfig
 import org.medtroniclabs.uhis.app.analytics.auth.AuthTokenProvider
+import org.medtroniclabs.uhis.app.analytics.auth.LastSyncDateProvider
 import org.medtroniclabs.uhis.app.analytics.db.AnalyticsRepository
 import org.medtroniclabs.uhis.common.AppConstants
 import org.medtroniclabs.uhis.common.DefinedParams
@@ -183,6 +184,10 @@ object AppModule {
     @Singleton
     @Provides
     fun provideAuthTokenProvider(tokenProvider: SecuredPreferenceAuthTokenProvider): AuthTokenProvider = tokenProvider
+
+    @Singleton
+    @Provides
+    fun provideLastSyncDateProvider(provider: SecuredPreferenceLastSyncDateProvider): LastSyncDateProvider = provider
 
     @Singleton
     @Provides

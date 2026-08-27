@@ -51,8 +51,6 @@ object AnalyticsDefinedParams {
     const val HOUSEHOLD_FILTER = "Household Filter"
     const val MEMBER_EDIT_CHOOSER_DIALOG = "Member Edit Chooser Dialog"
     const val ASSESSMENT_TOOL_SELECTION = "Assessment Tool Selection Screen"
-    const val HH_VISIT_TAB = "HH Visit TAB"
-    const val REFERRED_TAB = "Referred TAB"
     const val HOUSEHOLD_FILTER_CANCEL_TRIGGERED = "Household Filter Cancel Triggered"
     const val HOUSEHOLD_FILTER_APPLY_TRIGGERED = "Household Filter Apply Triggered"
 
@@ -99,6 +97,7 @@ object AnalyticsDefinedParams {
     const val INSTRUCTION_DIALOG = "Instruction Dialog"
 
     const val SERVICES = "Services Recipient List"
+    const val EXTERNAL_MEMBERS = "External Members"
 
     const val TERMS_AND_CONDITIONS = "Terms and Conditions Screen"
     const val HOME_SCREEN = "Home Screen"
@@ -160,9 +159,8 @@ object AnalyticsDefinedParams {
     const val DASHBOARD_FILTER_CANCEL_TRIGGERED = "Dashboard Filter Cancel Triggered"
     const val DASHBOARD_FILTER_APPLY_TRIGGERED = "Dashboard Filter Apply Triggered"
 
-    const val SERVICES_FILTER_DIALOG = "Services Filter Dialog"
-    const val SERVICES_FILTER_CANCEL_TRIGGERED = "Services Filter Cancel Triggered"
-    const val SERVICES_FILTER_APPLY_TRIGGERED = "Services Filter Apply Triggered"
+    const val SERVICES_FILTER = "Services Filter"
+    const val EXTERNAL_MEMBER_FILTERS = "External Members Filter"
 
     const val SCHEDULED_VISIT_FILTER_DIALOG = "Scheduled Visit Filter Dialog"
     const val SCHEDULED_VISIT_FILTER_CANCEL_TRIGGERED = "Scheduled Visit Filter Cancel Triggered"
@@ -174,6 +172,7 @@ object AnalyticsDefinedParams {
     const val PRIVACY_POLICY_SCREEN = "Privacy Policy Screen"
     const val SORT_TRIGGERED = "Sort Button Triggered"
     const val FILTER_TRIGGERED = "Filter Button Triggered"
+    const val DROPDOWN_FILTER_TRIGGERED = "Dropdown Filter Triggered"
     const val QR_SEARCH_TRIGGERED = "QR Search Button Triggered"
     const val SEARCH_TRIGGERED = "Search Button Triggered"
     const val ADD_EXTERNAL_MEMBER_BUTTON_TRIGGERED = "Add External Member Button Triggered"

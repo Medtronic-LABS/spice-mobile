@@ -29,7 +29,6 @@ abstract class AnalyticsDatabase : RoomDatabase() {
                         eventType TEXT NOT NULL,
                         parameter TEXT NOT NULL,
                         sessionId TEXT,
-                        lastSyncDate TEXT,
                         createdAt TEXT NOT NULL,
                         updateAt TEXT NOT NULL
                     )

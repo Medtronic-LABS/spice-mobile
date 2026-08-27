@@ -14,6 +14,7 @@ import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
 import org.medtroniclabs.uhis.app.analytics.auth.AuthTokenProvider
+import org.medtroniclabs.uhis.app.analytics.auth.LastSyncDateProvider
 import org.medtroniclabs.uhis.app.analytics.db.AnalyticsRepository
 import org.medtroniclabs.uhis.app.analytics.model.AnalyticsData
 import org.medtroniclabs.uhis.app.analytics.model.AnalyticsDetail
@@ -31,6 +32,7 @@ class UploadWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
     private val authTokenProvider: AuthTokenProvider,
+    private val lastSyncDateProvider: LastSyncDateProvider,
 ) : CoroutineWorker(context, params) {
     private val repository: AnalyticsRepository = AnalyticsRepository(context)
 
@@ -64,7 +66,7 @@ class UploadWorker @AssistedInject constructor(
         val list = repository.getAllAnalytics()
         if (list.isEmpty()) return null
 
-        val lastSyncDate = list.maxByOrNull { it.lastSyncDate ?: "--" }?.lastSyncDate ?: "--"
+        val lastSyncDate = lastSyncDateProvider.getLastSyncDate().ifBlank { "--" }
         val events = list.map {
             AnalyticsEvent(
                 eventId = it.eventId,

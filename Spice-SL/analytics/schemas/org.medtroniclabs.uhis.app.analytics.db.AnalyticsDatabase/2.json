@@ -6,7 +6,7 @@
     "entities": [
       {
         "tableName": "analytics",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `eventId` TEXT NOT NULL, `eventType` TEXT NOT NULL, `parameter` TEXT NOT NULL, `sessionId` TEXT, `lastSyncDate` TEXT, `createdAt` TEXT NOT NULL, `updateAt` TEXT NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `eventId` TEXT NOT NULL, `eventType` TEXT NOT NULL, `parameter` TEXT NOT NULL, `sessionId` TEXT, `createdAt` TEXT NOT NULL, `updateAt` TEXT NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -35,11 +35,6 @@
           {
             "fieldPath": "sessionId",
             "columnName": "sessionId",
-            "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "lastSyncDate",
-            "columnName": "lastSyncDate",
             "affinity": "TEXT"
           },
           {

@@ -61,7 +61,6 @@ class AnalyticsDatabaseMigrationTest {
                 "eventType",
                 "parameter",
                 "sessionId",
-                "lastSyncDate",
                 "createdAt",
                 "updateAt",
             ),
