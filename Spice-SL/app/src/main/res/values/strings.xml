@@ -1462,10 +1462,8 @@
     <string name="progestin_only_orals" translatable="false">Progestin Only Orals</string>
     <string name="microlut" translatable="false">Microlut</string>
     <string name="other_specify" translatable="false">Other specify</string>
-    <string name="injectables" translatable="false">Injectables</string>
     <string name="depo_provera" translatable="false">Depo provera</string>
     <string name="sayana_press" translatable="false">Sayana press</string>
-    <string name="other_injectables_specify" translatable="false">Other injectables specify</string>
     <string name="contraceptives" translatable="false">Contraceptives</string>
     <string name="enter_quantity" translatable="false">Enter Quantity (Microlut)</string>
     <string name="iucd" translatable="false">IUCD :</string>
