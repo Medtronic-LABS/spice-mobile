@@ -12,6 +12,7 @@ import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.setDialogPercent
 import org.medtroniclabs.uhis.appextensions.setDialogPercentForWidth
+import org.medtroniclabs.uhis.appextensions.showToast
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.CommonUtils.checkIsTablet
 import org.medtroniclabs.uhis.data.registration.UpdatePrescribedFacilityRequest
@@ -23,6 +24,7 @@ import org.medtroniclabs.uhis.formgeneration.utility.CustomSpinnerAdapter
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.BaseDialogFragment
+import org.medtroniclabs.uhis.ui.SignedNumberDialog
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientTypeViewModel
 
 @AndroidEntryPoint
@@ -64,6 +66,19 @@ class PatientTypeDialog(
         isCancelable = false
         initViews()
         setObservers()
+        setListeners()
+    }
+
+    private fun setListeners() {
+        if (viewModel.isNonProdEnv()) {
+            binding.labelHeader.titleView.setOnLongClickListener {
+                SignedNumberDialog.show(requireContext(), viewModel.prescribedFacilityDaysMagnitude) {
+                    viewModel.prescribedFacilityDaysMagnitude = it
+                    requireContext().showToast("Prescribed facility days magnitude : ${viewModel.prescribedFacilityDaysMagnitude}")
+                }
+                true
+            }
+        }
     }
 
     override fun onStart() {
