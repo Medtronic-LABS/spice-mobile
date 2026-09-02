@@ -65,7 +65,7 @@ class AssessmentRMNCHFragment :
     BaseFragment(),
     View.OnClickListener,
     FormEventListener {
-    private lateinit var binding: FragmentAssessmentRmnchBinding
+    private var binding by viewBinding<FragmentAssessmentRmnchBinding>()
     private val viewModel: AssessmentViewModel by activityViewModels()
     private lateinit var formGenerator: FormGenerator
 

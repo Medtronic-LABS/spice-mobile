@@ -32,6 +32,7 @@ import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.repo.MedicalReviewRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
 import retrofit2.Response
+import java.io.IOException
 import javax.inject.Inject
 
 @HiltViewModel
@@ -221,9 +222,9 @@ class PatientDetailViewModel @Inject constructor(
     }
 
     fun getScreeningDetails(request: RequestPatientDetail) {
-        try {
-            if (connectivityManager.isNetworkAvailable()) {
-                viewModelScope.launch(dispatcherIO) {
+        if (connectivityManager.isNetworkAvailable()) {
+            viewModelScope.launch(dispatcherIO) {
+                try {
                     screeningDetailResponse.postLoading()
                     val response = medicalReviewRepo.getScreeningDetails(request)
                     if (response.isSuccessful) {
@@ -236,11 +237,11 @@ class PatientDetailViewModel @Inject constructor(
                     } else {
                         screeningDetailResponse.postError()
                     }
+                } catch (_: IOException) {
+                    screeningDetailResponse.postError()
                 }
-            } else {
-                screeningDetailResponse.postError()
             }
-        } catch (_: Exception) {
+        } else {
             screeningDetailResponse.postError()
         }
     }

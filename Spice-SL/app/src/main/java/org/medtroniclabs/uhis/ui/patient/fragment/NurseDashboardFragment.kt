@@ -22,7 +22,6 @@ import org.medtroniclabs.uhis.databinding.NurseDashboardFragmentBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseFragment
-import org.medtroniclabs.uhis.ui.TagListCustomView
 import org.medtroniclabs.uhis.ui.patient.FilterSortInterface
 import org.medtroniclabs.uhis.ui.patient.util.ViewUtil
 import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseDashboardViewModel
@@ -34,9 +33,8 @@ import java.util.TimeZone
 import kotlin.toString
 
 class NurseDashboardFragment : BaseFragment(), View.OnClickListener, FilterSortInterface {
-    private lateinit var binding: NurseDashboardFragmentBinding
+    private var binding by viewBinding<NurseDashboardFragmentBinding>()
     private var datePickerDialog: DatePickerDialog? = null
-    private lateinit var activityTagListCustomView: TagListCustomView
     private val viewModel: NurseDashboardViewModel by activityViewModels()
 
     override fun onCreateView(
@@ -56,6 +54,12 @@ class NurseDashboardFragment : BaseFragment(), View.OnClickListener, FilterSortI
         initViews()
         attachObservers()
         setFilterListener()
+    }
+
+    override fun onDestroyView() {
+        datePickerDialog?.dismiss()
+        datePickerDialog = null
+        super.onDestroyView()
     }
 
     private fun initViews() {
@@ -147,6 +151,7 @@ class NurseDashboardFragment : BaseFragment(), View.OnClickListener, FilterSortI
     private fun loadActivityList() {
         // Activity filter chips (Today, Yesterday, This week, Month, Customize) are intentionally
         // commented out. The nurse dashboard now always uses the From/To date range only.
+
         /*
         activityTagListCustomView = TagListCustomView(
             requireContext(),

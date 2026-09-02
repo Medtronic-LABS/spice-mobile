@@ -68,7 +68,7 @@ import org.medtroniclabs.uhis.common.DefinedParams as CommonDefinedParams
 
 @AndroidEntryPoint
 class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegisterInterface, FilterSortInterface {
-    private lateinit var binding: FragmentPatientListBinding
+    private var binding by viewBinding<FragmentPatientListBinding>()
     private val activityVm: PatientListViewModel by activityViewModels()
     private val fragmentVm: PatientListViewModel by viewModels()
     private lateinit var patientsListAdapter: PatientsListAdapter

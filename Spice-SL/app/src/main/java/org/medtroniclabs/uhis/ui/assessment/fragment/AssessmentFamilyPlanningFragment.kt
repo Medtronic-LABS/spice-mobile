@@ -25,7 +25,7 @@ import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 
 @AndroidEntryPoint
 class AssessmentFamilyPlanningFragment : BaseFragment(), FormEventListener, View.OnClickListener {
-    private lateinit var binding: FragmentAssessmentBinding
+    private var binding by viewBinding<FragmentAssessmentBinding>()
     private lateinit var formGenerator: FormGenerator
     private val viewModel: AssessmentViewModel by activityViewModels()
 

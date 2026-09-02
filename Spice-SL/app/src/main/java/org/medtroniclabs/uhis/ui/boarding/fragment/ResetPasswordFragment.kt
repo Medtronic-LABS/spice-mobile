@@ -16,7 +16,7 @@ import org.medtroniclabs.uhis.ui.boarding.viewmodel.ForgotPasswordViewModel
 
 @AndroidEntryPoint
 class ResetPasswordFragment : BaseFragment(), View.OnClickListener {
-    private lateinit var binding: FragmentEmailBinding
+    private var binding by viewBinding<FragmentEmailBinding>()
     private val viewModel: ForgotPasswordViewModel by activityViewModels()
 
     override fun onCreateView(

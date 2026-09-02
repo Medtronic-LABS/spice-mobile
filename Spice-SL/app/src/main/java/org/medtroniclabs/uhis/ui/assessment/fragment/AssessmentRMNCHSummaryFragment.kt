@@ -51,7 +51,7 @@ import java.util.Calendar
 import kotlin.collections.get
 
 class AssessmentRMNCHSummaryFragment : BaseFragment(), View.OnClickListener {
-    lateinit var binding: FragmentRmnchSummaryBinding
+    var binding by viewBinding<FragmentRmnchSummaryBinding>()
 
     private val viewModel: AssessmentViewModel by activityViewModels()
 
@@ -83,6 +83,12 @@ class AssessmentRMNCHSummaryFragment : BaseFragment(), View.OnClickListener {
         binding.etNextFollowUpDate.background = ContextCompat.getDrawable(requireContext(), R.drawable.edittext_background)
         val background = binding.etNextFollowUpDate.background as? GradientDrawable
         background?.setStroke(resources.getDimensionPixelSize(R.dimen._1sdp), ContextCompat.getColor(requireContext(), R.color.edittext_stroke))
+    }
+
+    override fun onDestroyView() {
+        datePickerDialog?.dismiss()
+        datePickerDialog = null
+        super.onDestroyView()
     }
 
     override fun getUserJourney(): String = "${viewModel.eventName} ${AnalyticsDefinedParams.SUMMARY} ${AnalyticsDefinedParams.SCREEN}"

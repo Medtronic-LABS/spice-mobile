@@ -34,7 +34,7 @@ import org.medtroniclabs.uhis.ui.services.ServicesActivity
 
 @AndroidEntryPoint
 class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
-    private lateinit var binding: FragmentHomeScreenBinding
+    private var binding by viewBinding<FragmentHomeScreenBinding>()
 
     private val viewModel: LandingViewModel by activityViewModels()
 

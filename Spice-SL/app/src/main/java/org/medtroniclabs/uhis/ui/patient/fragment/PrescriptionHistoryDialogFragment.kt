@@ -18,7 +18,7 @@ import org.medtroniclabs.uhis.ui.patient.adapter.PrescriptionHistoryAdapter
 class PrescriptionHistoryDialogFragment :
     BaseDialogFragment(),
     View.OnClickListener {
-    private lateinit var binding: FragmentDialogPrescriptionHistoryBinding
+    private var binding by viewBinding<FragmentDialogPrescriptionHistoryBinding>()
     private lateinit var prescriptionHistoryAdapter: PrescriptionHistoryAdapter
     private lateinit var prescriptionLists: ArrayList<PrescriptionRefillHistoryResponse>
 

@@ -22,7 +22,7 @@ import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 
 class AssessmentFamilyPlanningSummaryFragment : BaseFragment(), View.OnClickListener {
     private val viewModel: AssessmentViewModel by activityViewModels()
-    lateinit var binding: FragmentAssessmentFamilyPlanningSummaryBinding
+    var binding by viewBinding<FragmentAssessmentFamilyPlanningSummaryBinding>()
 
     override fun onCreateView(
         inflater: LayoutInflater,

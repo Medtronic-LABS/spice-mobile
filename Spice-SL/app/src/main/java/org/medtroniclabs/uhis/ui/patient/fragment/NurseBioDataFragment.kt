@@ -37,7 +37,7 @@ import org.medtroniclabs.uhis.ui.patientEdit.NCDPatientEditActivity
 import org.medtroniclabs.uhis.common.DefinedParams as CommonDefinedParams
 
 class NurseBioDataFragment : BaseFragment(), View.OnClickListener {
-    private lateinit var binding: FragmentNurseBioDataBinding
+    private var binding by viewBinding<FragmentNurseBioDataBinding>()
     private var currentPatientDetails: PatientDetailsModel? = null
 
     private val nurseBioDataViewModel: NurseBioDataViewModel by viewModels()

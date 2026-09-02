@@ -20,9 +20,9 @@ import org.medtroniclabs.uhis.ui.TagListCustomView
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseholdListViewModel
 
 class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(), View.OnClickListener {
-    private lateinit var binding: FragmentFilterBottomSheetDialogBinding
-    private lateinit var ssListTagView: TagListCustomView
-    private lateinit var subVillageListTagView: TagListCustomView
+    private var binding by viewBinding<FragmentFilterBottomSheetDialogBinding>()
+    private var ssListTagView by viewReference<TagListCustomView>()
+    private var subVillageListTagView by viewReference<TagListCustomView>()
     private val householdListViewModel: HouseholdListViewModel by activityViewModels()
 
     companion object {

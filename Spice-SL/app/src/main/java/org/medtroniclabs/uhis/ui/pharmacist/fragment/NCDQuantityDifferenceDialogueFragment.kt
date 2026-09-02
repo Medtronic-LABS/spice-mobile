@@ -34,7 +34,7 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class NCDQuantityDifferenceDialogueFragment : BaseDialogFragment(), View.OnClickListener {
-    private lateinit var binding: FragmentNcdQuantityDifferenceDialogueBinding
+    private var binding by viewBinding<FragmentNcdQuantityDifferenceDialogueBinding>()
     private val viewModel: NCDPharmacistViewModel by activityViewModels()
 
     @Inject

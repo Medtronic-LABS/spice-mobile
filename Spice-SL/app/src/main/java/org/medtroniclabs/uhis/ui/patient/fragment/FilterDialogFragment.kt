@@ -66,8 +66,10 @@ class FilterDialogFragment : BaseDialogFragment() {
 
     private var cvdCategoryAdapter: CustomSpinnerAdapter? = null
 
-    private lateinit var tagListCustomView: TagListCustomView
-    private lateinit var daysSinceLastCallTagView: TagListCustomView
+    private var tagListCustomView by viewReference<TagListCustomView>()
+    private var isTagListCustomViewInitialized = false
+    private var daysSinceLastCallTagView by viewReference<TagListCustomView>()
+    private var isDaysSinceLastCallTagViewInitialized = false
 
     private var unionsAdapter: CustomSpinnerAdapter? = null
     private var villagesAdapter: CustomSpinnerAdapter? = null
@@ -79,7 +81,7 @@ class FilterDialogFragment : BaseDialogFragment() {
 
     var teleSupportEventName: String = ""
 
-    private lateinit var binding: FragmentFilterDialogBinding
+    private var binding by viewBinding<FragmentFilterDialogBinding>()
 
     companion object {
         const val TAG = "CommonFilterDialogFragment"
@@ -146,7 +148,7 @@ class FilterDialogFragment : BaseDialogFragment() {
     }
 
     private fun setObservers() {
-        viewModel.unionListResponse.observe(this) { resourceState ->
+        viewModel.unionListResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.SUCCESS -> {
                     loadUnionDetails(resourceState.data)
@@ -157,7 +159,7 @@ class FilterDialogFragment : BaseDialogFragment() {
                 }
             }
         }
-        viewModel.villageListResponse.observe(this) { resourceState ->
+        viewModel.villageListResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.SUCCESS -> {
                     loadVillageDetails(resourceState.data)
@@ -169,15 +171,15 @@ class FilterDialogFragment : BaseDialogFragment() {
             }
         }
 
-        viewModel.divisionListLiveData.observe(this) {
+        viewModel.divisionListLiveData.observe(viewLifecycleOwner) {
             loadDivisionList(it)
         }
 
-        viewModel.districtListLiveData.observe(this) {
+        viewModel.districtListLiveData.observe(viewLifecycleOwner) {
             loadDistrictList(it)
         }
 
-        viewModel.upazilaListLiveData.observe(this) {
+        viewModel.upazilaListLiveData.observe(viewLifecycleOwner) {
             loadDistrictUpazilaList(it)
         }
     }
@@ -514,6 +516,7 @@ class FilterDialogFragment : BaseDialogFragment() {
                         ) { _, _, _ ->
                             enableApplyBtn()
                         }
+                        isTagListCustomViewInitialized = true
 
                         val retryChipList = composeRetryCountItems()
                         val hm: HashMap<String, MutableList<ChipViewItemModel>> = HashMap()
@@ -555,6 +558,7 @@ class FilterDialogFragment : BaseDialogFragment() {
                             items,
                             items.filter { it.type == filterModel.daysSinceLastCall },
                         )
+                        isDaysSinceLastCallTagViewInitialized = true
                     }
 
                     if (viewModel.selectedNavTab != null && viewModel.selectedNavTab != DefinedParams.SCREENED) {
@@ -1304,7 +1308,7 @@ class FilterDialogFragment : BaseDialogFragment() {
         )
 
     private fun getDaysSinceLastCall(): String? =
-        if (::daysSinceLastCallTagView.isInitialized) {
+        if (isDaysSinceLastCallTagViewInitialized) {
             daysSinceLastCallTagView
                 .getSelectedTags()
                 .firstOrNull()
@@ -1312,6 +1316,12 @@ class FilterDialogFragment : BaseDialogFragment() {
         } else {
             null
         }
+
+    override fun onDestroyView() {
+        isTagListCustomViewInitialized = false
+        isDaysSinceLastCallTagViewInitialized = false
+        super.onDestroyView()
+    }
 
     private fun loadCVDCategoryDetails() {
         val mapList = ArrayList<Map<String, Any>>()
@@ -1467,7 +1477,7 @@ class FilterDialogFragment : BaseDialogFragment() {
         }
 
     private fun getSelectedAttempts(): List<Int>? =
-        if (::tagListCustomView.isInitialized) {
+        if (isTagListCustomViewInitialized) {
             tagListCustomView
                 .getSelectedTags()
                 .takeIf { it.isNotEmpty() }

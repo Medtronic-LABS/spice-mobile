@@ -20,7 +20,7 @@ import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseMedicalReviewViewModel
 import kotlin.getValue
 
 class NurseDiagnosesFragment : BaseFragment() {
-    private lateinit var binding: FragmentNurseDiagnosisBinding
+    private var binding by viewBinding<FragmentNurseDiagnosisBinding>()
     private var patientDetails: PatientDetailsModel? = null
     private val medicalReviewBaseViewModel: MedicalReviewBaseViewModel by activityViewModels()
     private val nurseViewModel: NurseMedicalReviewViewModel by activityViewModels()
@@ -156,7 +156,7 @@ class NurseDiagnosesFragment : BaseFragment() {
 
     fun resetSelection() {
         medicalReviewBaseViewModel.selfCareSelection.clear()
-        if (!::binding.isInitialized) return
+        if (view == null) return
         addCustomView(
             getData(),
             DefinedParams.SELF_CARE,

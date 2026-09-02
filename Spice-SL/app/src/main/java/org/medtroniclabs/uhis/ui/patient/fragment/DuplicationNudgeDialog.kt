@@ -23,7 +23,7 @@ import org.medtroniclabs.uhis.ui.BaseDialogFragment
 
 class DuplicationNudgeDialog(private val callback: () -> Unit) :
     BaseDialogFragment(), View.OnClickListener {
-    private lateinit var binding: DialogDuplicationNudgeBinding
+    private var binding by viewBinding<DialogDuplicationNudgeBinding>()
 
     companion object {
         const val TAG = "DuplicationNudgeDialog"

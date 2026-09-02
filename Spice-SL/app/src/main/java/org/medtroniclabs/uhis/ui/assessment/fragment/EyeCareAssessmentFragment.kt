@@ -22,7 +22,7 @@ import kotlin.getValue
 
 @AndroidEntryPoint
 class EyeCareAssessmentFragment : BaseFragment(), FormEventListener {
-    private lateinit var binding: FragmentAssessmentBinding
+    private var binding by viewBinding<FragmentAssessmentBinding>()
 
     private lateinit var formGenerator: FormGenerator
     private val viewModel: AssessmentViewModel by activityViewModels()

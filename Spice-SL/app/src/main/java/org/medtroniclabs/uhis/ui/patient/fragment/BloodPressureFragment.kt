@@ -37,7 +37,7 @@ import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseMedicalReviewViewModel
 import java.util.concurrent.TimeUnit
 
 class BloodPressureFragment : BaseFragment(), View.OnClickListener {
-    private lateinit var binding: FragmentBloodPressureBinding
+    private var binding by viewBinding<FragmentBloodPressureBinding>()
     private val medicalReviewBaseViewModel: MedicalReviewBaseViewModel by activityViewModels()
     private val nurseMedicalReviewViewModel: NurseMedicalReviewViewModel by activityViewModels()
 

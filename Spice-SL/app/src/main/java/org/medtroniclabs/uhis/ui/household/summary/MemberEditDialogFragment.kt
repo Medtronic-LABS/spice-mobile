@@ -19,7 +19,7 @@ import org.medtroniclabs.uhis.ui.household.MemberSelectionListener
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseHoldSummaryViewModel
 
 class MemberEditDialogFragment() : BaseDialogFragment(), View.OnClickListener {
-    private lateinit var binding: FragmentMemberEditDialogBinding
+    private var binding by viewBinding<FragmentMemberEditDialogBinding>()
     private var listener: MemberSelectionListener? = null
     private val householdSummaryViewModel: HouseHoldSummaryViewModel by activityViewModels()
 

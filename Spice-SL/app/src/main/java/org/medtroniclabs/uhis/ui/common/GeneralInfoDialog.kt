@@ -36,7 +36,7 @@ class GeneralInfoDialog : BaseDialogFragment(), View.OnClickListener {
         }
     }
 
-    private lateinit var binding: FragmentGeneralInfoDialogBinding
+    private var binding by viewBinding<FragmentGeneralInfoDialogBinding>()
 
     override fun onCreateView(
         inflater: LayoutInflater,

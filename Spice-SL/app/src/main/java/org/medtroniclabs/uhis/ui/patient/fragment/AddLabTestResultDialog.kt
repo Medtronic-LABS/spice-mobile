@@ -51,7 +51,7 @@ class AddLabTestResultDialog(
         ): AddLabTestResultDialog = AddLabTestResultDialog(labTestModel, callback)
     }
 
-    private lateinit var binding: AddLabTestResultBinding
+    private var binding by viewBinding<AddLabTestResultBinding>()
     private lateinit var resultsAdapter: LabTestResultsAdapter
     private val viewModel: LabTestViewModel by activityViewModels()
     private var datePickerDialog: DatePickerDialog? = null
@@ -93,8 +93,14 @@ class AddLabTestResultDialog(
         attachObservers()
     }
 
+    override fun onDestroyView() {
+        datePickerDialog?.dismiss()
+        datePickerDialog = null
+        super.onDestroyView()
+    }
+
     private fun attachObservers() {
-        viewModel.createResultResponse.observe(this) { resourceState ->
+        viewModel.createResultResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     showLoading()

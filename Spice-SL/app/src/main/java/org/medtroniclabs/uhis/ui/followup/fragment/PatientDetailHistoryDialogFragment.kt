@@ -21,7 +21,7 @@ import kotlin.getValue
 
 @AndroidEntryPoint
 class PatientDetailHistoryDialogFragment() : BaseDialogFragment() {
-    private lateinit var binding: DialogFragmentPatientHistoryBinding
+    private var binding by viewBinding<DialogFragmentPatientHistoryBinding>()
     private val viewModel: FollowUpViewModel by activityViewModels()
 
     override fun onCreateView(

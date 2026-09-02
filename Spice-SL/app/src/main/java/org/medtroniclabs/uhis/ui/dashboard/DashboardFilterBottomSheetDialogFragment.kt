@@ -25,9 +25,9 @@ import org.medtroniclabs.uhis.ui.TagListCustomView
 import org.medtroniclabs.uhis.ui.dashboard.viewmodel.NCDDashBoardViewModel
 
 class DashboardFilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(), View.OnClickListener {
-    private lateinit var binding: FragmentFilterBottomSheetDialogBinding
-    private lateinit var ssListTagView: TagListCustomView
-    private lateinit var subVillageListTagView: TagListCustomView
+    private var binding by viewBinding<FragmentFilterBottomSheetDialogBinding>()
+    private var ssListTagView by viewReference<TagListCustomView>()
+    private var subVillageListTagView by viewReference<TagListCustomView>()
     private var skSpinnerAdapter: CustomSpinnerAdapter? = null
     private var suppressSkSpinnerSelection: Boolean = false
     private var isFoPoFilterMode: Boolean = false

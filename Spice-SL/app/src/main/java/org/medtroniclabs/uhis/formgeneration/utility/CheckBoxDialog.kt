@@ -46,7 +46,7 @@ class CheckBoxDialog() : BaseDialogFragment(), View.OnClickListener {
         this.inputData = inputData
     }
 
-    lateinit var binding: CheckboxDialogLayoutBinding
+    var binding by viewBinding<CheckboxDialogLayoutBinding>()
     private val viewModel: AssessmentViewModel by activityViewModels()
 
     companion object {

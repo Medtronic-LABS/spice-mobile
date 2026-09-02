@@ -31,7 +31,7 @@ class LabTestConfirmationDialog(private val model: LabTestModel) : BaseDialogFra
         fun newInstance(model: LabTestModel): LabTestConfirmationDialog = LabTestConfirmationDialog(model)
     }
 
-    private lateinit var binding: FragmentLabTestConfirmationDialogBinding
+    private var binding by viewBinding<FragmentLabTestConfirmationDialogBinding>()
     private val viewModel: LabTestViewModel by activityViewModels()
 
     @Inject

@@ -52,7 +52,7 @@ class GeneralErrorDialog() : BaseDialogFragment() {
         }
     }
 
-    private lateinit var binding: FragmentGeneralErrorDialogBinding
+    private var binding by viewBinding<FragmentGeneralErrorDialogBinding>()
 
     override fun onCreateView(
         inflater: LayoutInflater,

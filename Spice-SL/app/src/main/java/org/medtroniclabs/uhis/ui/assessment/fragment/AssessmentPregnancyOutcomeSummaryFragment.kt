@@ -41,7 +41,7 @@ import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
  */
 @AndroidEntryPoint
 class AssessmentPregnancyOutcomeSummaryFragment : BaseFragment(), View.OnClickListener {
-    lateinit var binding: FragmentAssessmentPregnancyOutcomeSummaryBinding
+    var binding by viewBinding<FragmentAssessmentPregnancyOutcomeSummaryBinding>()
     private val viewModel: AssessmentViewModel by activityViewModels()
     private var currentMapData: Map<*, *>? = null
 

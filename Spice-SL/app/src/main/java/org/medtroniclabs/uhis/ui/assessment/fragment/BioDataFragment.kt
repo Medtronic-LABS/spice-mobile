@@ -26,7 +26,7 @@ import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
 import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 
 class BioDataFragment : BaseFragment() {
-    private lateinit var binding: FragmentBioDataBinding
+    private var binding by viewBinding<FragmentBioDataBinding>()
 
     private val viewModel: AssessmentViewModel by activityViewModels()
 

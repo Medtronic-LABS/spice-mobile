@@ -14,6 +14,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.commit
 import androidx.fragment.app.replace
+import androidx.viewbinding.ViewBinding
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.appextensions.isFineAndCoarseLocationPermissionGranted
@@ -23,9 +24,12 @@ import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.ui.patient.util.NCDMRUtil
 import javax.inject.Inject
+import kotlin.properties.ReadWriteProperty
 
 @AndroidEntryPoint
 abstract class BaseFragment : Fragment() {
+    private val viewLifecycleReferenceStore = ViewLifecycleReferenceStore()
+
     @Inject
     lateinit var connectivityManager: ConnectivityManager
 
@@ -60,6 +64,15 @@ abstract class BaseFragment : Fragment() {
         super.onResume()
         getUserJourney()?.let { baseViewModel.setUserJourney(it) }
     }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        viewLifecycleReferenceStore.clear()
+    }
+
+    protected fun <T : ViewBinding> viewBinding(): ReadWriteProperty<Any?, T> = viewLifecycleReferenceStore.create()
+
+    protected fun <T : Any> viewReference(): ReadWriteProperty<Any?, T> = viewLifecycleReferenceStore.create()
 
     fun showProgress() {
         if (activity is BaseActivity) {

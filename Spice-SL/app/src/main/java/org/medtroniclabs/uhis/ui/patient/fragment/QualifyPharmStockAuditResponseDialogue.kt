@@ -20,7 +20,7 @@ import org.medtroniclabs.uhis.ui.patient.viewmodel.PrescriptionRefillViewModel
 import kotlin.getValue
 
 class QualifyPharmStockAuditResponseDialogue : BaseDialogFragment(), View.OnClickListener {
-    private lateinit var binding: QualipharmDialogueLayoutBinding
+    private var binding by viewBinding<QualipharmDialogueLayoutBinding>()
 
     private val viewModel: PrescriptionRefillViewModel by activityViewModels()
 

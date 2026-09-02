@@ -38,7 +38,7 @@ import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 
 class EyeCareAssessmentSummaryFragment : BaseFragment() {
     private val viewModel: AssessmentViewModel by activityViewModels()
-    private lateinit var binding: FragmentBdNcdSummaryBinding
+    private var binding by viewBinding<FragmentBdNcdSummaryBinding>()
 
     companion object {
         const val TAG = "EyeCareAssessmentSummaryFragment"

@@ -24,7 +24,7 @@ import org.medtroniclabs.uhis.ui.patient.viewmodel.PrescriptionRefillViewModel
 import kotlin.getValue
 
 class QuantityDifferenceDialogue : BaseDialogFragment(), View.OnClickListener {
-    private lateinit var binding: DialogueQuantityDifferenceLayoutBinding
+    private var binding by viewBinding<DialogueQuantityDifferenceLayoutBinding>()
     private val viewModel: PrescriptionRefillViewModel by activityViewModels()
 
     companion object {

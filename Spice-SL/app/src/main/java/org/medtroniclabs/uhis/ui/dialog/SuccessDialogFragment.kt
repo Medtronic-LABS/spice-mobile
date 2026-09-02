@@ -20,7 +20,7 @@ import org.medtroniclabs.uhis.ui.household.viewmodel.HouseRegistrationViewModel
 import org.medtroniclabs.uhis.ui.landing.OnDialogDismissListener
 
 class SuccessDialogFragment : BaseDialogFragment(), View.OnClickListener {
-    private lateinit var binding: FragmentSuccessDialogBinding
+    private var binding by viewBinding<FragmentSuccessDialogBinding>()
     private var onDismissListener: OnDialogDismissListener? = null
     private val viewModel: HouseRegistrationViewModel by activityViewModels()
 

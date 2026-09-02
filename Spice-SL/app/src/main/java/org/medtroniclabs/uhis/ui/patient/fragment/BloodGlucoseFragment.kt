@@ -43,7 +43,7 @@ import java.util.UUID
 
 class BloodGlucoseFragment : BaseFragment(), View.OnClickListener {
     private val viewModel: MedicalReviewBaseViewModel by activityViewModels()
-    private lateinit var binding: FragmentBloodGlucoseBinding
+    private var binding by viewBinding<FragmentBloodGlucoseBinding>()
     private var datePickerDialog: DatePickerDialog? = null
     private val nurseViewModel: NurseMedicalReviewViewModel by activityViewModels()
 
@@ -82,6 +82,12 @@ class BloodGlucoseFragment : BaseFragment(), View.OnClickListener {
         initView()
         nurseViewModel.getSymptomListByType(DefinedParams.GLUCOSE_TYPE)
         attachObserver()
+    }
+
+    override fun onDestroyView() {
+        datePickerDialog?.dismiss()
+        datePickerDialog = null
+        super.onDestroyView()
     }
 
     private fun initView() {

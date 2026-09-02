@@ -33,7 +33,7 @@ import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseHoldSummaryViewModel
 
 class MemberDeceasedDialogFragment : BaseDialogFragment(), View.OnClickListener {
-    private lateinit var binding: FragmentMemberDeceasedDialogBinding
+    private var binding by viewBinding<FragmentMemberDeceasedDialogBinding>()
     private val householdSummaryViewModel: HouseHoldSummaryViewModel by activityViewModels()
 
     /**
@@ -84,6 +84,12 @@ class MemberDeceasedDialogFragment : BaseDialogFragment(), View.OnClickListener 
         loadSpinnerData()
         onEnterReason()
         showInitialState()
+    }
+
+    override fun onDestroyView() {
+        binding.rvItems.adapter = null
+        causeOfDeathAdapter = null
+        super.onDestroyView()
     }
 
     /**
@@ -212,7 +218,7 @@ class MemberDeceasedDialogFragment : BaseDialogFragment(), View.OnClickListener 
      * Resolves whether selected member should use neonatal, maternal, or direct-reason flow.
      */
     private fun evaluateSelectedMemberFlow(item: MemberDetailsSpinnerModel) {
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             val selectedMemberId = item.id
             val isNeonate = isWithinPastDays(item.dob, NEONATE_DAYS_LIMIT, maxInclusive = false)
             val isRecentDeliveryCase =

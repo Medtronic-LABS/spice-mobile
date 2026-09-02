@@ -27,7 +27,7 @@ import org.medtroniclabs.uhis.ui.home.AssessmentToolsActivity
 import org.medtroniclabs.uhis.ui.member.MemberSummaryActivity
 
 class FollowUpPatientListFragment : BaseFragment() {
-    private lateinit var binding: FragmentFollowUpMyPatientListBinding
+    private var binding by viewBinding<FragmentFollowUpMyPatientListBinding>()
     private val viewModel: FollowUpViewModel by activityViewModels()
     private lateinit var adapter: PatientListAdapter
 

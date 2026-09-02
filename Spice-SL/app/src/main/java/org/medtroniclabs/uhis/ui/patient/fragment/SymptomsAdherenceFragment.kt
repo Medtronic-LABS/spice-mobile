@@ -33,7 +33,7 @@ class SymptomsAdherenceFragment : BaseFragment() {
     private val nurseMedicalReviewViewModel: NurseMedicalReviewViewModel by activityViewModels()
 
     private val assessmentViewModel: AssessmentViewModel by activityViewModels()
-    private lateinit var binding: FragmentSymptomsAdherenceBinding
+    private var binding by viewBinding<FragmentSymptomsAdherenceBinding>()
     private val medicalReviewBaseViewModel: MedicalReviewBaseViewModel by activityViewModels()
 
     companion object {
@@ -440,7 +440,7 @@ class SymptomsAdherenceFragment : BaseFragment() {
 
     fun resetSelection() {
         nurseMedicalReviewViewModel.worseningSymptomsSelections.clear()
-        if (!::binding.isInitialized) return
+        if (view == null) return
         addCustomView(
             getData(),
             DefinedParams.WORSENING_SYMPTOMS,

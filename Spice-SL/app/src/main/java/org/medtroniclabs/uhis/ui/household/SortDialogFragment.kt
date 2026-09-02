@@ -22,7 +22,7 @@ import org.medtroniclabs.uhis.ui.household.viewmodel.HouseholdListViewModel
  */
 @AndroidEntryPoint
 class SortDialogFragment : BaseDialogFragment(), View.OnClickListener {
-    private lateinit var binding: FragmentSortingDialogBinding
+    private var binding by viewBinding<FragmentSortingDialogBinding>()
 
     private val householdListViewModel: HouseholdListViewModel by activityViewModels()
 

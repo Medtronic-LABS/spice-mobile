@@ -23,9 +23,7 @@ interface NCDSupportDialogListener {
 }
 
 class NCDSupportDialogFragment : BaseDialogFragment(), View.OnClickListener {
-    private var _binding: NcdDialogSupportFragmentBinding? = null
-    private val binding: NcdDialogSupportFragmentBinding
-        get() = _binding!!
+    private var binding by viewBinding<NcdDialogSupportFragmentBinding>()
     private var listener: NCDSupportDialogListener? = null
     private val viewModel: LandingViewModel by activityViewModels()
 
@@ -50,7 +48,7 @@ class NCDSupportDialogFragment : BaseDialogFragment(), View.OnClickListener {
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View? {
-        _binding = NcdDialogSupportFragmentBinding.inflate(inflater, container, false)
+        binding = NcdDialogSupportFragmentBinding.inflate(inflater, container, false)
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(android.R.color.transparent)
         return binding.root
@@ -98,7 +96,6 @@ class NCDSupportDialogFragment : BaseDialogFragment(), View.OnClickListener {
     override fun onDestroyView() {
         super.onDestroyView()
         listener = null
-        _binding = null
     }
 
     override fun onClick(view: View) {

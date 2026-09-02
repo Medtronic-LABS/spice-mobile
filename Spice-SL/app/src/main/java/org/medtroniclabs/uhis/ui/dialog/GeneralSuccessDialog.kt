@@ -36,7 +36,7 @@ class GeneralSuccessDialog(private val callback: () -> Unit) : BaseDialogFragmen
         }
     }
 
-    private lateinit var binding: DialogGeneralSuccessBinding
+    private var binding by viewBinding<DialogGeneralSuccessBinding>()
 
     override fun onCreateView(
         inflater: LayoutInflater,

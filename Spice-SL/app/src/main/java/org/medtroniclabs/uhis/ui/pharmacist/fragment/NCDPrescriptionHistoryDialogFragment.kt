@@ -21,7 +21,7 @@ import org.medtroniclabs.uhis.ui.pharmacist.adapter.NCDPrescriptionHistoryAdapte
 class NCDPrescriptionHistoryDialogFragment :
     BaseDialogFragment(),
     View.OnClickListener {
-    private lateinit var binding: NcdPrescriptionHistoryDialogFragmentBinding
+    private var binding by viewBinding<NcdPrescriptionHistoryDialogFragmentBinding>()
     private lateinit var prescriptionHistoryAdapter: NCDPrescriptionHistoryAdapter
     private lateinit var prescriptionLists: ArrayList<DispensePrescriptionResponse>
 

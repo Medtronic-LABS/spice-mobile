@@ -30,7 +30,7 @@ import java.util.Calendar
 import java.util.concurrent.TimeUnit
 
 class PregnancyDetailsRMNCHFragment : BaseFragment() {
-    private lateinit var binding: FragmentPregnancyDetailsRmnchBinding
+    private var binding by viewBinding<FragmentPregnancyDetailsRmnchBinding>()
     private val viewModel: AssessmentViewModel by activityViewModels()
 
     companion object {

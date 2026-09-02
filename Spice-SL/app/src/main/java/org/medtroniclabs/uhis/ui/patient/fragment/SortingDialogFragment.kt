@@ -28,7 +28,7 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class SortingDialogFragment : BaseDialogFragment(), View.OnClickListener {
-    private lateinit var binding: FragmentSortingDialogBinding
+    private var binding by viewBinding<FragmentSortingDialogBinding>()
     var filterSortInterface: FilterSortInterface? = null
     private val activityVm: PatientListViewModel by activityViewModels()
 

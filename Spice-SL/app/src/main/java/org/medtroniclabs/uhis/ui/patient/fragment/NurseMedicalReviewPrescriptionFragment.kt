@@ -64,8 +64,8 @@ class NurseMedicalReviewPrescriptionFragment :
     View.OnClickListener,
     AdapterView.OnItemClickListener {
     private val viewModel: MedicalReviewBaseViewModel by activityViewModels()
-    private lateinit var binding: FragmentNurseMedicalReviewPrescriptionBinding
-    private lateinit var activityTagListCustomView: TagListCustomView
+    private var binding by viewBinding<FragmentNurseMedicalReviewPrescriptionBinding>()
+    private var activityTagListCustomView by viewReference<TagListCustomView>()
     private lateinit var prescriptionAdapter: PrescriptionAdapter
     private val patientViewModel: PatientDetailViewModel by activityViewModels()
     private val prescriptionViewModel: PrescriptionCopyViewModel by activityViewModels()

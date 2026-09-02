@@ -20,7 +20,7 @@ import org.medtroniclabs.uhis.ui.boarding.viewmodel.ForgotPasswordViewModel
 
 @AndroidEntryPoint
 class ConfirmPasswordFragment : BaseFragment(), View.OnClickListener {
-    private lateinit var binding: FragmentConfirmPasswordBinding
+    private var binding by viewBinding<FragmentConfirmPasswordBinding>()
     private val viewModel: ForgotPasswordViewModel by activityViewModels()
 
     override fun onCreateView(

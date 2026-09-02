@@ -14,7 +14,7 @@ import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseHoldSummaryViewModel
 
 class HouseholdDetailsFragment : BaseFragment() {
-    private lateinit var binding: FragmentHouseholdDetailsBinding
+    private var binding by viewBinding<FragmentHouseholdDetailsBinding>()
     private val householdSummaryViewModel: HouseHoldSummaryViewModel by activityViewModels()
 
     override fun onCreateView(

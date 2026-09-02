@@ -19,7 +19,7 @@ import org.medtroniclabs.uhis.ui.assessment.SymptomAdapter
 import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 
 class SymptomsChooseDialog : BaseDialogFragment(), View.OnClickListener {
-    lateinit var binding: LayoutChooseSymptomsBinding
+    var binding by viewBinding<LayoutChooseSymptomsBinding>()
 
     private val viewModel: AssessmentViewModel by activityViewModels()
 

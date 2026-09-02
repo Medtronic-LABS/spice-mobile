@@ -57,7 +57,7 @@ import org.medtroniclabs.uhis.formgeneration.config.DefinedParams as FormDefined
 
 @AndroidEntryPoint
 class NCDPatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListener {
-    lateinit var binding: FragmentNcdPatientEditBinding
+    var binding by viewBinding<FragmentNcdPatientEditBinding>()
 
     private val viewModel: NCDPatientEditViewModel by activityViewModels()
     private val patientViewModel: PatientDetailViewModel by activityViewModels()

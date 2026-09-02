@@ -44,7 +44,7 @@ class AssessmentPregnantWomenRegistrationFragment :
     BaseFragment(),
     FormEventListener,
     View.OnClickListener {
-    private lateinit var binding: FragmentAssessmentBinding
+    private var binding by viewBinding<FragmentAssessmentBinding>()
 
     private val viewModel: AssessmentViewModel by activityViewModels()
 

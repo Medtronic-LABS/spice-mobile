@@ -22,7 +22,7 @@ import org.medtroniclabs.uhis.ui.followup.viewmodel.FollowUpViewModel
  */
 @AndroidEntryPoint
 class FollowUpSortDialogFragment : BaseDialogFragment(), View.OnClickListener {
-    private lateinit var binding: FragmentSortingDialogBinding
+    private var binding by viewBinding<FragmentSortingDialogBinding>()
 
     private val followUpViewModel: FollowUpViewModel by activityViewModels()
 

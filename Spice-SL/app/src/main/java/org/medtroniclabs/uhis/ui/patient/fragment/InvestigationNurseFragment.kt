@@ -38,11 +38,11 @@ class InvestigationNurseFragment :
     View.OnClickListener,
     LabtestHistoryAdapter.LabTestInterface,
     AdapterView.OnItemClickListener {
-    private lateinit var binding: FragmentInvestigationNurseBinding
+    private var binding by viewBinding<FragmentInvestigationNurseBinding>()
     private lateinit var labTestCreateAdapter: LabtestHistoryAdapter
     private lateinit var addLabTestCreateAdapter: LabtestHistoryAdapter
     private val viewModel: LabTestViewModel by viewModels()
-    private lateinit var activityTagListCustomView: TagListCustomView
+    private var activityTagListCustomView by viewReference<TagListCustomView>()
     private val medicalReviewBaseViewModel: MedicalReviewBaseViewModel by activityViewModels()
     private val medicalReviewPatientHistoryViewModel: MedicalReviewPatientHistoryViewModel by activityViewModels()
     private val nurseViewModel: NurseMedicalReviewViewModel by activityViewModels()

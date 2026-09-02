@@ -38,7 +38,7 @@ import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientListViewModel
 
 @AndroidEntryPoint
 class CallResultsDialogFragment : BaseDialogFragment(), View.OnClickListener {
-    lateinit var binding: CallResultsDialogBinding
+    var binding by viewBinding<CallResultsDialogBinding>()
     private val callViewModel: PatientListViewModel by viewModels()
     private var callRegisterInterface: CallRegisterInterface? = null
     private var ccSpinnerAdapter: CustomSpinnerAdapter? = null

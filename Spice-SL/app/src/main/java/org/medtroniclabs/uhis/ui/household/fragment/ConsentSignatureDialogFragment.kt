@@ -25,7 +25,7 @@ import org.medtroniclabs.uhis.ui.household.HouseholdActivity
 import org.medtroniclabs.uhis.ui.household.viewmodel.ConsentFormViewModel
 
 class ConsentSignatureDialogFragment : BaseDialogFragment() {
-    private lateinit var binding: DialogConsentSignatureBinding
+    private var binding by viewBinding<DialogConsentSignatureBinding>()
     private var isSigned: Boolean = false
     private val viewModel: ConsentFormViewModel by activityViewModels()
 

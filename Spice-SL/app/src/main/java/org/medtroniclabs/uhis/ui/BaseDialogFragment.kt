@@ -2,8 +2,12 @@ package org.medtroniclabs.uhis.ui
 
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
+import androidx.viewbinding.ViewBinding
+import kotlin.properties.ReadWriteProperty
 
 abstract class BaseDialogFragment : DialogFragment() {
+    private val viewLifecycleReferenceStore = ViewLifecycleReferenceStore()
+
     protected val baseViewModel: BaseViewModel by activityViewModels()
 
     /**
@@ -16,6 +20,15 @@ abstract class BaseDialogFragment : DialogFragment() {
         super.onStart()
         getUserJourney()?.let { baseViewModel.setUserJourney(it) }
     }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        viewLifecycleReferenceStore.clear()
+    }
+
+    protected fun <T : ViewBinding> viewBinding(): ReadWriteProperty<Any?, T> = viewLifecycleReferenceStore.create()
+
+    protected fun <T : Any> viewReference(): ReadWriteProperty<Any?, T> = viewLifecycleReferenceStore.create()
 
     fun setUserJourney(userJourney: String) {
         baseViewModel.setUserJourney(userJourney)

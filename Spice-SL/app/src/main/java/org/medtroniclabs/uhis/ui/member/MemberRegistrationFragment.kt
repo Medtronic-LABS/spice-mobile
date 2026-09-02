@@ -74,7 +74,7 @@ import org.medtroniclabs.uhis.formgeneration.config.DefinedParams as FormDefined
 
 @AndroidEntryPoint
 class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnClickListener {
-    private lateinit var binding: FragmentMemberRegistrationBinding
+    private var binding by viewBinding<FragmentMemberRegistrationBinding>()
     private lateinit var formGenerator: FormGenerator
     private val memberRegistrationViewModel: MemberRegistrationViewModel by activityViewModels()
     private val householdRegistrationViewModel: HouseRegistrationViewModel by activityViewModels()

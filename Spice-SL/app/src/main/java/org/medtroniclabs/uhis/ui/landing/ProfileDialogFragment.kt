@@ -22,7 +22,7 @@ import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.landing.viewmodel.LandingViewModel
 
 class ProfileDialogFragment : BaseDialogFragment(), View.OnClickListener {
-    private lateinit var binding: FragmentProfileDialogBinding
+    private var binding by viewBinding<FragmentProfileDialogBinding>()
     private val viewModel: LandingViewModel by activityViewModels()
 
     companion object {
@@ -61,7 +61,7 @@ class ProfileDialogFragment : BaseDialogFragment(), View.OnClickListener {
     override fun getUserJourney(): String = AnalyticsDefinedParams.USER_PROFILE_DIALOG
 
     private fun attachObservers() {
-        viewModel.userProfileLiveData.observe(this) { resourceState ->
+        viewModel.userProfileLiveData.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     (activity as? BaseActivity)?.showLoading()

@@ -33,9 +33,9 @@ import org.medtroniclabs.uhis.ui.membersearch.viewmodel.MemberSearchViewModel
  * FO/PO filter sheet: Shasthya Kormi → SS → sub-village.
  */
 class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(), View.OnClickListener {
-    private lateinit var binding: FragmentFilterBottomSheetDialogBinding
-    private lateinit var ssListTagView: TagListCustomView
-    private lateinit var subVillageListTagView: TagListCustomView
+    private var binding by viewBinding<FragmentFilterBottomSheetDialogBinding>()
+    private var ssListTagView by viewReference<TagListCustomView>()
+    private var subVillageListTagView by viewReference<TagListCustomView>()
     private var skSpinnerAdapter: CustomSpinnerAdapter? = null
     private var suppressSkSpinnerSelection: Boolean = false
     private val viewModel: MemberSearchViewModel by activityViewModels()
@@ -44,7 +44,7 @@ class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(), View.On
 
     /** CHCP-only: Union (village) selector and the sub-villages loaded for the selected Union. */
     private val isChcp: Boolean by lazy { CommonUtils.isCHCP() }
-    private lateinit var unionListTagView: TagListCustomView
+    private var unionListTagView by viewReference<TagListCustomView>()
     private var lastChcpSubVillages: List<ChipViewItemModel> = emptyList()
 
     companion object {

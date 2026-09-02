@@ -37,7 +37,7 @@ import org.medtroniclabs.uhis.ui.household.HouseholdDefinedParams.IS_FROM_HOUSEH
 import org.medtroniclabs.uhis.ui.household.summary.HouseholdSummaryActivity
 
 class MemberDetailsFragment : BaseFragment(), View.OnClickListener {
-    private lateinit var binding: FragmentMemberDetailsBinding
+    private var binding by viewBinding<FragmentMemberDetailsBinding>()
     private val memberSummaryViewModel: MemberSummaryViewModel by activityViewModels()
     private var isExternalMember: Boolean = false
 

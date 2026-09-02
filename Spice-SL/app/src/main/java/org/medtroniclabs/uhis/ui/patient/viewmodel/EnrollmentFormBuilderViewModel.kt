@@ -41,6 +41,7 @@ import org.medtroniclabs.uhis.network.utils.DoesNetworkHaveInternet
 import org.medtroniclabs.uhis.repo.HouseholdMemberRepository
 import org.medtroniclabs.uhis.repo.OnBoardingRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
+import java.io.IOException
 import java.lang.reflect.Type
 import javax.inject.Inject
 
@@ -358,9 +359,9 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
         context: Context,
         qrCodeValue: String,
     ) {
-        try {
-            if (DoesNetworkHaveInternet.hasInternetConnection(context)) {
-                viewModelScope.launch {
+        if (DoesNetworkHaveInternet.hasInternetConnection(context)) {
+            viewModelScope.launch {
+                try {
                     qrCodeValidationResult.postLoading()
                     val response = onBoardingRepo.validateQRCodeValidation(QRCodeRequest(qrCodeValue))
                     if (response.isSuccessful) {
@@ -377,12 +378,12 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                     } else {
                         qrCodeValidationResult.postError(getErrorMessage(response.errorBody()))
                     }
+                } catch (_: IOException) {
+                    qrCodeValidationResult.postError()
                 }
-            } else {
-                qrCodeValidationResult.postError(context.getString(R.string.no_internet_error))
             }
-        } catch (_: Exception) {
-            // Exception - Catch block
+        } else {
+            qrCodeValidationResult.postError(context.getString(R.string.no_internet_error))
         }
     }
 

@@ -34,7 +34,7 @@ import org.medtroniclabs.uhis.ui.patient.viewmodel.EnrollmentFormBuilderViewMode
 import kotlin.getValue
 
 class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
-    lateinit var binding: FragmentEnrollmentSummaryBinding
+    var binding by viewBinding<FragmentEnrollmentSummaryBinding>()
     private val viewModel: EnrollmentFormBuilderViewModel by activityViewModels()
     private val bioDataCardIndex = 1
     private val resultCardIndex = 2

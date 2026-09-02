@@ -34,7 +34,7 @@ import org.medtroniclabs.uhis.ui.dashboard.viewmodel.NCDDashBoardViewModel
 
 @AndroidEntryPoint
 class DashboardFragment : BaseFragment(), View.OnClickListener {
-    private lateinit var binding: FragmentDashboardBinding
+    private var binding by viewBinding<FragmentDashboardBinding>()
     private val viewModel: NCDDashBoardViewModel by activityViewModels()
     private var dashboardFilterCount: Int = 0
 
@@ -134,7 +134,7 @@ class DashboardFragment : BaseFragment(), View.OnClickListener {
             if (it) {
                 binding.tvDateRange?.visible()
                 binding.llActivities?.doOnPreDraw {
-                    lifecycleScope.launch {
+                    viewLifecycleOwner.lifecycleScope.launch {
                         binding.llActivities?.captureAndShare(requireContext())
                         viewModel.shareDone()
                         binding.tvDateRange?.gone()

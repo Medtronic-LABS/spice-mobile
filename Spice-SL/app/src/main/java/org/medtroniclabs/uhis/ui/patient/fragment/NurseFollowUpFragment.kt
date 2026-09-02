@@ -19,7 +19,7 @@ import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseMedicalReviewViewModel
 import java.util.Calendar
 
 class NurseFollowUpFragment : BaseFragment(), View.OnClickListener {
-    private lateinit var binding: FragmentNurseFollowUpBinding
+    private var binding by viewBinding<FragmentNurseFollowUpBinding>()
     private var defaultDaysCount = 28
     private var datePickerDialog: DatePickerDialog? = null
     private val nurseViewModel: NurseMedicalReviewViewModel by activityViewModels()
@@ -46,6 +46,12 @@ class NurseFollowUpFragment : BaseFragment(), View.OnClickListener {
         super.onViewCreated(view, savedInstanceState)
         initView()
         updateDayAndFollowUpDate(defaultDaysCount)
+    }
+
+    override fun onDestroyView() {
+        datePickerDialog?.dismiss()
+        datePickerDialog = null
+        super.onDestroyView()
     }
 
     private fun initView() {

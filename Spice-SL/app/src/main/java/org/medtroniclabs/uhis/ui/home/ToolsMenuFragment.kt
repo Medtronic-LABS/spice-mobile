@@ -28,7 +28,7 @@ import org.medtroniclabs.uhis.ui.home.adapter.DashboardMenuItemsAdapter
 import org.medtroniclabs.uhis.ui.patient.util.NCDMRUtil.EncounterReference
 
 class ToolsMenuFragment : BaseFragment(), MenuSelectionListener {
-    private lateinit var binding: FragmentToolsMenuBinding
+    private var binding by viewBinding<FragmentToolsMenuBinding>()
     private val viewModel: ToolsViewModel by activityViewModels()
     private var menuItems: List<MenuEntity> = emptyList()
 

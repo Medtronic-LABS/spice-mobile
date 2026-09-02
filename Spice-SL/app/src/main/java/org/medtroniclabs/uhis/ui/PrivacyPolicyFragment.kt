@@ -25,7 +25,7 @@ import timber.log.Timber
 class PrivacyPolicyFragment : BaseFragment() {
     private val viewModel: LandingViewModel by activityViewModels()
 
-    lateinit var binding: FragmentPrivacyPolicyBinding
+    var binding by viewBinding<FragmentPrivacyPolicyBinding>()
 
     override fun onCreateView(
         inflater: LayoutInflater,

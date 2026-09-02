@@ -29,7 +29,7 @@ import org.medtroniclabs.uhis.ui.landing.viewmodel.LanguagePreferenceViewModel
 class LanguagePreferenceDialog :
     BaseDialogFragment(),
     View.OnClickListener {
-    private lateinit var binding: DialogLanguagePreferenceBinding
+    private var binding by viewBinding<DialogLanguagePreferenceBinding>()
 
     /**
      * Shared ViewModel used to exchange the selected language

@@ -16,7 +16,7 @@ import org.medtroniclabs.uhis.ui.patient.viewmodel.PrescriptionRefillViewModel
 import kotlin.getValue
 
 class PrescriptionRefillFragment : BaseFragment() {
-    lateinit var binding: FragmentPrescriptionRefillBinding
+    var binding by viewBinding<FragmentPrescriptionRefillBinding>()
 
     private val viewModel: PrescriptionRefillViewModel by activityViewModels()
 

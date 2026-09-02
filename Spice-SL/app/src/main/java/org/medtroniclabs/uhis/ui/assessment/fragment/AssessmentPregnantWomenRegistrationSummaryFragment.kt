@@ -34,7 +34,7 @@ import java.util.Locale
  */
 @AndroidEntryPoint
 class AssessmentPregnantWomenRegistrationSummaryFragment : BaseFragment(), View.OnClickListener {
-    lateinit var binding: FragmentAssessmentPregnantWomenRegistrationSummaryBinding
+    var binding by viewBinding<FragmentAssessmentPregnantWomenRegistrationSummaryBinding>()
     private val viewModel: AssessmentViewModel by activityViewModels()
 
     override fun onCreateView(

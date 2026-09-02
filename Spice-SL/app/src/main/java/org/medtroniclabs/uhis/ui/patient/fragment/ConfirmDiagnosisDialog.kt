@@ -40,8 +40,8 @@ import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientDetailViewModel
 
 class ConfirmDiagnosisDialog(val commonDialogInterface: CommonDialogInterface? = null) : BaseDialogFragment(), View.OnClickListener {
     private var isSummary: Boolean = false
-    private lateinit var binding: FragmentConfirmDiagnosisBinding
-    private lateinit var tagListCustomView: TagListCustomView
+    private var binding by viewBinding<FragmentConfirmDiagnosisBinding>()
+    private var tagListCustomView by viewReference<TagListCustomView>()
     private var patientDetails: PatientDetailsModel? = null
     private val medicalReviewBaseViewModel: MedicalReviewBaseViewModel by activityViewModels()
     private val viewModel: PatientDetailViewModel by activityViewModels()
@@ -189,7 +189,7 @@ class ConfirmDiagnosisDialog(val commonDialogInterface: CommonDialogInterface? =
             }
         }
 
-        medicalReviewBaseViewModel.diagnosisListResponse.observe(this) { responseList ->
+        medicalReviewBaseViewModel.diagnosisListResponse.observe(viewLifecycleOwner) { responseList ->
             val list = validateResponseList(responseList)
             val removeItem: List<DiagnosisEntity> = validateEntityList(list)
             (list as? ArrayList?)?.removeAll(removeItem)
@@ -233,7 +233,7 @@ class ConfirmDiagnosisDialog(val commonDialogInterface: CommonDialogInterface? =
             enableConfirm()
         }
 
-        viewModel.confirmDiagnosisRequest.observe(this) { resourceState ->
+        viewModel.confirmDiagnosisRequest.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     showLoading()

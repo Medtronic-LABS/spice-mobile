@@ -45,7 +45,7 @@ import org.medtroniclabs.uhis.ui.common.GeneralInfoDialog
 
 @AndroidEntryPoint
 class NCDAssessmentFragment : BaseFragment(), FormEventListener {
-    private lateinit var binding: FragmentAssessmentBinding
+    private var binding by viewBinding<FragmentAssessmentBinding>()
 
     private lateinit var formGenerator: FormGenerator
     private val viewModel: AssessmentViewModel by activityViewModels()
@@ -197,7 +197,7 @@ class NCDAssessmentFragment : BaseFragment(), FormEventListener {
 
             viewModel.memberDetailsLiveData.value?.data?.let { memberDetail ->
                 result?.second?.let { assessmentMap ->
-                    lifecycleScope.launch {
+                    viewLifecycleOwner.lifecycleScope.launch {
                         val ncdMap = assessmentMap[ncd] as HashMap<String, Any>
                         val bpResult = AssessmentUtil.calculateAverageBloodPressure(ncdMap)
                         val bgResult = AssessmentUtil.addDateAndTimeForGlucose(ncdMap)
@@ -235,7 +235,7 @@ class NCDAssessmentFragment : BaseFragment(), FormEventListener {
 
     override fun onRenderingComplete() {
         handleDateOfBirth()
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             if (viewModel.getLastServiceHistory(MenuConstants.NCD_MENU_ID) != null) {
                 formGenerator.getViewByTag(ID_NCD_SYMPTOMS_MEDICATION + rootSuffix)?.visible()
                 formGenerator.getViewByTag(ID_DIAGNOSED_BP + rootSuffix)?.gone()

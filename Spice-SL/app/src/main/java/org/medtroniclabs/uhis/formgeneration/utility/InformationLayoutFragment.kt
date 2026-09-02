@@ -32,7 +32,7 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.rdtTest
 import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 
 class InformationLayoutFragment : BaseDialogFragment(), View.OnClickListener {
-    lateinit var binding: FragmentInformationLayoutBinding
+    var binding by viewBinding<FragmentInformationLayoutBinding>()
 
     private val viewModel: AssessmentViewModel by activityViewModels()
 

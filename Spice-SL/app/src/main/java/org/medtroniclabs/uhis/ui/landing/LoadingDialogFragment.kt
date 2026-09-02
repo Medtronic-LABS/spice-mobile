@@ -11,7 +11,7 @@ import org.medtroniclabs.uhis.databinding.FragmentLoadingDialogBinding
 import org.medtroniclabs.uhis.ui.BaseDialogFragment
 
 class LoadingDialogFragment : BaseDialogFragment() {
-    private lateinit var binding: FragmentLoadingDialogBinding
+    private var binding by viewBinding<FragmentLoadingDialogBinding>()
 
     override fun onCreateView(
         inflater: LayoutInflater,

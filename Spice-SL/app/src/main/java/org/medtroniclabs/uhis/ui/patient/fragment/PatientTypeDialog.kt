@@ -31,7 +31,7 @@ class PatientTypeDialog(
     private val sites: ArrayList<HealthFacilityEntity>,
 ) :
     BaseDialogFragment(), View.OnClickListener {
-    private lateinit var binding: DialogControlledPatientStatusBinding
+    private var binding by viewBinding<DialogControlledPatientStatusBinding>()
     private val viewModel: PatientTypeViewModel by activityViewModels()
 
     private var adapter: CustomSpinnerAdapter? = null

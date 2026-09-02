@@ -28,19 +28,19 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 class FollowUpFilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(), View.OnClickListener {
-    private lateinit var binding: FollowupFilterBottomSheetDialogBinding
-    private lateinit var unionListTagView: TagListCustomView
-    private lateinit var ssListTagView: TagListCustomView
-    private lateinit var villageListTagView: TagListCustomView
-    private lateinit var dataRangesListTagView: TagListCustomView
-    private lateinit var referralReasonTagView: TagListCustomView
-    private lateinit var ncdReasonTagView: TagListCustomView
-    private lateinit var ncdReferralToTagView: TagListCustomView
-    private lateinit var remainingAttemptTagView: TagListCustomView
-    private lateinit var callStatusTagView: TagListCustomView
-    private lateinit var cvdRiskTagView: TagListCustomView
-    private lateinit var riskStatusTagView: TagListCustomView
-    private lateinit var daysSinceLastCallTagView: TagListCustomView
+    private var binding by viewBinding<FollowupFilterBottomSheetDialogBinding>()
+    private var unionListTagView by viewReference<TagListCustomView>()
+    private var ssListTagView by viewReference<TagListCustomView>()
+    private var villageListTagView by viewReference<TagListCustomView>()
+    private var dataRangesListTagView by viewReference<TagListCustomView>()
+    private var referralReasonTagView by viewReference<TagListCustomView>()
+    private var ncdReasonTagView by viewReference<TagListCustomView>()
+    private var ncdReferralToTagView by viewReference<TagListCustomView>()
+    private var remainingAttemptTagView by viewReference<TagListCustomView>()
+    private var callStatusTagView by viewReference<TagListCustomView>()
+    private var cvdRiskTagView by viewReference<TagListCustomView>()
+    private var riskStatusTagView by viewReference<TagListCustomView>()
+    private var daysSinceLastCallTagView by viewReference<TagListCustomView>()
     private var datePickerDialog: DatePickerDialog? = null
     private val viewModel: FollowUpViewModel by activityViewModels()
 
@@ -79,6 +79,12 @@ class FollowUpFilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(),
         } else {
             viewModel.getShashtyaShebikas()
         }
+    }
+
+    override fun onDestroyView() {
+        datePickerDialog?.dismiss()
+        datePickerDialog = null
+        super.onDestroyView()
     }
 
     private fun enableConfirm() {

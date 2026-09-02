@@ -36,7 +36,7 @@ import org.medtroniclabs.uhis.ui.followup.viewmodel.FollowUpViewModel
  */
 @AndroidEntryPoint
 class CallResultDialogFragment : BaseDialogFragment(), View.OnClickListener {
-    lateinit var binding: CallResultsDialogBinding
+    var binding by viewBinding<CallResultsDialogBinding>()
     private val callViewModel: FollowUpViewModel by activityViewModels()
     private var notWillingToVisitSpinner: CustomSpinnerAdapter? = null
     private var spUnsuccessfulReasonAdapter: CustomSpinnerAdapter? = null

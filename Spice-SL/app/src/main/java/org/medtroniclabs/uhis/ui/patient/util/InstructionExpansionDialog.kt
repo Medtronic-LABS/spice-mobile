@@ -38,7 +38,7 @@ class InstructionExpansionDialog : BaseDialogFragment(), View.OnClickListener {
         }
     }
 
-    private lateinit var binding: DialogInstructionExpansionBinding
+    private var binding by viewBinding<DialogInstructionExpansionBinding>()
 
     override fun onCreateView(
         inflater: LayoutInflater,

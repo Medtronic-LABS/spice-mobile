@@ -17,7 +17,7 @@ import org.medtroniclabs.uhis.ui.pharmacist.adapter.NCDPrescriptionRefillAdapter
 import org.medtroniclabs.uhis.ui.pharmacist.viewModel.NCDPharmacistViewModel
 
 class NCDPharmacistFragment : BaseFragment() {
-    private lateinit var binding: FragmentNcdPharmacistBinding
+    private var binding by viewBinding<FragmentNcdPharmacistBinding>()
     private lateinit var prescriptionRefillAdapter: NCDPrescriptionRefillAdapter
     private val ncdPharmacistViewModel: NCDPharmacistViewModel by activityViewModels()
 

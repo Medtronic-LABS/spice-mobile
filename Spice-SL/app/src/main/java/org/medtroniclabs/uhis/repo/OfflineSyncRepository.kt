@@ -278,7 +278,7 @@ class OfflineSyncRepository @Inject constructor(
         }
         onProgress?.invoke(ResourceLoadingSyncProgress.SYNCED_PAYLOAD_RECEIVED)
 
-        val responseInitialDownload = parseSyncedDataResponse(syncedResponse.value.body()?.string()) ?: return false
+        val responseInitialDownload = parseSyncedDataResponse(syncedResponse.value.body()) ?: return false
 
         val assessmentHistory = measureTimedValue {
             if (CommonUtils.isFoPoOrChcp()) {
@@ -339,12 +339,12 @@ class OfflineSyncRepository @Inject constructor(
         return true
     }
 
-    private fun parseSyncedDataResponse(response: String?): ResponseInitialDownload? {
-        if (response == null) return null
+    private fun parseSyncedDataResponse(responseBody: ResponseBody?): ResponseInitialDownload? {
+        if (responseBody == null) return null
         return try {
             val gson = Gson()
             val type: Type = object : TypeToken<ResponseInitialDownload>() {}.type
-            gson.fromJson(response, type)
+            responseBody.charStream().use { reader -> gson.fromJson(reader, type) }
         } catch (e: Exception) {
             Timber.d("Exception ${e.localizedMessage}")
             null

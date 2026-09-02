@@ -61,7 +61,7 @@ import org.medtroniclabs.uhis.ui.patient.viewmodel.EnrollmentFormBuilderViewMode
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientDetailViewModel
 
 class EnrollmentFormFragment : BaseFragment(), FormEventListener {
-    private lateinit var binding: FragmentEnrollmentFormBinding
+    private var binding by viewBinding<FragmentEnrollmentFormBinding>()
     private val viewModel: EnrollmentFormBuilderViewModel by activityViewModels()
     private val patientDetailsViewModel: PatientDetailViewModel by activityViewModels()
     private lateinit var formGenerator: FormGenerator

@@ -29,7 +29,7 @@ import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 
 @AndroidEntryPoint
 class CataractAssessmentFragment() : BaseFragment(), FormEventListener {
-    private lateinit var binding: FragmentAssessmentBinding
+    private var binding by viewBinding<FragmentAssessmentBinding>()
 
     private lateinit var formGenerator: FormGenerator
     private val viewModel: AssessmentViewModel by activityViewModels()
@@ -156,7 +156,7 @@ class CataractAssessmentFragment() : BaseFragment(), FormEventListener {
 
             viewModel.memberDetailsLiveData.value?.data?.let { memberDetail ->
                 result?.second?.let { assessmentMap ->
-                    lifecycleScope.launch {
+                    viewLifecycleOwner.lifecycleScope.launch {
                         val ncdMap = assessmentMap[CATARACT] as HashMap<String, Any>
                         val bpResult = AssessmentUtil.calculateAverageBloodPressure(ncdMap)
                         val bgResult = AssessmentUtil.addDateAndTimeForGlucose(ncdMap)
@@ -192,7 +192,7 @@ class CataractAssessmentFragment() : BaseFragment(), FormEventListener {
     fun getCurrentAnsweredStatus(): Boolean = formGenerator.getResultMap().isNotEmpty()
 
     override fun onRenderingComplete() {
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             prefillHeightAndWeightFromObservations()
         }
     }
@@ -202,7 +202,7 @@ class CataractAssessmentFragment() : BaseFragment(), FormEventListener {
         selectedId: Any?,
     ) {
         if (id == NCD_SERVICE_PROVIDED && YES.equals(selectedId?.toString(), true)) {
-            lifecycleScope.launch {
+            viewLifecycleOwner.lifecycleScope.launch {
                 prefillHeightAndWeightFromObservations()
             }
         }

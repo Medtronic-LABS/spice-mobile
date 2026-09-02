@@ -38,7 +38,7 @@ import org.medtroniclabs.uhis.ui.landing.OnDialogDismissListener
 
 @AndroidEntryPoint
 class HouseHoldRegistrationFragment : BaseFragment(), View.OnClickListener, FormEventListener {
-    lateinit var binding: FragmentHouseHoldRegistrationBinding
+    var binding by viewBinding<FragmentHouseHoldRegistrationBinding>()
     private lateinit var formGenerator: FormGenerator
     private var onDismissListener: OnDialogDismissListener? = null
     private val householdRegistrationViewModel: HouseRegistrationViewModel by activityViewModels()
