@@ -59,6 +59,7 @@ import org.medtroniclabs.uhis.network.ApiHelperImpl
 import org.medtroniclabs.uhis.network.ApiService
 import org.medtroniclabs.uhis.network.NetworkConstants
 import org.medtroniclabs.uhis.network.interceptors.GZipRequestInterceptor
+import org.medtroniclabs.uhis.network.interceptors.NetworkFailureInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import timber.log.Timber
@@ -80,6 +81,7 @@ object AppModule {
         loggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY)
         OkHttpClient
             .Builder()
+            .addInterceptor(NetworkFailureInterceptor())
             .addInterceptor(loggingInterceptor)
             .addInterceptor(AppInterceptor(context))
             .addInterceptor(GZipRequestInterceptor())
@@ -90,6 +92,7 @@ object AppModule {
     } else {
         OkHttpClient
             .Builder()
+            .addInterceptor(NetworkFailureInterceptor())
             .addInterceptor(AppInterceptor(context))
             .addInterceptor(GZipRequestInterceptor())
             .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
