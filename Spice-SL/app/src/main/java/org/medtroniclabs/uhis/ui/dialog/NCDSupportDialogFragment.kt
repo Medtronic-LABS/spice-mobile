@@ -22,8 +22,7 @@ interface NCDSupportDialogListener {
     fun onSubmitClicked(message: String?)
 }
 
-class NCDSupportDialogFragment : BaseDialogFragment(), View.OnClickListener {
-    private var binding by viewBinding<NcdDialogSupportFragmentBinding>()
+class NCDSupportDialogFragment : BaseDialogFragment<NcdDialogSupportFragmentBinding>(), View.OnClickListener {
     private var listener: NCDSupportDialogListener? = null
     private val viewModel: LandingViewModel by activityViewModels()
 
@@ -43,15 +42,14 @@ class NCDSupportDialogFragment : BaseDialogFragment(), View.OnClickListener {
         isCancelable = false
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View? {
+    ): NcdDialogSupportFragmentBinding {
         binding = NcdDialogSupportFragmentBinding.inflate(inflater, container, false)
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(android.R.color.transparent)
-        return binding.root
+        return binding
     }
 
     override fun onViewCreated(

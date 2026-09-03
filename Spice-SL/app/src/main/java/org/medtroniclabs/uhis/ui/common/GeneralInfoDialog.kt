@@ -11,7 +11,7 @@ import org.medtroniclabs.uhis.databinding.FragmentGeneralInfoDialogBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.ui.BaseDialogFragment
 
-class GeneralInfoDialog : BaseDialogFragment(), View.OnClickListener {
+class GeneralInfoDialog : BaseDialogFragment<FragmentGeneralInfoDialogBinding>(), View.OnClickListener {
     companion object {
         const val TAG = "GeneralInfoDialog"
 
@@ -36,17 +36,14 @@ class GeneralInfoDialog : BaseDialogFragment(), View.OnClickListener {
         }
     }
 
-    private var binding by viewBinding<FragmentGeneralInfoDialogBinding>()
-
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): FragmentGeneralInfoDialogBinding {
         binding = FragmentGeneralInfoDialogBinding.inflate(inflater, container, false)
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(android.R.color.transparent)
-        return binding.root
+        return binding
     }
 
     override fun onViewCreated(

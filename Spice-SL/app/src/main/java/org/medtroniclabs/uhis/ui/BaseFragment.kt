@@ -6,7 +6,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.provider.Settings
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.DialogFragment
@@ -15,7 +17,6 @@ import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.commit
 import androidx.fragment.app.replace
 import androidx.viewbinding.ViewBinding
-import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.appextensions.isFineAndCoarseLocationPermissionGranted
 import org.medtroniclabs.uhis.common.DefinedParams
@@ -26,8 +27,11 @@ import org.medtroniclabs.uhis.ui.patient.util.NCDMRUtil
 import javax.inject.Inject
 import kotlin.properties.ReadWriteProperty
 
-@AndroidEntryPoint
-abstract class BaseFragment : Fragment() {
+/**
+ * Note: not annotated with @AndroidEntryPoint because Hilt does not support generic
+ * @AndroidEntryPoint classes — every concrete subclass must carry that annotation itself.
+ */
+abstract class BaseFragment<VB : ViewBinding> : Fragment() {
     private val viewLifecycleReferenceStore = ViewLifecycleReferenceStore()
 
     @Inject
@@ -40,6 +44,23 @@ abstract class BaseFragment : Fragment() {
     protected var isTranslationEnabled: Boolean = false
 
     private val baseViewModel: BaseViewModel by activityViewModels()
+
+    protected var binding: VB by viewBinding()
+
+    /** Inflate this fragment's binding. Called once per view lifecycle from [onCreateView]. */
+    protected abstract fun inflateBinding(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+    ): VB
+
+    final override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        binding = inflateBinding(inflater, container)
+        return binding.root
+    }
 
     open fun showLoading() {
         (requireActivity() as BaseActivity).showLoading()

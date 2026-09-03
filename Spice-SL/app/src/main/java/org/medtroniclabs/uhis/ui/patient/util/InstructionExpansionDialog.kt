@@ -20,7 +20,7 @@ import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseMedicalReviewViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PrescriptionCopyViewModel
 
-class InstructionExpansionDialog : BaseDialogFragment(), View.OnClickListener {
+class InstructionExpansionDialog : BaseDialogFragment<DialogInstructionExpansionBinding>(), View.OnClickListener {
     private var model: PrescriptionModel? = null
     private val prescriptionViewModel: PrescriptionCopyViewModel by activityViewModels()
     private val nurseViewModel: NurseMedicalReviewViewModel by activityViewModels()
@@ -38,13 +38,10 @@ class InstructionExpansionDialog : BaseDialogFragment(), View.OnClickListener {
         }
     }
 
-    private var binding by viewBinding<DialogInstructionExpansionBinding>()
-
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): DialogInstructionExpansionBinding {
         binding = DialogInstructionExpansionBinding.inflate(inflater, container, false)
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(android.R.color.transparent)
@@ -61,7 +58,7 @@ class InstructionExpansionDialog : BaseDialogFragment(), View.OnClickListener {
             }
             windowInsets
         }
-        return binding.root
+        return binding
     }
 
     override fun onStart() {

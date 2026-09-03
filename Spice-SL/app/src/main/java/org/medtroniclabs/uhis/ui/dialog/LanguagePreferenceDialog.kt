@@ -27,10 +27,8 @@ import org.medtroniclabs.uhis.ui.landing.viewmodel.LanguagePreferenceViewModel
 
 @AndroidEntryPoint
 class LanguagePreferenceDialog :
-    BaseDialogFragment(),
+    BaseDialogFragment<DialogLanguagePreferenceBinding>(),
     View.OnClickListener {
-    private var binding by viewBinding<DialogLanguagePreferenceBinding>()
-
     /**
      * Shared ViewModel used to exchange the selected language
      * with LandingActivity.
@@ -51,18 +49,17 @@ class LanguagePreferenceDialog :
         isCancelable = false
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): DialogLanguagePreferenceBinding {
         binding = DialogLanguagePreferenceBinding.inflate(inflater, container, false)
         binding.btnConfirm.safeClickListener(this)
         binding.btnCancel.safeClickListener(this)
         binding.labelHeader.ivClose.safeClickListener(this)
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(android.R.color.transparent)
-        return binding.root
+        return binding
     }
 
     override fun onViewCreated(
@@ -153,11 +150,9 @@ class LanguagePreferenceDialog :
                         eventName = AnalyticsDefinedParams.LANGUAGE_PREFERENCE_DIALOG_CONFIRM,
                         additionalParams = mapOf(AnalyticsDefinedParams.SELECTED_LANGUAGE to it.name),
                     )
-                    /**
-                     * Store the selected culture in the shared ViewModel.
-                     * LandingActivity observes this value and proceeds with
-                     * language update only after user confirmation.
-                     */
+                    // Store the selected culture in the shared ViewModel.
+                    // LandingActivity observes this value and proceeds with
+                    // language update only after user confirmation.
                     viewModel.setSelectedCultureForConfirmation(it)
                     dismiss()
                 }

@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
+import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.visible
@@ -25,9 +26,8 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentCommonUtils
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
 import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 
-class BioDataFragment : BaseFragment() {
-    private var binding by viewBinding<FragmentBioDataBinding>()
-
+@AndroidEntryPoint
+class BioDataFragment : BaseFragment<FragmentBioDataBinding>() {
     private val viewModel: AssessmentViewModel by activityViewModels()
 
     companion object {
@@ -39,14 +39,10 @@ class BioDataFragment : BaseFragment() {
      */
     override fun getUserJourney(): String? = null
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentBioDataBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentBioDataBinding = FragmentBioDataBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

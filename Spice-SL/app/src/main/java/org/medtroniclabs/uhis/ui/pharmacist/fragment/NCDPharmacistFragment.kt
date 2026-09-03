@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
+import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.data.DispensePrescriptionResponse
@@ -16,19 +17,15 @@ import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.pharmacist.adapter.NCDPrescriptionRefillAdapter
 import org.medtroniclabs.uhis.ui.pharmacist.viewModel.NCDPharmacistViewModel
 
-class NCDPharmacistFragment : BaseFragment() {
-    private var binding by viewBinding<FragmentNcdPharmacistBinding>()
+@AndroidEntryPoint
+class NCDPharmacistFragment : BaseFragment<FragmentNcdPharmacistBinding>() {
     private lateinit var prescriptionRefillAdapter: NCDPrescriptionRefillAdapter
     private val ncdPharmacistViewModel: NCDPharmacistViewModel by activityViewModels()
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentNcdPharmacistBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentNcdPharmacistBinding = FragmentNcdPharmacistBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

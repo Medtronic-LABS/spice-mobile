@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.google.android.flexbox.JustifyContent
+import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.common.CommonUtils
@@ -27,8 +28,8 @@ import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
 import org.medtroniclabs.uhis.ui.home.adapter.DashboardMenuItemsAdapter
 import org.medtroniclabs.uhis.ui.patient.util.NCDMRUtil.EncounterReference
 
-class ToolsMenuFragment : BaseFragment(), MenuSelectionListener {
-    private var binding by viewBinding<FragmentToolsMenuBinding>()
+@AndroidEntryPoint
+class ToolsMenuFragment : BaseFragment<FragmentToolsMenuBinding>(), MenuSelectionListener {
     private val viewModel: ToolsViewModel by activityViewModels()
     private var menuItems: List<MenuEntity> = emptyList()
 
@@ -38,14 +39,10 @@ class ToolsMenuFragment : BaseFragment(), MenuSelectionListener {
         fun newInstance(): ToolsMenuFragment = ToolsMenuFragment()
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentToolsMenuBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentToolsMenuBinding = FragmentToolsMenuBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

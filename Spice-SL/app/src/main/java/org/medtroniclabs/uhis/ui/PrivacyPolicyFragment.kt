@@ -22,19 +22,13 @@ import org.medtroniclabs.uhis.ui.landing.viewmodel.LandingViewModel
 import timber.log.Timber
 
 @AndroidEntryPoint
-class PrivacyPolicyFragment : BaseFragment() {
+class PrivacyPolicyFragment : BaseFragment<FragmentPrivacyPolicyBinding>() {
     private val viewModel: LandingViewModel by activityViewModels()
 
-    var binding by viewBinding<FragmentPrivacyPolicyBinding>()
-
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentPrivacyPolicyBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentPrivacyPolicyBinding = FragmentPrivacyPolicyBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

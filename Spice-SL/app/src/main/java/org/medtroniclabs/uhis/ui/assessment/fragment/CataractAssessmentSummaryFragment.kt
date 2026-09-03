@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.AdapterView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.activityViewModels
+import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONArray
 import org.json.JSONObject
 import org.medtroniclabs.uhis.R
@@ -53,9 +54,9 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.hba1c
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.utils.ReferralStatus
 import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 
-class CataractAssessmentSummaryFragment : BaseFragment() {
+@AndroidEntryPoint
+class CataractAssessmentSummaryFragment : BaseFragment<FragmentBdNcdSummaryBinding>() {
     private val viewModel: AssessmentViewModel by activityViewModels()
-    var binding by viewBinding<FragmentBdNcdSummaryBinding>()
 
     companion object {
         const val TAG = "CataractAssessmentSummaryFragment"
@@ -63,14 +64,10 @@ class CataractAssessmentSummaryFragment : BaseFragment() {
         fun newInstance(): CataractAssessmentSummaryFragment = CataractAssessmentSummaryFragment()
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentBdNcdSummaryBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentBdNcdSummaryBinding = FragmentBdNcdSummaryBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

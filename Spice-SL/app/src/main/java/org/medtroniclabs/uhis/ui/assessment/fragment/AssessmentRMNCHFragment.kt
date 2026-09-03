@@ -13,6 +13,7 @@ import androidx.core.view.children
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import com.google.gson.JsonParser
+import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.getLongTime
@@ -61,11 +62,11 @@ import java.util.Calendar
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
+@AndroidEntryPoint
 class AssessmentRMNCHFragment :
-    BaseFragment(),
+    BaseFragment<FragmentAssessmentRmnchBinding>(),
     View.OnClickListener,
     FormEventListener {
-    private var binding by viewBinding<FragmentAssessmentRmnchBinding>()
     private val viewModel: AssessmentViewModel by activityViewModels()
     private lateinit var formGenerator: FormGenerator
 
@@ -107,14 +108,10 @@ class AssessmentRMNCHFragment :
         const val TAG = "AssessmentRMNCHFragment"
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentAssessmentRmnchBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentAssessmentRmnchBinding = FragmentAssessmentRmnchBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

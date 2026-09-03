@@ -41,7 +41,7 @@ import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseMedicalReviewViewModel
 class AddLabTestResultDialog(
     private val labTestModel: LabTestModel,
     private val callback: (isPositiveResult: Boolean) -> Unit,
-) : BaseDialogFragment(), View.OnClickListener {
+) : BaseDialogFragment<AddLabTestResultBinding>(), View.OnClickListener {
     companion object {
         const val TAG = "AddLabTestResultDialog"
 
@@ -51,17 +51,15 @@ class AddLabTestResultDialog(
         ): AddLabTestResultDialog = AddLabTestResultDialog(labTestModel, callback)
     }
 
-    private var binding by viewBinding<AddLabTestResultBinding>()
     private lateinit var resultsAdapter: LabTestResultsAdapter
     private val viewModel: LabTestViewModel by activityViewModels()
     private var datePickerDialog: DatePickerDialog? = null
     private val nurseViewModel: NurseMedicalReviewViewModel by activityViewModels()
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): AddLabTestResultBinding {
         binding = AddLabTestResultBinding.inflate(inflater, container, false)
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(android.R.color.transparent)
@@ -79,7 +77,7 @@ class AddLabTestResultDialog(
             windowInsets
         }
 
-        return binding.root
+        return binding
     }
 
     override fun onViewCreated(

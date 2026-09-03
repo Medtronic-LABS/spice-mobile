@@ -23,8 +23,7 @@ import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PrescriptionRefillViewModel
 import kotlin.getValue
 
-class QuantityDifferenceDialogue : BaseDialogFragment(), View.OnClickListener {
-    private var binding by viewBinding<DialogueQuantityDifferenceLayoutBinding>()
+class QuantityDifferenceDialogue : BaseDialogFragment<DialogueQuantityDifferenceLayoutBinding>(), View.OnClickListener {
     private val viewModel: PrescriptionRefillViewModel by activityViewModels()
 
     companion object {
@@ -33,15 +32,14 @@ class QuantityDifferenceDialogue : BaseDialogFragment(), View.OnClickListener {
         fun newInstance(): QuantityDifferenceDialogue = QuantityDifferenceDialogue()
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): DialogueQuantityDifferenceLayoutBinding {
         binding = DialogueQuantityDifferenceLayoutBinding.inflate(inflater, container, false)
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(android.R.color.transparent)
-        return binding.root
+        return binding
     }
 
     override fun onViewCreated(

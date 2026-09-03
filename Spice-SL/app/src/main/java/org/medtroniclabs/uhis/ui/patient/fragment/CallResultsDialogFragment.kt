@@ -37,8 +37,7 @@ import org.medtroniclabs.uhis.ui.patient.CallRegisterInterface
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientListViewModel
 
 @AndroidEntryPoint
-class CallResultsDialogFragment : BaseDialogFragment(), View.OnClickListener {
-    var binding by viewBinding<CallResultsDialogBinding>()
+class CallResultsDialogFragment : BaseDialogFragment<CallResultsDialogBinding>(), View.OnClickListener {
     private val callViewModel: PatientListViewModel by viewModels()
     private var callRegisterInterface: CallRegisterInterface? = null
     private var ccSpinnerAdapter: CustomSpinnerAdapter? = null
@@ -95,15 +94,14 @@ class CallResultsDialogFragment : BaseDialogFragment(), View.OnClickListener {
         callViewModel.callDateDaysMagnitude = 0
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): CallResultsDialogBinding {
         binding = CallResultsDialogBinding.inflate(inflater, container, false)
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(R.color.transparent)
-        return binding.root
+        return binding
     }
 
     override fun onViewCreated(

@@ -15,18 +15,13 @@ import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.boarding.viewmodel.ForgotPasswordViewModel
 
 @AndroidEntryPoint
-class ResetPasswordFragment : BaseFragment(), View.OnClickListener {
-    private var binding by viewBinding<FragmentEmailBinding>()
+class ResetPasswordFragment : BaseFragment<FragmentEmailBinding>(), View.OnClickListener {
     private val viewModel: ForgotPasswordViewModel by activityViewModels()
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentEmailBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentEmailBinding = FragmentEmailBinding.inflate(inflater, container, false)
 
     companion object {
         const val TAG = "EmailFragment"

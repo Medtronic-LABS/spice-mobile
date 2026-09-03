@@ -33,9 +33,7 @@ import org.medtroniclabs.uhis.ui.patient.UIConstants
 import org.medtroniclabs.uhis.ui.services.ServicesActivity
 
 @AndroidEntryPoint
-class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
-    private var binding by viewBinding<FragmentHomeScreenBinding>()
-
+class HomeScreenFragment : BaseFragment<FragmentHomeScreenBinding>(), MenuSelectionListener {
     private val viewModel: LandingViewModel by activityViewModels()
 
     companion object {
@@ -44,14 +42,10 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
         fun newInstance(): HomeScreenFragment = HomeScreenFragment()
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentHomeScreenBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentHomeScreenBinding = FragmentHomeScreenBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

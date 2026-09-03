@@ -9,6 +9,7 @@ import android.widget.LinearLayout
 import androidx.activity.addCallback
 import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.activityViewModels
+import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
@@ -33,8 +34,8 @@ import org.medtroniclabs.uhis.ui.patient.UIConstants
 import org.medtroniclabs.uhis.ui.patient.viewmodel.EnrollmentFormBuilderViewModel
 import kotlin.getValue
 
-class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
-    var binding by viewBinding<FragmentEnrollmentSummaryBinding>()
+@AndroidEntryPoint
+class EnrollmentSummaryFragment : BaseFragment<FragmentEnrollmentSummaryBinding>(), View.OnClickListener {
     private val viewModel: EnrollmentFormBuilderViewModel by activityViewModels()
     private val bioDataCardIndex = 1
     private val resultCardIndex = 2
@@ -54,14 +55,10 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
         callback.isEnabled = true
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentEnrollmentSummaryBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentEnrollmentSummaryBinding = FragmentEnrollmentSummaryBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

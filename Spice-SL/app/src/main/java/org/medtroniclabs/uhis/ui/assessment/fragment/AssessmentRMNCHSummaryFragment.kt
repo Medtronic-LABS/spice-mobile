@@ -16,6 +16,7 @@ import androidx.core.view.setPadding
 import androidx.core.view.updateMarginsRelative
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.activityViewModels
+import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.gone
@@ -50,9 +51,8 @@ import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 import java.util.Calendar
 import kotlin.collections.get
 
-class AssessmentRMNCHSummaryFragment : BaseFragment(), View.OnClickListener {
-    var binding by viewBinding<FragmentRmnchSummaryBinding>()
-
+@AndroidEntryPoint
+class AssessmentRMNCHSummaryFragment : BaseFragment<FragmentRmnchSummaryBinding>(), View.OnClickListener {
     private val viewModel: AssessmentViewModel by activityViewModels()
 
     private var datePickerDialog: DatePickerDialog? = null
@@ -64,14 +64,10 @@ class AssessmentRMNCHSummaryFragment : BaseFragment(), View.OnClickListener {
 
     // Variables to collect summary data for saving to PregnancyDetail
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentRmnchSummaryBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentRmnchSummaryBinding = FragmentRmnchSummaryBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

@@ -19,8 +19,7 @@ import org.medtroniclabs.uhis.ui.household.HouseholdDefinedParams.IS_HOUSEHOLD_M
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseRegistrationViewModel
 import org.medtroniclabs.uhis.ui.landing.OnDialogDismissListener
 
-class SuccessDialogFragment : BaseDialogFragment(), View.OnClickListener {
-    private var binding by viewBinding<FragmentSuccessDialogBinding>()
+class SuccessDialogFragment : BaseDialogFragment<FragmentSuccessDialogBinding>(), View.OnClickListener {
     private var onDismissListener: OnDialogDismissListener? = null
     private val viewModel: HouseRegistrationViewModel by activityViewModels()
 
@@ -29,15 +28,14 @@ class SuccessDialogFragment : BaseDialogFragment(), View.OnClickListener {
         onDismissListener = context as OnDialogDismissListener
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): FragmentSuccessDialogBinding {
         binding = FragmentSuccessDialogBinding.inflate(layoutInflater, container, false)
         dialog?.window?.setBackgroundDrawableResource(android.R.color.transparent)
         isCancelable = false
-        return binding.root
+        return binding
     }
 
     companion object {

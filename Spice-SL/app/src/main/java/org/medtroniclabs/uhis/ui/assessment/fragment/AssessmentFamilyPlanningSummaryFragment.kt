@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
+import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.gone
@@ -20,18 +21,14 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
 import org.medtroniclabs.uhis.ui.assessment.FamilyPlanning
 import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 
-class AssessmentFamilyPlanningSummaryFragment : BaseFragment(), View.OnClickListener {
+@AndroidEntryPoint
+class AssessmentFamilyPlanningSummaryFragment : BaseFragment<FragmentAssessmentFamilyPlanningSummaryBinding>(), View.OnClickListener {
     private val viewModel: AssessmentViewModel by activityViewModels()
-    var binding by viewBinding<FragmentAssessmentFamilyPlanningSummaryBinding>()
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentAssessmentFamilyPlanningSummaryBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentAssessmentFamilyPlanningSummaryBinding = FragmentAssessmentFamilyPlanningSummaryBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

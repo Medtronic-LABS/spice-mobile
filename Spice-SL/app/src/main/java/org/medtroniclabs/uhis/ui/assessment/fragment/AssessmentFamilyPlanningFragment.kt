@@ -24,19 +24,14 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.Contraceptiv
 import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 
 @AndroidEntryPoint
-class AssessmentFamilyPlanningFragment : BaseFragment(), FormEventListener, View.OnClickListener {
-    private var binding by viewBinding<FragmentAssessmentBinding>()
+class AssessmentFamilyPlanningFragment : BaseFragment<FragmentAssessmentBinding>(), FormEventListener, View.OnClickListener {
     private lateinit var formGenerator: FormGenerator
     private val viewModel: AssessmentViewModel by activityViewModels()
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentAssessmentBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentAssessmentBinding = FragmentAssessmentBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

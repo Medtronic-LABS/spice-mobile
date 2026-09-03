@@ -18,9 +18,7 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
 import org.medtroniclabs.uhis.ui.assessment.SymptomAdapter
 import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 
-class SymptomsChooseDialog : BaseDialogFragment(), View.OnClickListener {
-    var binding by viewBinding<LayoutChooseSymptomsBinding>()
-
+class SymptomsChooseDialog : BaseDialogFragment<LayoutChooseSymptomsBinding>(), View.OnClickListener {
     private val viewModel: AssessmentViewModel by activityViewModels()
 
     companion object {
@@ -29,13 +27,12 @@ class SymptomsChooseDialog : BaseDialogFragment(), View.OnClickListener {
         fun newInstance(): SymptomsChooseDialog = SymptomsChooseDialog()
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): LayoutChooseSymptomsBinding {
         binding = LayoutChooseSymptomsBinding.inflate(inflater, container, false)
-        return binding.root
+        return binding
     }
 
     override fun onViewCreated(

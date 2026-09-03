@@ -24,8 +24,7 @@ import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.household.HouseholdActivity
 import org.medtroniclabs.uhis.ui.household.viewmodel.ConsentFormViewModel
 
-class ConsentSignatureDialogFragment : BaseDialogFragment() {
-    private var binding by viewBinding<DialogConsentSignatureBinding>()
+class ConsentSignatureDialogFragment : BaseDialogFragment<DialogConsentSignatureBinding>() {
     private var isSigned: Boolean = false
     private val viewModel: ConsentFormViewModel by activityViewModels()
 
@@ -33,15 +32,14 @@ class ConsentSignatureDialogFragment : BaseDialogFragment() {
         const val TAG = "ConsentSignatureDialogFragment"
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): DialogConsentSignatureBinding {
         binding = DialogConsentSignatureBinding.inflate(inflater, container, false)
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(android.R.color.transparent)
-        return binding.root
+        return binding
     }
 
     override fun onViewCreated(

@@ -8,6 +8,7 @@ import android.widget.AdapterView
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.SecuredPreference
@@ -33,12 +34,12 @@ import org.medtroniclabs.uhis.ui.patient.viewmodel.MedicalReviewPatientHistoryVi
 import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseMedicalReviewViewModel
 import kotlin.getValue
 
+@AndroidEntryPoint
 class InvestigationNurseFragment :
-    BaseFragment(),
+    BaseFragment<FragmentInvestigationNurseBinding>(),
     View.OnClickListener,
     LabtestHistoryAdapter.LabTestInterface,
     AdapterView.OnItemClickListener {
-    private var binding by viewBinding<FragmentInvestigationNurseBinding>()
     private lateinit var labTestCreateAdapter: LabtestHistoryAdapter
     private lateinit var addLabTestCreateAdapter: LabtestHistoryAdapter
     private val viewModel: LabTestViewModel by viewModels()
@@ -53,14 +54,10 @@ class InvestigationNurseFragment :
         fun newInstance(): InvestigationNurseFragment = InvestigationNurseFragment()
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentInvestigationNurseBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentInvestigationNurseBinding = FragmentInvestigationNurseBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

@@ -56,7 +56,7 @@ import java.util.Calendar
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class FilterDialogFragment : BaseDialogFragment() {
+class FilterDialogFragment : BaseDialogFragment<FragmentFilterDialogBinding>() {
     private val viewModel: PatientListViewModel by activityViewModels()
     private var filterModel = FilterModel()
 
@@ -81,23 +81,20 @@ class FilterDialogFragment : BaseDialogFragment() {
 
     var teleSupportEventName: String = ""
 
-    private var binding by viewBinding<FragmentFilterDialogBinding>()
-
     companion object {
         const val TAG = "CommonFilterDialogFragment"
 
         fun newInstance(): FilterDialogFragment = FilterDialogFragment()
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): FragmentFilterDialogBinding {
         binding = FragmentFilterDialogBinding.inflate(inflater, container, false)
         isCancelable = false
         dialog?.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        return binding.root
+        return binding
     }
 
     override fun onStart() {

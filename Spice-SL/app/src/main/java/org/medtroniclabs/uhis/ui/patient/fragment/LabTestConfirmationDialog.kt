@@ -23,7 +23,7 @@ import javax.inject.Inject
 import kotlin.getValue
 
 @AndroidEntryPoint
-class LabTestConfirmationDialog(private val model: LabTestModel) : BaseDialogFragment(), View.OnClickListener {
+class LabTestConfirmationDialog(private val model: LabTestModel) : BaseDialogFragment<FragmentLabTestConfirmationDialogBinding>(), View.OnClickListener {
     companion object {
         const val TAG = "LabTestConfirmationDialog"
 
@@ -31,7 +31,6 @@ class LabTestConfirmationDialog(private val model: LabTestModel) : BaseDialogFra
         fun newInstance(model: LabTestModel): LabTestConfirmationDialog = LabTestConfirmationDialog(model)
     }
 
-    private var binding by viewBinding<FragmentLabTestConfirmationDialogBinding>()
     private val viewModel: LabTestViewModel by activityViewModels()
 
     @Inject
@@ -41,15 +40,14 @@ class LabTestConfirmationDialog(private val model: LabTestModel) : BaseDialogFra
         super.onCreate(savedInstanceState)
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): FragmentLabTestConfirmationDialogBinding {
         binding = FragmentLabTestConfirmationDialogBinding.inflate(inflater, container, false)
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(android.R.color.transparent)
-        return binding.root
+        return binding
     }
 
     override fun onStart() {

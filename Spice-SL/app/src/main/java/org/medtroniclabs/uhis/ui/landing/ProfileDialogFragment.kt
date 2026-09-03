@@ -21,8 +21,7 @@ import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.landing.viewmodel.LandingViewModel
 
-class ProfileDialogFragment : BaseDialogFragment(), View.OnClickListener {
-    private var binding by viewBinding<FragmentProfileDialogBinding>()
+class ProfileDialogFragment : BaseDialogFragment<FragmentProfileDialogBinding>(), View.OnClickListener {
     private val viewModel: LandingViewModel by activityViewModels()
 
     companion object {
@@ -31,15 +30,14 @@ class ProfileDialogFragment : BaseDialogFragment(), View.OnClickListener {
         fun newInstance(): ProfileDialogFragment = ProfileDialogFragment()
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): FragmentProfileDialogBinding {
         binding = FragmentProfileDialogBinding.inflate(inflater, container, false)
         dialog?.window?.setBackgroundDrawableResource(android.R.color.transparent)
         isCancelable = false
-        return binding.root
+        return binding
     }
 
     override fun onViewCreated(

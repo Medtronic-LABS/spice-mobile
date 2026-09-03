@@ -40,8 +40,7 @@ import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
  * Fragment responsible for showing pregnancy outcome assessment summary details
  */
 @AndroidEntryPoint
-class AssessmentPregnancyOutcomeSummaryFragment : BaseFragment(), View.OnClickListener {
-    var binding by viewBinding<FragmentAssessmentPregnancyOutcomeSummaryBinding>()
+class AssessmentPregnancyOutcomeSummaryFragment : BaseFragment<FragmentAssessmentPregnancyOutcomeSummaryBinding>(), View.OnClickListener {
     private val viewModel: AssessmentViewModel by activityViewModels()
     private var currentMapData: Map<*, *>? = null
 
@@ -61,18 +60,15 @@ class AssessmentPregnancyOutcomeSummaryFragment : BaseFragment(), View.OnClickLi
         AssessmentDefinedParams.DATE_OF_DELIVERY,
     )
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentAssessmentPregnancyOutcomeSummaryBinding.inflate(
+    ): FragmentAssessmentPregnancyOutcomeSummaryBinding =
+        FragmentAssessmentPregnancyOutcomeSummaryBinding.inflate(
             inflater,
             container,
             false,
         )
-        return binding.root
-    }
 
     override fun onViewCreated(
         view: View,

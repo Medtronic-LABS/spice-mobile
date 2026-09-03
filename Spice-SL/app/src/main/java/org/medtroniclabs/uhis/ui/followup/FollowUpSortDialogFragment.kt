@@ -21,9 +21,7 @@ import org.medtroniclabs.uhis.ui.followup.viewmodel.FollowUpViewModel
  * Sorting dialog for followup referral search
  */
 @AndroidEntryPoint
-class FollowUpSortDialogFragment : BaseDialogFragment(), View.OnClickListener {
-    private var binding by viewBinding<FragmentSortingDialogBinding>()
-
+class FollowUpSortDialogFragment : BaseDialogFragment<FragmentSortingDialogBinding>(), View.OnClickListener {
     private val followUpViewModel: FollowUpViewModel by activityViewModels()
 
     companion object {
@@ -32,16 +30,15 @@ class FollowUpSortDialogFragment : BaseDialogFragment(), View.OnClickListener {
         fun newInstance(): FollowUpSortDialogFragment = FollowUpSortDialogFragment()
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): FragmentSortingDialogBinding {
         binding = FragmentSortingDialogBinding.inflate(inflater, container, false)
         isCancelable = false
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(android.R.color.transparent)
-        return binding.root
+        return binding
     }
 
     override fun onStart() {

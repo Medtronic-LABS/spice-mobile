@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
+import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.databinding.FragmentHouseholdDetailsBinding
@@ -13,18 +14,14 @@ import org.medtroniclabs.uhis.db.response.HouseHoldEntityWithLastActivity
 import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseHoldSummaryViewModel
 
-class HouseholdDetailsFragment : BaseFragment() {
-    private var binding by viewBinding<FragmentHouseholdDetailsBinding>()
+@AndroidEntryPoint
+class HouseholdDetailsFragment : BaseFragment<FragmentHouseholdDetailsBinding>() {
     private val householdSummaryViewModel: HouseHoldSummaryViewModel by activityViewModels()
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentHouseholdDetailsBinding.inflate(layoutInflater, container, false)
-        return binding.root
-    }
+    ): FragmentHouseholdDetailsBinding = FragmentHouseholdDetailsBinding.inflate(layoutInflater, container, false)
 
     override fun onViewCreated(
         view: View,

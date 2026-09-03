@@ -31,9 +31,7 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.muacCode
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.rdtTest
 import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 
-class InformationLayoutFragment : BaseDialogFragment(), View.OnClickListener {
-    var binding by viewBinding<FragmentInformationLayoutBinding>()
-
+class InformationLayoutFragment : BaseDialogFragment<FragmentInformationLayoutBinding>(), View.OnClickListener {
     private val viewModel: AssessmentViewModel by activityViewModels()
 
     companion object {
@@ -58,15 +56,14 @@ class InformationLayoutFragment : BaseDialogFragment(), View.OnClickListener {
         }
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): FragmentInformationLayoutBinding {
         binding = FragmentInformationLayoutBinding.inflate(inflater, container, false)
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(android.R.color.transparent)
-        return binding.root
+        return binding
     }
 
     override fun onViewCreated(

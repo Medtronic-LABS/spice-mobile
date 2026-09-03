@@ -22,9 +22,7 @@ import org.medtroniclabs.uhis.mappingkey.Screening
 import org.medtroniclabs.uhis.ui.BaseDialogFragment
 
 class DuplicationNudgeDialog(private val callback: () -> Unit) :
-    BaseDialogFragment(), View.OnClickListener {
-    private var binding by viewBinding<DialogDuplicationNudgeBinding>()
-
+    BaseDialogFragment<DialogDuplicationNudgeBinding>(), View.OnClickListener {
     companion object {
         const val TAG = "DuplicationNudgeDialog"
         const val PATIENT_INFO = "PatientInfo"
@@ -44,15 +42,14 @@ class DuplicationNudgeDialog(private val callback: () -> Unit) :
         }
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): DialogDuplicationNudgeBinding {
         binding = DialogDuplicationNudgeBinding.inflate(inflater, container, false)
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(R.color.transparent)
-        return binding.root
+        return binding
     }
 
     override fun onViewCreated(

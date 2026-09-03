@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
+import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DateUtils.DATE_DD_MMM_YYYY
@@ -18,8 +19,8 @@ import org.medtroniclabs.uhis.ui.patient.util.ViewUtil.showDatePicker
 import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseMedicalReviewViewModel
 import java.util.Calendar
 
-class NurseFollowUpFragment : BaseFragment(), View.OnClickListener {
-    private var binding by viewBinding<FragmentNurseFollowUpBinding>()
+@AndroidEntryPoint
+class NurseFollowUpFragment : BaseFragment<FragmentNurseFollowUpBinding>(), View.OnClickListener {
     private var defaultDaysCount = 28
     private var datePickerDialog: DatePickerDialog? = null
     private val nurseViewModel: NurseMedicalReviewViewModel by activityViewModels()
@@ -30,14 +31,10 @@ class NurseFollowUpFragment : BaseFragment(), View.OnClickListener {
         fun newInstance(): NurseFollowUpFragment = NurseFollowUpFragment()
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentNurseFollowUpBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentNurseFollowUpBinding = FragmentNurseFollowUpBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

@@ -44,9 +44,7 @@ import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 import org.medtroniclabs.uhis.ui.common.GeneralInfoDialog
 
 @AndroidEntryPoint
-class NCDAssessmentFragment : BaseFragment(), FormEventListener {
-    private var binding by viewBinding<FragmentAssessmentBinding>()
-
+class NCDAssessmentFragment : BaseFragment<FragmentAssessmentBinding>(), FormEventListener {
     private lateinit var formGenerator: FormGenerator
     private val viewModel: AssessmentViewModel by activityViewModels()
 
@@ -56,14 +54,10 @@ class NCDAssessmentFragment : BaseFragment(), FormEventListener {
         fun newInstance(): NCDAssessmentFragment = NCDAssessmentFragment()
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentAssessmentBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentAssessmentBinding = FragmentAssessmentBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

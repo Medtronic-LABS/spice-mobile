@@ -20,18 +20,16 @@ import org.medtroniclabs.uhis.ui.followup.viewmodel.FollowUpViewModel
 import kotlin.getValue
 
 @AndroidEntryPoint
-class PatientDetailHistoryDialogFragment() : BaseDialogFragment() {
-    private var binding by viewBinding<DialogFragmentPatientHistoryBinding>()
+class PatientDetailHistoryDialogFragment() : BaseDialogFragment<DialogFragmentPatientHistoryBinding>() {
     private val viewModel: FollowUpViewModel by activityViewModels()
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): DialogFragmentPatientHistoryBinding {
         binding = DialogFragmentPatientHistoryBinding.inflate(inflater, container, false)
         dialog?.window?.setBackgroundDrawableResource(R.color.transparent)
-        return binding.root
+        return binding
     }
 
     private fun updatePatientHistoryCardView() {

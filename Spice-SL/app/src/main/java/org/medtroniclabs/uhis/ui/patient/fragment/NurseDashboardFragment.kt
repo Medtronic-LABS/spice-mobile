@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
+import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.common.DateUtils
@@ -32,19 +33,15 @@ import java.util.Locale
 import java.util.TimeZone
 import kotlin.toString
 
-class NurseDashboardFragment : BaseFragment(), View.OnClickListener, FilterSortInterface {
-    private var binding by viewBinding<NurseDashboardFragmentBinding>()
+@AndroidEntryPoint
+class NurseDashboardFragment : BaseFragment<NurseDashboardFragmentBinding>(), View.OnClickListener, FilterSortInterface {
     private var datePickerDialog: DatePickerDialog? = null
     private val viewModel: NurseDashboardViewModel by activityViewModels()
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = NurseDashboardFragmentBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): NurseDashboardFragmentBinding = NurseDashboardFragmentBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

@@ -12,7 +12,7 @@ import org.medtroniclabs.uhis.databinding.FragmentGeneralErrorDialogBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.ui.BaseDialogFragment
 
-class GeneralErrorDialog() : BaseDialogFragment() {
+class GeneralErrorDialog() : BaseDialogFragment<FragmentGeneralErrorDialogBinding>() {
     private var callback: ((isPositiveResult: Boolean) -> Unit)? = null
     var isNegativeButtonNeed: Boolean = false
 
@@ -52,18 +52,15 @@ class GeneralErrorDialog() : BaseDialogFragment() {
         }
     }
 
-    private var binding by viewBinding<FragmentGeneralErrorDialogBinding>()
-
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): FragmentGeneralErrorDialogBinding {
         binding = FragmentGeneralErrorDialogBinding.inflate(inflater, container, false)
 
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(android.R.color.transparent)
-        return binding.root
+        return binding
     }
 
     override fun onViewCreated(

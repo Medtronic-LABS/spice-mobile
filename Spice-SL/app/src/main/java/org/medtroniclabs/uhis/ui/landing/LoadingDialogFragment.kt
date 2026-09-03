@@ -10,18 +10,15 @@ import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.databinding.FragmentLoadingDialogBinding
 import org.medtroniclabs.uhis.ui.BaseDialogFragment
 
-class LoadingDialogFragment : BaseDialogFragment() {
-    private var binding by viewBinding<FragmentLoadingDialogBinding>()
-
-    override fun onCreateView(
+class LoadingDialogFragment : BaseDialogFragment<FragmentLoadingDialogBinding>() {
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View? {
+    ): FragmentLoadingDialogBinding {
         binding = FragmentLoadingDialogBinding.inflate(layoutInflater, container, false)
         dialog?.window?.setBackgroundDrawableResource(R.color.transparent)
         isCancelable = false
-        return binding.root
+        return binding
     }
 
     companion object {

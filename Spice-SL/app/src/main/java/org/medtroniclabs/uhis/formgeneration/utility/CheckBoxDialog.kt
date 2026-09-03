@@ -17,7 +17,7 @@ import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 
-class CheckBoxDialog() : BaseDialogFragment(), View.OnClickListener {
+class CheckBoxDialog() : BaseDialogFragment<CheckboxDialogLayoutBinding>(), View.OnClickListener {
     private var callback: ((result: ArrayList<HashMap<String, Any>>) -> Unit)? = null
 
     // Previous selected result
@@ -46,7 +46,6 @@ class CheckBoxDialog() : BaseDialogFragment(), View.OnClickListener {
         this.inputData = inputData
     }
 
-    var binding by viewBinding<CheckboxDialogLayoutBinding>()
     private val viewModel: AssessmentViewModel by activityViewModels()
 
     companion object {
@@ -69,15 +68,14 @@ class CheckBoxDialog() : BaseDialogFragment(), View.OnClickListener {
         }
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): CheckboxDialogLayoutBinding {
         binding = CheckboxDialogLayoutBinding.inflate(inflater, container, false)
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(android.R.color.transparent)
-        return binding.root
+        return binding
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

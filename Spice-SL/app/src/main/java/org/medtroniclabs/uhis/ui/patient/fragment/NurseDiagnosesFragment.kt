@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
+import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.data.registration.PatientDetailsModel
 import org.medtroniclabs.uhis.databinding.FragmentNurseDiagnosisBinding
@@ -19,8 +20,8 @@ import org.medtroniclabs.uhis.ui.patient.viewmodel.MedicalReviewBaseViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseMedicalReviewViewModel
 import kotlin.getValue
 
-class NurseDiagnosesFragment : BaseFragment() {
-    private var binding by viewBinding<FragmentNurseDiagnosisBinding>()
+@AndroidEntryPoint
+class NurseDiagnosesFragment : BaseFragment<FragmentNurseDiagnosisBinding>() {
     private var patientDetails: PatientDetailsModel? = null
     private val medicalReviewBaseViewModel: MedicalReviewBaseViewModel by activityViewModels()
     private val nurseViewModel: NurseMedicalReviewViewModel by activityViewModels()
@@ -31,14 +32,10 @@ class NurseDiagnosesFragment : BaseFragment() {
         fun newInstance(): NurseDiagnosesFragment = NurseDiagnosesFragment()
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentNurseDiagnosisBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentNurseDiagnosisBinding = FragmentNurseDiagnosisBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.fragment.app.activityViewModels
+import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.appextensions.getLongTime
 import org.medtroniclabs.uhis.common.DateUtils
@@ -29,8 +30,8 @@ import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
 
-class PregnancyDetailsRMNCHFragment : BaseFragment() {
-    private var binding by viewBinding<FragmentPregnancyDetailsRmnchBinding>()
+@AndroidEntryPoint
+class PregnancyDetailsRMNCHFragment : BaseFragment<FragmentPregnancyDetailsRmnchBinding>() {
     private val viewModel: AssessmentViewModel by activityViewModels()
 
     companion object {
@@ -44,14 +45,10 @@ class PregnancyDetailsRMNCHFragment : BaseFragment() {
      */
     override fun getUserJourney(): String? = null
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentPregnancyDetailsRmnchBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentPregnancyDetailsRmnchBinding = FragmentPregnancyDetailsRmnchBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

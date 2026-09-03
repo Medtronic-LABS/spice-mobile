@@ -13,6 +13,7 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
+import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.visible
@@ -36,8 +37,8 @@ import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseMedicalReviewViewModel
 import org.medtroniclabs.uhis.ui.patientEdit.NCDPatientEditActivity
 import org.medtroniclabs.uhis.common.DefinedParams as CommonDefinedParams
 
-class NurseBioDataFragment : BaseFragment(), View.OnClickListener {
-    private var binding by viewBinding<FragmentNurseBioDataBinding>()
+@AndroidEntryPoint
+class NurseBioDataFragment : BaseFragment<FragmentNurseBioDataBinding>(), View.OnClickListener {
     private var currentPatientDetails: PatientDetailsModel? = null
 
     private val nurseBioDataViewModel: NurseBioDataViewModel by viewModels()
@@ -56,14 +57,10 @@ class NurseBioDataFragment : BaseFragment(), View.OnClickListener {
         }
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentNurseBioDataBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentNurseBioDataBinding = FragmentNurseBioDataBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

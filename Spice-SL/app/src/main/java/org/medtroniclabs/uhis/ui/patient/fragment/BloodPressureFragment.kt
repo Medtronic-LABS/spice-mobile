@@ -10,6 +10,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.activityViewModels
+import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.showToast
@@ -36,8 +37,8 @@ import org.medtroniclabs.uhis.ui.patient.viewmodel.MedicalReviewBaseViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseMedicalReviewViewModel
 import java.util.concurrent.TimeUnit
 
-class BloodPressureFragment : BaseFragment(), View.OnClickListener {
-    private var binding by viewBinding<FragmentBloodPressureBinding>()
+@AndroidEntryPoint
+class BloodPressureFragment : BaseFragment<FragmentBloodPressureBinding>(), View.OnClickListener {
     private val medicalReviewBaseViewModel: MedicalReviewBaseViewModel by activityViewModels()
     private val nurseMedicalReviewViewModel: NurseMedicalReviewViewModel by activityViewModels()
 
@@ -59,14 +60,10 @@ class BloodPressureFragment : BaseFragment(), View.OnClickListener {
     private var bpReadings: List<Triple<String, String, Boolean>> = listOf()
     private var isExpanded = false
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentBloodPressureBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentBloodPressureBinding = FragmentBloodPressureBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

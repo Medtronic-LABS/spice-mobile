@@ -42,10 +42,9 @@ import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
  */
 @AndroidEntryPoint
 class AssessmentPregnancyOutcomeFragment :
-    BaseFragment(),
+    BaseFragment<FragmentAssessmentBinding>(),
     FormEventListener,
     View.OnClickListener {
-    private var binding by viewBinding<FragmentAssessmentBinding>()
     private val viewModel: AssessmentViewModel by activityViewModels()
     private lateinit var formGenerator: FormGenerator
 
@@ -63,14 +62,10 @@ class AssessmentPregnancyOutcomeFragment :
 
     private var maximumBabyAllowed = 4
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentAssessmentBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentAssessmentBinding = FragmentAssessmentBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

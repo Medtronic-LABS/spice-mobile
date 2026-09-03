@@ -19,9 +19,8 @@ import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.pharmacist.adapter.NCDPrescriptionHistoryAdapter
 
 class NCDPrescriptionHistoryDialogFragment :
-    BaseDialogFragment(),
+    BaseDialogFragment<NcdPrescriptionHistoryDialogFragmentBinding>(),
     View.OnClickListener {
-    private var binding by viewBinding<NcdPrescriptionHistoryDialogFragmentBinding>()
     private lateinit var prescriptionHistoryAdapter: NCDPrescriptionHistoryAdapter
     private lateinit var prescriptionLists: ArrayList<DispensePrescriptionResponse>
 
@@ -39,15 +38,14 @@ class NCDPrescriptionHistoryDialogFragment :
         }
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View? {
+    ): NcdPrescriptionHistoryDialogFragmentBinding {
         binding = NcdPrescriptionHistoryDialogFragmentBinding.inflate(inflater, container, false)
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(R.color.transparent)
-        return binding.root
+        return binding
     }
 
     override fun onViewCreated(

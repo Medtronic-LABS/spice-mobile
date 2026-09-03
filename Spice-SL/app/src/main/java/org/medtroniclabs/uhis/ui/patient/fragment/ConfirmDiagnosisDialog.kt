@@ -38,9 +38,11 @@ import org.medtroniclabs.uhis.ui.patient.viewmodel.MedicalReviewBaseViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseMedicalReviewViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientDetailViewModel
 
-class ConfirmDiagnosisDialog(val commonDialogInterface: CommonDialogInterface? = null) : BaseDialogFragment(), View.OnClickListener {
+class ConfirmDiagnosisDialog(
+    val commonDialogInterface: CommonDialogInterface? = null,
+) : BaseDialogFragment<FragmentConfirmDiagnosisBinding>(),
+    View.OnClickListener {
     private var isSummary: Boolean = false
-    private var binding by viewBinding<FragmentConfirmDiagnosisBinding>()
     private var tagListCustomView by viewReference<TagListCustomView>()
     private var patientDetails: PatientDetailsModel? = null
     private val medicalReviewBaseViewModel: MedicalReviewBaseViewModel by activityViewModels()
@@ -68,11 +70,10 @@ class ConfirmDiagnosisDialog(val commonDialogInterface: CommonDialogInterface? =
         isCancelable = false
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): FragmentConfirmDiagnosisBinding {
         binding = FragmentConfirmDiagnosisBinding.inflate(inflater, container, false)
 
         val window: Window? = dialog?.window
@@ -91,7 +92,7 @@ class ConfirmDiagnosisDialog(val commonDialogInterface: CommonDialogInterface? =
             }
             windowInsets
         }
-        return binding.root
+        return binding
     }
 
     override fun onViewCreated(

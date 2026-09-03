@@ -27,8 +27,7 @@ import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientListViewModel
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class SortingDialogFragment : BaseDialogFragment(), View.OnClickListener {
-    private var binding by viewBinding<FragmentSortingDialogBinding>()
+class SortingDialogFragment : BaseDialogFragment<FragmentSortingDialogBinding>(), View.OnClickListener {
     var filterSortInterface: FilterSortInterface? = null
     private val activityVm: PatientListViewModel by activityViewModels()
 
@@ -43,16 +42,15 @@ class SortingDialogFragment : BaseDialogFragment(), View.OnClickListener {
         fun newInstance(): SortingDialogFragment = SortingDialogFragment()
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): FragmentSortingDialogBinding {
         binding = FragmentSortingDialogBinding.inflate(inflater, container, false)
         isCancelable = false
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(R.color.transparent)
-        return binding.root
+        return binding
     }
 
     override fun onStart() {

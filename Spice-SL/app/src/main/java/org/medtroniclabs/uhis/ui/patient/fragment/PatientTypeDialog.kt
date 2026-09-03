@@ -32,8 +32,7 @@ class PatientTypeDialog(
     private val memberId: String,
     private val sites: ArrayList<HealthFacilityEntity>,
 ) :
-    BaseDialogFragment(), View.OnClickListener {
-    private var binding by viewBinding<DialogControlledPatientStatusBinding>()
+    BaseDialogFragment<DialogControlledPatientStatusBinding>(), View.OnClickListener {
     private val viewModel: PatientTypeViewModel by activityViewModels()
 
     private var adapter: CustomSpinnerAdapter? = null
@@ -47,15 +46,14 @@ class PatientTypeDialog(
         ) = PatientTypeDialog(memberId, sites)
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): DialogControlledPatientStatusBinding {
         binding = DialogControlledPatientStatusBinding.inflate(inflater, container, false)
         isCancelable = false
         dialog?.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        return binding.root
+        return binding
     }
 
     override fun onViewCreated(

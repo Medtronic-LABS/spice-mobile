@@ -21,9 +21,7 @@ import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 import kotlin.getValue
 
 @AndroidEntryPoint
-class EyeCareAssessmentFragment : BaseFragment(), FormEventListener {
-    private var binding by viewBinding<FragmentAssessmentBinding>()
-
+class EyeCareAssessmentFragment : BaseFragment<FragmentAssessmentBinding>(), FormEventListener {
     private lateinit var formGenerator: FormGenerator
     private val viewModel: AssessmentViewModel by activityViewModels()
 
@@ -33,14 +31,10 @@ class EyeCareAssessmentFragment : BaseFragment(), FormEventListener {
         fun newInstance(): EyeCareAssessmentFragment = EyeCareAssessmentFragment()
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentAssessmentBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentAssessmentBinding = FragmentAssessmentBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

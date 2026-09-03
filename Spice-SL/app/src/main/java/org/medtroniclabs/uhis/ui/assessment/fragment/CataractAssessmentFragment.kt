@@ -28,9 +28,7 @@ import org.medtroniclabs.uhis.ui.assessment.utils.AssessmentUtil
 import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 
 @AndroidEntryPoint
-class CataractAssessmentFragment() : BaseFragment(), FormEventListener {
-    private var binding by viewBinding<FragmentAssessmentBinding>()
-
+class CataractAssessmentFragment() : BaseFragment<FragmentAssessmentBinding>(), FormEventListener {
     private lateinit var formGenerator: FormGenerator
     private val viewModel: AssessmentViewModel by activityViewModels()
 
@@ -40,14 +38,10 @@ class CataractAssessmentFragment() : BaseFragment(), FormEventListener {
         fun newInstance(): CataractAssessmentFragment = CataractAssessmentFragment()
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentAssessmentBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentAssessmentBinding = FragmentAssessmentBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

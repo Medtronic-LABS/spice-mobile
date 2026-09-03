@@ -19,20 +19,17 @@ import org.medtroniclabs.uhis.ui.patient.adapter.QualiPharmAdapter
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PrescriptionRefillViewModel
 import kotlin.getValue
 
-class QualifyPharmStockAuditResponseDialogue : BaseDialogFragment(), View.OnClickListener {
-    private var binding by viewBinding<QualipharmDialogueLayoutBinding>()
-
+class QualifyPharmStockAuditResponseDialogue : BaseDialogFragment<QualipharmDialogueLayoutBinding>(), View.OnClickListener {
     private val viewModel: PrescriptionRefillViewModel by activityViewModels()
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): QualipharmDialogueLayoutBinding {
         binding = QualipharmDialogueLayoutBinding.inflate(inflater, container, false)
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(android.R.color.transparent)
-        return binding.root
+        return binding
     }
 
     override fun onStart() {

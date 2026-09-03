@@ -27,8 +27,7 @@ import org.medtroniclabs.uhis.ui.followup.viewmodel.FollowUpViewModel
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-class FollowUpFilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(), View.OnClickListener {
-    private var binding by viewBinding<FollowupFilterBottomSheetDialogBinding>()
+class FollowUpFilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment<FollowupFilterBottomSheetDialogBinding>(), View.OnClickListener {
     private var unionListTagView by viewReference<TagListCustomView>()
     private var ssListTagView by viewReference<TagListCustomView>()
     private var villageListTagView by viewReference<TagListCustomView>()
@@ -57,13 +56,12 @@ class FollowUpFilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(),
             behavior.state = BottomSheetBehavior.STATE_EXPANDED
         }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): FollowupFilterBottomSheetDialogBinding {
         binding = FollowupFilterBottomSheetDialogBinding.inflate(inflater, container, false)
-        return binding.root
+        return binding
     }
 
     override fun onViewCreated(

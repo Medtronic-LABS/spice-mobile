@@ -33,8 +33,7 @@ import org.medtroniclabs.uhis.ui.dashboard.adapter.UserDashboardAdapter
 import org.medtroniclabs.uhis.ui.dashboard.viewmodel.NCDDashBoardViewModel
 
 @AndroidEntryPoint
-class DashboardFragment : BaseFragment(), View.OnClickListener {
-    private var binding by viewBinding<FragmentDashboardBinding>()
+class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClickListener {
     private val viewModel: NCDDashBoardViewModel by activityViewModels()
     private var dashboardFilterCount: Int = 0
 
@@ -71,14 +70,10 @@ class DashboardFragment : BaseFragment(), View.OnClickListener {
         }
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentDashboardBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentDashboardBinding = FragmentDashboardBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

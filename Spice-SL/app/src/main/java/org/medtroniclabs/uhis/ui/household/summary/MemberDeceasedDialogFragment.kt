@@ -32,8 +32,7 @@ import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseHoldSummaryViewModel
 
-class MemberDeceasedDialogFragment : BaseDialogFragment(), View.OnClickListener {
-    private var binding by viewBinding<FragmentMemberDeceasedDialogBinding>()
+class MemberDeceasedDialogFragment : BaseDialogFragment<FragmentMemberDeceasedDialogBinding>(), View.OnClickListener {
     private val householdSummaryViewModel: HouseHoldSummaryViewModel by activityViewModels()
 
     /**
@@ -59,15 +58,14 @@ class MemberDeceasedDialogFragment : BaseDialogFragment(), View.OnClickListener 
     /** Backing list for currently visible cause-of-death options. */
     private var causeOfDeathItems = mutableListOf<SignsAndSymptomsEntity>()
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): FragmentMemberDeceasedDialogBinding {
         binding = FragmentMemberDeceasedDialogBinding.inflate(inflater, container, false)
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(android.R.color.transparent)
-        return binding.root
+        return binding
     }
 
     override fun onViewCreated(

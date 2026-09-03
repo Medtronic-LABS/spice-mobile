@@ -18,8 +18,7 @@ import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.household.MemberSelectionListener
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseHoldSummaryViewModel
 
-class MemberEditDialogFragment() : BaseDialogFragment(), View.OnClickListener {
-    private var binding by viewBinding<FragmentMemberEditDialogBinding>()
+class MemberEditDialogFragment() : BaseDialogFragment<FragmentMemberEditDialogBinding>(), View.OnClickListener {
     private var listener: MemberSelectionListener? = null
     private val householdSummaryViewModel: HouseHoldSummaryViewModel by activityViewModels()
 
@@ -33,15 +32,14 @@ class MemberEditDialogFragment() : BaseDialogFragment(), View.OnClickListener {
         fun newInstance(listener: MemberSelectionListener): MemberEditDialogFragment = MemberEditDialogFragment(listener)
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): FragmentMemberEditDialogBinding {
         binding = FragmentMemberEditDialogBinding.inflate(inflater, container, false)
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(android.R.color.transparent)
-        return binding.root
+        return binding
     }
 
     override fun onViewCreated(

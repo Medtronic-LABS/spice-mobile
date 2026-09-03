@@ -17,6 +17,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.activityViewModels
+import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.appextensions.convertToUtcDateTime
 import org.medtroniclabs.uhis.common.DateUtils
@@ -60,8 +61,8 @@ import org.medtroniclabs.uhis.ui.patient.UIConstants
 import org.medtroniclabs.uhis.ui.patient.viewmodel.EnrollmentFormBuilderViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientDetailViewModel
 
-class EnrollmentFormFragment : BaseFragment(), FormEventListener {
-    private var binding by viewBinding<FragmentEnrollmentFormBinding>()
+@AndroidEntryPoint
+class EnrollmentFormFragment : BaseFragment<FragmentEnrollmentFormBinding>(), FormEventListener {
     private val viewModel: EnrollmentFormBuilderViewModel by activityViewModels()
     private val patientDetailsViewModel: PatientDetailViewModel by activityViewModels()
     private lateinit var formGenerator: FormGenerator
@@ -76,14 +77,10 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
         callback.isEnabled = true
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentEnrollmentFormBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentEnrollmentFormBinding = FragmentEnrollmentFormBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

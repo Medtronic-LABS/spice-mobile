@@ -37,8 +37,7 @@ import org.medtroniclabs.uhis.ui.household.viewmodel.HouseRegistrationViewModel
 import org.medtroniclabs.uhis.ui.landing.OnDialogDismissListener
 
 @AndroidEntryPoint
-class HouseHoldRegistrationFragment : BaseFragment(), View.OnClickListener, FormEventListener {
-    var binding by viewBinding<FragmentHouseHoldRegistrationBinding>()
+class HouseHoldRegistrationFragment : BaseFragment<FragmentHouseHoldRegistrationBinding>(), View.OnClickListener, FormEventListener {
     private lateinit var formGenerator: FormGenerator
     private var onDismissListener: OnDialogDismissListener? = null
     private val householdRegistrationViewModel: HouseRegistrationViewModel by activityViewModels()
@@ -50,14 +49,10 @@ class HouseHoldRegistrationFragment : BaseFragment(), View.OnClickListener, Form
         onDismissListener = context as OnDialogDismissListener
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentHouseHoldRegistrationBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentHouseHoldRegistrationBinding = FragmentHouseHoldRegistrationBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

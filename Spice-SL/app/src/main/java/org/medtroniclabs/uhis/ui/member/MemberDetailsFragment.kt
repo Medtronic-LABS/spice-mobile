@@ -8,6 +8,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
+import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.textOrDoubleHyphen
@@ -36,19 +37,15 @@ import org.medtroniclabs.uhis.ui.household.HouseholdActivity
 import org.medtroniclabs.uhis.ui.household.HouseholdDefinedParams.IS_FROM_HOUSEHOLD_REGISTRATION
 import org.medtroniclabs.uhis.ui.household.summary.HouseholdSummaryActivity
 
-class MemberDetailsFragment : BaseFragment(), View.OnClickListener {
-    private var binding by viewBinding<FragmentMemberDetailsBinding>()
+@AndroidEntryPoint
+class MemberDetailsFragment : BaseFragment<FragmentMemberDetailsBinding>(), View.OnClickListener {
     private val memberSummaryViewModel: MemberSummaryViewModel by activityViewModels()
     private var isExternalMember: Boolean = false
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentMemberDetailsBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentMemberDetailsBinding = FragmentMemberDetailsBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

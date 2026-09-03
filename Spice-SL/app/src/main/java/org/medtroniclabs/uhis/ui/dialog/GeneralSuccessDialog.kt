@@ -12,7 +12,7 @@ import org.medtroniclabs.uhis.databinding.DialogGeneralSuccessBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.ui.BaseDialogFragment
 
-class GeneralSuccessDialog(private val callback: () -> Unit) : BaseDialogFragment() {
+class GeneralSuccessDialog(private val callback: () -> Unit) : BaseDialogFragment<DialogGeneralSuccessBinding>() {
     companion object {
         const val TAG = "GeneralSuccessDialog"
 
@@ -36,17 +36,14 @@ class GeneralSuccessDialog(private val callback: () -> Unit) : BaseDialogFragmen
         }
     }
 
-    private var binding by viewBinding<DialogGeneralSuccessBinding>()
-
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): DialogGeneralSuccessBinding {
         binding = DialogGeneralSuccessBinding.inflate(inflater, container, false)
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(android.R.color.transparent)
-        return binding.root
+        return binding
     }
 
     override fun onViewCreated(

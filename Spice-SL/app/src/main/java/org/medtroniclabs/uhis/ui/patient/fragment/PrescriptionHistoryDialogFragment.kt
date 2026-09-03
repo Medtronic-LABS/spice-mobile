@@ -16,9 +16,8 @@ import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.patient.adapter.PrescriptionHistoryAdapter
 
 class PrescriptionHistoryDialogFragment :
-    BaseDialogFragment(),
+    BaseDialogFragment<FragmentDialogPrescriptionHistoryBinding>(),
     View.OnClickListener {
-    private var binding by viewBinding<FragmentDialogPrescriptionHistoryBinding>()
     private lateinit var prescriptionHistoryAdapter: PrescriptionHistoryAdapter
     private lateinit var prescriptionLists: ArrayList<PrescriptionRefillHistoryResponse>
 
@@ -36,15 +35,14 @@ class PrescriptionHistoryDialogFragment :
         }
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View? {
+    ): FragmentDialogPrescriptionHistoryBinding {
         binding = FragmentDialogPrescriptionHistoryBinding.inflate(inflater, container, false)
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(android.R.color.transparent)
-        return binding.root
+        return binding
     }
 
     override fun onViewCreated(

@@ -69,8 +69,7 @@ import org.medtroniclabs.uhis.ui.patient.UIConstants
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams as FormDefinedParams
 
 @AndroidEntryPoint
-class ExternalMemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnClickListener {
-    private var binding by viewBinding<FragmentExternalMemberRegistrationBinding>()
+class ExternalMemberRegistrationFragment : BaseFragment<FragmentExternalMemberRegistrationBinding>(), FormEventListener, View.OnClickListener {
     private lateinit var formGenerator: FormGenerator
     private val memberRegistrationViewModel: MemberRegistrationViewModel by activityViewModels()
     private val householdRegistrationViewModel: HouseRegistrationViewModel by activityViewModels()
@@ -81,14 +80,10 @@ class ExternalMemberRegistrationFragment : BaseFragment(), FormEventListener, Vi
     private var pendingSubVillageId: Long? = null
     private var lastSubVillageList: List<SubVillageEntity> = emptyList()
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentExternalMemberRegistrationBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentExternalMemberRegistrationBinding = FragmentExternalMemberRegistrationBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

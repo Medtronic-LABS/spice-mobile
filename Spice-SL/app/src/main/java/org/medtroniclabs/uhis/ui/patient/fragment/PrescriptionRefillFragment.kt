@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
+import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.data.registration.FillPrescriptionListResponse
 import org.medtroniclabs.uhis.databinding.FragmentPrescriptionRefillBinding
 import org.medtroniclabs.uhis.network.resource.ResourceState
@@ -15,19 +16,14 @@ import org.medtroniclabs.uhis.ui.patient.adapter.PrescriptionRefillAdapter
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PrescriptionRefillViewModel
 import kotlin.getValue
 
-class PrescriptionRefillFragment : BaseFragment() {
-    var binding by viewBinding<FragmentPrescriptionRefillBinding>()
-
+@AndroidEntryPoint
+class PrescriptionRefillFragment : BaseFragment<FragmentPrescriptionRefillBinding>() {
     private val viewModel: PrescriptionRefillViewModel by activityViewModels()
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentPrescriptionRefillBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentPrescriptionRefillBinding = FragmentPrescriptionRefillBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

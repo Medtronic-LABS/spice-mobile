@@ -35,8 +35,7 @@ import org.medtroniclabs.uhis.ui.followup.viewmodel.FollowUpViewModel
  * 4. If call is unsuccessful, why it is unsuccessful.
  */
 @AndroidEntryPoint
-class CallResultDialogFragment : BaseDialogFragment(), View.OnClickListener {
-    var binding by viewBinding<CallResultsDialogBinding>()
+class CallResultDialogFragment : BaseDialogFragment<CallResultsDialogBinding>(), View.OnClickListener {
     private val callViewModel: FollowUpViewModel by activityViewModels()
     private var notWillingToVisitSpinner: CustomSpinnerAdapter? = null
     private var spUnsuccessfulReasonAdapter: CustomSpinnerAdapter? = null
@@ -52,15 +51,14 @@ class CallResultDialogFragment : BaseDialogFragment(), View.OnClickListener {
         callViewModel.callDateDaysMagnitude = 0
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): CallResultsDialogBinding {
         binding = CallResultsDialogBinding.inflate(inflater, container, false)
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(R.color.transparent)
-        return binding.root
+        return binding
     }
 
     override fun onViewCreated(

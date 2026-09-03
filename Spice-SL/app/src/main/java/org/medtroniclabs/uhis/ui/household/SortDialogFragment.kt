@@ -21,9 +21,7 @@ import org.medtroniclabs.uhis.ui.household.viewmodel.HouseholdListViewModel
  * Sorting dialog for household search screen
  */
 @AndroidEntryPoint
-class SortDialogFragment : BaseDialogFragment(), View.OnClickListener {
-    private var binding by viewBinding<FragmentSortingDialogBinding>()
-
+class SortDialogFragment : BaseDialogFragment<FragmentSortingDialogBinding>(), View.OnClickListener {
     private val householdListViewModel: HouseholdListViewModel by activityViewModels()
 
     companion object {
@@ -32,16 +30,15 @@ class SortDialogFragment : BaseDialogFragment(), View.OnClickListener {
         fun newInstance(): SortDialogFragment = SortDialogFragment()
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): FragmentSortingDialogBinding {
         binding = FragmentSortingDialogBinding.inflate(inflater, container, false)
         isCancelable = false
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(android.R.color.transparent)
-        return binding.root
+        return binding
     }
 
     override fun onStart() {

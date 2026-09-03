@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.AdapterView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.activityViewModels
+import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
@@ -36,9 +37,9 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.TYPE_OF_GLAS
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.utils.ReferralStatus
 import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 
-class EyeCareAssessmentSummaryFragment : BaseFragment() {
+@AndroidEntryPoint
+class EyeCareAssessmentSummaryFragment : BaseFragment<FragmentBdNcdSummaryBinding>() {
     private val viewModel: AssessmentViewModel by activityViewModels()
-    private var binding by viewBinding<FragmentBdNcdSummaryBinding>()
 
     companion object {
         const val TAG = "EyeCareAssessmentSummaryFragment"
@@ -46,14 +47,10 @@ class EyeCareAssessmentSummaryFragment : BaseFragment() {
         fun newInstance(): EyeCareAssessmentSummaryFragment = EyeCareAssessmentSummaryFragment()
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentBdNcdSummaryBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentBdNcdSummaryBinding = FragmentBdNcdSummaryBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

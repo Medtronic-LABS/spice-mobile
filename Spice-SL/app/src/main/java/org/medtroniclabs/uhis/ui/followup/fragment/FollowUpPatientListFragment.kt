@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.net.toUri
 import androidx.fragment.app.activityViewModels
+import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
@@ -26,8 +27,8 @@ import org.medtroniclabs.uhis.ui.followup.viewmodel.FollowUpViewModel
 import org.medtroniclabs.uhis.ui.home.AssessmentToolsActivity
 import org.medtroniclabs.uhis.ui.member.MemberSummaryActivity
 
-class FollowUpPatientListFragment : BaseFragment() {
-    private var binding by viewBinding<FragmentFollowUpMyPatientListBinding>()
+@AndroidEntryPoint
+class FollowUpPatientListFragment : BaseFragment<FragmentFollowUpMyPatientListBinding>() {
     private val viewModel: FollowUpViewModel by activityViewModels()
     private lateinit var adapter: PatientListAdapter
 
@@ -45,14 +46,10 @@ class FollowUpPatientListFragment : BaseFragment() {
             }
         }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentFollowUpMyPatientListBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentFollowUpMyPatientListBinding = FragmentFollowUpMyPatientListBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

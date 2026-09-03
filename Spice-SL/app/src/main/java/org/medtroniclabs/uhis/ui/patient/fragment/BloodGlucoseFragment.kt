@@ -11,6 +11,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.activityViewModels
+import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
@@ -41,9 +42,9 @@ import java.util.Calendar
 import java.util.Locale
 import java.util.UUID
 
-class BloodGlucoseFragment : BaseFragment(), View.OnClickListener {
+@AndroidEntryPoint
+class BloodGlucoseFragment : BaseFragment<FragmentBloodGlucoseBinding>(), View.OnClickListener {
     private val viewModel: MedicalReviewBaseViewModel by activityViewModels()
-    private var binding by viewBinding<FragmentBloodGlucoseBinding>()
     private var datePickerDialog: DatePickerDialog? = null
     private val nurseViewModel: NurseMedicalReviewViewModel by activityViewModels()
 
@@ -65,14 +66,10 @@ class BloodGlucoseFragment : BaseFragment(), View.OnClickListener {
     private var bgReadings: List<Triple<String, String, Boolean>> = listOf()
     private var isExpanded = false
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentBloodGlucoseBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentBloodGlucoseBinding = FragmentBloodGlucoseBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

@@ -19,18 +19,13 @@ import org.medtroniclabs.uhis.ui.boarding.ForgetPasswordActivity
 import org.medtroniclabs.uhis.ui.boarding.viewmodel.ForgotPasswordViewModel
 
 @AndroidEntryPoint
-class ConfirmPasswordFragment : BaseFragment(), View.OnClickListener {
-    private var binding by viewBinding<FragmentConfirmPasswordBinding>()
+class ConfirmPasswordFragment : BaseFragment<FragmentConfirmPasswordBinding>(), View.OnClickListener {
     private val viewModel: ForgotPasswordViewModel by activityViewModels()
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentConfirmPasswordBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentConfirmPasswordBinding = FragmentConfirmPasswordBinding.inflate(inflater, container, false)
 
     companion object {
         const val TAG = "ConfirmPasswordFragment"

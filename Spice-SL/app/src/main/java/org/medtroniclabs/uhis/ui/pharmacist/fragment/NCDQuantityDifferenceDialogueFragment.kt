@@ -33,8 +33,7 @@ import org.medtroniclabs.uhis.ui.pharmacist.viewModel.NCDPharmacistViewModel
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class NCDQuantityDifferenceDialogueFragment : BaseDialogFragment(), View.OnClickListener {
-    private var binding by viewBinding<FragmentNcdQuantityDifferenceDialogueBinding>()
+class NCDQuantityDifferenceDialogueFragment : BaseDialogFragment<FragmentNcdQuantityDifferenceDialogueBinding>(), View.OnClickListener {
     private val viewModel: NCDPharmacistViewModel by activityViewModels()
 
     @Inject
@@ -46,15 +45,14 @@ class NCDQuantityDifferenceDialogueFragment : BaseDialogFragment(), View.OnClick
         fun newInstance(): NCDQuantityDifferenceDialogueFragment = NCDQuantityDifferenceDialogueFragment()
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): FragmentNcdQuantityDifferenceDialogueBinding {
         binding = FragmentNcdQuantityDifferenceDialogueBinding.inflate(inflater, container, false)
         dialog?.window?.setBackgroundDrawableResource(android.R.color.transparent)
         isCancelable = false
-        return binding.root
+        return binding
     }
 
     override fun onViewCreated(

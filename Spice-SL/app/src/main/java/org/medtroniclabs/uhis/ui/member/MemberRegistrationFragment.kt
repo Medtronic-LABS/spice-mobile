@@ -73,22 +73,17 @@ import java.time.LocalDate
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams as FormDefinedParams
 
 @AndroidEntryPoint
-class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnClickListener {
-    private var binding by viewBinding<FragmentMemberRegistrationBinding>()
+class MemberRegistrationFragment : BaseFragment<FragmentMemberRegistrationBinding>(), FormEventListener, View.OnClickListener {
     private lateinit var formGenerator: FormGenerator
     private val memberRegistrationViewModel: MemberRegistrationViewModel by activityViewModels()
     private val householdRegistrationViewModel: HouseRegistrationViewModel by activityViewModels()
 
     private var pendingGuardianId: Long? = null
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentMemberRegistrationBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentMemberRegistrationBinding = FragmentMemberRegistrationBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

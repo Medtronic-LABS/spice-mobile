@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.view.children
 import androidx.fragment.app.activityViewModels
+import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.visible
@@ -40,24 +41,19 @@ import java.util.Locale
  * Ticket : https://mdtlabs.atlassian.net/browse/UHIS-118
  * UI : https://claude.ai/public/artifacts/b504e171-ab92-4553-8cb4-2ba36bb3a9ed
  */
+@AndroidEntryPoint
 class AssessmentPregnantWomenRegistrationFragment :
-    BaseFragment(),
+    BaseFragment<FragmentAssessmentBinding>(),
     FormEventListener,
     View.OnClickListener {
-    private var binding by viewBinding<FragmentAssessmentBinding>()
-
     private val viewModel: AssessmentViewModel by activityViewModels()
 
     private lateinit var formGenerator: FormGenerator
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentAssessmentBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentAssessmentBinding = FragmentAssessmentBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

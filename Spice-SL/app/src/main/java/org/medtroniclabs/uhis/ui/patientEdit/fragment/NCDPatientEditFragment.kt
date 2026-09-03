@@ -56,9 +56,7 @@ import org.medtroniclabs.uhis.ui.patientEdit.viewModel.PatientDetailViewModel
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams as FormDefinedParams
 
 @AndroidEntryPoint
-class NCDPatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListener {
-    var binding by viewBinding<FragmentNcdPatientEditBinding>()
-
+class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), FormEventListener, View.OnClickListener {
     private val viewModel: NCDPatientEditViewModel by activityViewModels()
     private val patientViewModel: PatientDetailViewModel by activityViewModels()
     private val ncdFormViewModel: NCDFormViewModel by activityViewModels()
@@ -67,14 +65,10 @@ class NCDPatientEditFragment : BaseFragment(), FormEventListener, View.OnClickLi
     private var isFormResolved = false
     private var isPatientResolved = false
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentNcdPatientEditBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentNcdPatientEditBinding = FragmentNcdPatientEditBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

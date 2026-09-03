@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.AdapterView
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.activityViewModels
+import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.registration.PatientDetailsModel
@@ -29,11 +30,11 @@ import org.medtroniclabs.uhis.ui.patient.viewmodel.MedicalReviewBaseViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseMedicalReviewViewModel
 import kotlin.getValue
 
-class SymptomsAdherenceFragment : BaseFragment() {
+@AndroidEntryPoint
+class SymptomsAdherenceFragment : BaseFragment<FragmentSymptomsAdherenceBinding>() {
     private val nurseMedicalReviewViewModel: NurseMedicalReviewViewModel by activityViewModels()
 
     private val assessmentViewModel: AssessmentViewModel by activityViewModels()
-    private var binding by viewBinding<FragmentSymptomsAdherenceBinding>()
     private val medicalReviewBaseViewModel: MedicalReviewBaseViewModel by activityViewModels()
 
     companion object {
@@ -42,14 +43,10 @@ class SymptomsAdherenceFragment : BaseFragment() {
         fun newInstance(): SymptomsAdherenceFragment = SymptomsAdherenceFragment()
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentSymptomsAdherenceBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentSymptomsAdherenceBinding = FragmentSymptomsAdherenceBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

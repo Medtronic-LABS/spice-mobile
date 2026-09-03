@@ -19,8 +19,7 @@ import org.medtroniclabs.uhis.ui.BaseBottomSheetDialogFragment
 import org.medtroniclabs.uhis.ui.TagListCustomView
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseholdListViewModel
 
-class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(), View.OnClickListener {
-    private var binding by viewBinding<FragmentFilterBottomSheetDialogBinding>()
+class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment<FragmentFilterBottomSheetDialogBinding>(), View.OnClickListener {
     private var ssListTagView by viewReference<TagListCustomView>()
     private var subVillageListTagView by viewReference<TagListCustomView>()
     private val householdListViewModel: HouseholdListViewModel by activityViewModels()
@@ -38,13 +37,12 @@ class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment(), View.On
             behavior.state = BottomSheetBehavior.STATE_EXPANDED
         }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
+    ): FragmentFilterBottomSheetDialogBinding {
         binding = FragmentFilterBottomSheetDialogBinding.inflate(inflater, container, false)
-        return binding.root
+        return binding
     }
 
     override fun onViewCreated(

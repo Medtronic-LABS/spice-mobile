@@ -24,6 +24,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.SecuredPreference
@@ -58,13 +59,13 @@ import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientDetailViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PrescriptionCopyViewModel
 import kotlin.getValue
 
+@AndroidEntryPoint
 class NurseMedicalReviewPrescriptionFragment :
-    BaseFragment(),
+    BaseFragment<FragmentNurseMedicalReviewPrescriptionBinding>(),
     DateSelectionListener,
     View.OnClickListener,
     AdapterView.OnItemClickListener {
     private val viewModel: MedicalReviewBaseViewModel by activityViewModels()
-    private var binding by viewBinding<FragmentNurseMedicalReviewPrescriptionBinding>()
     private var activityTagListCustomView by viewReference<TagListCustomView>()
     private lateinit var prescriptionAdapter: PrescriptionAdapter
     private val patientViewModel: PatientDetailViewModel by activityViewModels()
@@ -84,14 +85,10 @@ class NurseMedicalReviewPrescriptionFragment :
         fun newInstance(): NurseMedicalReviewPrescriptionFragment = NurseMedicalReviewPrescriptionFragment()
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentNurseMedicalReviewPrescriptionBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentNurseMedicalReviewPrescriptionBinding = FragmentNurseMedicalReviewPrescriptionBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,

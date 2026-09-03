@@ -33,22 +33,18 @@ import java.util.Locale
  * UI : https://claude.ai/public/artifacts/b504e171-ab92-4553-8cb4-2ba36bb3a9ed
  */
 @AndroidEntryPoint
-class AssessmentPregnantWomenRegistrationSummaryFragment : BaseFragment(), View.OnClickListener {
-    var binding by viewBinding<FragmentAssessmentPregnantWomenRegistrationSummaryBinding>()
+class AssessmentPregnantWomenRegistrationSummaryFragment : BaseFragment<FragmentAssessmentPregnantWomenRegistrationSummaryBinding>(), View.OnClickListener {
     private val viewModel: AssessmentViewModel by activityViewModels()
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentAssessmentPregnantWomenRegistrationSummaryBinding.inflate(
+    ): FragmentAssessmentPregnantWomenRegistrationSummaryBinding =
+        FragmentAssessmentPregnantWomenRegistrationSummaryBinding.inflate(
             inflater,
             container,
             false,
         )
-        return binding.root
-    }
 
     override fun onViewCreated(
         view: View,

@@ -67,8 +67,7 @@ import timber.log.Timber
 import org.medtroniclabs.uhis.common.DefinedParams as CommonDefinedParams
 
 @AndroidEntryPoint
-class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegisterInterface, FilterSortInterface {
-    private var binding by viewBinding<FragmentPatientListBinding>()
+class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientSelectionListener, CallRegisterInterface, FilterSortInterface {
     private val activityVm: PatientListViewModel by activityViewModels()
     private val fragmentVm: PatientListViewModel by viewModels()
     private lateinit var patientsListAdapter: PatientsListAdapter
@@ -94,14 +93,10 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
         }
     }
 
-    override fun onCreateView(
+    override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        binding = FragmentPatientListBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    ): FragmentPatientListBinding = FragmentPatientListBinding.inflate(inflater, container, false)
 
     override fun onViewCreated(
         view: View,
