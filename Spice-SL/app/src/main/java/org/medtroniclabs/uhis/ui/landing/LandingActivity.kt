@@ -24,7 +24,6 @@ import androidx.core.view.isNotEmpty
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.google.android.material.navigation.NavigationView
@@ -57,7 +56,6 @@ import org.medtroniclabs.uhis.common.DefinedParams.REFRESH_FRAGMENT
 import org.medtroniclabs.uhis.common.GeneralErrorDialog
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.ncd.NCDSupportRequest
-import org.medtroniclabs.uhis.data.ncd.PeerSupervisorNotificationResponse
 import org.medtroniclabs.uhis.databinding.ActivityLandingBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.model.CultureLocaleModel
@@ -69,13 +67,13 @@ import org.medtroniclabs.uhis.ui.dialog.LanguagePreferenceDialog
 import org.medtroniclabs.uhis.ui.dialog.NCDSupportDialogFragment
 import org.medtroniclabs.uhis.ui.dialog.NCDSupportDialogListener
 import org.medtroniclabs.uhis.ui.home.HomeScreenFragment
-import org.medtroniclabs.uhis.ui.landing.adapter.PeerSupervisorNotificationAdapter
 import org.medtroniclabs.uhis.ui.landing.viewmodel.LandingViewModel
 import org.medtroniclabs.uhis.ui.landing.viewmodel.LanguagePreferenceViewModel
 import org.medtroniclabs.uhis.ui.services.ServicesActivity
 import java.util.UUID
 import javax.inject.Inject
 import kotlin.system.exitProcess
+import kotlin.time.Duration.Companion.milliseconds
 
 class LandingActivity :
     BaseActivity(),
@@ -261,120 +259,6 @@ class LandingActivity :
                 }
             }
         }
-        viewModel.cbsNotificationListResponse.observe(this) { resourceState ->
-            when (resourceState.state) {
-                ResourceState.LOADING -> {
-                    showLoading()
-                }
-
-                ResourceState.SUCCESS -> {
-                    hideLoading()
-                    resourceState.data?.let { notifications ->
-                        if (notifications.isNotEmpty()) {
-                            storeNotificationIds(notifications)
-                        } else {
-                            binding.CenterProgress.gone()
-                            binding.tvNoNotificationsFound.visible()
-                        }
-                    }
-                }
-
-                ResourceState.ERROR -> {
-                    hideLoading()
-                    resourceState.message?.let {
-                        val generalErrorDialog =
-                            GeneralErrorDialog.newInstance(
-                                getString(R.string.alert),
-                                callback = {},
-                                this,
-                                false,
-                                okayButton = getString(R.string.ok),
-                                messageBtnData = Pair(it, true),
-                            )
-                        val errorFragment = supportFragmentManager.findFragmentByTag(
-                            GeneralErrorDialog.TAG,
-                        )
-                        if (errorFragment == null) {
-                            generalErrorDialog.show(supportFragmentManager, GeneralErrorDialog.TAG)
-                        }
-                    }
-                }
-            }
-        }
-        viewModel.cbsNotificationUpdateListResponse.observe(this) { resourceState ->
-            when (resourceState.state) {
-                ResourceState.LOADING -> {
-                    showLoading()
-                }
-
-                ResourceState.SUCCESS -> {
-                    hideLoading()
-                    resourceState.data?.let { notifications ->
-                        if (notifications.isNotEmpty()) {
-                            showNotificationView(notifications)
-                        } else {
-                            binding.tvNoNotificationsFound.visible()
-                        }
-                    }
-                }
-
-                ResourceState.ERROR -> {
-                    hideLoading()
-                    resourceState.message?.let {
-                        val generalErrorDialog =
-                            GeneralErrorDialog.newInstance(
-                                getString(R.string.alert),
-                                callback = {},
-                                this,
-                                false,
-                                okayButton = getString(R.string.ok),
-                                messageBtnData = Pair(it, true),
-                            )
-                        val errorFragment = supportFragmentManager.findFragmentByTag(
-                            GeneralErrorDialog.TAG,
-                        )
-                        if (errorFragment == null) {
-                            generalErrorDialog.show(supportFragmentManager, GeneralErrorDialog.TAG)
-                        }
-                    }
-                }
-            }
-        }
-
-        viewModel.cbsNotificationUpdateResponse.observe(this) { resourceState ->
-            when (resourceState.state) {
-                ResourceState.LOADING -> {
-                    showLoading()
-                }
-
-                ResourceState.SUCCESS -> {
-                    hideLoading()
-                    SecuredPreference.removePeerSupervisorToken()
-                    finishLogout()
-                }
-
-                ResourceState.ERROR -> {
-                    hideLoading()
-                    resourceState.message?.let {
-                        val generalErrorDialog =
-                            GeneralErrorDialog.newInstance(
-                                getString(R.string.alert),
-                                callback = {},
-                                this,
-                                false,
-                                okayButton = getString(R.string.ok),
-                                messageBtnData = Pair(it, true),
-                            )
-                        val errorFragment = supportFragmentManager.findFragmentByTag(
-                            GeneralErrorDialog.TAG,
-                        )
-                        if (errorFragment == null) {
-                            generalErrorDialog.show(supportFragmentManager, GeneralErrorDialog.TAG)
-                        }
-                    }
-                }
-            }
-        }
 
         /*
          * Observes the language selected from LanguagePreferenceDialog.
@@ -429,20 +313,6 @@ class LandingActivity :
                 }
             }
         }
-    }
-
-    private fun setTransferCount(transferCount: Long): Int {
-        if (transferCount > 0) {
-            return View.VISIBLE
-        }
-        return View.GONE
-    }
-
-    private fun setNotificationCount(transferCount: Long): CharSequence {
-        if (transferCount > 99) {
-            return getString(R.string.notification_plus)
-        }
-        return transferCount.toString()
     }
 
     private fun showHideList(status: Boolean) {
@@ -731,7 +601,6 @@ class LandingActivity :
     override fun onDrawerOpened(drawerView: View) {
         when (drawerView.id) {
             R.id.nav_notification_view -> {
-                viewModel.notificationIsViewed = false
             }
         }
     }
@@ -822,7 +691,7 @@ class LandingActivity :
      */
     private fun runAppVersionCheck() {
         lifecycleScope.launch {
-            val result = withTimeoutOrNull(APP_VERSION_CHECK_TIMEOUT_MS) {
+            val result = withTimeoutOrNull(APP_VERSION_CHECK_TIMEOUT_MS.milliseconds) {
                 viewModel.checkAppVersion()
             }
             keepSplashOnScreen = false
@@ -860,7 +729,7 @@ class LandingActivity :
             info != null &&
                 info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
                 info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)
-        if (canImmediate && info != null) {
+        if (canImmediate) {
             appUpdateManager.startUpdateFlowForResult(
                 info,
                 appUpdateLauncher,
@@ -930,31 +799,6 @@ class LandingActivity :
         if (isDeepLink == "true") {
             handleNavigation(true)
             // Perform necessary action when deep link is detected
-        }
-    }
-
-    private fun showNotificationView(notificationResponses: ArrayList<PeerSupervisorNotificationResponse>) {
-        binding.tvNoNotificationsFound.gone()
-        val newIds = notificationResponses.map { it.id }
-        val oldIds = SecuredPreference.notificationIds
-        if (oldIds != newIds) {
-            SecuredPreference.notificationIds = newIds
-            binding.appBarMain.notificationDot.visible()
-        } else {
-            binding.appBarMain.notificationDot.gone()
-        }
-        val adapter = PeerSupervisorNotificationAdapter()
-        adapter.setData(notificationResponses)
-        binding.rvNotifications.layoutManager = LinearLayoutManager(this)
-        binding.rvNotifications.adapter = adapter
-    }
-
-    private fun storeNotificationIds(notificationResponses: ArrayList<PeerSupervisorNotificationResponse>) {
-        SecuredPreference.notificationIds = notificationResponses.map { it.id }
-        if (!SecuredPreference.notificationIds.isNullOrEmpty()) {
-            binding.appBarMain.notificationDot.visible()
-        } else {
-            binding.appBarMain.notificationDot.gone()
         }
     }
 

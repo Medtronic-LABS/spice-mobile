@@ -1,6 +1,6 @@
 package org.medtroniclabs.uhis.data
 
-data class APIResponse<out T> constructor(
+data class APIResponse<out T>(
     val status: Boolean,
     val entity: T? = null,
     val entityList: T? = null,

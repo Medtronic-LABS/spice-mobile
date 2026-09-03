@@ -16,7 +16,7 @@ data class NurseCreateResponse(
     val patientTrackId: Long? = null,
     val tenantId: Long? = null,
     val id: Long? = null,
-) : java.io.Serializable
+) : Serializable
 
 data class PrescriptionModels(
     val id: Int? = null,
@@ -27,7 +27,7 @@ data class PrescriptionModels(
     val prescribedDays: Int? = null,
     val instructionNote: String? = null,
     val dosageFormName: String? = null,
-) : java.io.Serializable
+) : Serializable
 
 data class InvestigationModels(
     val id: Int? = null,
@@ -49,7 +49,7 @@ data class InvestigationModels(
     val patientLabTestResults: List<String>? = null,
     val active: Boolean? = null,
     val deleted: Boolean? = null,
-) : java.io.Serializable
+) : Serializable
 
 data class SymptomModels(
     val id: Int? = null,

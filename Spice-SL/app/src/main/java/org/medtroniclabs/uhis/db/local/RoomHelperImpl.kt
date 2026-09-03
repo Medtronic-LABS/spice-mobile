@@ -18,9 +18,6 @@ import org.medtroniclabs.uhis.data.MedicalReviewMetaItems
 import org.medtroniclabs.uhis.data.ProgramEntity
 import org.medtroniclabs.uhis.data.ShortageReasonEntity
 import org.medtroniclabs.uhis.data.UnitMetricEntity
-import org.medtroniclabs.uhis.data.community.CommunityPopulationStatistics
-import org.medtroniclabs.uhis.data.community.CommunityProfileDetail
-import org.medtroniclabs.uhis.data.model.HouseholdCardDetail
 import org.medtroniclabs.uhis.data.offlinesync.model.AssessmentDetails
 import org.medtroniclabs.uhis.data.offlinesync.model.HHSignatureDetail
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseHold
@@ -690,8 +687,6 @@ class RoomHelperImpl @Inject constructor(
     override fun getExaminationsComplaintByTypeLiveData(category: String): LiveData<List<MedicalReviewMetaItems>> =
         examinationsComplaintsDAO.getExaminationsComplaintByTypeLiveData(category)
 
-    override fun getHouseholdCardDetailLiveData(id: Long): LiveData<HouseholdCardDetail> = householdDAO.getHouseholdCardDetailLiveData(id)
-
     override fun getAllHouseHoldMembersLiveData(hhId: Long): LiveData<List<HouseholdMemberWithTb>> = memberDAO.getAllHouseHoldMembersLiveData(hhId)
 
     override fun getAliveHouseHoldMembersLiveData(hhId: Long): List<HouseholdMemberEntity> = memberDAO.getAliveHouseHoldMembers(hhId, true)
@@ -1154,11 +1149,6 @@ class RoomHelperImpl @Inject constructor(
         memberDAO.updateMemberDeceasedReason(id, status, OfflineSyncStatus.NotSynced, deceasedReason, txnId = TxnIds.new())
         rxBuddyDetailsDAO.updateRxBuddyStatus(id, status)
     }
-
-    override fun getFilterVillagesWithHouseholdsCount(searchInput: String): LiveData<List<CommunityProfileDetail>> =
-        metaDataDAO.filterCommunityProfile(searchInput)
-
-    override suspend fun getCommunityStatistics(villageId: Long): CommunityPopulationStatistics = metaDataDAO.getCommunityPopulationStatistics(villageId)
 
     override suspend fun insertCommunityDetails(communityProfile: CommunityProfile): Long {
         if (communityProfile.txnId.isNullOrBlank()) {

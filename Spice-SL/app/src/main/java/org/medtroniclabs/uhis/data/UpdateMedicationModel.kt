@@ -1,21 +1,5 @@
 package org.medtroniclabs.uhis.data
 
-data class PatientPrescriptionModel(
-    var id: Long? = null,
-    var tenantId: Long? = null,
-    var patientVisitId: Long? = null,
-    var patientTrackId: Long? = null,
-    var isDeleted: Boolean? = null,
-    var prescriptions: ArrayList<PrescriptionDetails>? = null,
-    var items: ArrayList<MedicationResponse>? = null,
-    var discontinuedReason: String? = null,
-    var lastRefillVisitId: String? = null,
-    val patientReference: String? = null,
-    val enrollmentType: String? = null,
-    val identityValue: String? = null,
-    val encounterId: String? = null,
-)
-
 data class UpdateMedicationModel(
     var id: Long? = null,
     var isDeleted: Boolean? = null,
@@ -40,5 +24,3 @@ data class UpdateMedicationModel(
     var discontinuedOn: String? = null,
     var dosageFormName: String? = null,
 )
-
-data class ResponseDataModel(var message: String?)

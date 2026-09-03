@@ -314,7 +314,6 @@ class PatientListViewModel @Inject constructor(
                 it.subVillageId != null,
                 it.referredSite != null,
                 it.remainingAttempts != null,
-                it.selectedParaCounselor != null,
                 it.callStatus != null,
                 it.daysSinceLastCall != null,
                 it.patientType != null,

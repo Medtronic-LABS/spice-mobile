@@ -19,12 +19,6 @@ data class NCDDiagnosisItem(
     val name: String? = null,
 ) : Serializable
 
-data class NCDDiagnosisGetRequest(
-    val patientReference: String? = null,
-    val memberReference: String? = null,
-    val diagnosisType: List<String>? = null,
-)
-
 data class NCDDiagnosisGetResponse(
     val diagnosis: List<NCDDiagnosisItem>? = null,
     val diagnosisNotes: String? = null,

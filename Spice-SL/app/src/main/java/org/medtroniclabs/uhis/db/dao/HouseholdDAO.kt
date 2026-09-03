@@ -10,7 +10,6 @@ import androidx.room.RawQuery
 import androidx.room.Transaction
 import androidx.room.Update
 import androidx.sqlite.db.SimpleSQLiteQuery
-import org.medtroniclabs.uhis.data.model.HouseholdCardDetail
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseHold
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
 import org.medtroniclabs.uhis.db.entity.AssessmentEntity
@@ -210,12 +209,6 @@ interface HouseholdDAO {
         subVillageIds: List<Long>,
         subVillageIdsSize: Int,
     ): Int?
-
-    @Query(
-        "SELECT hh.id, hh.name, hh.household_no AS householdNo, ve.name AS villageName, hh.no_of_people AS memberRegistered, COUNT(hhm.id) AS memberAdded " +
-            "FROM Household as hh INNER JOIN VillageEntity as ve ON hh.village_id = ve.id LEFT JOIN HouseholdMember as hhm ON hhm.household_id = hh.id  WHERE hh.id =:id",
-    )
-    fun getHouseholdCardDetailLiveData(id: Long): LiveData<HouseholdCardDetail>
 
     @Query("UPDATE HouseHold SET sync_status =:syncStatus WHERE id IN (:householdIds)")
     suspend fun updateInProgress(

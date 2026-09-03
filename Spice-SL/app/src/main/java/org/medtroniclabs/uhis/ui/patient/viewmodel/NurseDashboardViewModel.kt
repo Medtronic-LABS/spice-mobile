@@ -47,7 +47,6 @@ class NurseDashboardViewModel @Inject constructor(
             if (it.riskStatus != null) count++
             if (it.assessmentDate != null) count++
             if (it.villageId != null) count++
-            if (it.selectedParaCounselor != null) count++
             if (it.sessionDate != null) count++
             if (!it.paraCounsellingStatus.isNullOrEmpty()) count++
             if (it.registrationDate != null) count++

@@ -1,12 +1,5 @@
 package org.medtroniclabs.uhis.data
 
-data class PrescriptionRequest(
-    val encounter: EncounterDetails,
-    val prescriptions: List<Prescription>,
-    val reasonsForChange: String? = null,
-    val regimenLine: Int? = null,
-)
-
 data class Prescription(
     val prescribedDays: Long? = null,
     val medicationName: String,

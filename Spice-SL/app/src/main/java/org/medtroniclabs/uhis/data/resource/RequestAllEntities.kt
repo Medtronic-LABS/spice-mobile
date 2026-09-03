@@ -1,7 +1,6 @@
 package org.medtroniclabs.uhis.data.resource
 
 import org.medtroniclabs.uhis.BuildConfig
-import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.SecuredPreference
 

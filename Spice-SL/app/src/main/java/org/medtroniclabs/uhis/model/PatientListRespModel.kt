@@ -1,7 +1,6 @@
 package org.medtroniclabs.uhis.model
 
 import com.google.gson.annotations.SerializedName
-import org.medtroniclabs.uhis.data.history.DiseaseInfo
 import org.medtroniclabs.uhis.data.ncd.NCDDiagnosisGetResponse
 import java.io.Serializable
 
@@ -49,7 +48,6 @@ data class PatientListRespModel(
     val villageId: String? = null,
     val relationship: String? = null,
     val phoneNumberCategory: String? = null,
-    val diagnosis: List<DiseaseInfo>? = null,
     val confirmDiagnosis: NCDDiagnosisGetResponse? = null,
     val provisionalDiagnosis: ArrayList<String>? = null,
     val pregnancyStatus: String? = null,
@@ -132,12 +130,6 @@ data class PregnancyDetails(
     val neonatalOutcomes: String? = null,
 ) : Serializable
 
-data class SearchAndListResponse(
-    val patientList: List<PatientListRespModel> = emptyList(),
-    val referencePatientId: String? = null,
-    val totalCount: Int? = null,
-) : Serializable
-
 data class PrescribedDetails(
     var firstName: String? = null,
     var lastName: String? = null,
@@ -148,7 +140,3 @@ data class PrescribedDetails(
     var lastRefillDate: String? = null,
     var lastRefillVisitId: String? = null,
 ) : Serializable
-
-data class NeoNateListModel(var isActive: Boolean? = null)
-
-data class PregnancySummaryRequest(var patientReference: String? = null)

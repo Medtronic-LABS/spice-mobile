@@ -1,7 +1,5 @@
 package org.medtroniclabs.uhis.data.model
 
-import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
-
 data class FilterModel(
     var origin: String? = null,
     var selectedTab: String? = null,
@@ -17,7 +15,6 @@ data class FilterModel(
     var villageId: Long? = null,
     var cvdRisk: String? = null,
     var diagnosisType: String? = null,
-    var selectedParaCounselor: SiteRoleResponse? = null,
     var sessionDate: String? = null,
     var paraCounsellingStatus: ArrayList<String>? = null,
     var isDefaultPcFilter: Boolean = true,
@@ -52,8 +49,3 @@ data class PatientFilterByDivisionDistrictUpazila(
 )
 
 class CustomDate(var startDate: String? = null, var endDate: String? = null)
-
-data class LabelValue(
-    val label: String,
-    var value: String,
-)

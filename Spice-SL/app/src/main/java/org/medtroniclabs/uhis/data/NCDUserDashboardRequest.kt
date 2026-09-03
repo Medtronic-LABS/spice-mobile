@@ -42,9 +42,3 @@ data class NCDUserDashboardResponse(
     val ncdServicesInCataractCampCount: Int = 0,
     val patientsReferredForOperationCount: Int = 0,
 )
-
-data class ActivityModel(
-    val key: String,
-    val title: String,
-    val fieldName: String,
-)

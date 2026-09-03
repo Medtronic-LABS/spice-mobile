@@ -110,12 +110,7 @@ data class PatientDetailsModel(
     var eyeCare: EyeCare? = null,
     val identityType: String? = null,
     val identityValue: String? = null,
-) : java.io.Serializable
-
-data class PregnancyDetails(
-    var lastMenstrualPeriodDate: String? = null,
-    var estimatedDeliveryDate: String? = null,
-) : java.io.Serializable
+) : Serializable
 
 data class UnselectedDiagnosis(
     var name: String? = null,
@@ -127,7 +122,7 @@ data class LifestyleModel(
     var lifestyleAnswer: String? = null,
     var lifestyle: String? = null,
     var lifestyleType: String? = null,
-) : java.io.Serializable
+) : Serializable
 
 data class SDOHModel(
     val id: Long,

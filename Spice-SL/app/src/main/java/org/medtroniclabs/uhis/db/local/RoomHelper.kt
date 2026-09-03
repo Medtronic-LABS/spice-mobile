@@ -11,9 +11,6 @@ import org.medtroniclabs.uhis.data.MedicalReviewMetaItems
 import org.medtroniclabs.uhis.data.ProgramEntity
 import org.medtroniclabs.uhis.data.ShortageReasonEntity
 import org.medtroniclabs.uhis.data.UnitMetricEntity
-import org.medtroniclabs.uhis.data.community.CommunityPopulationStatistics
-import org.medtroniclabs.uhis.data.community.CommunityProfileDetail
-import org.medtroniclabs.uhis.data.model.HouseholdCardDetail
 import org.medtroniclabs.uhis.data.offlinesync.model.AssessmentDetails
 import org.medtroniclabs.uhis.data.offlinesync.model.HHSignatureDetail
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseHold
@@ -441,8 +438,6 @@ interface RoomHelper {
 
     fun getExaminationsComplaintByTypeLiveData(category: String): LiveData<List<MedicalReviewMetaItems>>
 
-    fun getHouseholdCardDetailLiveData(id: Long): LiveData<HouseholdCardDetail>
-
     fun getAllHouseHoldMembersLiveData(hhId: Long): LiveData<List<HouseholdMemberWithTb>>
 
     fun getAliveHouseHoldMembersLiveData(hhId: Long): List<HouseholdMemberEntity>
@@ -759,10 +754,6 @@ interface RoomHelper {
         status: Boolean,
         deceasedReason: String?,
     )
-
-    fun getFilterVillagesWithHouseholdsCount(searchInput: String): LiveData<List<CommunityProfileDetail>>
-
-    suspend fun getCommunityStatistics(villageId: Long): CommunityPopulationStatistics
 
     suspend fun insertCommunityDetails(communityProfile: CommunityProfile): Long
 

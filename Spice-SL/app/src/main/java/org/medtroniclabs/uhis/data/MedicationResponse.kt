@@ -40,22 +40,7 @@ data class MedicationResponse(
     init {
         datetime = Calendar.getInstance().timeInMillis
     }
-
-    var filledPrescriptionDays: Long? = null
-    var isEdit: Boolean = false
-    var isEdited: Boolean = false
-    var isInstructionUpdated = false
-    var enteredDosageUnitValue: String? = null
-    var dosageFormNameEntered: String? = null
-    var dosage_duration_name: String? = null
-    var dosageUnitSelected: Long? = null
-    var dosageUnitNameEntered: String? = null
-    var dosageFrequencyNameEntered: String? = null
-    var dosageFrequencyEntered: Long? = null
-    var instructionEntered: String? = null
 }
-
-data class MedicationRequestObject(var medicationResponse: MedicationResponse)
 
 data class Category(
     val id: Long?,

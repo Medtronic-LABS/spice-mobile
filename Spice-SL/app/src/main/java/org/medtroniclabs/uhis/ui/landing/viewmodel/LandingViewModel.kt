@@ -11,7 +11,6 @@ import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.UserProfile
 import org.medtroniclabs.uhis.data.ncd.NCDSupportRequest
-import org.medtroniclabs.uhis.data.ncd.PeerSupervisorNotificationResponse
 import org.medtroniclabs.uhis.db.entity.HealthFacilityEntity
 import org.medtroniclabs.uhis.db.entity.MenuEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
@@ -38,10 +37,6 @@ class LandingViewModel @Inject constructor(
         get() = supportResponseMutableLiveData
 
     var isSupport = false
-    val cbsNotificationListResponse = MutableLiveData<Resource<ArrayList<PeerSupervisorNotificationResponse>>>()
-    val cbsNotificationUpdateListResponse = MutableLiveData<Resource<ArrayList<PeerSupervisorNotificationResponse>>>()
-    val cbsNotificationUpdateResponse = MutableLiveData<Resource<Unit>>()
-    var notificationIsViewed = false
 
     fun getMenus() {
         viewModelScope.launch(dispatcherIO) {

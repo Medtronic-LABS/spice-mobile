@@ -39,14 +39,6 @@ data class BPLogList(
     val symptoms: ArrayList<String>? = null,
 )
 
-data class GraphModel(
-    var bpResponse: BPLogList? = null,
-    var bgResponse: GlucoseLogList? = null,
-    var index: Int,
-    var size: Int,
-    var isForward: Boolean? = null,
-)
-
 data class GlucoseLogList(
     val encounterId: Long? = null,
     val glucoseType: String? = null,

@@ -6,13 +6,10 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import org.medtroniclabs.uhis.data.CulturesEntity
-import org.medtroniclabs.uhis.data.District
 import org.medtroniclabs.uhis.data.DosageFrequency
 import org.medtroniclabs.uhis.data.ProgramEntity
 import org.medtroniclabs.uhis.data.ShortageReasonEntity
 import org.medtroniclabs.uhis.data.UnitMetricEntity
-import org.medtroniclabs.uhis.data.community.CommunityPopulationStatistics
-import org.medtroniclabs.uhis.data.community.CommunityProfileDetail
 import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowConditionEntity
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowEntity
@@ -292,25 +289,6 @@ interface MetaDataDAO {
 
     @Query("SELECT villageId as id, tenantId, name, villagecode, chiefdomId, countryId, districtId, isUserVillage, chiefdomCode, districtCode FROM LinkedVillageEntity WHERE tenantId = :tenantId")
     suspend fun getLinkedVillages(tenantId: Long): List<VillageEntity>
-
-    @Query("SELECT v.id as villageId, v.name as villageName, COUNT(h.id) as houseHoldCount, COUNT(cd.villageId) as isCommunityProfileDetailAvailable FROM VillageEntity v LEFT JOIN Household h ON v.id = h.village_id LEFT JOIN CommunityProfile cd ON cd.villageId = v.id WHERE (:searchText = '' OR v.name LIKE '%' || :searchText || '%') GROUP BY v.id")
-    fun filterCommunityProfile(searchText: String): LiveData<List<CommunityProfileDetail>>
-
-    @Query(
-        """
-        SELECT COUNT(DISTINCT household_id) as householdCount,
-        COUNT(CASE WHEN isActive = 1 THEN 1 END) as populationCount,
-        0 as pregnantCount,
-        COUNT(CASE WHEN substr(date_of_birth, 1, 10) > date('now','-1 year') AND isActive = 1 THEN 1 END ) as belowOneYearCount,
-        COUNT(CASE WHEN substr(date_of_birth, 1, 10) > date('now', '-5 years')
-               AND substr(date_of_birth, 1, 10) <= date('now', '-1 year') AND isActive = 1 THEN 1 END) AS belowFiveYearCount,
-        COUNT(CASE WHEN gender = 'female'
-               AND substr(date_of_birth, 1, 10) <= date('now','-10 years')
-               AND substr(date_of_birth, 1, 10) > date('now','-49 years') AND isActive = 1 THEN 1 END) AS childBearingAgeOfWomen
-        FROM HOUSEHOLDMEMBER
-        WHERE villageId = :villageId""",
-    )
-    suspend fun getCommunityPopulationStatistics(villageId: Long): CommunityPopulationStatistics
 
     @Query(
         """

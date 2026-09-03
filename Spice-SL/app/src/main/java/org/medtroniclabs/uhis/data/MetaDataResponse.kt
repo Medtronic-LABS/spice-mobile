@@ -1,6 +1,5 @@
 package org.medtroniclabs.uhis.data
 
-import androidx.room.ColumnInfo
 import com.google.gson.annotations.SerializedName
 import org.medtroniclabs.uhis.data.model.ShasthyaKormi
 import org.medtroniclabs.uhis.data.model.ShasthyaShebika
@@ -242,18 +241,6 @@ data class UserSymptomsEntity(
     val units: ArrayList<UnitMetricEntity>? = null,
     val dosageFrequencies: ArrayList<DosageFrequency>? = null,
     val reasons: ArrayList<ShortageReasonEntity>? = null,
-)
-
-data class VillageInfo(
-    val chiefdomId: Long,
-    val code: String,
-)
-
-data class LastCreatedAtAndPatientId(
-    @ColumnInfo(name = "lastCreatedAt")
-    val lastCreatedAt: Long,
-    @ColumnInfo(name = "lastPatientId")
-    val lastPatientId: String?,
 )
 
 data class ConsentFormResponse(val household: String?, val householdCulture: String?, val enrollmentCulture: String?, val enrollment: String?)

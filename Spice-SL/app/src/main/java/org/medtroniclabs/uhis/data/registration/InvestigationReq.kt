@@ -1,3 +1,3 @@
 package org.medtroniclabs.uhis.data.registration
 
-class PatientVisit(val id: Long)
+data class InvestigationReq(var countryId: Long)

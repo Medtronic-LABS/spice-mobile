@@ -370,7 +370,6 @@ class FilterDialogFragment : BaseDialogFragment<FragmentFilterDialogBinding>() {
                             dateRange = null,
                             customRegistrationOption = null,
                             customRegistrationDate = customRegistrationDate,
-                            selectedParaCounselor = null,
                             sessionDate = null,
                             patientStatus = null,
                             registrationDate = getRegistrationDate(),

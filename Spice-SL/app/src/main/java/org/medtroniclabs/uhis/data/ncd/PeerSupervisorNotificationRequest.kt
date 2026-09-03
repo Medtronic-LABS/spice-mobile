@@ -1,10 +1,5 @@
 package org.medtroniclabs.uhis.data.ncd
 
-data class PeerSupervisorNotificationRequest(
-    var userId: String? = null,
-    var ids: List<Int>? = null,
-)
-
 data class PeerSupervisorNotificationResponse(
     val id: Int,
     val formDataId: String,
