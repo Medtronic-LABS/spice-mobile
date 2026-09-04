@@ -7,17 +7,17 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import org.medtroniclabs.uhis.common.DefinedParams
-import org.medtroniclabs.uhis.db.local.RoomHelper
 import org.medtroniclabs.uhis.db.response.MemberAssessmentHistoryResponse
 import org.medtroniclabs.uhis.di.IoDispatcher
+import org.medtroniclabs.uhis.repo.HouseholdMemberRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
 import javax.inject.Inject
 
 @HiltViewModel
 class MemberSummaryViewModel @Inject constructor(
     @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
-    private val roomHelper: RoomHelper,
     private val isNonProd: Boolean,
+    private val repository: HouseholdMemberRepository,
 ) : BaseViewModel(dispatcherIO) {
     var householdId: Long = -1
         private set
@@ -42,7 +42,7 @@ class MemberSummaryViewModel @Inject constructor(
      * Fetches member details with assessment history from the DB
      */
     private fun fetchMemberDetails() {
-        val source = roomHelper.getMemberWithAssessmentHistory(memberId)
+        val source = repository.getMemberWithAssessmentHistory(memberId)
         memberDetails.addSource(source) { value ->
             memberDetails.value = value
         }
@@ -50,7 +50,7 @@ class MemberSummaryViewModel @Inject constructor(
 
     fun mutateAssessmentHistoryDate(noOfDays: Int) =
         viewModelScope.launch(dispatcherIO) {
-            roomHelper.mutateAssessmentHistoryVisitDate(memberId, noOfDays)
+            repository.mutateAssessmentHistoryVisitDate(memberId, noOfDays)
         }
 
     fun isNonProdEnv() = isNonProd

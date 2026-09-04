@@ -18,32 +18,19 @@ import org.medtroniclabs.uhis.data.ProgramEntity
 import org.medtroniclabs.uhis.data.ShortageReasonEntity
 import org.medtroniclabs.uhis.data.UnitMetricEntity
 import org.medtroniclabs.uhis.db.converters.OfflineStatusTypeConverter
-import org.medtroniclabs.uhis.db.dao.AboveFiveYearsDAO
 import org.medtroniclabs.uhis.db.dao.AssessmentDAO
-import org.medtroniclabs.uhis.db.dao.CallHistoryDao
-import org.medtroniclabs.uhis.db.dao.CommunityDetailsDAO
 import org.medtroniclabs.uhis.db.dao.ConsentFormDao
-import org.medtroniclabs.uhis.db.dao.DiagnosisDAO
 import org.medtroniclabs.uhis.db.dao.ExaminationsComplaintsDAO
-import org.medtroniclabs.uhis.db.dao.ExaminationsDAO
 import org.medtroniclabs.uhis.db.dao.FollowUpCallsDao
 import org.medtroniclabs.uhis.db.dao.FollowUpDao
 import org.medtroniclabs.uhis.db.dao.FrequencyDAO
-import org.medtroniclabs.uhis.db.dao.HivMetaDataDAO
 import org.medtroniclabs.uhis.db.dao.HouseholdDAO
-import org.medtroniclabs.uhis.db.dao.LabourDeliveryDAO
-import org.medtroniclabs.uhis.db.dao.LinkHouseholdMemberDao
 import org.medtroniclabs.uhis.db.dao.MemberAssessmentHistoryDao
 import org.medtroniclabs.uhis.db.dao.MemberDAO
 import org.medtroniclabs.uhis.db.dao.MetaDataDAO
-import org.medtroniclabs.uhis.db.dao.NCDFollowUpDao
 import org.medtroniclabs.uhis.db.dao.NcdMedicalReviewDao
 import org.medtroniclabs.uhis.db.dao.PregnancyDetailDao
 import org.medtroniclabs.uhis.db.dao.RiskFactorDAO
-import org.medtroniclabs.uhis.db.dao.RxBuddyDetailsDAO
-import org.medtroniclabs.uhis.db.dao.RxBuddyFollowUpDAO
-import org.medtroniclabs.uhis.db.dao.ScreeningDAO
-import org.medtroniclabs.uhis.db.dao.TreatmentDetailsDAO
 import org.medtroniclabs.uhis.db.entity.AssessmentEntity
 import org.medtroniclabs.uhis.db.entity.CallHistory
 import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
@@ -140,14 +127,6 @@ abstract class SpiceDataBase : RoomDatabase() {
 
     abstract fun examinationsComplaintsDAO(): ExaminationsComplaintsDAO
 
-    abstract fun diagnosisDAO(): DiagnosisDAO
-
-    abstract fun aboveFiveYearsDAO(): AboveFiveYearsDAO
-
-    abstract fun examinationsDAO(): ExaminationsDAO
-
-    abstract fun labourDeliveryDAO(): LabourDeliveryDAO
-
     abstract fun followUpDao(): FollowUpDao
 
     abstract fun followUpCallsDao(): FollowUpCallsDao
@@ -158,27 +137,9 @@ abstract class SpiceDataBase : RoomDatabase() {
 
     abstract fun consentFormDao(): ConsentFormDao
 
-    abstract fun linkHouseholdMemberDao(): LinkHouseholdMemberDao
-
-    abstract fun callHistoryDao(): CallHistoryDao
-
-    abstract fun screeningDAO(): ScreeningDAO
-
     abstract fun riskFactorDao(): RiskFactorDAO
 
     abstract fun ncdMedicalReviewDao(): NcdMedicalReviewDao
-
-    abstract fun ncdFollowUpDao(): NCDFollowUpDao
-
-    abstract fun communityDetailsDao(): CommunityDetailsDAO
-
-    abstract fun rxBuddyDao(): RxBuddyDetailsDAO
-
-    abstract fun treatmentDetailsDao(): TreatmentDetailsDAO
-
-    abstract fun rxBuddyFollowUpDao(): RxBuddyFollowUpDAO
-
-    abstract fun hivMetaDataDAO(): HivMetaDataDAO
 
     abstract fun memberAssessmentHistoryDao(): MemberAssessmentHistoryDao
 

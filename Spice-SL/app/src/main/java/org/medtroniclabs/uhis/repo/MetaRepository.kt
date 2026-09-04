@@ -299,10 +299,6 @@ class MetaRepository @Inject constructor(
                                                 data.treatmentOutcome,
                                             ),
                                         )
-                                        roomHelper.deleteDiagnosisList(MedicalReviewTypeEnums.TB.name)
-                                        roomHelper.deleteDiagnosisList("TB_SITE_OF_DISEASE")
-                                        roomHelper.deleteDiagnosisList("TB_ORGAN_AFFECTED")
-                                        roomHelper.saveDiagnosisList(data.diseaseCategories)
                                         SecuredPreference.putBoolean(
                                             SecuredPreference.EnvironmentKey.IS_TB_LOADED.name,
                                             true,

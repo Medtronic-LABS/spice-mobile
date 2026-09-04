@@ -11,7 +11,6 @@ import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.appextensions.postSuccess
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.LocalSpinnerResponse
-import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineConstant
 import org.medtroniclabs.uhis.db.entity.HouseholdEntity
 import org.medtroniclabs.uhis.db.entity.VillageEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
@@ -19,7 +18,6 @@ import org.medtroniclabs.uhis.mappingkey.HouseHoldRegistration
 import org.medtroniclabs.uhis.mappingkey.MemberRegistration.ID_GUARDIAN
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.repo.HouseHoldRepository
-import org.medtroniclabs.uhis.repo.HouseholdMemberRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
 import javax.inject.Inject
 
@@ -27,13 +25,11 @@ import javax.inject.Inject
 class HouseRegistrationViewModel @Inject constructor(
     @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
     private val houseHoldRepository: HouseHoldRepository,
-    private val houseHoldRepositoryMember: HouseholdMemberRepository,
 ) : BaseViewModel(dispatcherIO) {
     var houseHoldRegistrationLiveData = MutableLiveData<Resource<Long>>()
     var isMemberRegistration: Boolean = false
     var householdEntityDetail: HouseholdEntity? = null
     var isCreateHouseholdForPhu: Boolean = false
-    var isPhuWalkInsFlow: Boolean = false
     val formLayoutsLiveData = MutableLiveData<Resource<String>>()
     var houseHoldUpdateLiveData = MutableLiveData<Resource<Long>>()
     val houseHoldDetailLiveData = MutableLiveData<Resource<HouseholdEntity>>()
@@ -202,38 +198,4 @@ class HouseRegistrationViewModel @Inject constructor(
     }
 
     fun getCurrentLocation(): Location? = this.lastLocation
-
-    fun updateMemberAsAssigned(
-        memberID: Long?,
-        hhmId: Long? = null,
-        hhId: Long? = null,
-    ) {
-        viewModelScope.launch(dispatcherIO) {
-            if (hhmId != null && hhId != null) {
-                val tbPatientIds = houseHoldRepositoryMember.getTbPatientLocalIdByHouseholdId(hhId)
-                val isTbPatient = houseHoldRepositoryMember.isTbPatient(memberID.toString())
-
-                when {
-                    tbPatientIds.isNotEmpty() && !isTbPatient -> {
-                        // Household has TB patients but this member is not one — update contact tracing status
-                        houseHoldRepositoryMember.updateContactTracingStatus(
-                            hhmId,
-                            OfflineConstant.CONTACT_TRACING_YET_TO_TAKE,
-                        )
-                    }
-
-                    tbPatientIds.isEmpty() && isTbPatient -> {
-                        // No TB patients in household but this member is one — update all household contact tracing statuses
-                        houseHoldRepositoryMember.updateContactTracingForLinkTbPatient(hhmId, hhId)
-                    }
-
-                    else -> {
-                        houseHoldRepositoryMember.updateContactTracingStatus(hhmId, null)
-                    }
-                }
-            }
-
-            houseHoldRepositoryMember.updateMemberAsAssigned(memberID.toString())
-        }
-    }
 }

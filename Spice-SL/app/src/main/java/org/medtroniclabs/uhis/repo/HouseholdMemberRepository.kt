@@ -352,10 +352,6 @@ class HouseholdMemberRepository @Inject constructor(
         roomHelper.changeMemberDetailsToNotSynced(id)
     }
 
-    suspend fun updateMemberAsAssigned(memberId: String) {
-        roomHelper.updateMemberAsAssigned(memberId)
-    }
-
     suspend fun updateMemberDeceasedReason(
         id: Long,
         status: Boolean,
@@ -373,24 +369,6 @@ class HouseholdMemberRepository @Inject constructor(
         memberId: Long,
         isPregnant: Boolean,
     ) = roomHelper.updatePregnantStatus(memberId, isPregnant)
-
-    suspend fun getTbPatientLocalIdByHouseholdId(householdId: Long): MutableList<Long> = roomHelper.getTbPatientLocalIdByHouseholdId(householdId)
-
-    suspend fun isTbPatient(memberId: String): Boolean = roomHelper.getTreatmentDetails(memberId) != null
-
-    suspend fun updateContactTracingStatus(
-        memberId: Long,
-        status: Int?,
-    ) {
-        roomHelper.updateContactTracingStatus(memberId, status)
-    }
-
-    suspend fun updateContactTracingForLinkTbPatient(
-        tbHHMId: Long,
-        householdId: Long,
-    ) {
-        roomHelper.updateContactTracingForLinkTbPatient(tbHHMId, householdId)
-    }
 
     fun getServiceMembers(
         searchInput: String?,
@@ -447,4 +425,11 @@ class HouseholdMemberRepository @Inject constructor(
         qrCode: String,
         memberId: Long?,
     ): List<HouseholdMemberEntity> = roomHelper.getMemberByQRCode(qrCode, memberId)
+
+    fun getMemberWithAssessmentHistory(memberId: Long) = roomHelper.getMemberWithAssessmentHistory(memberId)
+
+    suspend fun mutateAssessmentHistoryVisitDate(
+        memberId: Long,
+        noOfDays: Int,
+    ) = roomHelper.mutateAssessmentHistoryVisitDate(memberId, noOfDays)
 }

@@ -14,6 +14,7 @@ import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.toColorInt
 import androidx.core.net.toUri
 import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
@@ -123,7 +124,8 @@ fun Context.showNotification(
         .Builder(this, channelId)
         .setContentTitle(title)
         .setContentText(message)
-        .setSmallIcon(R.mipmap.ic_launcher)
+        .setSmallIcon(R.mipmap.ic_launcher_foreground)
+        .setColor("#EA078E".toColorInt())
         .build()
 
     notificationManager.notify(NOTIFICATION_ID, notification)

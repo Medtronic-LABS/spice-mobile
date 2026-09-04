@@ -13,7 +13,7 @@ import org.medtroniclabs.uhis.appextensions.hideNotification
 import org.medtroniclabs.uhis.appextensions.showNotification
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineConstant
-import org.medtroniclabs.uhis.db.local.RoomHelper
+import org.medtroniclabs.uhis.repo.MetaRepository
 import org.medtroniclabs.uhis.repo.OfflineSyncRepository
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -21,9 +21,9 @@ import kotlin.time.Duration.Companion.milliseconds
 class ScheduledSyncWork @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted userParameter: WorkerParameters,
-    private val roomHelper: RoomHelper,
     private val offlineSyncRepository: OfflineSyncRepository,
     private val analyticsRepository: AnalyticsRepository,
+    private val metaRepository: MetaRepository,
 ) : CoroutineWorker(context, userParameter) {
     // For automatic
     private val syncDelay = 10 * 1000L // 10 Sec
@@ -108,7 +108,7 @@ class ScheduledSyncWork @AssistedInject constructor(
 
     private suspend fun fetchSyncedData(): Boolean {
         SecuredPreference.remove(SecuredPreference.EnvironmentKey.OFFLINE_SYNC_REQUEST_ID.name)
-        val villageIds = roomHelper.getAllSubVillageIds()
+        val villageIds = metaRepository.getAllSubVillageIds()
         val lastSyncedAt = SecuredPreference.getString(SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED.name)
         return offlineSyncRepository.fetchSyncedData(villageIds, lastSyncedAt)
     }

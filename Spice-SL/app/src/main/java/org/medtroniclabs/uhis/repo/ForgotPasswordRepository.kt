@@ -6,7 +6,6 @@ import org.medtroniclabs.uhis.common.AppConstants.CLIENT_CONSTANT
 import org.medtroniclabs.uhis.common.EncryptionUtil
 import org.medtroniclabs.uhis.data.ErrorResponse
 import org.medtroniclabs.uhis.data.model.RequestChangePassword
-import org.medtroniclabs.uhis.db.local.RoomHelper
 import org.medtroniclabs.uhis.network.ApiHelper
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
@@ -14,7 +13,6 @@ import javax.inject.Inject
 
 class ForgotPasswordRepository @Inject constructor(
     private val apiHelper: ApiHelper,
-    private val roomHelper: RoomHelper,
 ) {
     suspend fun forgotPassword(email: String): Resource<Boolean> =
         try {

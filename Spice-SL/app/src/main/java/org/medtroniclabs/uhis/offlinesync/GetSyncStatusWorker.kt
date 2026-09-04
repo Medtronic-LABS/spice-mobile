@@ -13,8 +13,8 @@ import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.hideNotification
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineConstant.KEY_REQUESTS_ID
-import org.medtroniclabs.uhis.db.local.RoomHelper
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
+import org.medtroniclabs.uhis.repo.MetaRepository
 import org.medtroniclabs.uhis.repo.OfflineSyncRepository
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
@@ -23,9 +23,9 @@ import kotlin.time.Duration.Companion.milliseconds
 class GetSyncStatusWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted userParameter: WorkerParameters,
-    private val roomHelper: RoomHelper,
     private val offlineSyncRepository: OfflineSyncRepository,
     private val analyticsRepository: AnalyticsRepository,
+    private val metaRepository: MetaRepository,
 ) : CoroutineWorker(context, userParameter) {
     @Inject
     lateinit var connectivityManager: ConnectivityManager
@@ -57,7 +57,7 @@ class GetSyncStatusWorker @AssistedInject constructor(
             if (isAllEntitiesSynced) {
                 SecuredPreference.remove(SecuredPreference.EnvironmentKey.OFFLINE_SYNC_REQUEST_ID.name)
 
-                val villageIds = roomHelper.getAllSubVillageIds()
+                val villageIds = metaRepository.getAllSubVillageIds()
                 val lastSyncedAt =
                     SecuredPreference.getString(SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED.name)
                 return if (offlineSyncRepository.fetchSyncedData(villageIds, lastSyncedAt)) {

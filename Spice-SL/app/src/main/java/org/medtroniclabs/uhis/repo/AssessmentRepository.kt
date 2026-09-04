@@ -2,7 +2,6 @@ package org.medtroniclabs.uhis.repo
 
 import android.content.Context
 import android.location.Location
-import androidx.lifecycle.LiveData
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -14,7 +13,6 @@ import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.data.LocalSpinnerResponse
 import org.medtroniclabs.uhis.db.entity.AssessmentEntity
-import org.medtroniclabs.uhis.db.entity.HealthFacilityEntity
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
 import org.medtroniclabs.uhis.db.entity.MentalHealthEntity
 import org.medtroniclabs.uhis.db.entity.SignsAndSymptomsEntity
@@ -94,7 +92,7 @@ class AssessmentRepository @Inject constructor(
                 assessmentEntity.id = id
             }
             Resource(state = ResourceState.SUCCESS, data = assessmentEntity)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             Resource(state = ResourceState.ERROR)
         }
     }
@@ -152,26 +150,70 @@ class AssessmentRepository @Inject constructor(
     ): Resource<FormResponse> =
         try {
             val response =
-                if (formType == MenuConstants.FP_MENU_ID) {
-                    CommonUtils.getStringFromAssets(AssessmentDefinedParams.FAMILY_PLANNING_FORM + ".json", context.assets)
-                } else if (formType == MenuConstants.PREGNANT_WOMEN_PROFILE) {
-                    CommonUtils.getStringFromAssets(AssessmentDefinedParams.PREGNANT_WOMEN_PROFILE_FORM + ".json", context.assets)
-                } else if (formType == RMNCH.ANC) {
-                    CommonUtils.getStringFromAssets(AssessmentDefinedParams.RMNCH_ANC_FORM + ".json", context.assets)
-                } else if (formType == MenuConstants.PREGNANCY_OUTCOME) {
-                    CommonUtils.getStringFromAssets(AssessmentDefinedParams.PREGNANCY_OUTCOME_FORM + ".json", context.assets)
-                } else if (formType == RMNCH.PNC) {
-                    CommonUtils.getStringFromAssets(AssessmentDefinedParams.RMNCH_PNC_FORM + ".json", context.assets)
-                } else if (formType == RMNCH.ChildHoodVisit) {
-                    CommonUtils.getStringFromAssets(AssessmentDefinedParams.RMNCH_CHILD_VISIT_FORM + ".json", context.assets)
-                } else if (formType == MenuConstants.NCD_MENU_ID) {
-                    CommonUtils.getStringFromAssets(MenuConstants.NCD_MENU_ID + ".json", context.assets)
-                } else if (formType == MenuConstants.EYE_CARE_MENU_ID) {
-                    CommonUtils.getStringFromAssets(AssessmentDefinedParams.EYE_CARE_FORM + ".json", context.assets)
-                } else if (formType == MenuConstants.CATARACT_MENU_ID) {
-                    CommonUtils.getStringFromAssets(AssessmentDefinedParams.CATARACT_FORM + ".json", context.assets)
-                } else {
-                    roomHelper.getFormData(formType)
+                when (formType) {
+                    MenuConstants.FP_MENU_ID -> {
+                        CommonUtils.getStringFromAssets(
+                            AssessmentDefinedParams.FAMILY_PLANNING_FORM + ".json",
+                            context.assets,
+                        )
+                    }
+
+                    MenuConstants.PREGNANT_WOMEN_PROFILE -> {
+                        CommonUtils.getStringFromAssets(
+                            AssessmentDefinedParams.PREGNANT_WOMEN_PROFILE_FORM + ".json",
+                            context.assets,
+                        )
+                    }
+
+                    RMNCH.ANC -> {
+                        CommonUtils.getStringFromAssets(
+                            AssessmentDefinedParams.RMNCH_ANC_FORM + ".json",
+                            context.assets,
+                        )
+                    }
+
+                    MenuConstants.PREGNANCY_OUTCOME -> {
+                        CommonUtils.getStringFromAssets(
+                            AssessmentDefinedParams.PREGNANCY_OUTCOME_FORM + ".json",
+                            context.assets,
+                        )
+                    }
+
+                    RMNCH.PNC -> {
+                        CommonUtils.getStringFromAssets(
+                            AssessmentDefinedParams.RMNCH_PNC_FORM + ".json",
+                            context.assets,
+                        )
+                    }
+
+                    RMNCH.ChildHoodVisit -> {
+                        CommonUtils.getStringFromAssets(
+                            AssessmentDefinedParams.RMNCH_CHILD_VISIT_FORM + ".json",
+                            context.assets,
+                        )
+                    }
+
+                    MenuConstants.NCD_MENU_ID -> {
+                        CommonUtils.getStringFromAssets(MenuConstants.NCD_MENU_ID + ".json", context.assets)
+                    }
+
+                    MenuConstants.EYE_CARE_MENU_ID -> {
+                        CommonUtils.getStringFromAssets(
+                            AssessmentDefinedParams.EYE_CARE_FORM + ".json",
+                            context.assets,
+                        )
+                    }
+
+                    MenuConstants.CATARACT_MENU_ID -> {
+                        CommonUtils.getStringFromAssets(
+                            AssessmentDefinedParams.CATARACT_FORM + ".json",
+                            context.assets,
+                        )
+                    }
+
+                    else -> {
+                        roomHelper.getFormData(formType)
+                    }
                 }
             val formFieldsType = object : TypeToken<FormResponse>() {}.type
             val formFields: FormResponse = Gson().fromJson(response, formFieldsType)
@@ -194,7 +236,7 @@ class AssessmentRepository @Inject constructor(
             } else {
                 Resource(state = ResourceState.SUCCESS, data = formFields)
             }
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             Resource(state = ResourceState.ERROR)
         }
 
@@ -214,12 +256,6 @@ class AssessmentRepository @Inject constructor(
         return Resource(state = ResourceState.SUCCESS, data = dropDownList)
     }
 
-    suspend fun getHealthFacilityBasedOnVillageId(villageId: Long): Resource<List<HealthFacilityEntity>> =
-        Resource(
-            state = ResourceState.SUCCESS,
-            data = roomHelper.getHealthFacilityBasedOnVillageId(villageId),
-        )
-
     suspend fun getNearestHealthFacility(tag: String): Resource<LocalSpinnerResponse> =
         try {
             val response = roomHelper.getNearestHealthFacility()
@@ -229,21 +265,6 @@ class AssessmentRepository @Inject constructor(
         }
 
     suspend fun getUnSyncedAssessmentCount(): Int = roomHelper.getUnSyncedAssessmentCount()
-
-    suspend fun updatePregnancyAncDetail(
-        hhmLocalId: Long,
-        visitCount: Long,
-        clinicalDate: String?,
-    ) {
-        roomHelper.updatePregnancyAncDetail(hhmLocalId, visitCount, clinicalDate)
-    }
-
-    suspend fun getChildPatientId(parentId: Long): Long? = roomHelper.getChildPatientId(parentId)
-
-    fun getAssessmentFormData(
-        formType: String,
-        workFlow: String,
-    ): LiveData<String> = roomHelper.getAssessmentFormData(formType, workFlow)
 
     suspend fun getSymptomList(): List<SignsAndSymptomsEntity> = roomHelper.getSymptomList()
 

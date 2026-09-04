@@ -26,32 +26,19 @@ import org.medtroniclabs.uhis.common.DefinedParams.ACTION_SESSION_EXPIRED
 import org.medtroniclabs.uhis.common.DefinedParams.SL_SESSION
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.db.SpiceDataBase
-import org.medtroniclabs.uhis.db.dao.AboveFiveYearsDAO
 import org.medtroniclabs.uhis.db.dao.AssessmentDAO
-import org.medtroniclabs.uhis.db.dao.CallHistoryDao
-import org.medtroniclabs.uhis.db.dao.CommunityDetailsDAO
 import org.medtroniclabs.uhis.db.dao.ConsentFormDao
-import org.medtroniclabs.uhis.db.dao.DiagnosisDAO
 import org.medtroniclabs.uhis.db.dao.ExaminationsComplaintsDAO
-import org.medtroniclabs.uhis.db.dao.ExaminationsDAO
 import org.medtroniclabs.uhis.db.dao.FollowUpCallsDao
 import org.medtroniclabs.uhis.db.dao.FollowUpDao
 import org.medtroniclabs.uhis.db.dao.FrequencyDAO
-import org.medtroniclabs.uhis.db.dao.HivMetaDataDAO
 import org.medtroniclabs.uhis.db.dao.HouseholdDAO
-import org.medtroniclabs.uhis.db.dao.LabourDeliveryDAO
-import org.medtroniclabs.uhis.db.dao.LinkHouseholdMemberDao
 import org.medtroniclabs.uhis.db.dao.MemberAssessmentHistoryDao
 import org.medtroniclabs.uhis.db.dao.MemberDAO
 import org.medtroniclabs.uhis.db.dao.MetaDataDAO
-import org.medtroniclabs.uhis.db.dao.NCDFollowUpDao
 import org.medtroniclabs.uhis.db.dao.NcdMedicalReviewDao
 import org.medtroniclabs.uhis.db.dao.PregnancyDetailDao
 import org.medtroniclabs.uhis.db.dao.RiskFactorDAO
-import org.medtroniclabs.uhis.db.dao.RxBuddyDetailsDAO
-import org.medtroniclabs.uhis.db.dao.RxBuddyFollowUpDAO
-import org.medtroniclabs.uhis.db.dao.ScreeningDAO
-import org.medtroniclabs.uhis.db.dao.TreatmentDetailsDAO
 import org.medtroniclabs.uhis.db.local.RoomHelper
 import org.medtroniclabs.uhis.db.local.RoomHelperImpl
 import org.medtroniclabs.uhis.network.ApiHelper
@@ -222,19 +209,7 @@ object AppModule {
 
     @Singleton
     @Provides
-    fun provideDiagnosisDAO(db: SpiceDataBase): DiagnosisDAO = db.diagnosisDAO()
-
-    @Singleton
-    @Provides
     fun provideConsentFormDAO(db: SpiceDataBase): ConsentFormDao = db.consentFormDao()
-
-    @Singleton
-    @Provides
-    fun provideExaminationsDAO(db: SpiceDataBase): ExaminationsDAO = db.examinationsDAO()
-
-    @Singleton
-    @Provides
-    fun provideAboveFiveYearsDAO(db: SpiceDataBase): AboveFiveYearsDAO = db.aboveFiveYearsDAO()
 
     @DefaultDispatcher
     @Provides
@@ -250,19 +225,7 @@ object AppModule {
 
     @Singleton
     @Provides
-    fun provideLabourDeliveryDAO(db: SpiceDataBase): LabourDeliveryDAO = db.labourDeliveryDAO()
-
-    @Singleton
-    @Provides
     fun providePregnancyDetailDAO(db: SpiceDataBase): PregnancyDetailDao = db.pregnancyDetailDao()
-
-    @Singleton
-    @Provides
-    fun provideLinkHouseholdMemberDao(db: SpiceDataBase): LinkHouseholdMemberDao = db.linkHouseholdMemberDao()
-
-    @Singleton
-    @Provides
-    fun provideCallHistoryDao(db: SpiceDataBase): CallHistoryDao = db.callHistoryDao()
 
     @Singleton
     @Provides
@@ -275,39 +238,11 @@ object AppModule {
     // NCD WorkFlow
     @Singleton
     @Provides
-    fun provideScreeningDAO(db: SpiceDataBase): ScreeningDAO = db.screeningDAO()
-
-    @Singleton
-    @Provides
     fun provideRiskFactorDao(db: SpiceDataBase): RiskFactorDAO = db.riskFactorDao()
 
     @Singleton
     @Provides
     fun provideNcdMedicalReviewDao(db: SpiceDataBase): NcdMedicalReviewDao = db.ncdMedicalReviewDao()
-
-    @Singleton
-    @Provides
-    fun provideNcdFollowUpDAO(db: SpiceDataBase): NCDFollowUpDao = db.ncdFollowUpDao()
-
-    @Singleton
-    @Provides
-    fun provideConsentForm(db: SpiceDataBase): CommunityDetailsDAO = db.communityDetailsDao()
-
-    @Singleton
-    @Provides
-    fun providesRxBuddyDAO(db: SpiceDataBase): RxBuddyDetailsDAO = db.rxBuddyDao()
-
-    @Singleton
-    @Provides
-    fun provideTreatmentDetailsDAO(db: SpiceDataBase): TreatmentDetailsDAO = db.treatmentDetailsDao()
-
-    @Singleton
-    @Provides
-    fun provideRxBuddyFollowUpDAO(db: SpiceDataBase): RxBuddyFollowUpDAO = db.rxBuddyFollowUpDao()
-
-    @Singleton
-    @Provides
-    fun provideHivMetaDataDAO(db: SpiceDataBase): HivMetaDataDAO = db.hivMetaDataDAO()
 
     @Singleton
     @Provides
