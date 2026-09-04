@@ -930,7 +930,7 @@ class MetaRepository @Inject constructor(
         if (pregnancyDetail == null) return false
         val daysFromDelivery = getDayCountFromDD(pregnancyDetail)
         val daysFromLmp = getDayCountFromLMP(pregnancyDetail)
-        return (daysFromLmp != null && daysFromLmp >= 42) && (daysFromDelivery == null)
+        return (daysFromLmp != null && daysFromLmp >= PregnancyCohortRules.POSTNATAL_WINDOW_DAYS) && (daysFromDelivery == null)
     }
 
     private suspend fun isPWProfileMenuDisable(
@@ -941,14 +941,11 @@ class MetaRepository @Inject constructor(
             return true
         }
         if (pregnancyDetail == null) return false
-        val daysFromDelivery = getDayCountFromDD(pregnancyDetail)
         val daysFromLmp = getDayCountFromLMP(pregnancyDetail)
-        if (daysFromLmp != null && daysFromLmp >= 42) {
+        if (daysFromLmp != null && daysFromLmp >= PregnancyCohortRules.POSTNATAL_WINDOW_DAYS) {
             return true
-        } else {
-            if (daysFromDelivery != null && daysFromDelivery <= 42) return true
         }
-        return false
+        return PregnancyCohortRules.isPostnatal(pregnancyDetail)
     }
 
     private suspend fun isRMNCHMenuDisable(
@@ -1007,8 +1004,7 @@ class MetaRepository @Inject constructor(
             return true
         }
         if (pregnancyDetail == null) return false
-        val daysFromDelivery = getDayCountFromDD(pregnancyDetail)
-        return daysFromDelivery != null && daysFromDelivery <= 42
+        return PregnancyCohortRules.isPostnatal(pregnancyDetail)
     }
 
     private fun convertorClinicalWorkflowsToMenuEntity(clinicalWorkflows: List<NCDAssessmentClinicalWorkflow>): List<MenuEntity> {

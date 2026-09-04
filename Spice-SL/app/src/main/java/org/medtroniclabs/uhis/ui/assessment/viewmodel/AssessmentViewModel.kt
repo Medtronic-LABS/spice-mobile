@@ -84,6 +84,7 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.symptomsDTO
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.ReferralResultGenerator
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.utils.ReferralReasons
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.utils.ReferralStatus
+import org.medtroniclabs.uhis.ui.assessment.rmnch.PregnancyCohortRules
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.ANC
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.PNC
@@ -353,11 +354,22 @@ class AssessmentViewModel @Inject constructor(
             memberRegistrationRepository.updateMemberDeceasedStatus(details.id, false)
         }
 
+        // Extract fields from deliveryOutcomes section
+        val deliveryOutcomes = pregnancyOutcomeMap[AssessmentDefinedParams.ID_DELIVERY_OUTCOMES] as? Map<String, Any?>
+        val submittedDateOfDelivery = deliveryOutcomes?.get("dateOfDelivery") as? String
+
         var existingPregnancyDetail = memberRegistrationRepository.getPregnancyDetailByPatientId(details.id)
         // We need to check, date of delivery should be null and type of abortion should be null
         // If any of them is not null, that means we already recorded pregnancy outcome.
-        // So, we should create a new record for this pregnancy outcome.
-        existingPregnancyDetail = if (existingPregnancyDetail?.dateOfDelivery.isNullOrBlank() && existingPregnancyDetail?.typeOfAbortion.isNullOrBlank()) {
+        // Also, the delivery date being submitted now must plausibly belong to this pregnancy
+        // (checked against its own LMP/EDD, not "as of today" - the delivery date can be backdated,
+        // so a late-but-correct recording shouldn't be mistaken for a new pregnancy).
+        // In either case, we should create a new record for this pregnancy outcome.
+        existingPregnancyDetail = if (existingPregnancyDetail != null &&
+            existingPregnancyDetail.dateOfDelivery.isNullOrBlank() &&
+            existingPregnancyDetail.typeOfAbortion.isNullOrBlank() &&
+            isSubmittedOutcomeForSamePregnancy(existingPregnancyDetail, submittedDateOfDelivery)
+        ) {
             existingPregnancyDetail
         } else {
             null
@@ -369,10 +381,8 @@ class AssessmentViewModel @Inject constructor(
             householdMemberId = details.memberId,
         )
 
-        // Extract fields from deliveryOutcomes section
-        val deliveryOutcomes = pregnancyOutcomeMap[AssessmentDefinedParams.ID_DELIVERY_OUTCOMES] as? Map<String, Any?>
         deliveryOutcomes?.let { delivery ->
-            pregnancyDetail.dateOfDelivery = delivery["dateOfDelivery"] as? String
+            pregnancyDetail.dateOfDelivery = submittedDateOfDelivery
             pregnancyDetail.complicationsDuringDelivery = delivery["complicationsDuringDelivery"] as? String
 
             // liveBirthNumbers → noOfNeonates (Int)
@@ -395,7 +405,7 @@ class AssessmentViewModel @Inject constructor(
         }
 
         // Create household members for live babies
-        val dateOfDelivery = deliveryOutcomes?.get("dateOfDelivery") as? String
+        val dateOfDelivery = submittedDateOfDelivery
         val newbornDetailsList = AssessmentUtil.findNewbornDetailsFromMap(pregnancyOutcomeMap)
         var firstBabyMemberId: Long? = null
         val motherMember = memberRegistrationRepository.getMemberDetails(details.id)
@@ -447,6 +457,30 @@ class AssessmentViewModel @Inject constructor(
         ensurePregnancyEpisodeIdAndTimestamps(pregnancyDetail)
 
         memberRegistrationRepository.savePregnancyDetail(pregnancyDetail)
+    }
+
+    /**
+     * Decides whether a submitted delivery date plausibly belongs to [existingPregnancyDetail],
+     * instead of relying on "is this pregnancy still active/postnatal as of today" -
+     * date of delivery can be backdated, so a late-but-correct recording must not be
+     * mistaken for a new pregnancy just because today is past the usual grace window.
+     *
+     * Falls back to [PregnancyCohortRules.isRelevantForRmnchMenus] (the "as of today" check)
+     * when no delivery date was submitted, e.g. an abortion-only outcome.
+     */
+    private fun isSubmittedOutcomeForSamePregnancy(
+        existingPregnancyDetail: PregnancyDetail,
+        submittedDateOfDelivery: String?,
+    ): Boolean {
+        val delivery = metaRepository.parseToDate(submittedDateOfDelivery)
+            ?: return PregnancyCohortRules.isRelevantForRmnchMenus(existingPregnancyDetail)
+
+        val lmp = metaRepository.parseToDate(existingPregnancyDetail.lastMenstrualPeriod)
+        if (lmp != null && delivery.before(lmp)) return false
+
+        val edd = metaRepository.parseToDate(existingPregnancyDetail.estimatedDeliveryDate) ?: return true
+        if (!delivery.after(edd)) return true
+        return DateUtils.daysBetweenDates(edd, delivery) <= PregnancyCohortRules.OVERDUE_GRACE_DAYS
     }
 
     /**

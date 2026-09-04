@@ -13,6 +13,10 @@ object PregnancyCohortRules {
     const val OVERDUE_GRACE_DAYS = 45L
     const val POSTNATAL_WINDOW_DAYS = 42L
 
+    /**
+     * Ongoing, unclosed pregnancy: has an LMP, no delivery/abortion recorded yet,
+     * and not overdue past its EDD by more than [OVERDUE_GRACE_DAYS].
+     */
     fun isActivePregnancy(pregnancyDetail: PregnancyDetail): Boolean {
         if (pregnancyDetail.lastMenstrualPeriod.isNullOrBlank()) return false
         if (!pregnancyDetail.dateOfDelivery.isNullOrBlank()) return false
@@ -23,6 +27,10 @@ object PregnancyCohortRules {
         return edd.isAfter(cutoff)
     }
 
+    /**
+     * Delivered within the last [POSTNATAL_WINDOW_DAYS] days.
+     * Does not consider abortion-terminated pregnancies.
+     */
     fun isPostnatal(pregnancyDetail: PregnancyDetail): Boolean {
         val deliveryPrefix = pregnancyDetail.dateOfDelivery?.take(10) ?: return false
         val deliveryDate = parseDatePrefix(deliveryPrefix) ?: return false
@@ -30,9 +38,15 @@ object PregnancyCohortRules {
         return !deliveryDate.isBefore(cutoff)
     }
 
-    /** Active or postnatal pregnancy — still in an RMNCH care episode. */
+    /**
+     * Active or postnatal pregnancy — still in an RMNCH care episode.
+     */
     fun isRelevantForRmnchMenus(pregnancyDetail: PregnancyDetail): Boolean = isActivePregnancy(pregnancyDetail) || isPostnatal(pregnancyDetail)
 
+    /**
+     * Parses the first 10 characters (yyyy-MM-dd prefix) of a date string,
+     * trying each supported format in turn.
+     */
     private fun parseDatePrefix(dateStr: String): LocalDate? {
         val formats = listOf(
             DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
