@@ -1852,11 +1852,18 @@ class AssessmentRMNCHFragment :
     }
 
     /**
-     * Facility Identified For Delivery - High Risk if "Not identified yet" or "Planned for home delivery"
+     * Facility Identified For Delivery - High Risk if "Not identified yet" from the second
+     * trimester onwards, or if "Planned for home delivery" is selected at any gestational age.
      */
     private fun evaluateFacilityIdentifiedForDeliveryStatus(value: Any?): Pair<String?, String?>? {
         val selectedId = value as? String
-        return if (selectedId == AssessmentDefinedParams.FACILITY_NOT_IDENTIFIED ||
+        val isFacilityNotIdentifiedAfterFirstTrimester =
+            selectedId == AssessmentDefinedParams.FACILITY_NOT_IDENTIFIED &&
+                calculateGestationalAgeInWeeks()?.let {
+                    it >= AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_13
+                } == true
+
+        return if (isFacilityNotIdentifiedAfterFirstTrimester ||
             selectedId == AssessmentDefinedParams.FACILITY_HOME_DELIVERY
         ) {
             Pair(AssessmentDefinedParams.STATUS_HIGH_RISK, AssessmentDefinedParams.BN_STATUS_HIGH_RISK)
