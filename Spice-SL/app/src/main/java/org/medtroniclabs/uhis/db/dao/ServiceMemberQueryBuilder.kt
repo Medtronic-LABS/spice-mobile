@@ -114,6 +114,7 @@ internal object ServiceMemberQueryBuilder {
             ServiceStaticFilter.NCD_SERVICES,
             ServiceStaticFilter.CATARACT_SCREENING,
             ServiceStaticFilter.EYE_SCREENING,
+            ServiceStaticFilter.OTHER_SERVICES,
             -> {
                 conditions += ServiceFilterConditions.assessmentCohortCondition(staticFilter)
             }

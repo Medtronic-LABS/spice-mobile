@@ -53,6 +53,7 @@ object MenuConstants {
     const val FP_MENU_MR = "FAMILY PLANNING"
     const val HIV = "HIV"
     const val PREGNANCY_OUTCOME = "pregnancyOutcome"
+    const val OTHER_SERVICES = "otherServices"
     const val MEDICAL_REVIEW_VISIT_SERVICE = "medicalreviewvisit"
     const val MEDICAL_REVIEW_SERVICE = "medicalReview"
     const val NCD_MEDICAL_REVIEW_SERVICE = "ncdmedicalreview"

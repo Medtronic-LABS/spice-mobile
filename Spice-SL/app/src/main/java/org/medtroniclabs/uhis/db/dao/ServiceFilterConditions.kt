@@ -123,6 +123,14 @@ object ServiceFilterConditions {
         )
     """
 
+    const val HAS_OTHER_SERVICES_HISTORY = """
+        EXISTS (
+            SELECT 1 FROM memberassessmenthistory AS mah
+            WHERE (mah.memberId = hhm.id OR (mah.memberFhirId IS NOT NULL AND mah.memberFhirId = hhm.fhir_id))
+            AND LOWER(mah.serviceProvided) = 'otherServices'
+        )
+    """
+
     /** Whether [IS_ACTIVE] should be omitted for this filter in the member list query. */
     fun skipsActiveCheck(staticFilter: ServiceStaticFilter): Boolean =
         staticFilter == ServiceStaticFilter.EXTERNAL_MEMBERS ||
@@ -147,6 +155,7 @@ object ServiceFilterConditions {
             ServiceStaticFilter.NCD_SERVICES -> HAS_NCD_SERVICE_HISTORY
             ServiceStaticFilter.CATARACT_SCREENING -> HAS_CATARACT_SCREENING_HISTORY
             ServiceStaticFilter.EYE_SCREENING -> HAS_EYE_SCREENING_HISTORY
+            ServiceStaticFilter.OTHER_SERVICES -> HAS_OTHER_SERVICES_HISTORY
             else -> error("No assessment cohort condition for $staticFilter")
         }
 }

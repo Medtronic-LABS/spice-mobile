@@ -170,6 +170,8 @@ object AssessmentUtil {
 
             MenuConstants.PREGNANCY_OUTCOME.lowercase() -> context.getString(R.string.pregnancy_outcome)
 
+            MenuConstants.OTHER_SERVICES.lowercase() -> context.getString(R.string.other_services)
+
             RMNCH.ANC.lowercase() -> context.getString(R.string.anc)
 
             RMNCH.PNC_MOTHER_MENU.lowercase() -> context.getString(R.string.pnc)

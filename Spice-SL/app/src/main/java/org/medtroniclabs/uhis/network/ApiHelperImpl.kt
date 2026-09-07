@@ -1,10 +1,13 @@
 package org.medtroniclabs.uhis.network
 
 import android.content.Context
+import com.google.gson.Gson
 import com.google.gson.JsonObject
+import com.google.gson.reflect.TypeToken
 import dagger.hilt.android.qualifiers.ApplicationContext
 import okhttp3.MultipartBody
 import okhttp3.ResponseBody
+import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.data.APIResponse
 import org.medtroniclabs.uhis.data.DispensePrescriptionRequest
 import org.medtroniclabs.uhis.data.DispensePrescriptionResponse
@@ -83,10 +86,11 @@ class ApiHelperImpl @Inject constructor(
 
     override suspend fun getMetaDataInformation(): Response<APIResponse<MetaDataResponse>> {
         // Mock data - return JSON from assets
-//        val jsonString = CommonUtils.getStringFromAssets("mock_static_data.json", context.assets)
-//        val type: Type = object : TypeToken<APIResponse<MetaDataResponse>>() {}.type
-//        val mockResponse: APIResponse<MetaDataResponse> = Gson().fromJson(jsonString, type)
-//        return Response.success(mockResponse)
+
+/*        val jsonString = CommonUtils.getStringFromAssets("mock_static_data.json", context.assets)
+        val type: Type = object : TypeToken<APIResponse<MetaDataResponse>>() {}.type
+        val mockResponse: APIResponse<MetaDataResponse> = Gson().fromJson(jsonString, type)
+        return Response.success(mockResponse)*/
 
         // Uncomment below line when backend is ready to use actual API
         return apiService.getMetaDataInformation()

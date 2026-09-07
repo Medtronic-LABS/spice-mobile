@@ -211,6 +211,13 @@ class AssessmentRepository @Inject constructor(
                         )
                     }
 
+                    MenuConstants.OTHER_SERVICES -> {
+                        CommonUtils.getStringFromAssets(
+                            AssessmentDefinedParams.OTHER_SERVICES_FORM + ".json",
+                            context.assets,
+                        )
+                    }
+
                     else -> {
                         roomHelper.getFormData(formType)
                     }
@@ -279,6 +286,20 @@ class AssessmentRepository @Inject constructor(
         } catch (_: Exception) {
             Resource(state = ResourceState.ERROR)
         }
+
+    suspend fun updateOtherServicesHistoryReferral(
+        history: MemberAssessmentHistoryEntity?,
+        referralFacilityType: String?,
+    ) {
+        try {
+            history?.let {
+                roomHelper.updateMemberAssessmentHistory(
+                    it.copy(referralFacilityType = referralFacilityType),
+                )
+            }
+        } catch (_: Exception) {
+        }
+    }
 
     suspend fun updateAssessmentHistory(
         history: MemberAssessmentHistoryEntity?,

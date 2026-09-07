@@ -225,6 +225,13 @@ class DashboardMenuItemsAdapter(
                 )
             }
 
+            MenuConstants.OTHER_SERVICES -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_general_screener_tool,
+                )
+            }
+
             MenuConstants.GENERAL_ID -> {
                 ContextCompat.getDrawable(
                     context,

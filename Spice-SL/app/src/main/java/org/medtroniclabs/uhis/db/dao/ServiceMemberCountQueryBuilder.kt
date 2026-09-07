@@ -114,6 +114,7 @@ internal object ServiceMemberCountQueryBuilder {
             ServiceStaticFilter.NCD_SERVICES,
             ServiceStaticFilter.CATARACT_SCREENING,
             ServiceStaticFilter.EYE_SCREENING,
+            ServiceStaticFilter.OTHER_SERVICES,
             -> {
                 if (allowNullHousehold) addExternalScope() else addHouseholdScope()
                 conditions += ServiceFilterConditions.IS_ACTIVE

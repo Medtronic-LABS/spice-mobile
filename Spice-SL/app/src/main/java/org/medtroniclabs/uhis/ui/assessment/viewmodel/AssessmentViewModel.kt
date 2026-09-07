@@ -54,6 +54,7 @@ import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.MenuConstants.CATARACT_MENU_ID
 import org.medtroniclabs.uhis.ui.MenuConstants.EYE_CARE_MENU_ID
 import org.medtroniclabs.uhis.ui.MenuConstants.NCD_MENU_ID
+import org.medtroniclabs.uhis.ui.MenuConstants.OTHER_SERVICES
 import org.medtroniclabs.uhis.ui.MenuConstants.PNC_MOTHER
 import org.medtroniclabs.uhis.ui.MenuConstants.PREGNANCY_OUTCOME
 import org.medtroniclabs.uhis.ui.MenuConstants.PREGNANT_WOMEN_PROFILE
@@ -81,6 +82,7 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.ncd
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.signsAndSymptoms
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.symptoms
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.symptomsDTO
+import org.medtroniclabs.uhis.ui.assessment.OtherServices
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.ReferralResultGenerator
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.utils.ReferralReasons
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.utils.ReferralStatus
@@ -255,7 +257,7 @@ class AssessmentViewModel @Inject constructor(
                         customStatus = status,
                         latestVisit = true,
                         referralStatus = referralStatus,
-                        referralFacilityType = resolveReferralFacilityType(referralStatus, assessmentMap),
+                        referralFacilityType = resolveReferralFacilityType(referralStatus, assessmentMap, menuId),
                         referralReason = referralReason?.joinToString(),
                         nextFollowUpDate = getNextFollowUpDate(otherDetails),
                         serviceProvidedByName = serviceProvider.first,
@@ -852,6 +854,32 @@ class AssessmentViewModel @Inject constructor(
         bpLogMap[BP_LOG_DETAILS] = filtered
     }
 
+    fun updateOtherServicesAssessmentDetails() {
+        viewModelScope.launch(dispatcherIO) {
+            val selectedFacility =
+                otherAssessmentDetails[OtherServices.SELECTED_FACILITY_TYPE] as? String
+            val assessmentDetailsToUpdate =
+                HashMap(otherAssessmentDetails).apply {
+                    remove(OtherServices.FACILITY_OPTIONS)
+                    remove(OtherServices.MATCHED_LOGIC_IDS)
+                    remove(OtherServices.SERVICE_HISTORY_REASON)
+                    remove(OtherServices.SK_FACING_MESSAGE)
+                    remove(OtherServices.SELECTED_FACILITY_TYPE)
+                }
+            assessmentUpdateLiveData.postValue(
+                assessmentRepository.updateOtherAssessmentDetails(
+                    assessmentSaveLiveData.value?.data?.second,
+                    assessmentDetailsToUpdate,
+                    lastLocation,
+                ),
+            )
+            assessmentRepository.updateOtherServicesHistoryReferral(
+                assessmentHistoryResultLiveData.value?.data,
+                selectedFacility,
+            )
+        }
+    }
+
     fun updateFamilyPlanningAssessmentDetails() {
         // Nothing to update, just update the state to success
         assessmentUpdateLiveData.value = Resource(state = ResourceState.SUCCESS)
@@ -1239,8 +1267,13 @@ class AssessmentViewModel @Inject constructor(
     private fun resolveReferralFacilityType(
         status: String?,
         assessmentMap: HashMap<String, Any>,
+        menuId: String? = null,
     ): String? {
         if (status != ReferralStatus.Referred.name) return null
+
+        if (menuId == OTHER_SERVICES) {
+            return otherAssessmentDetails[OtherServices.SELECTED_FACILITY_TYPE] as? String
+        }
 
         if (assessmentMap.containsKey(NCD_MENU_ID)) {
             return (assessmentMap[NCD_MENU_ID] as? Map<*, *>)

@@ -27,6 +27,7 @@ object AnalyticsDefinedParams {
     const val ANC_ASSESSMENT = "ANC Assessment"
     const val PNC_ASSESSMENT = "PNC Assessment"
     const val CHILD_HOOD_ASSESSMENT = "Child Hood Assessment"
+    const val OTHER_SERVICES = "Other Services"
     const val HOUSEHOLD_CREATION = "Household Registration"
     const val HOUSEHOLD_HEAD_REGISTRATION = "Household Head Registration"
     const val HOUSEHOLD_EDIT = "Household Edit"

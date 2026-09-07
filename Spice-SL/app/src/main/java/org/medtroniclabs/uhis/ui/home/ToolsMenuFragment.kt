@@ -141,6 +141,10 @@ class ToolsMenuFragment : BaseFragment<FragmentToolsMenuBinding>(), MenuSelectio
                     menu.copyWithResolvedLabels(name = getString(R.string.cataract))
                 }
 
+                MenuConstants.OTHER_SERVICES.lowercase() -> {
+                    menu.copyWithResolvedLabels(name = getString(R.string.other_services))
+                }
+
                 else -> {
                     menu
                 }

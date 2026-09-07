@@ -22,6 +22,8 @@ import org.medtroniclabs.uhis.ui.SignedNumberDialog
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.Summary
 import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentFamilyPlanningFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentFamilyPlanningSummaryFragment
+import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentOtherServicesFragment
+import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentOtherServicesSummaryFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentPregnancyOutcomeFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentPregnancyOutcomeSummaryFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentPregnantWomenRegistrationFragment
@@ -140,6 +142,14 @@ class AssessmentActivity : BaseActivity() {
             }
 
             is AssessmentFamilyPlanningSummaryFragment -> {
+                return Pair(fragment.getCurrentAnsweredStatus(), true)
+            }
+
+            is AssessmentOtherServicesFragment -> {
+                return Pair(fragment.getCurrentAnsweredStatus(), false)
+            }
+
+            is AssessmentOtherServicesSummaryFragment -> {
                 return Pair(fragment.getCurrentAnsweredStatus(), true)
             }
 
@@ -290,6 +300,15 @@ class AssessmentActivity : BaseActivity() {
                     tag = CataractAssessmentSummaryFragment.TAG,
                 )
             }
+
+            MenuConstants.OTHER_SERVICES -> {
+                setTitle(Summary.capitalizeFirstChar())
+                hideBackButton()
+                replaceFragmentInId<AssessmentOtherServicesSummaryFragment>(
+                    binding.formsFragmentContainer.id,
+                    tag = AssessmentOtherServicesSummaryFragment.TAG,
+                )
+            }
         }
     }
 
@@ -361,6 +380,14 @@ class AssessmentActivity : BaseActivity() {
                 replaceFragmentInId<AssessmentPregnancyOutcomeFragment>(
                     binding.formsFragmentContainer.id,
                     tag = AssessmentPregnancyOutcomeFragment.TAG,
+                )
+            }
+
+            MenuConstants.OTHER_SERVICES -> {
+                setTitle(getString(R.string.other_services))
+                replaceFragmentInId<AssessmentOtherServicesFragment>(
+                    binding.formsFragmentContainer.id,
+                    tag = AssessmentOtherServicesFragment.TAG,
                 )
             }
         }

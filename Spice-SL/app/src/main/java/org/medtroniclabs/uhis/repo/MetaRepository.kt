@@ -684,7 +684,9 @@ class MetaRepository @Inject constructor(
         val clinicalWorkFlowList = mutableListOf<ClinicalWorkflowEntity>()
         val clinicalWorkFlowConditions = mutableListOf<ClinicalWorkflowConditionEntity>()
         clinicalTools.forEach { clinicalWorkflow ->
-            if (!CommonUtils.isSk() && isRmnchClinicalWorkflow(clinicalWorkflow)) {
+            if (!CommonUtils.isSk() &&
+                (isRmnchClinicalWorkflow(clinicalWorkflow) || isOtherServicesClinicalWorkflow(clinicalWorkflow))
+            ) {
                 return@forEach
             }
             clinicalWorkFlowList.add(
@@ -825,14 +827,20 @@ class MetaRepository @Inject constructor(
 
                 Resource(
                     state = ResourceState.SUCCESS,
-                    data = filterCataractMenusForRole(menuList.filter { !it.isDisabled }),
+                    data =
+                        filterCataractMenusForRole(
+                            menuList.filter { !it.isDisabled },
+                        ),
                 )
             } else if (!gender.isNullOrBlank()) {
                 val list = roomHelper.getAssessmentClinicalWorkflow(gender, DefinedParams.Assessment)
 
                 Resource(
                     state = ResourceState.SUCCESS,
-                    data = filterCataractMenusForRole(convertorClinicalWorkflowsToMenuEntity(list)),
+                    data =
+                        filterCataractMenusForRole(
+                            convertorClinicalWorkflowsToMenuEntity(list),
+                        ),
                 )
             } else {
                 Resource(state = ResourceState.ERROR)
@@ -870,6 +878,14 @@ class MetaRepository @Inject constructor(
                     item.isDisabled = rmnchWorkFlow.first
                     item.subModule = rmnchWorkFlow.second
                 }
+
+                MenuConstants.OTHER_SERVICES -> {
+                    item.isDisabled =
+                        checkIfLastServiceProvidedIsAfter(
+                            selectedHouseholdMemberID,
+                            MenuConstants.OTHER_SERVICES,
+                        )
+                }
             }
         }
     }
@@ -887,6 +903,14 @@ class MetaRepository @Inject constructor(
                         selectedHouseholdMemberID,
                         dateOfBirth,
                     )
+                }
+
+                MenuConstants.OTHER_SERVICES -> {
+                    item.isDisabled =
+                        checkIfLastServiceProvidedIsAfter(
+                            selectedHouseholdMemberID,
+                            MenuConstants.OTHER_SERVICES,
+                        )
                 }
             }
         }
@@ -1059,14 +1083,24 @@ class MetaRepository @Inject constructor(
             } else {
                 menus.filterNot { CommonUtils.isCataractMenuId(it.menuId) }
             }
-        if (CommonUtils.isEyeCareWorkflowEnabledForUser()) return cataractFiltered
-        return cataractFiltered.filterNot { CommonUtils.isEyeCareMenuId(it.menuId) }
+        val roleFiltered =
+            if (CommonUtils.isEyeCareWorkflowEnabledForUser()) {
+                cataractFiltered
+            } else {
+                cataractFiltered.filterNot { CommonUtils.isEyeCareMenuId(it.menuId) }
+            }
+        return roleFiltered.filterNot { menu ->
+            menu.menuId.equals(MenuConstants.OTHER_SERVICES, ignoreCase = true) && !CommonUtils.isSk()
+        }
     }
 
     private fun isRmnchClinicalWorkflow(clinicalWorkflow: ClinicalWorkflow): Boolean {
         if (isRmnchClinicalMenuId(clinicalWorkflow.workflowName)) return true
         return clinicalWorkflow.conditions?.any { isRmnchClinicalMenuId(it.category) } == true
     }
+
+    private fun isOtherServicesClinicalWorkflow(clinicalWorkflow: ClinicalWorkflow): Boolean =
+        clinicalWorkflow.workflowName.equals(MenuConstants.OTHER_SERVICES, ignoreCase = true)
 
     private fun isRmnchClinicalMenuId(menuId: String?): Boolean {
         if (menuId.isNullOrBlank()) return false

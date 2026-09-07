@@ -12,7 +12,9 @@ import org.medtroniclabs.uhis.db.entity.PregnancyDetail
 import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
 import org.medtroniclabs.uhis.ui.assessment.FamilyPlanning
+import org.medtroniclabs.uhis.ui.assessment.OtherServices
 import org.medtroniclabs.uhis.ui.assessment.PregnancyOutcome
+import org.medtroniclabs.uhis.ui.assessment.referrallogic.utils.ReferralStatus
 import org.medtroniclabs.uhis.ui.assessment.utils.AssessmentUtil
 import org.medtroniclabs.uhis.ui.assessment.utils.EnrollmentObservationFormatter
 import org.medtroniclabs.uhis.ui.household.adapter.SummaryItem
@@ -99,7 +101,10 @@ object MemberAssessmentHistoryAdapterUtil {
                     ),
                 )
             }
-        } else if (!AssessmentUtil.isEnrollmentService(service)) {
+        } else if (
+            !AssessmentUtil.isEnrollmentService(service) &&
+            service != MenuConstants.OTHER_SERVICES.lowercase()
+        ) {
             val currentStatus = if (service.equals(MenuConstants.FP_MENU_ID, true)) {
                 resolveArrayValue(
                     context,
@@ -239,6 +244,26 @@ object MemberAssessmentHistoryAdapterUtil {
                 )
             }
 
+            MenuConstants.OTHER_SERVICES.lowercase() -> {
+                val notReferred = context.getString(R.string.not_referred)
+                summaryItems.add(
+                    SummaryItem(
+                        context.getString(R.string.reason_for_referral),
+                        history.referralReason ?: notReferred,
+                    ),
+                )
+                if (history.referralStatus == ReferralStatus.Referred.name) {
+                    summaryItems.add(
+                        SummaryItem(
+                            context.getString(R.string.referred_to_facility),
+                            history.referralFacilityType
+                                ?.let { OtherServices.facilityDisplayName(it, context) }
+                                .textOrDoubleHyphen(),
+                        ),
+                    )
+                }
+            }
+
             MenuConstants.MENU_REGISTRATION.lowercase(),
             MenuConstants.ENROLLMENT.lowercase(),
             -> {
@@ -327,6 +352,7 @@ object MemberAssessmentHistoryAdapterUtil {
             MenuConstants.PREGNANT_WOMEN_PROFILE.lowercase(),
             MenuConstants.PREGNANCY_OUTCOME.lowercase(),
             MenuConstants.FP_MENU_ID.lowercase(),
+            MenuConstants.OTHER_SERVICES.lowercase(),
             MenuConstants.MENU_REGISTRATION.lowercase(),
             MenuConstants.ENROLLMENT.lowercase(),
             MenuConstants.NCD_MEDICAL_REVIEW_SERVICE.lowercase(),
@@ -336,7 +362,7 @@ object MemberAssessmentHistoryAdapterUtil {
         }
 
     /**
-     *  NCD, cataract, eye care, and RMNCH/FP services omit next follow-up from history summaries.
+     * NCD, cataract, eye care, RMNCH/FP, and Other Services omit next follow-up from history summaries.
      */
     fun shouldShowNextFollowUpDate(service: String): Boolean =
         when (service) {
@@ -346,6 +372,7 @@ object MemberAssessmentHistoryAdapterUtil {
             MenuConstants.PREGNANT_WOMEN_PROFILE.lowercase(),
             MenuConstants.PREGNANCY_OUTCOME.lowercase(),
             MenuConstants.FP_MENU_ID.lowercase(),
+            MenuConstants.OTHER_SERVICES.lowercase(),
             MenuConstants.MENU_REGISTRATION.lowercase(),
             MenuConstants.ENROLLMENT.lowercase(),
             -> false

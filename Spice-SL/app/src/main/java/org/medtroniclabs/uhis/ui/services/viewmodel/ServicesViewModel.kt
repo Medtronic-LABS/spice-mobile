@@ -171,6 +171,7 @@ class ServicesViewModel @Inject constructor(
             staticFilters.add(ServiceStaticFilter.CATARACT_SCREENING)
         }
         staticFilters.add(ServiceStaticFilter.EYE_SCREENING)
+        staticFilters.add(ServiceStaticFilter.OTHER_SERVICES)
     }
 
     /**
