@@ -82,6 +82,10 @@ The following payload illustrates the current contract with representative busin
   "userAnalytics": {
     "userId": "407",
     "lastSyncDate": "2026-08-12T06:51:56+00:00",
+    "householdsLastSyncDate": "2026-08-19T03:34:25+00:00",
+    "membersLastSyncDate": "2026-08-19T03:34:25+00:00",
+    "pregnancyInfoLastSyncDate": "2026-08-18T11:02:10+00:00",
+    "followUpsLastSyncDate": "2026-08-19T03:34:25+00:00",
     "role": "SHASTIYA_KORMI",
     "analytics": [
       {
@@ -128,7 +132,11 @@ The following payload illustrates the current contract with representative busin
 | `deviceDetails` | Application and Android environment that generated the report |
 | `userAnalytics.userId` | Application user ID for this report |
 | `userAnalytics.role` | User role at the time of collection |
-| `userAnalytics.lastSyncDate` | Most recent known server-sync date among the included events |
+| `userAnalytics.lastSyncDate` | Combined last-sync watermark (min of the four entity download times). `"--"` if none has been recorded |
+| `userAnalytics.householdsLastSyncDate` | Last successful households download. `"--"` if none has been recorded |
+| `userAnalytics.membersLastSyncDate` | Last successful members download. `"--"` if none has been recorded |
+| `userAnalytics.pregnancyInfoLastSyncDate` | Last successful pregnancy-info download. `"--"` if none has been recorded |
+| `userAnalytics.followUpsLastSyncDate` | Last successful follow-ups download. `"--"` if none has been recorded |
 | `userAnalytics.analytics[]` | A **flat, chronologically ordered** list mixing business events and journey steps together |
 | `analytics[].eventId` | A stable identifier generated once when the event was first recorded on the device — intended as a future deduplication key if the same report is ever received more than once |
 | `analytics[].eventType` | The event or journey-step name (business events use their own name; journey steps use `sessionTracking`) |
@@ -142,7 +150,7 @@ The following payload illustrates the current contract with representative busin
 
 Multiple business events of the same type appear as separate entries in `analytics[]`, each with its own `eventId` — they are not grouped into an array under a shared key.
 
-Event and journey timestamps use device-local formatted time inside `parameter`, while `createdAt` and `lastSyncDate` use UTC. The receiving platform should normalize timestamps before calculating durations or comparing events across time zones, and should group `analytics[]` entries by `sessionId` if it needs to reconstruct an ordered journey.
+Event and journey timestamps use device-local formatted time inside `parameter`, while `createdAt` and the report-level last-sync fields (`lastSyncDate`, `householdsLastSyncDate`, `membersLastSyncDate`, `pregnancyInfoLastSyncDate`, `followUpsLastSyncDate`) use UTC with an offset (`2026-08-19T03:34:25+00:00`). The receiving platform should normalize timestamps before calculating durations or comparing events across time zones, and should group `analytics[]` entries by `sessionId` if it needs to reconstruct an ordered journey.
 
 ## 4. Report delivery
 

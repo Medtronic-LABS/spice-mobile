@@ -14,14 +14,18 @@ The Gradle project has two modules:
 
 Use the Gradle wrapper from `Spice-SL/` (`./gradlew`, not a bare `gradle`).
 
+`:app` has product flavors (see below), so unqualified tasks like `assembleDebug` build **every** flavor's debug variant, not just `dev` — `isDefault = true` only affects which variant Android Studio's variant switcher preselects, it has no effect on the CLI. Use the flavor-qualified task (`<flavor><BuildType>`, e.g. `DevDebug`) to build/test only `dev`. `:analytics` has no product flavors, so its tasks are unaffected and stay unqualified.
+
 ```bash
-./gradlew assembleDebug                 # build debug APK (default flavor: dev)
-./gradlew :app:compileDebugKotlin       # fast compile-only check
-./gradlew ktlintCheck                   # lint check (runs as a git pre-commit hook, see below)
-./gradlew ktlintFormat                  # auto-fix lint issues
-./gradlew testDebugUnitTest             # unit tests (app + analytics)
-./gradlew testDebugUnitTest --tests "org.medtroniclabs.uhis.some.TestClass"        # single test class
-./gradlew testDebugUnitTest --tests "org.medtroniclabs.uhis.some.TestClass.testFoo" # single test method
+./gradlew :app:assembleDevDebug                 # build debug APK for dev flavor only
+./gradlew assembleDebug                         # build debug APK for ALL flavors (dev, qa, staging, bracStaging)
+./gradlew :app:compileDevDebugKotlin            # fast compile-only check, dev flavor
+./gradlew ktlintCheck                           # lint check (runs as a git pre-commit hook, see below)
+./gradlew ktlintFormat                          # auto-fix lint issues
+./gradlew :app:testDevDebugUnitTest :analytics:testDebugUnitTest   # unit tests, dev flavor (app) + analytics
+./gradlew testDebugUnitTest                                        # unit tests for ALL app flavors + analytics
+./gradlew :app:testDevDebugUnitTest --tests "org.medtroniclabs.uhis.some.TestClass"        # single test class
+./gradlew :app:testDevDebugUnitTest --tests "org.medtroniclabs.uhis.some.TestClass.testFoo" # single test method
 ./gradlew connectedAndroidTest          # instrumented tests (requires device/emulator)
 ./gradlew clean
 ```
@@ -55,5 +59,5 @@ The `:analytics` module is intentionally decoupled: it has its own Room database
 ## Working conventions
 
 - When adding fields to nested multi-level request DTOs, check with the user whether a new field belongs nested or top-level rather than assuming.
-- Not every screen needs a discrete analytics click event — some gaps in `docs/ANALYTICS_SCREEN_MAP.md` are deliberate (e.g. screens that delegate journey-tracking to a parent, or admin/rarely-used screens). Don't add events there speculatively.
+- Not every screen needs a discrete analytics click event — some gaps in `docs/ANALYTICS_SCREEN_MAP.md` are deliberate (e.g. screens that delegate journey-tracking to a parent, or admin/rarely-used screens). Don't add events there speculatively. When you do add, rename, or remove screen-level analytics events while working on a screen, update `docs/ANALYTICS_SCREEN_MAP.md` to match.
 - Room schemas for both modules are exported to `app/schemas/` and `analytics/schemas/` (via `ksp { arg("room.schemaLocation", ...) }`) and packaged into `androidTest` assets — keep migrations/schema exports in sync when changing entities.

@@ -67,6 +67,10 @@ class UploadWorker @AssistedInject constructor(
         if (list.isEmpty()) return null
 
         val lastSyncDate = lastSyncDateProvider.getLastSyncDate().ifBlank { "--" }
+        val householdsLastSyncDate = lastSyncDateProvider.getHouseholdsLastSyncDate().ifBlank { "--" }
+        val membersLastSyncDate = lastSyncDateProvider.getMembersLastSyncDate().ifBlank { "--" }
+        val pregnancyInfoLastSyncDate = lastSyncDateProvider.getPregnancyInfoLastSyncDate().ifBlank { "--" }
+        val followUpsLastSyncDate = lastSyncDateProvider.getFollowUpsLastSyncDate().ifBlank { "--" }
         val events = list.map {
             AnalyticsEvent(
                 eventId = it.eventId,
@@ -80,6 +84,10 @@ class UploadWorker @AssistedInject constructor(
             userId = userId,
             role = role,
             lastSyncDate = lastSyncDate,
+            householdsLastSyncDate = householdsLastSyncDate,
+            membersLastSyncDate = membersLastSyncDate,
+            pregnancyInfoLastSyncDate = pregnancyInfoLastSyncDate,
+            followUpsLastSyncDate = followUpsLastSyncDate,
             analytics = events,
         )
 

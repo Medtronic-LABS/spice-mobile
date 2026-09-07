@@ -35,6 +35,10 @@ import org.medtroniclabs.uhis.data.ncd.NCDSupportRequest
 import org.medtroniclabs.uhis.data.ncd.PatientVisitRequest
 import org.medtroniclabs.uhis.data.ncd.PatientVisitResponse
 import org.medtroniclabs.uhis.data.offlinesync.model.RequestGetSyncStatus
+import org.medtroniclabs.uhis.data.offlinesync.model.ResponseSyncedFollowUps
+import org.medtroniclabs.uhis.data.offlinesync.model.ResponseSyncedHouseholds
+import org.medtroniclabs.uhis.data.offlinesync.model.ResponseSyncedMembers
+import org.medtroniclabs.uhis.data.offlinesync.model.ResponseSyncedPregnancyInfo
 import org.medtroniclabs.uhis.data.offlinesync.model.SyncResponse
 import org.medtroniclabs.uhis.data.registration.FillMedicineResponse
 import org.medtroniclabs.uhis.data.registration.FillPrescriptionListResponse
@@ -84,7 +88,17 @@ interface ApiHelper {
 
     suspend fun getOfflineSyncStatus(request: RequestGetSyncStatus): Response<SyncResponse>
 
-    suspend fun fetchSyncedData(request: RequestAllEntities): Response<ResponseBody>
+    /** See [ApiService.fetchSyncedHouseholds]. */
+    suspend fun fetchSyncedHouseholds(request: RequestAllEntities): Response<ResponseSyncedHouseholds>
+
+    /** See [ApiService.fetchSyncedMembers]. */
+    suspend fun fetchSyncedMembers(request: RequestAllEntities): Response<ResponseSyncedMembers>
+
+    /** See [ApiService.fetchSyncedPregnancyInfo]. */
+    suspend fun fetchSyncedPregnancyInfo(request: RequestAllEntities): Response<ResponseSyncedPregnancyInfo>
+
+    /** See [ApiService.fetchSyncedFollowUps]. */
+    suspend fun fetchSyncedFollowUps(request: RequestAllEntities): Response<ResponseSyncedFollowUps>
 
     suspend fun fetchMemberAssessmentHistory(request: RequestAllEntities): Response<List<MemberAssessmentHistoryEntity>>
 

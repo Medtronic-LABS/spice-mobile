@@ -5,9 +5,10 @@ import com.google.gson.Gson
 import com.google.gson.JsonElement
 import com.google.gson.JsonParser
 import com.google.gson.reflect.TypeToken
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import okhttp3.ResponseBody
 import org.medtroniclabs.uhis.app.analytics.db.AnalyticsRepository
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.convertToUtcDateTime
@@ -15,6 +16,7 @@ import org.medtroniclabs.uhis.appextensions.postError
 import org.medtroniclabs.uhis.appextensions.postSuccess
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.SecuredPreference
+import org.medtroniclabs.uhis.common.SecuredPreference.EnvironmentKey
 import org.medtroniclabs.uhis.data.model.RequestMemberDetails
 import org.medtroniclabs.uhis.data.offlinesync.model.Assessment
 import org.medtroniclabs.uhis.data.offlinesync.model.AssessmentDetails
@@ -73,6 +75,18 @@ private data class PendingOfflineSyncBatch(
     val assessmentIds: List<String>,
     val followUpIds: List<Long>,
     val followUpCallIds: List<Long>,
+)
+
+/**
+ * Result of the four parallel entity downloads, kept together so last-sync flags are written
+ * only after local persist succeeds.
+ */
+private data class SyncedEntityDownload(
+    val download: ResponseInitialDownload,
+    val householdsLastSynced: String?,
+    val membersLastSynced: String?,
+    val pregnancyInfoLastSynced: String?,
+    val followUpsLastSynced: String?,
 )
 
 @Singleton
@@ -239,8 +253,7 @@ class OfflineSyncRepository @Inject constructor(
         onProgress: ((Int) -> Unit)? = null,
     ) {
         // Check and Delete local data
-        val lastSyncedAt = SecuredPreference.getString(SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED.name)
-        if (lastSyncedAt == null) {
+        if (!hasCompletedServerSync()) {
             onProgress?.invoke(ResourceLoadingSyncProgress.INITIAL_DOWNLOAD_START)
             roomHelper.deleteAllHouseholds()
             roomHelper.deleteAllHouseholdMembers()
@@ -266,19 +279,28 @@ class OfflineSyncRepository @Inject constructor(
         }
     }
 
+    /**
+     * Downloads households, members, pregnancy info, and follow-ups in parallel, waits for all four,
+     * then fetches assessment history and persists everything. Last-sync flags are updated only after
+     * a successful save.
+     *
+     * [serverLastSyncedAt] is unused; each entity API reads its own preference (falling back to
+     * [EnvironmentKey.SERVER_LAST_SYNCED]). Assessment history uses that stored min watermark
+     * because the history endpoint does not return a lastSyncTime.
+     *
+     * @return true if all downloads and local persist succeeded
+     */
     suspend fun fetchSyncedData(
         villageIds: List<Long> = listOf(),
         serverLastSyncedAt: String? = null,
         onProgress: ((Int) -> Unit)? = null,
     ): Boolean {
-        val syncedResponse = measureTimedValue { getSyncedEntities(villageIds, serverLastSyncedAt) }
+        val syncedResponse = measureTimedValue { getSyncedEntities(villageIds) }
         Timber.tag("bug_n_bug").d("Time taken for fetch synced API : ${syncedResponse.duration.inWholeSeconds}")
-        if (!syncedResponse.value.isSuccessful) {
-            return false
-        }
+        val syncedEntities = syncedResponse.value ?: return false
         onProgress?.invoke(ResourceLoadingSyncProgress.SYNCED_PAYLOAD_RECEIVED)
 
-        val responseInitialDownload = parseSyncedDataResponse(syncedResponse.value.body()) ?: return false
+        val responseInitialDownload = syncedEntities.download
 
         val assessmentHistory = measureTimedValue {
             if (CommonUtils.isFoPoOrChcp()) {
@@ -335,20 +357,9 @@ class OfflineSyncRepository @Inject constructor(
 
         val downloadTime = measureTime { saveRequestInitialDownload(responseInitialDownload, assessmentHistory.value) }
         Timber.tag("bug_n_bug").d("Time taken for data storage : ${downloadTime.inWholeSeconds}")
+        persistEntityLastSyncTimes(syncedEntities)
         onProgress?.invoke(ResourceLoadingSyncProgress.LOCAL_PERSIST_COMPLETE)
         return true
-    }
-
-    private fun parseSyncedDataResponse(responseBody: ResponseBody?): ResponseInitialDownload? {
-        if (responseBody == null) return null
-        return try {
-            val gson = Gson()
-            val type: Type = object : TypeToken<ResponseInitialDownload>() {}.type
-            responseBody.charStream().use { reader -> gson.fromJson(reader, type) }
-        } catch (e: Exception) {
-            Timber.d("Exception ${e.localizedMessage}")
-            null
-        }
     }
 
     private fun extractSyncedMemberIds(members: List<HouseHoldMember>?): List<Long> = members.orEmpty().mapNotNull { it.id?.toLongOrNull() }
@@ -485,11 +496,6 @@ class OfflineSyncRepository @Inject constructor(
         }
         val assessmentHistoryTimed = measureTime { saveAssessmentHistory(assessmentHistory) }
         Timber.tag("bug_n_bug").d("Time taken for assessment history sync : ${assessmentHistoryTimed.inWholeSeconds} for count : ${assessmentHistory.size}")
-
-        SecuredPreference.putString(
-            SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED.name,
-            requestInitialDownload.lastSyncTime,
-        )
     }
 
     private suspend fun saveFollowUpCallDetails(callDetails: List<FollowUpCall>) {
@@ -553,14 +559,65 @@ class OfflineSyncRepository @Inject constructor(
         roomHelper.insertOrUpdateHHMFromBE(entities)
     }
 
-    private suspend fun getSyncedEntities(
-        villageList: List<Long>,
-        lastSyncedAt: String? = null,
-    ): Response<ResponseBody> {
-        // Getting village name only. For mapping, I have used following code
-        val request = RequestAllEntities(villageList, lastSyncedAt)
-        return apiHelper.fetchSyncedData(request)
-    }
+    /**
+     * Fires the four entity download APIs at once. Returns null if any call fails or throws.
+     * Each request's lastSyncTime is [resolveEntityLastSyncTime] for that API.
+     */
+    private suspend fun getSyncedEntities(villageList: List<Long>): SyncedEntityDownload? =
+        try {
+            coroutineScope {
+                val householdsDeferred = async {
+                    apiHelper.fetchSyncedHouseholds(
+                        RequestAllEntities(villageList, resolveEntityLastSyncTime(EnvironmentKey.HOUSEHOLDS_LAST_SYNCED)),
+                    )
+                }
+                val membersDeferred = async {
+                    apiHelper.fetchSyncedMembers(
+                        RequestAllEntities(villageList, resolveEntityLastSyncTime(EnvironmentKey.MEMBERS_LAST_SYNCED)),
+                    )
+                }
+                val pregnancyInfoDeferred = async {
+                    apiHelper.fetchSyncedPregnancyInfo(
+                        RequestAllEntities(villageList, resolveEntityLastSyncTime(EnvironmentKey.PREGNANCY_INFO_LAST_SYNCED)),
+                    )
+                }
+                val followUpsDeferred = async {
+                    apiHelper.fetchSyncedFollowUps(
+                        RequestAllEntities(villageList, resolveEntityLastSyncTime(EnvironmentKey.FOLLOW_UPS_LAST_SYNCED)),
+                    )
+                }
+
+                val householdsResponse = householdsDeferred.await()
+                val membersResponse = membersDeferred.await()
+                val pregnancyInfoResponse = pregnancyInfoDeferred.await()
+                val followUpsResponse = followUpsDeferred.await()
+
+                val householdsBody = householdsResponse.takeIf { it.isSuccessful }?.body()
+                val membersBody = membersResponse.takeIf { it.isSuccessful }?.body()
+                val pregnancyInfoBody = pregnancyInfoResponse.takeIf { it.isSuccessful }?.body()
+                val followUpsBody = followUpsResponse.takeIf { it.isSuccessful }?.body()
+                if (householdsBody == null || membersBody == null || pregnancyInfoBody == null || followUpsBody == null) {
+                    return@coroutineScope null
+                }
+
+                SyncedEntityDownload(
+                    download = ResponseInitialDownload(
+                        households = householdsBody.households,
+                        members = membersBody.members,
+                        pregnancyInfos = pregnancyInfoBody.pregnancyInfos,
+                        followUps = followUpsBody.followUps,
+                        followUpCriteria = followUpsBody.followUpCriteria,
+                    ),
+                    householdsLastSynced = householdsBody.lastSyncTime,
+                    membersLastSynced = membersBody.lastSyncTime,
+                    pregnancyInfoLastSynced = pregnancyInfoBody.lastSyncTime,
+                    followUpsLastSynced = followUpsBody.lastSyncTime,
+                )
+            }
+        } catch (e: Exception) {
+            Timber.d("Exception ${e.localizedMessage}")
+            null
+        }
 
     private suspend fun fetchMemberAssessmentHistory(
         villageList: List<Long> = emptyList(),
@@ -869,4 +926,64 @@ class OfflineSyncRepository @Inject constructor(
     }
 
     fun isPostOfflineSyncAlreadyRunning() = mutex.isLocked
+
+    /** True if any last-sync watermark exists, including the deprecated combined [EnvironmentKey.SERVER_LAST_SYNCED]. */
+    private fun hasCompletedServerSync(): Boolean {
+        if (SecuredPreference.getString(EnvironmentKey.SERVER_LAST_SYNCED.name) != null) {
+            return true
+        }
+        return entityLastSyncKeys.any { SecuredPreference.getString(it.name) != null }
+    }
+
+    /**
+     * Last sync time to send for [key]. Uses that API's flag when set; otherwise
+     * [EnvironmentKey.SERVER_LAST_SYNCED] so upgraded installs stay incremental.
+     */
+    private fun resolveEntityLastSyncTime(key: EnvironmentKey): String? =
+        SecuredPreference.getString(key.name)
+            ?: SecuredPreference.getString(EnvironmentKey.SERVER_LAST_SYNCED.name)
+
+    /**
+     * Writes each API's lastSyncTime and sets [EnvironmentKey.SERVER_LAST_SYNCED] to the min of the four
+     * (format `yyyy-MM-dd'T'HH:mm:ssXXX`, e.g. `2026-08-19T03:34:25+00:00`).
+     */
+    private fun persistEntityLastSyncTimes(syncedEntities: SyncedEntityDownload) {
+        putLastSyncTime(EnvironmentKey.HOUSEHOLDS_LAST_SYNCED, syncedEntities.householdsLastSynced)
+        putLastSyncTime(EnvironmentKey.MEMBERS_LAST_SYNCED, syncedEntities.membersLastSynced)
+        putLastSyncTime(EnvironmentKey.PREGNANCY_INFO_LAST_SYNCED, syncedEntities.pregnancyInfoLastSynced)
+        putLastSyncTime(EnvironmentKey.FOLLOW_UPS_LAST_SYNCED, syncedEntities.followUpsLastSynced)
+        putLastSyncTime(
+            EnvironmentKey.SERVER_LAST_SYNCED,
+            minLastSyncTime(
+                syncedEntities.householdsLastSynced,
+                syncedEntities.membersLastSynced,
+                syncedEntities.pregnancyInfoLastSynced,
+                syncedEntities.followUpsLastSynced,
+            ),
+        )
+    }
+
+    /** Persists [value] when the API returned a non-blank lastSyncTime. */
+    private fun putLastSyncTime(
+        key: EnvironmentKey,
+        value: String?,
+    ) {
+        if (!value.isNullOrBlank()) {
+            SecuredPreference.putString(key.name, value)
+        }
+    }
 }
+
+/** Preference keys that each of the four entity download APIs persists independently. */
+private val entityLastSyncKeys = listOf(
+    EnvironmentKey.HOUSEHOLDS_LAST_SYNCED,
+    EnvironmentKey.MEMBERS_LAST_SYNCED,
+    EnvironmentKey.PREGNANCY_INFO_LAST_SYNCED,
+    EnvironmentKey.FOLLOW_UPS_LAST_SYNCED,
+)
+
+/**
+ * Earliest lastSyncTime among [times] via lexicographic min.
+ * Safe because the backend always uses the same padded ISO-8601 offset form, e.g. `2026-08-19T03:34:25+00:00`.
+ */
+private fun minLastSyncTime(vararg times: String?): String? = times.mapNotNull { it?.takeIf(String::isNotBlank) }.minOrNull()

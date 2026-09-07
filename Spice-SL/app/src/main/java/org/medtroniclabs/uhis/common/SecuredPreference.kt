@@ -40,7 +40,24 @@ object SecuredPreference {
         DEFAULT_SITE_ID,
         IS_UNDER_FIVE_YEARS_LOADED,
         VILLAGE_IDS,
+
+        /**
+         * Deprecated combined watermark. Still written as the min of the four entity lastSyncTimes
+         * so existing callers keep an incremental timestamp. Prefer the per-API keys below.
+         */
         SERVER_LAST_SYNCED,
+
+        /** Per-API last sync watermark for POST /offline-sync/households. */
+        HOUSEHOLDS_LAST_SYNCED,
+
+        /** Per-API last sync watermark for POST /offline-sync/members. */
+        MEMBERS_LAST_SYNCED,
+
+        /** Per-API last sync watermark for POST /offline-sync/pregnancy-info. */
+        PREGNANCY_INFO_LAST_SYNCED,
+
+        /** Per-API last sync watermark for POST /offline-sync/follow-ups. */
+        FOLLOW_UPS_LAST_SYNCED,
         IS_MOTHER_LOADED_PNC,
         IS_NEONATE_LOADED_PNC,
         TENANT_ID,
@@ -485,6 +502,10 @@ object SecuredPreference {
         val followUpCriteria = getString(EnvironmentKey.FOLLOW_UP_CRITERIA.name)
         val villageIds = getString(EnvironmentKey.VILLAGE_IDS.name)
         val serverLastSyncedTime = getString(EnvironmentKey.SERVER_LAST_SYNCED.name)
+        val householdsLastSynced = getString(EnvironmentKey.HOUSEHOLDS_LAST_SYNCED.name)
+        val membersLastSynced = getString(EnvironmentKey.MEMBERS_LAST_SYNCED.name)
+        val pregnancyInfoLastSynced = getString(EnvironmentKey.PREGNANCY_INFO_LAST_SYNCED.name)
+        val followUpsLastSynced = getString(EnvironmentKey.FOLLOW_UPS_LAST_SYNCED.name)
         val deviceId = getString(EnvironmentKey.DEVICE_ID.name)
         val community = getBoolean(EnvironmentKey.IS_COMMUNITY.name)
         val nonCommunity = getBoolean(EnvironmentKey.IS_NON_COMMUNITY.name)
@@ -510,6 +531,10 @@ object SecuredPreference {
             putString(EnvironmentKey.PENDING_OFFLINE_SYNC_BATCH.name, pendingOfflineSyncBatch)
             putString(EnvironmentKey.VILLAGE_IDS.name, villageIds)
             putString(EnvironmentKey.SERVER_LAST_SYNCED.name, serverLastSyncedTime)
+            putString(EnvironmentKey.HOUSEHOLDS_LAST_SYNCED.name, householdsLastSynced)
+            putString(EnvironmentKey.MEMBERS_LAST_SYNCED.name, membersLastSynced)
+            putString(EnvironmentKey.PREGNANCY_INFO_LAST_SYNCED.name, pregnancyInfoLastSynced)
+            putString(EnvironmentKey.FOLLOW_UPS_LAST_SYNCED.name, followUpsLastSynced)
             putString(EnvironmentKey.DEVICE_ID.name, deviceId)
             putBoolean(EnvironmentKey.IS_COMMUNITY.name, community)
             putBoolean(EnvironmentKey.IS_NON_COMMUNITY.name, nonCommunity)

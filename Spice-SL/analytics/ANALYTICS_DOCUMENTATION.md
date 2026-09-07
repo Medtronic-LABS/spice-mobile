@@ -239,7 +239,7 @@ There is no `userId`/`role` column on this table. The app has exactly one logged
 1. Reads all rows via `AnalyticsRepository.getAllAnalytics()` (ordered by `id`).
 2. Returns `null` if there are no rows — the caller then skips straight to uploading any already-written files.
 3. Otherwise, maps every row to a flat `AnalyticsEvent` (`eventId`, `eventType`, `parameter` parsed back into a `JsonElement`, `createdAt`, `sessionId`).
-4. Uses the `userId`/`role` passed in from `doWork()`'s `inputData` (see section 9 - refreshed from `SecuredPreference` at schedule/flush time, not read from the DB rows), plus the maximum `lastSyncDate` across all rows.
+4. Uses the `userId`/`role` passed in from `doWork()`'s `inputData` (see section 9 - refreshed from `SecuredPreference` at schedule/flush time, not read from the DB rows), plus last-sync timestamps from `LastSyncDateProvider` at upload time (not from stored analytics rows). Empty timestamps are sent as `"--"`.
 5. Wraps everything into one `AnalyticsDetail`, plus the list of local row `id`s that need deleting once the file is safely written.
 
 The export model is:
@@ -253,7 +253,11 @@ AnalyticsData
 `- userAnalytics (single object, not a list)
    |- userId
    |- role
-   |- lastSyncDate
+   |- lastSyncDate                 (combined watermark: min of the four entity APIs)
+   |- householdsLastSyncDate
+   |- membersLastSyncDate
+   |- pregnancyInfoLastSyncDate
+   |- followUpsLastSyncDate
    `- analytics[]           (flat, chronologically ordered - business events and
                               sessionTracking journey steps interleaved as-is)
 ```
@@ -270,6 +274,10 @@ AnalyticsData
   "userAnalytics": {
     "userId": "407",
     "lastSyncDate": "2026-08-12T06:51:56+00:00",
+    "householdsLastSyncDate": "2026-08-19T03:34:25+00:00",
+    "membersLastSyncDate": "2026-08-19T03:34:25+00:00",
+    "pregnancyInfoLastSyncDate": "2026-08-18T11:02:10+00:00",
+    "followUpsLastSyncDate": "2026-08-19T03:34:25+00:00",
     "role": "SHASTIYA_KORMI",
     "analytics": [
       {
@@ -512,7 +520,7 @@ The analytics Retrofit client enables OkHttp `BODY` logging only when `buildType
 
 ### Date handling
 
-Dates are stored as formatted strings without an explicit offset in the value. Event payloads use local time, while entity timestamps and report filenames use UTC. `lastSyncDate` selection uses string comparison and therefore assumes a consistent, lexicographically sortable format.
+Dates are stored as formatted strings without an explicit offset in the value. Event payloads use local time, while entity timestamps and report filenames use UTC. Report-level last-sync fields (`lastSyncDate` and the four per-entity dates) are read from `LastSyncDateProvider` at upload time in ISO-8601 offset form (`2026-08-19T03:34:25+00:00`); `lastSyncDate` is the min of the four entity watermarks. Empty values are emitted as `"--"`.
 
 ### Event naming consistency
 

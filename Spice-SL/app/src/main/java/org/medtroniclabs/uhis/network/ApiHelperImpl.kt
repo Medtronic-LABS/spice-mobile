@@ -37,6 +37,10 @@ import org.medtroniclabs.uhis.data.ncd.NCDSupportRequest
 import org.medtroniclabs.uhis.data.ncd.PatientVisitRequest
 import org.medtroniclabs.uhis.data.ncd.PatientVisitResponse
 import org.medtroniclabs.uhis.data.offlinesync.model.RequestGetSyncStatus
+import org.medtroniclabs.uhis.data.offlinesync.model.ResponseSyncedFollowUps
+import org.medtroniclabs.uhis.data.offlinesync.model.ResponseSyncedHouseholds
+import org.medtroniclabs.uhis.data.offlinesync.model.ResponseSyncedMembers
+import org.medtroniclabs.uhis.data.offlinesync.model.ResponseSyncedPregnancyInfo
 import org.medtroniclabs.uhis.data.offlinesync.model.SyncResponse
 import org.medtroniclabs.uhis.data.registration.FillMedicineResponse
 import org.medtroniclabs.uhis.data.registration.FillPrescriptionListResponse
@@ -96,7 +100,14 @@ class ApiHelperImpl @Inject constructor(
 
     override suspend fun getOfflineSyncStatus(request: RequestGetSyncStatus): Response<SyncResponse> = apiService.getOfflineSyncStatus(request)
 
-    override suspend fun fetchSyncedData(request: RequestAllEntities): Response<ResponseBody> = apiService.fetchSyncedData(request)
+    override suspend fun fetchSyncedHouseholds(request: RequestAllEntities): Response<ResponseSyncedHouseholds> = apiService.fetchSyncedHouseholds(request)
+
+    override suspend fun fetchSyncedMembers(request: RequestAllEntities): Response<ResponseSyncedMembers> = apiService.fetchSyncedMembers(request)
+
+    override suspend fun fetchSyncedPregnancyInfo(request: RequestAllEntities): Response<ResponseSyncedPregnancyInfo> =
+        apiService.fetchSyncedPregnancyInfo(request)
+
+    override suspend fun fetchSyncedFollowUps(request: RequestAllEntities): Response<ResponseSyncedFollowUps> = apiService.fetchSyncedFollowUps(request)
 
     override suspend fun fetchMemberAssessmentHistory(request: RequestAllEntities): Response<List<MemberAssessmentHistoryEntity>> =
         apiService.fetchMemberAssessmentHistory(request)

@@ -10,6 +10,10 @@ data class AnalyticsData(
 data class AnalyticsDetail(
     val userId: String,
     val lastSyncDate: String,
+    val householdsLastSyncDate: String,
+    val membersLastSyncDate: String,
+    val pregnancyInfoLastSyncDate: String,
+    val followUpsLastSyncDate: String,
     val role: String,
     val analytics: List<AnalyticsEvent>,
 )
