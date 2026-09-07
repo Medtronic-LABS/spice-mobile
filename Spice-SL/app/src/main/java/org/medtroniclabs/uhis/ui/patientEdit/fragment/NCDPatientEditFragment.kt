@@ -174,6 +174,28 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
                 }
             }
         }
+
+        viewModel.qrCodeValidationResult.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.SUCCESS -> {
+                    resourceState.data?.let { data ->
+                        if (data.status && data.qrCode != null) {
+                            formGenerator.showQRScannedText(data.qrCode!!, FormDefinedParams.QR_CODE)
+                        } else {
+                            formGenerator.showErrorQRScanned(FormDefinedParams.QR_CODE)
+                        }
+                    }
+                }
+
+                else -> {
+                    resourceState.message?.let { message ->
+                        formGenerator.showErrorQRScanned(FormDefinedParams.QR_CODE, getString(R.string.invalid_qr_message))
+                    } ?: kotlin.run {
+                        formGenerator.showErrorQRScanned(FormDefinedParams.QR_CODE)
+                    }
+                }
+            }
+        }
     }
 
     /** Hides the shared entry loader only once the form layout and patient details have both resolved. */
@@ -264,7 +286,9 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
 
     private val qrScanLauncher =
         registerForActivityResult(QRScanContract()) { result ->
-            result.resultString?.let { formGenerator.showQRScannedText(it, QR_CODE_FIELD) }
+            result.resultString?.let {
+                viewModel.validateQRCode(requireContext(), result.resultString)
+            }
         }
 
     private fun startScanning() {
@@ -283,8 +307,6 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
         localDataCache: Any,
         selectedParent: Long?,
     ) {
-        if (localDataCache is String) {
-        }
     }
 
     override fun onCheckBoxDialogueClicked(
@@ -408,7 +430,7 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
         // QR is mandatory at enrollment, so an existing patient already has one linked. The
         // patient-details API doesn't return the value, so show the linked state (re-scan stays
         // available) without seeding a value that would overwrite the link on submit.
-        formGenerator.markQrAlreadyLinked(QR_CODE_FIELD)
+        formGenerator.markQrAlreadyLinked(FormDefinedParams.QR_CODE)
     }
 
     /**
@@ -617,9 +639,8 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
         private const val STROKE_FIELD = "stroke"
         private const val KIDNEY_DISEASE_FIELD = "kidneyDisease"
         private const val COPD_FIELD = "copd"
-        private const val QR_CODE_FIELD = "qrCode"
         private const val HOUSE_NUMBER_FIELD = "houseNumber"
-        private const val IDENTITY_TYPE_FIELD = "identityType"
-        private const val IDENTITY_VALUE_FIELD = "identityValue"
+        private const val IDENTITY_TYPE_FIELD = FormDefinedParams.IDENTITY_TYPE
+        private const val IDENTITY_VALUE_FIELD = FormDefinedParams.IDENTITY_VALUE
     }
 }
