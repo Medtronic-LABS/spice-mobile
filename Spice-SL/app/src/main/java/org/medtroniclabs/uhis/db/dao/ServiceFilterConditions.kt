@@ -127,7 +127,7 @@ object ServiceFilterConditions {
         EXISTS (
             SELECT 1 FROM memberassessmenthistory AS mah
             WHERE (mah.memberId = hhm.id OR (mah.memberFhirId IS NOT NULL AND mah.memberFhirId = hhm.fhir_id))
-            AND LOWER(mah.serviceProvided) = 'otherServices'
+            AND LOWER(mah.serviceProvided) = 'other_services'
         )
     """
 

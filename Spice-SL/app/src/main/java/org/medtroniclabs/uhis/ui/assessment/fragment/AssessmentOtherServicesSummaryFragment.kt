@@ -196,6 +196,10 @@ class AssessmentOtherServicesSummaryFragment : BaseFragment<FragmentAssessmentOt
                 withLocationCheck({
                     viewModel.fetchCurrentLocation(requireContext())
                     viewModel.updateOtherServicesAssessmentDetails()
+                    viewModel.setAnalyticsData(
+                        eventName = "${viewModel.eventName} ${AnalyticsDefinedParams.SUMMARY} ${AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED}",
+                        isCompleted = true,
+                    )
                 })
             }
         }

@@ -351,6 +351,10 @@ class AssessmentPregnantWomenRegistrationFragment :
         resultMap: HashMap<String, Any>?,
         serverData: List<FormLayout>?,
     ) {
+        viewModel.setAnalyticsData(
+            eventName = "${viewModel.eventName} ${AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED}",
+            isCompleted = true,
+        )
         if (viewModel.isPregnancyTooEarlyToAccess) {
             viewModel.updatePregnantWomanAssessmentDetails()
         } else {
@@ -406,10 +410,6 @@ class AssessmentPregnantWomenRegistrationFragment :
         when (view.id) {
             binding.btnSubmit.id -> {
                 withLocationCheck({
-                    viewModel.setAnalyticsData(
-                        eventName = "${viewModel.eventName} ${AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED}",
-                        isCompleted = true,
-                    )
                     viewModel.fetchCurrentLocation(requireContext())
                     formGenerator.formSubmitAction(view)
                 })

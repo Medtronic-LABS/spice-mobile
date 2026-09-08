@@ -661,6 +661,10 @@ class AssessmentPregnancyOutcomeFragment :
             }
             result?.second?.let {
                 val cleanedDetails = removeEmptyObjects(it)
+                viewModel.setAnalyticsData(
+                    eventName = "${viewModel.eventName} ${AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED}",
+                    isCompleted = true,
+                )
                 viewModel.saveAssessment(serverData, cleanedDetails, referralResult, viewModel.menuId)
             }
         }
@@ -707,10 +711,6 @@ class AssessmentPregnancyOutcomeFragment :
         when (view.id) {
             binding.btnSubmit.id -> {
                 withLocationCheck({
-                    viewModel.setAnalyticsData(
-                        eventName = "${viewModel.eventName} ${AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED}",
-                        isCompleted = true,
-                    )
                     viewModel.fetchCurrentLocation(requireContext())
                     formGenerator.formSubmitAction(view)
                 })
