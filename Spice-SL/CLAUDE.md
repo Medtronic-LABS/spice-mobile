@@ -59,5 +59,6 @@ The `:analytics` module is intentionally decoupled: it has its own Room database
 ## Working conventions
 
 - When adding fields to nested multi-level request DTOs, check with the user whether a new field belongs nested or top-level rather than assuming.
+- Use multi-line KDoc blocks (`/**` / ` * ...` / ` */` on separate lines) for doc comments on Kotlin methods, not the single-line `/** ... */` form, even for a short one-sentence description.
 - Not every screen needs a discrete analytics click event — some gaps in `docs/ANALYTICS_SCREEN_MAP.md` are deliberate (e.g. screens that delegate journey-tracking to a parent, or admin/rarely-used screens). Don't add events there speculatively. When you do add, rename, or remove screen-level analytics events while working on a screen, update `docs/ANALYTICS_SCREEN_MAP.md` to match.
 - Room schemas for both modules are exported to `app/schemas/` and `analytics/schemas/` (via `ksp { arg("room.schemaLocation", ...) }`) and packaged into `androidTest` assets — keep migrations/schema exports in sync when changing entities.

@@ -58,7 +58,7 @@ class AssessmentFamilyPlanningSummaryFragment : BaseFragment<FragmentAssessmentF
                     eventName = "${viewModel.eventName} ${AnalyticsDefinedParams.SUMMARY} ${AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED}",
                     isCompleted = true,
                 )
-                viewModel.updateFamilyPlanningAssessmentDetails()
+                viewModel.updateSummaryNoOtherDetails()
             }
         }
     }

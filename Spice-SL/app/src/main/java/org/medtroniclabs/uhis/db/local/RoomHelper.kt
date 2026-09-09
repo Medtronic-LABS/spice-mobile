@@ -79,6 +79,19 @@ interface RoomHelper {
 
     suspend fun updateOtherAssessmentDetails(assessmentEntity: AssessmentEntity)
 
+    /**
+     * Moves a single assessment out of the Draft sync status so the background sync can pick it up.
+     */
+    suspend fun updateAssessmentSyncStatus(
+        id: Long,
+        syncStatus: String,
+    )
+
+    /**
+     * Promotes every assessment still left in the Draft sync status to NotSynced.
+     */
+    suspend fun promoteDraftAssessmentsToNotSynced()
+
     suspend fun getSymptomListByType(type: String): List<SignsAndSymptomsEntity>
 
     /**

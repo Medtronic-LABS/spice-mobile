@@ -516,7 +516,7 @@ class AssessmentPregnancyOutcomeSummaryFragment : BaseFragment<FragmentAssessmen
             binding.btnDone.id -> {
                 withLocationCheck({
                     viewModel.fetchCurrentLocation(requireContext())
-                    viewModel.updatePregnantWomanAssessmentDetails()
+                    viewModel.updateSummaryNoOtherDetails()
                     viewModel.setAnalyticsData(
                         eventName = "${viewModel.eventName} ${AnalyticsDefinedParams.SUMMARY} ${AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED}",
                         isCompleted = true,

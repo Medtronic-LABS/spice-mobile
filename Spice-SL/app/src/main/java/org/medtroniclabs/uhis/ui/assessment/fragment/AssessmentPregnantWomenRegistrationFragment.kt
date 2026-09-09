@@ -356,7 +356,7 @@ class AssessmentPregnantWomenRegistrationFragment :
             isCompleted = true,
         )
         if (viewModel.isPregnancyTooEarlyToAccess) {
-            viewModel.updatePregnantWomanAssessmentDetails()
+            viewModel.updateSummaryNoOtherDetails()
         } else {
             resultMap?.let {
                 val result = serverData?.let {

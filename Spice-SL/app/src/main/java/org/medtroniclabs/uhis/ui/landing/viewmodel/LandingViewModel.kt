@@ -16,6 +16,7 @@ import org.medtroniclabs.uhis.db.entity.MenuEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.network.SingleLiveEvent
 import org.medtroniclabs.uhis.network.resource.Resource
+import org.medtroniclabs.uhis.repo.AssessmentRepository
 import org.medtroniclabs.uhis.repo.MetaRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
 import javax.inject.Inject
@@ -23,6 +24,7 @@ import javax.inject.Inject
 @HiltViewModel
 class LandingViewModel @Inject constructor(
     private val metaRepository: MetaRepository,
+    private val assessmentRepository: AssessmentRepository,
     @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
     private val isNonProd: Boolean,
 ) : BaseViewModel(dispatcherIO) {
@@ -76,6 +78,17 @@ class LandingViewModel @Inject constructor(
                 metaRepository.deleteDuplicateAssessmentHistory("2026-05-01")
                 SecuredPreference.putBoolean(SecuredPreference.EnvironmentKey.DELETED_DUPLICATE_ASSESSMENT_HISTORY, true)
             }
+        }
+    }
+
+    /**
+     * Safety net for assessments left in the Draft sync status by a killed/crashed session
+     * (e.g. the app was force-closed mid-assessment). Landing is reached fresh every time, so
+     * any assessment flow that was still open is definitely no longer active - safe to promote.
+     */
+    fun promoteDraftAssessmentsToNotSynced() {
+        viewModelScope.launch(dispatcherIO) {
+            assessmentRepository.promoteDraftAssessmentsToNotSynced()
         }
     }
 

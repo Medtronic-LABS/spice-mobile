@@ -118,6 +118,10 @@ class LandingActivity :
 
         onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
 
+        // Promote any assessments left in Draft status by a killed/crashed session,
+        // so that the subsequent flows pick this up and get it synced.
+        viewModel.promoteDraftAssessmentsToNotSynced()
+
         val isLoggedIn =
             SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.ISLOGGEDIN.name) ||
                 SecuredPreference.getBoolean(

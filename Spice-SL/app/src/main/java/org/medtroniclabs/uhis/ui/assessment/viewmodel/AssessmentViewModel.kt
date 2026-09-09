@@ -141,8 +141,6 @@ class AssessmentViewModel @Inject constructor(
     var formRenderedLiveData = MutableLiveData<Boolean>()
     val userProfileLiveData = MutableLiveData<Resource<UserProfile>>()
 
-    var isAssessmentCancelLiveData = MutableLiveData<Boolean>()
-
     /**
      * Flag related to whether given lmp date
      * during pregnancy registration is too early to access
@@ -845,6 +843,25 @@ class AssessmentViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Local id of the assessment currently held in [assessmentSaveLiveData], if any.
+     */
+    private fun currentAssessmentId(): Long? =
+        assessmentSaveLiveData.value
+            ?.data
+            ?.second
+            ?.id
+
+    /**
+     * Promotes the just-saved assessment out of the Draft sync status. Called when the user
+     * abandons the "other details" step via back/home navigation instead of submitting it.
+     */
+    fun markCurrentAssessmentReadyToSync() {
+        viewModelScope.launch(dispatcherIO) {
+            assessmentRepository.markAssessmentReadyToSync(currentAssessmentId())
+        }
+    }
+
     private fun updateBPLogs(bpLogMap: HashMap<Any, Any>) {
         val filtered = (bpLogMap[BP_LOG_DETAILS] as? List<*>)
             ?.filterIsInstance<BPModel>()
@@ -880,12 +897,11 @@ class AssessmentViewModel @Inject constructor(
         }
     }
 
-    fun updateFamilyPlanningAssessmentDetails() {
-        // Nothing to update, just update the state to success
-        assessmentUpdateLiveData.value = Resource(state = ResourceState.SUCCESS)
-    }
-
-    fun updatePregnantWomanAssessmentDetails() {
+    /**
+     * Trigger this method when there is no other assessment details
+     */
+    fun updateSummaryNoOtherDetails() {
+        markCurrentAssessmentReadyToSync()
         // Nothing to update, just update the state to success
         assessmentUpdateLiveData.value = Resource(state = ResourceState.SUCCESS)
     }

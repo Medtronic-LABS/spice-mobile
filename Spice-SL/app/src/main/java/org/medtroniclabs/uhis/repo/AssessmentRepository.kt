@@ -12,6 +12,7 @@ import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.data.LocalSpinnerResponse
+import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
 import org.medtroniclabs.uhis.db.entity.AssessmentEntity
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
 import org.medtroniclabs.uhis.db.entity.MentalHealthEntity
@@ -85,6 +86,11 @@ class AssessmentRepository @Inject constructor(
                     txnId = UUID.randomUUID().toString(),
                 ).apply {
                     this@apply.createdAt = createdAt
+                    // Kept out of NotSynced/NetworkError until the whole assessment flow
+                    // (including the "other details" step) finishes, so the background sync
+                    // can't race in on a still-being-edited assessment and get its status/txnId
+                    // clobbered by the later update.
+                    this@apply.sync_status = OfflineSyncStatus.Draft
                 }
             }
             assessmentEntity?.let {
@@ -129,6 +135,10 @@ class AssessmentRepository @Inject constructor(
                         assessmentEntity.longitude = it.longitude
                     }
                     assessmentEntity.txnId = UUID.randomUUID().toString()
+                    // The assessment is still Draft until here (kept out of sync so the
+                    // background sync can't race in mid-flow) - this "other details" save is
+                    // the completion signal, so flip it to NotSynced.
+                    assessmentEntity.sync_status = OfflineSyncStatus.NotSynced
                     roomHelper.updateOtherAssessmentDetails(assessmentEntity)
                 }
                 Resource(state = ResourceState.SUCCESS)
@@ -136,6 +146,30 @@ class AssessmentRepository @Inject constructor(
                 Resource(state = ResourceState.ERROR)
             }
         }
+
+    /**
+     * Moves the given assessment out of the Draft sync status so it becomes eligible for
+     * background sync. Called once the assessment flow is genuinely finished,
+     * or abandoned via back/home navigation.
+     */
+    suspend fun markAssessmentReadyToSync(assessmentId: Long?) {
+        if (assessmentId == null || assessmentId <= 0L) return
+        try {
+            roomHelper.updateAssessmentSyncStatus(assessmentId, OfflineSyncStatus.NotSynced.name)
+        } catch (_: Exception) {
+        }
+    }
+
+    /**
+     * Safety net for assessments left in the Draft sync status by a killed/crashed session -
+     * promotes all of them to NotSynced so they aren't stuck unsynced forever.
+     */
+    suspend fun promoteDraftAssessmentsToNotSynced() {
+        try {
+            roomHelper.promoteDraftAssessmentsToNotSynced()
+        } catch (_: Exception) {
+        }
+    }
 
     suspend fun getSymptomListByType(type: String): List<SignsAndSymptomsEntity> =
         try {

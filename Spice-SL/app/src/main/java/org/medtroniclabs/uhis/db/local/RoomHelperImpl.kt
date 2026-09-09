@@ -125,6 +125,14 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun updateOtherAssessmentDetails(assessmentEntity: AssessmentEntity) = assessmentDAO.updateOtherAssessmentDetails(assessmentEntity)
 
+    override suspend fun updateAssessmentSyncStatus(
+        id: Long,
+        syncStatus: String,
+    ) = assessmentDAO.updateSyncStatus(id, syncStatus)
+
+    override suspend fun promoteDraftAssessmentsToNotSynced() =
+        assessmentDAO.updateSyncStatusForAll(OfflineSyncStatus.Draft.name, OfflineSyncStatus.NotSynced.name)
+
     override suspend fun getSymptomListByType(type: String): List<SignsAndSymptomsEntity> = assessmentDAO.getSymptomListByType(type)
 
     override suspend fun saveHealthFacility(healthFacilityEntityList: HealthFacilityEntity) {

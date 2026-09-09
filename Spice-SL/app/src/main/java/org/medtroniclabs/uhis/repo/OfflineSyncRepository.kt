@@ -16,7 +16,6 @@ import org.medtroniclabs.uhis.appextensions.postError
 import org.medtroniclabs.uhis.appextensions.postSuccess
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.SecuredPreference
-import org.medtroniclabs.uhis.common.SecuredPreference.EnvironmentKey
 import org.medtroniclabs.uhis.data.model.RequestMemberDetails
 import org.medtroniclabs.uhis.data.offlinesync.model.Assessment
 import org.medtroniclabs.uhis.data.offlinesync.model.AssessmentDetails
@@ -64,7 +63,7 @@ import kotlin.time.measureTimedValue
 
 // Bookkeeping for a batch whose post outcome isn't fully confirmed yet - either no response came
 // back at all (the call threw, so it's unknown whether the server actually received it, e.g. a
-// timeout after the server already committed the write), or a response did come back but didn't
+// timeout after the server already committed to write), or a response did come back but didn't
 // resolve every submitted entity. Persisted (before the post is even attempted) so this pending
 // state survives across separate worker runs/process restarts until the status-check poll
 // resolves it.
@@ -285,7 +284,7 @@ class OfflineSyncRepository @Inject constructor(
      * a successful save.
      *
      * [serverLastSyncedAt] is unused; each entity API reads its own preference (falling back to
-     * [EnvironmentKey.SERVER_LAST_SYNCED]). Assessment history uses that stored min watermark
+     * [SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED]). Assessment history uses that stored min watermark
      * because the history endpoint does not return a lastSyncTime.
      *
      * @return true if all downloads and local persist succeeded
@@ -548,7 +547,7 @@ class OfflineSyncRepository @Inject constructor(
         val entities = householdMembers.mapNotNull { member ->
             val householdId = member.householdId?.let { hhIdMap[it] ?: fallbackHhIdMap[it] }
             if (member.householdId != null && householdId == null) {
-                // Household fhir id was set but not found locally - skip, matching the previous
+                // Household FHIR id was set but not found locally - skip, matching the previous
                 // per-member lookup behavior (getHouseholdIdByFhirId returning null skipped the insert).
                 null
             } else {
@@ -568,22 +567,22 @@ class OfflineSyncRepository @Inject constructor(
             coroutineScope {
                 val householdsDeferred = async {
                     apiHelper.fetchSyncedHouseholds(
-                        RequestAllEntities(villageList, resolveEntityLastSyncTime(EnvironmentKey.HOUSEHOLDS_LAST_SYNCED)),
+                        RequestAllEntities(villageList, resolveEntityLastSyncTime(SecuredPreference.EnvironmentKey.HOUSEHOLDS_LAST_SYNCED)),
                     )
                 }
                 val membersDeferred = async {
                     apiHelper.fetchSyncedMembers(
-                        RequestAllEntities(villageList, resolveEntityLastSyncTime(EnvironmentKey.MEMBERS_LAST_SYNCED)),
+                        RequestAllEntities(villageList, resolveEntityLastSyncTime(SecuredPreference.EnvironmentKey.MEMBERS_LAST_SYNCED)),
                     )
                 }
                 val pregnancyInfoDeferred = async {
                     apiHelper.fetchSyncedPregnancyInfo(
-                        RequestAllEntities(villageList, resolveEntityLastSyncTime(EnvironmentKey.PREGNANCY_INFO_LAST_SYNCED)),
+                        RequestAllEntities(villageList, resolveEntityLastSyncTime(SecuredPreference.EnvironmentKey.PREGNANCY_INFO_LAST_SYNCED)),
                     )
                 }
                 val followUpsDeferred = async {
                     apiHelper.fetchSyncedFollowUps(
-                        RequestAllEntities(villageList, resolveEntityLastSyncTime(EnvironmentKey.FOLLOW_UPS_LAST_SYNCED)),
+                        RequestAllEntities(villageList, resolveEntityLastSyncTime(SecuredPreference.EnvironmentKey.FOLLOW_UPS_LAST_SYNCED)),
                     )
                 }
 
@@ -853,8 +852,8 @@ class OfflineSyncRepository @Inject constructor(
 
     // Applies whatever per-entity results a SyncResponse carries (Success/Failed persisted via
     // updateFhirId, InProgress left alone) and reports whether every entity in the list has
-    // reached a terminal state. Shared because the create (postOfflineSync) and status-check
-    // (getSyncStatus) endpoints return the same SyncResponse/entityList shape, and the create
+    // reached a terminal state. Shared because the creation (postOfflineSync) and status-check
+    // (getSyncStatus) endpoints return the same SyncResponse/entityList shape, and the creation
     // response can already carry real results for whatever the server resolved synchronously.
     private suspend fun applyEntityStatuses(entityList: List<SyncEntityList>?): Boolean {
         var isAllEntitiesSynced = true
@@ -927,9 +926,9 @@ class OfflineSyncRepository @Inject constructor(
 
     fun isPostOfflineSyncAlreadyRunning() = mutex.isLocked
 
-    /** True if any last-sync watermark exists, including the deprecated combined [EnvironmentKey.SERVER_LAST_SYNCED]. */
+    /** True if any last-sync watermark exists, including the deprecated combined [SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED]. */
     private fun hasCompletedServerSync(): Boolean {
-        if (SecuredPreference.getString(EnvironmentKey.SERVER_LAST_SYNCED.name) != null) {
+        if (SecuredPreference.getString(SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED.name) != null) {
             return true
         }
         return entityLastSyncKeys.any { SecuredPreference.getString(it.name) != null }
@@ -937,23 +936,23 @@ class OfflineSyncRepository @Inject constructor(
 
     /**
      * Last sync time to send for [key]. Uses that API's flag when set; otherwise
-     * [EnvironmentKey.SERVER_LAST_SYNCED] so upgraded installs stay incremental.
+     * [SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED] so upgraded installations stay incremental.
      */
-    private fun resolveEntityLastSyncTime(key: EnvironmentKey): String? =
+    private fun resolveEntityLastSyncTime(key: SecuredPreference.EnvironmentKey): String? =
         SecuredPreference.getString(key.name)
-            ?: SecuredPreference.getString(EnvironmentKey.SERVER_LAST_SYNCED.name)
+            ?: SecuredPreference.getString(SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED.name)
 
     /**
-     * Writes each API's lastSyncTime and sets [EnvironmentKey.SERVER_LAST_SYNCED] to the min of the four
+     * Writes each API's lastSyncTime and sets [SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED] to the min of the four
      * (format `yyyy-MM-dd'T'HH:mm:ssXXX`, e.g. `2026-08-19T03:34:25+00:00`).
      */
     private fun persistEntityLastSyncTimes(syncedEntities: SyncedEntityDownload) {
-        putLastSyncTime(EnvironmentKey.HOUSEHOLDS_LAST_SYNCED, syncedEntities.householdsLastSynced)
-        putLastSyncTime(EnvironmentKey.MEMBERS_LAST_SYNCED, syncedEntities.membersLastSynced)
-        putLastSyncTime(EnvironmentKey.PREGNANCY_INFO_LAST_SYNCED, syncedEntities.pregnancyInfoLastSynced)
-        putLastSyncTime(EnvironmentKey.FOLLOW_UPS_LAST_SYNCED, syncedEntities.followUpsLastSynced)
+        putLastSyncTime(SecuredPreference.EnvironmentKey.HOUSEHOLDS_LAST_SYNCED, syncedEntities.householdsLastSynced)
+        putLastSyncTime(SecuredPreference.EnvironmentKey.MEMBERS_LAST_SYNCED, syncedEntities.membersLastSynced)
+        putLastSyncTime(SecuredPreference.EnvironmentKey.PREGNANCY_INFO_LAST_SYNCED, syncedEntities.pregnancyInfoLastSynced)
+        putLastSyncTime(SecuredPreference.EnvironmentKey.FOLLOW_UPS_LAST_SYNCED, syncedEntities.followUpsLastSynced)
         putLastSyncTime(
-            EnvironmentKey.SERVER_LAST_SYNCED,
+            SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED,
             minLastSyncTime(
                 syncedEntities.householdsLastSynced,
                 syncedEntities.membersLastSynced,
@@ -965,7 +964,7 @@ class OfflineSyncRepository @Inject constructor(
 
     /** Persists [value] when the API returned a non-blank lastSyncTime. */
     private fun putLastSyncTime(
-        key: EnvironmentKey,
+        key: SecuredPreference.EnvironmentKey,
         value: String?,
     ) {
         if (!value.isNullOrBlank()) {
@@ -976,10 +975,10 @@ class OfflineSyncRepository @Inject constructor(
 
 /** Preference keys that each of the four entity download APIs persists independently. */
 private val entityLastSyncKeys = listOf(
-    EnvironmentKey.HOUSEHOLDS_LAST_SYNCED,
-    EnvironmentKey.MEMBERS_LAST_SYNCED,
-    EnvironmentKey.PREGNANCY_INFO_LAST_SYNCED,
-    EnvironmentKey.FOLLOW_UPS_LAST_SYNCED,
+    SecuredPreference.EnvironmentKey.HOUSEHOLDS_LAST_SYNCED,
+    SecuredPreference.EnvironmentKey.MEMBERS_LAST_SYNCED,
+    SecuredPreference.EnvironmentKey.PREGNANCY_INFO_LAST_SYNCED,
+    SecuredPreference.EnvironmentKey.FOLLOW_UPS_LAST_SYNCED,
 )
 
 /**

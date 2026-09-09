@@ -69,6 +69,18 @@ interface AssessmentDAO {
         txnId: String,
     )
 
+    @Query("UPDATE Assessment SET sync_status = :syncStatus WHERE id = :id")
+    suspend fun updateSyncStatus(
+        id: Long,
+        syncStatus: String,
+    )
+
+    @Query("UPDATE Assessment SET sync_status = :toStatus WHERE sync_status = :fromStatus")
+    suspend fun updateSyncStatusForAll(
+        fromStatus: String,
+        toStatus: String,
+    )
+
     @Query("SELECT * FROM SymptomEntity WHERE LOWER(type) = LOWER(:type) ORDER BY display_order")
     fun getSymptomListByTypeForNCD(type: String): LiveData<List<SignsAndSymptomsEntity>>
 

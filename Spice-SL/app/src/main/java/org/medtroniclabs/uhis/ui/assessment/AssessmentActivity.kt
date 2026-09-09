@@ -204,6 +204,10 @@ class AssessmentActivity : BaseActivity() {
         isFromSummary: Boolean,
     ) {
         if (isFromSummary) {
+            // User is leaving from the summary screen without submitting the "other details"
+            // step - the assessment itself is already saved (as Draft), so promote it out of
+            // Draft here instead of leaving it stuck unsynced.
+            viewModel.markCurrentAssessmentReadyToSync()
             startBackgroundOfflineSync()
         }
 

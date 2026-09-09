@@ -889,11 +889,7 @@ class AssessmentRMNCHSummaryFragment : BaseFragment<FragmentRmnchSummaryBinding>
             )
         }
         if (viewModel.otherAssessmentDetails.isEmpty()) {
-            val currentActivity = requireActivity()
-            requireActivity().startBackgroundOfflineSync()
-            if (currentActivity is AssessmentActivity) {
-                currentActivity.finishSuccessFlow()
-            }
+            viewModel.updateSummaryNoOtherDetails()
         } else {
             viewModel.updateOtherAssessmentDetails()
         }
