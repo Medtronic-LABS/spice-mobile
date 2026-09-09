@@ -6,6 +6,7 @@ object DashboardConstants {
     const val EXTRA_DASHBOARD_STATIC_FILTER = "dashboard_static_filter"
 
     const val CARD_FAMILY_PLANNING = "family_planning"
+    const val CARD_OTHER_SERVICES = "other_services"
     const val CARD_PREGNANT_WOMEN_REGISTRATION = "pregnant_women_registration"
     const val CARD_PREGNANCY_OUTCOME = "pregnancy_outcome"
     const val CARD_ANC = "anc"

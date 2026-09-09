@@ -901,6 +901,7 @@ class RoomHelperImpl @Inject constructor(
             tbContactTracingCount = 0,
             eyeCareCount = 0,
             cataractCount = 0,
+            otherServicesCount = 0,
             householdRegisteredCount = hhCount,
             pwIdentifiedFirst4MonthsWithAncCount = maternal?.pwIdentifiedFirst4MonthsWithAncCount ?: 0,
             anc3PlusCount = maternal?.anc3PlusCount ?: 0,

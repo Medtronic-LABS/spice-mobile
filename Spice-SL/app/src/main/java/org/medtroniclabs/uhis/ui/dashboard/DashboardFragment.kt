@@ -277,6 +277,14 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                         R.drawable.ic_family_planning,
                     ),
                 )
+                userDashboardList.add(
+                    DashboardCardItem(
+                        DashboardConstants.CARD_OTHER_SERVICES,
+                        getString(R.string.other_services),
+                        it.otherServicesCount,
+                        R.drawable.ic_general_screener_tool,
+                    ),
+                )
             }
             if (shouldShowNcdKpis()) {
                 userDashboardList.add(

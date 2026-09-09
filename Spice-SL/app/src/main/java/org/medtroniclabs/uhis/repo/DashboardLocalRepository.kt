@@ -33,6 +33,7 @@ class DashboardLocalRepository @Inject constructor(
             tbContactTracingCount = row.tbContactTracingCount ?: 0,
             eyeCareCount = row.eyeCareCount ?: 0,
             cataractCount = row.cataractCount ?: 0,
+            otherServicesCount = row.otherServicesCount ?: 0,
             householdRegisteredCount = row.householdRegisteredCount ?: 0,
             pwIdentifiedFirst4MonthsWithAncCount = row.pwIdentifiedFirst4MonthsWithAncCount ?: 0,
             anc3PlusCount = row.anc3PlusCount ?: 0,

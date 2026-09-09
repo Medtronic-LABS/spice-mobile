@@ -41,4 +41,5 @@ data class NCDUserDashboardResponse(
     val glassesSoldCustomStatusCount: Int = 0,
     val ncdServicesInCataractCampCount: Int = 0,
     val patientsReferredForOperationCount: Int = 0,
+    val otherServicesCount: Int = 0,
 )

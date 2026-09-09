@@ -85,6 +85,7 @@ interface MemberAssessmentHistoryDao {
             SUM(CASE WHEN LOWER(h.serviceProvided) IN ('tbcontacttracing') THEN 1 ELSE 0 END) AS tbContactTracingCount,
             SUM(CASE WHEN LOWER(h.serviceProvided) IN ('eye_care') THEN 1 ELSE 0 END) AS eyeCareCount,
             SUM(CASE WHEN LOWER(h.serviceProvided) IN ('cataract') THEN 1 ELSE 0 END) AS cataractCount,
+            SUM(CASE WHEN LOWER(h.serviceProvided) IN ('other_services') THEN 1 ELSE 0 END) AS otherServicesCount,
             0 AS householdRegisteredCount,
             0 AS pwIdentifiedFirst4MonthsWithAncCount,
             0 AS anc3PlusCount,
