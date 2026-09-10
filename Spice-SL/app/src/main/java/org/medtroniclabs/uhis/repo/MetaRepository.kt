@@ -68,6 +68,7 @@ import org.medtroniclabs.uhis.ui.patient.UIConstants.SCREENING_UNIQUE_ID
 import java.lang.reflect.Type
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 class MetaRepository @Inject constructor(
@@ -781,6 +782,13 @@ class MetaRepository @Inject constructor(
         )
     }
 
+    /**
+     * Classifies a pregnancy as ANC or PNC care for RMNCH menu-gating.
+     *
+     * Returns [RMNCH.ANC] when the pregnancy is active and far enough past LMP with no
+     * delivery recorded, [RMNCH.PNC] when within the postnatal window, or null when neither
+     * applies (including when the pregnancy isn't relevant per [PregnancyCohortRules]).
+     */
     fun getANCPNCStatus(pregnancyDetail: PregnancyDetail?): String? {
         pregnancyDetail ?: return null
         if (!PregnancyCohortRules.isRelevantForRmnchMenus(pregnancyDetail)) return null
@@ -801,6 +809,13 @@ class MetaRepository @Inject constructor(
         return null
     }
 
+    /**
+     * Builds the member's menu tile list and applies per-tile enable/disable rules.
+     *
+     * See `docs/menu-enable-disable-logic.md` for the full breakdown of how each tile
+     * (RMNCH/pregnancy-related, Other Services, and the daily-capped NCD/Cataract/Eye Care
+     * ones) decides whether it's enabled or disabled.
+     */
     suspend fun getMenuForClinicalWorkflows(
         selectedHouseholdMemberID: Long,
         gender: String?,
@@ -849,6 +864,13 @@ class MetaRepository @Inject constructor(
             Resource(state = ResourceState.ERROR)
         }
 
+    /**
+     * Applies per-menu enable/disable rules for the adult path (age > 24 months) of
+     * [getMenuForClinicalWorkflows]. Fetches the member's pregnancy detail once (kept only
+     * if still relevant per [PregnancyCohortRules]) and uses it to gate the RMNCH-related
+     * tiles, alongside the same-day/gap-based checks for Other Services, NCD, Cataract, and
+     * Eye Care ([isDailyServiceLimitReached]).
+     */
     private suspend fun setCustomStatus(
         menu: List<MenuEntity>,
         selectedHouseholdMemberID: Long,
@@ -886,10 +908,43 @@ class MetaRepository @Inject constructor(
                             MenuConstants.OTHER_SERVICES,
                         )
                 }
+
+                MenuConstants.NCD_MENU_ID -> {
+                    item.isDisabled =
+                        isDailyServiceLimitReached(
+                            selectedHouseholdMemberID,
+                            MenuConstants.NCD_MENU_ID,
+                            MAX_SERVICES_PER_DAY,
+                            NCD_SERVICE_GAP_HOURS,
+                        )
+                }
+
+                MenuConstants.CATARACT_MENU_ID -> {
+                    item.isDisabled =
+                        isDailyServiceLimitReached(
+                            selectedHouseholdMemberID,
+                            MenuConstants.CATARACT_MENU_ID,
+                            MAX_SERVICES_PER_DAY,
+                        )
+                }
+
+                MenuConstants.EYE_CARE_MENU_ID -> {
+                    item.isDisabled =
+                        isDailyServiceLimitReached(
+                            selectedHouseholdMemberID,
+                            MenuConstants.EYE_CARE_MENU_ID,
+                            MAX_SERVICES_PER_DAY,
+                        )
+                }
             }
         }
     }
 
+    /**
+     * Applies per-menu enable/disable rules for the child path (age <= 24 months) of
+     * [getMenuForClinicalWorkflows]. Only gates the RMNCH (childhood visit) and Other
+     * Services tiles; NCD/Cataract/Eye Care are adult-only (18+) and untouched here.
+     */
     private suspend fun setChildCustomStatus(
         menu: List<MenuEntity>,
         selectedHouseholdMemberID: Long,
@@ -916,6 +971,9 @@ class MetaRepository @Inject constructor(
         }
     }
 
+    /**
+     * Days elapsed since [pregnancyDetail]'s last menstrual period, or null if unparseable.
+     */
     fun getDayCountFromLMP(pregnancyDetail: PregnancyDetail): Long? {
         val today = Date()
         val lmpDate = parseToDate(pregnancyDetail.lastMenstrualPeriod)
@@ -926,6 +984,9 @@ class MetaRepository @Inject constructor(
         }
     }
 
+    /**
+     * Days elapsed since [pregnancyDetail]'s date of delivery, or null if unparseable.
+     */
     fun getDayCountFromDD(pregnancyDetail: PregnancyDetail): Long? {
         val today = Date()
         val dDate = parseToDate(pregnancyDetail.dateOfDelivery)
@@ -944,6 +1005,12 @@ class MetaRepository @Inject constructor(
             ?: DateUtils.convertStringToDate(dateStr, DateUtils.DATE_FORMAT_yyyyMMdd)
     }
 
+    /**
+     * Family Planning tile disable rule: blocked if a FP service was already provided
+     * within the last 15 days, or if the member is far enough into an ongoing, undelivered
+     * pregnancy (FP isn't applicable mid-pregnancy). Enabled when there's no relevant
+     * pregnancy at all.
+     */
     private suspend fun isFPMenuDisable(
         pregnancyDetail: PregnancyDetail?,
         selectedHouseholdMemberID: Long,
@@ -957,6 +1024,11 @@ class MetaRepository @Inject constructor(
         return (daysFromLmp != null && daysFromLmp >= PregnancyCohortRules.POSTNATAL_WINDOW_DAYS) && (daysFromDelivery == null)
     }
 
+    /**
+     * Pregnant Women Profile tile disable rule: blocked if the profile was already recorded
+     * today, if the pregnancy has progressed past the postnatal window from LMP, or while
+     * still within the postnatal window after delivery.
+     */
     private suspend fun isPWProfileMenuDisable(
         pregnancyDetail: PregnancyDetail?,
         selectedHouseholdMemberID: Long,
@@ -972,6 +1044,12 @@ class MetaRepository @Inject constructor(
         return PregnancyCohortRules.isPostnatal(pregnancyDetail)
     }
 
+    /**
+     * RMNCH tile disable rule: classifies the pregnancy via [getANCPNCStatus] and delegates
+     * to the matching visit-cadence check (ANC: [isAncMenuDisabledByLastVisit]; PNC: recent
+     * PNC-mother service). Also returns the classification, used to set the tile's
+     * [MenuEntity.subModule] (which sub-flow it opens into).
+     */
     private suspend fun isRMNCHMenuDisable(
         pregnancyDetail: PregnancyDetail?,
         selectedHouseholdMemberID: Long,
@@ -986,6 +1064,11 @@ class MetaRepository @Inject constructor(
         return (pregnancyDetail == null) to null
     }
 
+    /**
+     * Childhood Visit tile rule (child path only): disabled if a visit was already provided
+     * within the age-appropriate threshold (1 day under 42 days old, else 15 days);
+     * otherwise enabled, optionally carrying a "next visit unavailable" message.
+     */
     private suspend fun isChildVisitMenuDisable(
         menuItem: MenuEntity,
         selectedHouseholdMemberID: Long,
@@ -1020,6 +1103,12 @@ class MetaRepository @Inject constructor(
         }
     }
 
+    /**
+     * Pregnancy Outcome tile disable rule: blocked if an outcome was already recorded
+     * today, or while still within the postnatal window after delivery. Enabled when
+     * there's no relevant pregnancy (nothing pending, or already closed out and past the
+     * window).
+     */
     private suspend fun isPOMenuDisable(
         pregnancyDetail: PregnancyDetail?,
         selectedHouseholdMemberID: Long,
@@ -1109,6 +1198,8 @@ class MetaRepository @Inject constructor(
 
     private companion object {
         private const val CHILD_HEALTH_NEXT_VISIT_DAYS = 15
+        private const val MAX_SERVICES_PER_DAY = 2
+        private const val NCD_SERVICE_GAP_HOURS = 2L
 
         private val RMNCH_CLINICAL_MENU_IDS =
             setOf(
@@ -1132,6 +1223,11 @@ class MetaRepository @Inject constructor(
 
     suspend fun getAllSubVillageIds(): List<Long> = roomHelper.getAllSubVillageIds()
 
+    /**
+     * True when [memberLocalId]'s most recent [serviceTypeFor] service is still within
+     * [thresholdDays] of today - i.e. the service was already provided recently enough
+     * that it shouldn't be offered again yet.
+     */
     suspend fun checkIfLastServiceProvidedIsAfter(
         memberLocalId: Long,
         serviceTypeFor: String,
@@ -1141,12 +1237,41 @@ class MetaRepository @Inject constructor(
         return DateUtils.isIsoOffsetDateTimeOnLocalCalendarAfter(serviceHistory.visitDate, thresholdDays)
     }
 
+    /**
+     * True when [memberLocalId] has already reached [maxPerDay] occurrences of [serviceTypeFor]
+     * today, or - when [gapHours] is given - when the most recent one today is still within that
+     * many hours, i.e. the minimum gap between services hasn't been satisfied yet.
+     */
+    private suspend fun isDailyServiceLimitReached(
+        memberLocalId: Long,
+        serviceTypeFor: String,
+        maxPerDay: Int,
+        gapHours: Long? = null,
+    ): Boolean {
+        val todayHistory = roomHelper.getTodayServiceHistory(memberLocalId, serviceTypeFor.lowercase(Locale.ENGLISH))
+        if (todayHistory.size >= maxPerDay) return true
+        if (gapHours == null) return false
+        val lastVisitMillis = DateUtils.convertToTimestamp(todayHistory.firstOrNull()?.visitDate) ?: return false
+        val hoursSinceLastVisit = TimeUnit.MILLISECONDS.toHours(System.currentTimeMillis() - lastVisitMillis)
+        return hoursSinceLastVisit < gapHours
+    }
+
+    /**
+     * True when the member's last ANC visit is still within its record-specific revisit
+     * interval (derived from that visit's [MemberAssessmentHistoryEntity.customStatus] via
+     * [AssessmentUtil.getAncMenuRevisitDays]) - unlike the other RMNCH checks, which use a
+     * fixed day threshold.
+     */
     private suspend fun isAncMenuDisabledByLastVisit(memberLocalId: Long): Boolean {
         val lastAncHistory = getLastServiceHistory(memberLocalId, MenuConstants.ANC) ?: return false
         val ancVisitDays = AssessmentUtil.getAncMenuRevisitDays(lastAncHistory.customStatus)
         return DateUtils.isIsoOffsetDateTimeOnLocalCalendarAfter(lastAncHistory.visitDate, ancVisitDays)
     }
 
+    /**
+     * Most recent [MemberAssessmentHistoryEntity] for [memberLocalId] matching
+     * [serviceTypeFor], or null if none exists.
+     */
     suspend fun getLastServiceHistory(
         memberLocalId: Long,
         serviceTypeFor: String,

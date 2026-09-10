@@ -1,6 +1,6 @@
 # Menu enable/disable logic (MetaRepository)
 
-This documents how `MetaRepository` decides which assessment/clinical-workflow menu tiles show up for a household member, and — for the pregnancy/child-related ones (Family Planning, Pregnant Women Profile, Pregnancy Outcome, RMNCH/ANC/PNC, Childhood Visit) — whether they're enabled or disabled. Scope is limited to what's implemented in `MetaRepository.kt`.
+This documents how `MetaRepository` decides which assessment/clinical-workflow menu tiles show up for a household member, and — for the pregnancy/child-related ones (Family Planning, Pregnant Women Profile, Pregnancy Outcome, RMNCH/ANC/PNC, Childhood Visit), Other Services, and the daily-capped service tiles (NCD, Cataract, Eye Care) — whether they're enabled or disabled. Scope is limited to what's implemented in `MetaRepository.kt`.
 
 ## Entry point
 
@@ -13,7 +13,7 @@ If `selectedHouseholdMemberID == -1L` (no member selected, e.g. building the men
 
 ## Non-RMNCH menus, within `getMenuForClinicalWorkflows`
 
-Every other menu (NCD, TB, eye care, cataract, mental health screeners, etc.) is built the same generic way, and has **no per-member enable/disable logic in this function**: `setCustomStatus`'s `when` block only has branches for `FP_MENU_ID`, `PREGNANT_WOMEN_PROFILE`, `PREGNANCY_OUTCOME`, and `RMNCH_MENU_ID`; any other `menuId` just keeps whatever `isDisabled` value it started with (`false` by default from `convertorClinicalWorkflowsToMenuEntity`). So these tiles are always enabled once they pass the two filters below.
+`setCustomStatus`'s `when` block also has branches for `OTHER_SERVICES`, `NCD_MENU_ID`, `CATARACT_MENU_ID`, and `EYE_CARE_MENU_ID` (see below); every other menu (TB, mental health screeners, etc.) has **no per-member enable/disable logic in this function** — any `menuId` without a branch just keeps whatever `isDisabled` value it started with (`false` by default from `convertorClinicalWorkflowsToMenuEntity`). So those remaining tiles are always enabled once they pass the two filters below.
 
 1. **Age/gender condition matching (DB-level, all workflows).** `roomHelper.getClinicalWorkflowId(gender, months)` only returns workflows whose condition's `gender` (or `both`) and `minAge`/`maxAge` window match the member — the baseline inclusion mechanism for every menu, RMNCH or not. `convertorClinicalWorkflowsToMenuEntity` then converts the result to `MenuEntity`s, collapsing grouped workflows (non-blank `category`) down to one tile per distinct category.
 
@@ -37,7 +37,7 @@ Every other menu (NCD, TB, eye care, cataract, mental health screeners, etc.) is
 
 ## Summary table
 
-All menus below first check `checkIfLastServiceProvidedIsAfter(memberId, menuId, thresholdDays)` — did the member already receive this service within `thresholdDays`? If yes, disabled outright, regardless of pregnancy status. Pregnancy-based rules only apply after that check passes.
+The RMNCH-related menus, Other Services, and Childhood Visit all first check `checkIfLastServiceProvidedIsAfter(memberId, menuId, thresholdDays)` — did the member already receive this service within `thresholdDays`? If yes, disabled outright, regardless of pregnancy status. Pregnancy-based rules only apply after that check passes. NCD/Cataract/Eye Care use a different mechanism — see their rows below and [Daily/gap limits](#daily-limits-ncd-cataract-eye-care) — since they gate on same-day count (and, for NCD, a minimum gap since the last visit) rather than a rolling "already done within N days" window.
 
 | Menu / Assessment | Function | Recent-service threshold | Pregnancy-based disable condition | Description |
 |---|---|---|---|---|
@@ -46,6 +46,10 @@ All menus below first check `checkIfLastServiceProvidedIsAfter(memberId, menuId,
 | Pregnancy Outcome (`PREGNANCY_OUTCOME`) | `isPOMenuDisable` | 1 day | `isPostnatal(pregnancyDetail)` | Blocks re-recording an outcome for 42 days after delivery. Enabled if there's no relevant pregnancy (nothing pending, or already closed out and past the window). |
 | RMNCH / ANC / PNC (`RMNCH_MENU_ID`) | `isRMNCHMenuDisable` (via `getANCPNCStatus`) | ANC: none direct (uses visit-interval below); PNC: 1 day (PNC-mother service) | ANC: `isActivePregnancy` **and** `daysFromLmp >= LMP_THRESHOLD_DAYS` **and** no delivery date → gated by `isAncMenuDisabledByLastVisit`. PNC: `isPostnatal` → gated by recent PNC-mother service. | Classifies the pregnancy as ANC or PNC care and applies the matching visit-cadence check; also drives the tile's `subModule` (which sub-flow it opens). |
 | Childhood Visit (`RMNCH_MENU_ID`, child path) | `isChildVisitMenuDisable` | 1 day (age < 42 days) / 15 days (age >= 42 days) | n/a — driven by member's own age-in-days, not a `PregnancyDetail` | Not pregnancy-based. Disabled if a childhood-visit service was already provided within the applicable threshold for the child's current age band; otherwise enabled, optionally with a "next visit unavailable" message. |
+| Other Services (`OTHER_SERVICES`) | `checkIfLastServiceProvidedIsAfter` (direct) | 1 day | n/a | Not pregnancy-based. Disabled if an Other Services entry was already provided today. |
+| NCD (`NCD_MENU_ID`) | `isDailyServiceLimitReached(..., gapHours = 2)` | n/a — same-day count + gap, not a rolling threshold | n/a | Not pregnancy-based, adult path only (18+). Disabled once 2 NCD services have been provided **today**, or if the most recent one today was less than 2 hours ago. |
+| Cataract (`CATARACT_MENU_ID`) | `isDailyServiceLimitReached` | n/a — same-day count | n/a | Not pregnancy-based, adult path only (18+). Disabled once 2 cataract services have been provided **today**. No gap requirement. |
+| Eye Care (`EYE_CARE_MENU_ID`) | `isDailyServiceLimitReached` | n/a — same-day count | n/a | Not pregnancy-based, adult path only (18+). Disabled once 2 eye-care services have been provided **today**. No gap requirement. |
 
 ## Per-menu logic (adult path, `setCustomStatus`)
 
@@ -77,6 +81,37 @@ Then:
 - If `null` → resolves to enabled when there's no pregnancy at all (`pregnancyDetail` passed in is already relevance-filtered upstream in `setCustomStatus`, so this branch is effectively "no relevant pregnancy").
 
 The tile's `subModule` is also set from the classification, driving which sub-flow (ANC vs PNC) the RMNCH tile opens into.
+
+### Other Services (`OTHER_SERVICES`)
+Disabled if an Other Services entry was already provided today (`checkIfLastServiceProvidedIsAfter(memberId, OTHER_SERVICES)`, default 1-day threshold), same mechanism as the RMNCH menus above. Not pregnancy-based.
+
+## Daily limits: NCD, Cataract, Eye Care {#daily-limits-ncd-cataract-eye-care}
+
+These three tiles are the only ones gated on **same-day count** (how many of this service has the member already received today) rather than a rolling "done within N days" threshold, and only apply on the adult path (`setCustomStatus`, `months > 24`) — these services are enabled for members 18+, so the child path (`setChildCustomStatus`) never needs this check.
+
+`roomHelper.getTodayServiceHistory(memberLocalId, serviceTypeFor)` fetches all of today's `MemberAssessmentHistoryEntity` rows for that member+service, newest first (SQLite `date(datetime(visitDate,'localtime')) = date('now','localtime')`). `isDailyServiceLimitReached` wraps this into one reusable check:
+
+```kotlin
+private suspend fun isDailyServiceLimitReached(
+    memberLocalId: Long,
+    serviceTypeFor: String,
+    maxPerDay: Int,
+    gapHours: Long? = null,
+): Boolean {
+    val todayHistory = roomHelper.getTodayServiceHistory(memberLocalId, serviceTypeFor.lowercase(Locale.ENGLISH))
+    if (todayHistory.size >= maxPerDay) return true
+    if (gapHours == null) return false
+    val lastVisitMillis = DateUtils.convertToTimestamp(todayHistory.firstOrNull()?.visitDate) ?: return false
+    val hoursSinceLastVisit = TimeUnit.MILLISECONDS.toHours(System.currentTimeMillis() - lastVisitMillis)
+    return hoursSinceLastVisit < gapHours
+}
+```
+
+- **NCD (`NCD_MENU_ID`)** — `isDailyServiceLimitReached(memberId, NCD_MENU_ID, maxPerDay = 2, gapHours = 2)`: disabled once 2 NCD services exist today, **or** if fewer than 2 hours have passed since the most recent one today.
+- **Cataract (`CATARACT_MENU_ID`)** — `isDailyServiceLimitReached(memberId, CATARACT_MENU_ID, maxPerDay = 2)`: disabled once 2 cataract services exist today. No gap requirement.
+- **Eye Care (`EYE_CARE_MENU_ID`)** — `isDailyServiceLimitReached(memberId, EYE_CARE_MENU_ID, maxPerDay = 2)`: disabled once 2 eye-care services exist today. No gap requirement.
+
+Both `maxPerDay` (`MAX_SERVICES_PER_DAY = 2`) and `gapHours` (`NCD_SERVICE_GAP_HOURS = 2`) are constants in `MetaRepository`'s companion object. This is separate from the cataract/eye-care **role** filtering described above (`filterCataractMenusForRole`, which removes the tile entirely based on the logged-in user's role) — a tile can pass the role filter and still be disabled here because of same-day usage.
 
 ## Recording an outcome: `AssessmentViewModel.savePregnancyOutcomeDetails`
 

@@ -82,9 +82,25 @@ class AssessmentActivity : BaseActivity() {
     private fun setListeners() {
         if (viewModel.isNonProdEnv()) {
             getTitleToolbar().setOnLongClickListener {
-                SignedNumberDialog.show(this, viewModel.assessmentDaysMagnitude) {
-                    viewModel.assessmentDaysMagnitude = it
-                    showToast("Assessment days magnitude : ${viewModel.assessmentDaysMagnitude}")
+                if (viewModel.menuId == MenuConstants.NCD_MENU_ID) {
+                    SignedNumberDialog.show(
+                        context = this,
+                        initialValue = viewModel.assessmentDaysMagnitude,
+                        initialHoursValue = viewModel.assessmentHoursMagnitude,
+                        initialMinutesValue = viewModel.assessmentMinutesMagnitude,
+                        showTimeBreakdownInput = true,
+                        onValueEnteredWithTimeBreakdown = { days, hours, minutes ->
+                            viewModel.assessmentDaysMagnitude = days
+                            viewModel.assessmentHoursMagnitude = hours
+                            viewModel.assessmentMinutesMagnitude = minutes
+                            showToast("Assessment magnitude : ${days}d ${hours}h ${minutes}m")
+                        },
+                    )
+                } else {
+                    SignedNumberDialog.show(this, viewModel.assessmentDaysMagnitude) {
+                        viewModel.assessmentDaysMagnitude = it
+                        showToast("Assessment days magnitude : ${viewModel.assessmentDaysMagnitude}")
+                    }
                 }
                 true
             }

@@ -23,7 +23,6 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import org.medtroniclabs.uhis.BuildConfig
 import org.medtroniclabs.uhis.R
-import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.offlinesync.GetSyncStatusWorker
 import org.medtroniclabs.uhis.offlinesync.ScheduledSyncWork
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.utils.ReferralStatus
@@ -39,12 +38,6 @@ const val IMG_FILE_NAME_EXTENSION = "JPEG"
 
 const val WORKER_UNIQUE_NAME = "spicePostWorker"
 const val WORKER_UNIQUE_NAME_FOR_NCD = "spicePostWorkerForNCD"
-
-// Minimum gap between two automatic-sync worker enqueues. WorkManager's ExistingWorkPolicy.KEEP
-// (below) only blocks an enqueue while a prior run is still ENQUEUED/RUNNING - it does nothing
-// once that run finishes, so unrelated save-completion events firing in quick succession could
-// each start a brand-new worker back to back. This cooldown coalesces those bursts.
-private const val MIN_AUTOMATIC_SYNC_INTERVAL_MILLIS = 60_000L
 
 fun Context.isGpsEnabled(): Boolean {
     val locationManager = this.getSystemService(Context.LOCATION_SERVICE) as LocationManager
@@ -170,12 +163,6 @@ fun Context.saveBitmapAsJpeg(
 }
 
 fun Context.startBackgroundOfflineSync() {
-    val lastTriggeredAt = SecuredPreference.getLong(SecuredPreference.EnvironmentKey.LAST_AUTOMATIC_SYNC_TRIGGERED_AT.name)
-    if (System.currentTimeMillis() - lastTriggeredAt < MIN_AUTOMATIC_SYNC_INTERVAL_MILLIS) {
-        return
-    }
-    SecuredPreference.putLong(SecuredPreference.EnvironmentKey.LAST_AUTOMATIC_SYNC_TRIGGERED_AT.name, System.currentTimeMillis())
-
     val workManager = WorkManager.getInstance(this)
     // Only work that is in a terminal state (SUCCEEDED, FAILED, or CANCELLED) and has no unfinished dependent work will be pruned.
     workManager.pruneWork()

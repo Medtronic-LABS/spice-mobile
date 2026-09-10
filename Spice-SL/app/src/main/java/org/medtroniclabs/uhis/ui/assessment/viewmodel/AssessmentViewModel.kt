@@ -173,6 +173,13 @@ class AssessmentViewModel @Inject constructor(
         set(value) {
             _assessmentDaysMagnitude.value = value
         }
+
+    /**
+     * Hour/minute companions to [assessmentDaysMagnitude], for finer-grained backdating of the
+     * assessment's recorded time (e.g. testing the NCD 2-hour service gap). Non-prod only.
+     */
+    var assessmentHoursMagnitude: Int = 0
+    var assessmentMinutesMagnitude: Int = 0
     var eventName: String = ""
 
     init {
@@ -222,6 +229,8 @@ class AssessmentViewModel @Inject constructor(
                     followUpId = followUpId,
                     status = status,
                     assessmentDaysMagnitude,
+                    assessmentHoursMagnitude,
+                    assessmentMinutesMagnitude,
                 )
 
                 if (menuId == PREGNANT_WOMEN_PROFILE &&
@@ -1245,6 +1254,8 @@ class AssessmentViewModel @Inject constructor(
                 followUpId,
                 status = status,
                 assessmentDaysMagnitude,
+                assessmentHoursMagnitude,
+                assessmentMinutesMagnitude,
             )
             assessmentResult.data?.let {
                 val serviceProvider = getServiceProviderInfo()

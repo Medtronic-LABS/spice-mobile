@@ -46,6 +46,8 @@ class AssessmentRepository @Inject constructor(
         followUpId: Long? = null,
         status: ArrayList<String>? = null,
         assessmentDaysMagnitude: Int,
+        assessmentHoursMagnitude: Int = 0,
+        assessmentMinutesMagnitude: Int = 0,
     ): Resource<AssessmentEntity> {
         val latitude = SecuredPreference.getDouble(
             SecuredPreference.EnvironmentKey.CURRENT_LATITUDE.name,
@@ -57,8 +59,10 @@ class AssessmentRepository @Inject constructor(
         )
         return try {
             var createdAt = System.currentTimeMillis()
-            if (assessmentDaysMagnitude != 0) {
-                createdAt += TimeUnit.DAYS.toMillis(assessmentDaysMagnitude.toLong())
+            if (assessmentDaysMagnitude != 0 || assessmentHoursMagnitude != 0 || assessmentMinutesMagnitude != 0) {
+                createdAt += TimeUnit.DAYS.toMillis(assessmentDaysMagnitude.toLong()) +
+                    TimeUnit.HOURS.toMillis(assessmentHoursMagnitude.toLong()) +
+                    TimeUnit.MINUTES.toMillis(assessmentMinutesMagnitude.toLong())
             }
             val assessmentEntity = menuId?.let { menu ->
                 AssessmentEntity(

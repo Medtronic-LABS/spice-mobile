@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
+import androidx.appcompat.widget.AppCompatEditText
 import androidx.core.widget.doOnTextChanged
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.CommonUtils
@@ -16,12 +17,22 @@ import kotlin.math.abs
 /**
  * Dialog to select Positive/Negative and enter a positive integer magnitude.
  * On submit, delivers the signed [Int] via [onValueEntered].
- * Cancel/close/back dismisses without invoking the callback.
+ *
+ * When [showTimeBreakdownInput] is true (used only by the assessment-timing dev tool),
+ * two extra fields (Hours, Minutes) are also shown alongside the existing Days field, and the
+ * signed day/hour/minute magnitudes are delivered together via [onValueEnteredWithTimeBreakdown]
+ * instead of [onValueEntered].
+ *
+ * Cancel/close/back dismisses without invoking either callback.
  */
 class SignedNumberDialog(
     context: Context,
     private val initialValue: Int? = null,
-    private val onValueEntered: (Int) -> Unit,
+    private val initialHoursValue: Int? = null,
+    private val initialMinutesValue: Int? = null,
+    private val showTimeBreakdownInput: Boolean = false,
+    private val onValueEnteredWithTimeBreakdown: ((days: Int, hours: Int, minutes: Int) -> Unit)? = null,
+    private val onValueEntered: (Int) -> Unit = {},
 ) : Dialog(context),
     View.OnClickListener {
     private lateinit var binding: DialogSignedNumberBinding
@@ -61,6 +72,25 @@ class SignedNumberDialog(
         } ?: run {
             isPositive = false
         }
+        if (showTimeBreakdownInput) {
+            binding.tvNumberLabel.text = context.getString(R.string.days)
+            binding.tvHoursLabel.visibility = View.VISIBLE
+            binding.etHours.visibility = View.VISIBLE
+            binding.tvMinutesLabel.visibility = View.VISIBLE
+            binding.etMinutes.visibility = View.VISIBLE
+            initialHoursValue?.takeIf { it != 0 }?.let { value ->
+                if (initialValue == null || initialValue == 0) {
+                    isPositive = value > 0
+                }
+                binding.etHours.setText(abs(value).toString())
+            }
+            initialMinutesValue?.takeIf { it != 0 }?.let { value ->
+                if ((initialValue == null || initialValue == 0) && (initialHoursValue == null || initialHoursValue == 0)) {
+                    isPositive = value > 0
+                }
+                binding.etMinutes.setText(abs(value).toString())
+            }
+        }
     }
 
     private fun setListeners() {
@@ -69,6 +99,12 @@ class SignedNumberDialog(
         binding.tvNegative.safeClickListener(this)
         binding.btnSubmit.setOnClickListener(this)
         binding.etNumber.doOnTextChanged { _, _, _, _ ->
+            updateSubmitButtonState()
+        }
+        binding.etHours.doOnTextChanged { _, _, _, _ ->
+            updateSubmitButtonState()
+        }
+        binding.etMinutes.doOnTextChanged { _, _, _, _ ->
             updateSubmitButtonState()
         }
     }
@@ -102,12 +138,19 @@ class SignedNumberDialog(
     }
 
     private fun updateSubmitButtonState() {
-        binding.btnSubmit.isEnabled = isPositive != null && parseMagnitude() != null
+        val hasMagnitude = if (showTimeBreakdownInput) {
+            parseMagnitude(binding.etNumber) != null ||
+                parseMagnitude(binding.etHours) != null ||
+                parseMagnitude(binding.etMinutes) != null
+        } else {
+            parseMagnitude(binding.etNumber) != null
+        }
+        binding.btnSubmit.isEnabled = isPositive != null && hasMagnitude
     }
 
-    private fun parseMagnitude(): Int? {
+    private fun parseMagnitude(editText: AppCompatEditText): Int? {
         val text =
-            binding.etNumber.text
+            editText.text
                 ?.toString()
                 ?.trim()
                 .orEmpty()
@@ -116,15 +159,25 @@ class SignedNumberDialog(
         return value.takeIf { it >= 0 }
     }
 
+    private fun signed(magnitude: Int?): Int {
+        val sign = isPositive ?: return 0
+        val value = magnitude ?: 0
+        return if (sign) value else -value
+    }
+
     private fun submitValue() {
-        val magnitude = parseMagnitude() ?: return
-        val signed =
-            when (isPositive) {
-                true -> magnitude
-                false -> -magnitude
-                null -> return
-            }
-        onValueEntered(signed)
+        isPositive ?: return
+        val days = parseMagnitude(binding.etNumber)
+        if (!showTimeBreakdownInput) {
+            days ?: return
+            onValueEntered(signed(days))
+            dismiss()
+            return
+        }
+        val hours = parseMagnitude(binding.etHours)
+        val minutes = parseMagnitude(binding.etMinutes)
+        if (days == null && hours == null && minutes == null) return
+        onValueEnteredWithTimeBreakdown?.invoke(signed(days), signed(hours), signed(minutes))
         dismiss()
     }
 
@@ -134,7 +187,20 @@ class SignedNumberDialog(
         fun show(
             context: Context,
             initialValue: Int? = null,
-            onValueEntered: (Int) -> Unit,
-        ): SignedNumberDialog = SignedNumberDialog(context, initialValue, onValueEntered).also { it.show() }
+            initialHoursValue: Int? = null,
+            initialMinutesValue: Int? = null,
+            showTimeBreakdownInput: Boolean = false,
+            onValueEnteredWithTimeBreakdown: ((days: Int, hours: Int, minutes: Int) -> Unit)? = null,
+            onValueEntered: (Int) -> Unit = {},
+        ): SignedNumberDialog =
+            SignedNumberDialog(
+                context,
+                initialValue,
+                initialHoursValue,
+                initialMinutesValue,
+                showTimeBreakdownInput,
+                onValueEnteredWithTimeBreakdown,
+                onValueEntered,
+            ).also { it.show() }
     }
 }

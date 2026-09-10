@@ -545,6 +545,11 @@ interface RoomHelper {
         serviceTypeFor: String,
     ): MemberAssessmentHistoryEntity?
 
+    suspend fun getTodayServiceHistory(
+        memberLocalId: Long,
+        serviceTypeFor: String,
+    ): List<MemberAssessmentHistoryEntity>
+
     suspend fun mutateAssessmentHistoryVisitDate(
         memberId: Long,
         noOfDays: Int,

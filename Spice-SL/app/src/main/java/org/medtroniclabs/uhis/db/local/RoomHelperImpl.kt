@@ -935,6 +935,11 @@ class RoomHelperImpl @Inject constructor(
         serviceTypeFor: String,
     ): MemberAssessmentHistoryEntity? = memberAssessmentHistoryDao.getLatestMemberAssessmentHistoryByMemberLocalIdAndType(memberLocalId, serviceTypeFor)
 
+    override suspend fun getTodayServiceHistory(
+        memberLocalId: Long,
+        serviceTypeFor: String,
+    ): List<MemberAssessmentHistoryEntity> = memberAssessmentHistoryDao.getTodayServiceHistoryByMemberLocalIdAndType(memberLocalId, serviceTypeFor)
+
     override suspend fun mutateAssessmentHistoryVisitDate(
         memberId: Long,
         noOfDays: Int,

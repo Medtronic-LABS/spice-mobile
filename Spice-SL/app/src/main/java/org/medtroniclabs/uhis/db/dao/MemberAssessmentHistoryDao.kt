@@ -66,6 +66,19 @@ interface MemberAssessmentHistoryDao {
 
     @Query(
         """
+        SELECT * FROM memberassessmenthistory
+        WHERE memberId = :memberLocalId AND LOWER(serviceProvided) = :serviceTypeFor
+            AND date(datetime(visitDate, 'localtime')) = date('now', 'localtime')
+        ORDER BY visitDate DESC
+        """,
+    )
+    suspend fun getTodayServiceHistoryByMemberLocalIdAndType(
+        memberLocalId: Long,
+        serviceTypeFor: String,
+    ): List<MemberAssessmentHistoryEntity>
+
+    @Query(
+        """
         SELECT
             SUM(CASE WHEN LOWER(h.serviceProvided) IN ('screened') THEN 1 ELSE 0 END) AS screened,
             SUM(CASE WHEN LOWER(h.serviceProvided) IN ('referred','referral') THEN 1 ELSE 0 END) AS referred,
