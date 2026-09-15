@@ -178,6 +178,39 @@ class SpiceDatabaseMigrationTest {
         }
     }
 
+    @Test
+    @Throws(IOException::class)
+    fun migrate10To11_dropsPatientIdColumn() {
+        helper.createDatabase(TEST_DB, 10).apply {
+            execSQL(
+                """
+                INSERT INTO $FOLLOW_UP (
+                    referenceId, id, householdId, memberId, patientId, encounterId,
+                    patientStatus, attempts, successfulAttempts, unsuccessfulAttempts,
+                    type, villageId, isCompleted, isWrongNumber, syncStatus, updatedAt
+                ) VALUES (
+                    1, 100, NULL, 'm1', 'p1', NULL,
+                    'referred', 0, 0, 0,
+                    'HH_VISIT', '1', 0, 0, 'NotSynced', 1000
+                )
+                """.trimIndent(),
+            )
+            close()
+        }
+
+        val db =
+            helper.runMigrationsAndValidate(
+                TEST_DB,
+                11,
+                true,
+                SpiceDatabaseMigration.MIGRATION_10_11,
+            )
+
+        assertFalse("$FOLLOW_UP should not have patientId", hasColumn(db, FOLLOW_UP, "patientId"))
+
+        db.close()
+    }
+
     companion object {
         private const val TEST_DB = "spice-migration-txnid-test"
 

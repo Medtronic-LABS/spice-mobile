@@ -31,7 +31,7 @@ interface FollowUpDao {
 
     @Transaction
     @Query(
-        "SELECT fu.id, hhm.id AS localPatientId, hhm.name, fu.patientId, hhm.phone_number as phoneNumber, hhm.date_of_birth as dateOfBirth, hhm.gender, fu.reason, fu.patientStatus, sve.name AS village, hh.id as householdId, hh.name AS householdName, NULL as landmark, fu.type, fu.encounterType, fu.successfulAttempts, fu.unsuccessfulAttempts, fu.nextVisitDate, fu.encounterDate, fu.isWrongNumber, fu.updatedAt, fu.encounterName, fu.encounterId, fu.attempts, fu.referralFacilityType, ve.name AS unionName, " +
+        "SELECT fu.id, hhm.id AS localPatientId, hhm.name, hhm.phone_number as phoneNumber, hhm.date_of_birth as dateOfBirth, hhm.gender, fu.reason, fu.patientStatus, sve.name AS village, hh.id as householdId, fu.type, fu.successfulAttempts, fu.unsuccessfulAttempts, fu.nextVisitDate, fu.encounterDate, fu.isWrongNumber, fu.encounterName, fu.encounterId, fu.referralFacilityType, ve.name AS unionName, " +
             "(SELECT status FROM FollowUpCall WHERE followUpId = fu.id ORDER BY callDate DESC LIMIT 1) AS recentCallStatus, " +
             // callDate is always UTC but its offset suffix varies (+0000, Z, +00:00), so only the
             // offset-free part is parsed to keep SQLite from rejecting the RFC 822 style suffix.
@@ -126,7 +126,7 @@ interface FollowUpDao {
 
     @Transaction
     @Query(
-        "SELECT fu.id, hhm.id AS localPatientId, hhm.name, fu.patientId, hhm.phone_number as phoneNumber, hhm.date_of_birth as dateOfBirth, hhm.gender, fu.reason, fu.patientStatus, ve.name AS village, hh.id as householdId, hh.name AS householdName, NULL as landmark, fu.type, fu.encounterType, fu.calledAt AS recentCalledAt, fu.successfulAttempts, fu.unsuccessfulAttempts, fu.nextVisitDate, fu.encounterDate, fu.isWrongNumber, fu.updatedAt, fu.encounterName, fu.encounterId, fu.attempts, " +
+        "SELECT fu.id, hhm.id AS localPatientId, hhm.name, hhm.phone_number as phoneNumber, hhm.date_of_birth as dateOfBirth, hhm.gender, fu.reason, fu.patientStatus, ve.name AS village, hh.id as householdId, fu.type, fu.calledAt AS recentCalledAt, fu.successfulAttempts, fu.unsuccessfulAttempts, fu.nextVisitDate, fu.encounterDate, fu.isWrongNumber, fu.encounterName, fu.encounterId, " +
             "(SELECT status FROM FollowUpCall WHERE followUpId = fu.id ORDER BY callDate DESC LIMIT 1) AS recentCallStatus, " +
             "CASE WHEN (:screeningRetryAttempts - fu.attempts) < 1 THEN 1 ELSE (:screeningRetryAttempts - fu.attempts) END AS remainingAttempts, hh.id AS householdLocalId " +
             "FROM FollowUp AS fu INNER JOIN HouseholdMember AS hhm ON fu.memberId = hhm.fhir_id LEFT JOIN Household AS hh ON hhm.household_id = hh.id LEFT JOIN SubVillageEntity AS ve ON fu.villageId = ve.id " +
@@ -159,49 +159,6 @@ interface FollowUpDao {
 
     @Query("SELECT COUNT(referenceId) FROM FollowUp where syncStatus IN (:syncStatus)")
     suspend fun getUnSyncedCount(syncStatus: List<String> = listOf(OfflineSyncStatus.NotSynced.name, OfflineSyncStatus.NetworkError.name)): Int
-
-    @Query(
-        "UPDATE FollowUp SET isCompleted = 1, updatedAt = :updateAt WHERE memberId = :fhirId AND id != :id AND type = :type AND " +
-            "CASE WHEN :type = 'HH_VISIT' THEN (encounterType = :encounterType AND reason= :reason) ELSE encounterType= :encounterType END",
-    )
-    suspend fun updateOtherDuplicateTickets(
-        id: Long,
-        fhirId: String,
-        type: String,
-        encounterType: String? = null,
-        reason: String? = null,
-        updateAt: Long = System.currentTimeMillis(),
-    )
-
-    @Query(
-        "SELECT referenceId FROM FollowUp WHERE memberId = :fhirId AND id != :id AND type = :type AND " +
-            "CASE WHEN :type = 'HH_VISIT' THEN (encounterType = :encounterType AND reason= :reason) ELSE encounterType= :encounterType END",
-    )
-    suspend fun getFollowUpIdsForOnTreatmentUpdate(
-        id: Long,
-        fhirId: String,
-        type: String,
-        encounterType: String? = null,
-        reason: String? = null,
-    ): List<Long>
-
-    @Query(
-        "UPDATE FollowUp SET updatedAt = :updatedAt, calledAt = :updatedAt, syncStatus = :syncStatus, txnId = :txnId WHERE referenceId = :referenceId",
-    )
-    suspend fun updateOnTreatmentStatusByReferenceId(
-        referenceId: Long,
-        updatedAt: Long,
-        syncStatus: String = OfflineSyncStatus.NotSynced.name,
-        txnId: String,
-    )
-
-    @Query(
-        "SELECT referenceId FROM FollowUp WHERE memberId = :fhirId AND isWrongNumber = 0 AND id != :id",
-    )
-    suspend fun getOtherFollowUpIdsForWrongNumber(
-        id: Long,
-        fhirId: String,
-    ): List<Long>
 
     @Query(
         "UPDATE FollowUp SET isWrongNumber = 1, syncStatus = :syncStatus, isCompleted = CASE WHEN type = 'HH_VISIT' THEN 0 ELSE 1 END, txnId = :txnId WHERE referenceId = :referenceId",
@@ -264,36 +221,4 @@ interface FollowUpDao {
 
     @Query("DELETE FROM FollowUp WHERE isCompleted = 1 AND syncStatus = :syncStatus")
     suspend fun deleteCompletedFollowUp(syncStatus: String = OfflineSyncStatus.Success.name)
-
-    @Query("UPDATE FollowUp SET isCompleted = 1, updatedAt = :updateAt WHERE memberId = :fhirId AND id != :id AND type = :type AND encounterType = :encounterType AND reason= :reason")
-    suspend fun updateHHVisitTicketsOnRecovered(
-        id: Long,
-        fhirId: String,
-        type: String,
-        encounterType: String? = null,
-        reason: String? = null,
-        updateAt: Long = System.currentTimeMillis(),
-    )
-
-    @Query("UPDATE FollowUp SET isCompleted = 1, updatedAt = :updateAt WHERE memberId = :fhirId AND id != :id AND encounterType = :encounterType AND type IN (:types)")
-    suspend fun closeTicketsForRMNCH(
-        id: Long,
-        fhirId: String,
-        types: List<String>,
-        encounterType: String? = null,
-        updateAt: Long = System.currentTimeMillis(),
-    )
-
-    @Query(
-        "UPDATE FollowUp SET isCompleted = 1, updatedAt = :updateAt WHERE memberId = :fhirId AND id != :id AND encounterType = :encounterType AND type IN (:types) AND " +
-            "CASE WHEN :type = 'MEDICAL_REVIEW' THEN (encounterType != 'RMNCH' ) ELSE 1 END",
-    )
-    suspend fun closeTicketsForNonRMNCH(
-        id: Long,
-        fhirId: String,
-        type: String,
-        types: List<String>,
-        encounterType: String? = null,
-        updateAt: Long = System.currentTimeMillis(),
-    )
 }

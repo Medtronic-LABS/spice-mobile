@@ -16,7 +16,6 @@ data class FollowUp(
     val id: Long?,
     val householdId: String?,
     val memberId: String,
-    val patientId: String,
     val encounterId: String?,
     var patientStatus: String?,
     var currentPatientStatus: String? = null,

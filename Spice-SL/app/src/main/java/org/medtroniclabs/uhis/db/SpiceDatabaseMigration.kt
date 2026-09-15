@@ -188,4 +188,15 @@ object SpiceDatabaseMigration {
             }
         }
     }
+
+    /**
+     * Database migration from version 10 to 11.
+     *
+     * [FOLLOW_UP]: drop patientId — no longer used by follow-up records.
+     */
+    val MIGRATION_10_11 = object : Migration(10, 11) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE $FOLLOW_UP DROP COLUMN patientId;")
+        }
+    }
 }

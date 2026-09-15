@@ -107,7 +107,7 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentNCDEntity
         ComplicationEntity::class, CurrentMedicationEntity::class, PhysicalExaminationEntity::class, ComplaintsEntity::class,
         SymptomEntity::class, ShasthyaKormiEntity::class, ShasthyaKormiLinkedVillageEntity::class, DivisionEntity::class,
     ],
-    version = 10,
+    version = 11,
     autoMigrations = [
         AutoMigration(1, 2),
         AutoMigration(2, 3),
@@ -167,6 +167,7 @@ abstract class SpiceDataBase : RoomDatabase() {
                 .addMigrations(SpiceDatabaseMigration.MIGRATION_7_8)
                 .addMigrations(SpiceDatabaseMigration.MIGRATION_8_9)
                 .addMigrations(SpiceDatabaseMigration.MIGRATION_9_10)
+                .addMigrations(SpiceDatabaseMigration.MIGRATION_10_11)
             if (!BuildConfig.DEBUG) {
                 db.openHelperFactory(factory)
             }
