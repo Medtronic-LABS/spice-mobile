@@ -519,9 +519,12 @@ object ANCAssessmentEvaluator {
             }
         }
 
-        // 7. Facility not identified for institutional delivery
+        // 7. Facility not identified for institutional delivery from the second trimester onwards
         val facilityIdentified = getValueFromNestedMap(resultMap, AssessmentDefinedParams.FACILITY_IDENTIFIED_FOR_DELIVERY) as? String
-        if (facilityIdentified == AssessmentDefinedParams.FACILITY_NOT_IDENTIFIED) {
+        if (facilityIdentified == AssessmentDefinedParams.FACILITY_NOT_IDENTIFIED &&
+            gestationalAgeWeeks != null &&
+            gestationalAgeWeeks >= AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_13
+        ) {
             gaps.add(ANCGaps.FACILITY_NOT_IDENTIFIED.value + "::" + ANCGaps.FACILITY_NOT_IDENTIFIED.cultureValue)
         }
 
