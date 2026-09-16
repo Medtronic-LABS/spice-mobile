@@ -15,7 +15,6 @@ import org.medtroniclabs.uhis.data.LoginResponse
 import org.medtroniclabs.uhis.data.MetaDataResponse
 import org.medtroniclabs.uhis.data.Prescription
 import org.medtroniclabs.uhis.data.PrescriptionListRequest
-import org.medtroniclabs.uhis.data.TbMetaResponse
 import org.medtroniclabs.uhis.data.UserSymptomsEntity
 import org.medtroniclabs.uhis.data.history.HistoryEntity
 import org.medtroniclabs.uhis.data.medicalreview.ResLabTestRecommendations
@@ -153,8 +152,6 @@ interface ApiHelper {
     suspend fun cultureLocaleUpdate(request: CultureLocaleModel): Response<APIResponse<HashMap<String, Any>>>
 
     suspend fun createSupportRequest(request: NCDSupportRequest): Response<APIResponse<String>>
-
-    suspend fun getTbStaticData(): Response<APIResponse<TbMetaResponse>>
 
     suspend fun patientFollowUpList(request: PatientDataModel): APIResponse<ArrayList<PatientListResModel>>
 

@@ -18,9 +18,6 @@ interface ExaminationsComplaintsDAO {
     @Query("SELECT * FROM MetaItemByTypeAndCategoryEntity WHERE type = :workflow ORDER BY displayOrder ASC")
     suspend fun getExaminationsComplaintByType(workflow: String): List<MedicalReviewMetaItems>
 
-    @Query("DELETE FROM MetaItemByTypeAndCategoryEntity WHERE type = :type")
-    suspend fun deleteExaminationsComplaintsForAnc(type: String)
-
     @Query("SELECT * FROM MetaItemByTypeAndCategoryEntity WHERE LOWER(category) = LOWER(:category) AND LOWER(type) = LOWER(:type) ORDER BY displayOrder ASC")
     fun getExaminationsComplaintsForAnc(
         category: String,

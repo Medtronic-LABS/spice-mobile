@@ -279,40 +279,6 @@ class MetaRepository @Inject constructor(
                                 return@with Resource(state = ResourceState.ERROR)
                             }
                         }
-                        if (!SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.IS_TB_LOADED.name)) {
-                            val tbResponse = async {
-                                apiHelper.getTbStaticData()
-                            }.await()
-                            if (tbResponse.isSuccessful && tbResponse.body()?.status == true) {
-                                if (tbResponse.body()?.entity == null) {
-                                    return@with Resource(state = ResourceState.ERROR)
-                                }
-                                tbResponse.body()?.entity?.let { data ->
-                                    roomHelper.apply {
-                                        deleteExaminationsComplaintsForAnc(MedicalReviewTypeEnums.TB.name)
-                                        insertExaminationsComplaint(
-                                            generateChipItemByType(
-                                                data.presentingComplaints,
-                                                data.systemicExaminations,
-                                                data.comorbidities,
-                                                data.patientStatus,
-                                                data.patientType,
-                                                data.treatmentOutcome,
-                                            ),
-                                        )
-                                        SecuredPreference.putBoolean(
-                                            SecuredPreference.EnvironmentKey.IS_TB_LOADED.name,
-                                            true,
-                                        )
-                                    }
-                                } ?: run {
-                                    return@with Resource(state = ResourceState.ERROR)
-                                }
-                            } else {
-                                return@with Resource(state = ResourceState.ERROR)
-                            }
-                        }
-                        onProgress?.invoke(ResourceLoadingSyncProgress.TB_SEGMENT_COMPLETE)
                         // Ensure the CVD risk classification table is always requested even when
                         // the menu config doesn't list it, otherwise the backend skips it.
                         if (!meta.contains(DefinedParams.META_RISK_ALGORITHM)) {
@@ -1295,62 +1261,6 @@ class MetaRepository @Inject constructor(
             )
         }
         return resultList
-    }
-
-    private fun generateChipItemByType(
-        presentingComplaints: List<MedicalReviewMetaItems>,
-        systemicExaminations: List<MedicalReviewMetaItems>,
-        comorbidities: List<MedicalReviewMetaItems>,
-        patientStatus: List<MedicalReviewMetaItems>,
-        patientType: List<MedicalReviewMetaItems>,
-        treatmentOutcome: List<MedicalReviewMetaItems>,
-    ): List<MedicalReviewMetaItems> {
-        val chipItemList = mutableListOf<MedicalReviewMetaItems>()
-        chipItemList.addAll(
-            presentingComplaints.map {
-                it.apply {
-                    category = MedicalReviewTypeEnums.PresentingComplaints.name
-                }
-            },
-        )
-        chipItemList.addAll(
-            systemicExaminations.map {
-                it.apply {
-                    category = MedicalReviewTypeEnums.SystemicExaminations.name
-                }
-            },
-        )
-        chipItemList.addAll(
-            comorbidities.map {
-                it.apply {
-                    type = MedicalReviewTypeEnums.TB.name
-                    category = MedicalReviewTypeEnums.comorbidities.name
-                }
-            },
-        )
-        chipItemList.addAll(
-            patientStatus.map {
-                it.apply {
-                    type = MedicalReviewTypeEnums.TB.name
-                    category = MedicalReviewTypeEnums.patient_status.name
-                }
-            },
-        )
-        chipItemList.addAll(
-            patientType.map {
-                it.apply {
-                    category = MedicalReviewTypeEnums.patient_type.name
-                }
-            },
-        )
-        chipItemList.addAll(
-            treatmentOutcome.map {
-                it.apply {
-                    category = MedicalReviewTypeEnums.treatment_outcome.name
-                }
-            },
-        )
-        return chipItemList
     }
 
     private suspend fun saveSubVillages(subVillages: List<SubVillage>?) {

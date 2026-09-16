@@ -9,7 +9,6 @@ object ResourceLoadingSyncProgress {
     const val USER_DATA_REQUEST_PENDING = 5
     const val USER_DATA_COMPLETE = 20
     const val FORMS_COMPLETE = 30
-    const val TB_SEGMENT_COMPLETE = 37
     const val FORM_METADATA_COMPLETE = 43
     const val METADATA_PHASE_COMPLETE = 50
 

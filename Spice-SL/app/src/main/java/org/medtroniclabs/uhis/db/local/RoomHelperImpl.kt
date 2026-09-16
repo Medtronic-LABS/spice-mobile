@@ -394,10 +394,6 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun getUnSyncedAssessmentCount(): Int = assessmentDAO.getUnSyncedCount()
 
-    override suspend fun deleteExaminationsComplaintsForAnc(type: String) {
-        examinationsComplaintsDAO.deleteExaminationsComplaintsForAnc(type)
-    }
-
     override suspend fun getDiagnosisList(): List<DiagnosisEntity> = metaDataDAO.getDiagnosisList()
 
     override suspend fun deleteAllFollowUps() {

@@ -20,7 +20,6 @@ import org.medtroniclabs.uhis.data.LoginResponse
 import org.medtroniclabs.uhis.data.MetaDataResponse
 import org.medtroniclabs.uhis.data.Prescription
 import org.medtroniclabs.uhis.data.PrescriptionListRequest
-import org.medtroniclabs.uhis.data.TbMetaResponse
 import org.medtroniclabs.uhis.data.UserSymptomsEntity
 import org.medtroniclabs.uhis.data.history.HistoryEntity
 import org.medtroniclabs.uhis.data.medicalreview.ResLabTestRecommendations
@@ -174,8 +173,6 @@ class ApiHelperImpl @Inject constructor(
     override suspend fun cultureLocaleUpdate(request: CultureLocaleModel): Response<APIResponse<HashMap<String, Any>>> = apiService.cultureLocaleUpdate(request)
 
     override suspend fun createSupportRequest(request: NCDSupportRequest): Response<APIResponse<String>> = apiService.createSupportRequest(request)
-
-    override suspend fun getTbStaticData(): Response<APIResponse<TbMetaResponse>> = apiService.getTbStaticData()
 
     override suspend fun searchPatientById(request: PatientDataModel): APIResponse<ArrayList<PatientListResModel>> {
         // Removed screeningReferral for search patient for all user

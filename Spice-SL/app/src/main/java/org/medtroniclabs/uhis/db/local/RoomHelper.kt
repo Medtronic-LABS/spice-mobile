@@ -270,8 +270,6 @@ interface RoomHelper {
 
     suspend fun deleteAllAssessments()
 
-    suspend fun deleteExaminationsComplaintsForAnc(type: String)
-
     suspend fun getDiagnosisList(): List<DiagnosisEntity>
 
     suspend fun deleteAllFollowUps()

@@ -15,7 +15,6 @@ import org.medtroniclabs.uhis.data.LoginResponse
 import org.medtroniclabs.uhis.data.MetaDataResponse
 import org.medtroniclabs.uhis.data.Prescription
 import org.medtroniclabs.uhis.data.PrescriptionListRequest
-import org.medtroniclabs.uhis.data.TbMetaResponse
 import org.medtroniclabs.uhis.data.UserSymptomsEntity
 import org.medtroniclabs.uhis.data.history.HistoryEntity
 import org.medtroniclabs.uhis.data.medicalreview.ResLabTestRecommendations
@@ -251,9 +250,6 @@ interface ApiService {
     suspend fun createSupportRequest(
         @Body request: NCDSupportRequest,
     ): Response<APIResponse<String>>
-
-    @POST("/spice-service/static-data/meta-data/tb")
-    suspend fun getTbStaticData(): Response<APIResponse<TbMetaResponse>>
 
     @POST("/spice-service/patient/search")
     suspend fun searchPatientById(
