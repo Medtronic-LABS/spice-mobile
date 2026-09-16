@@ -685,8 +685,13 @@ class MetaRepository @Inject constructor(
         val clinicalWorkFlowList = mutableListOf<ClinicalWorkflowEntity>()
         val clinicalWorkFlowConditions = mutableListOf<ClinicalWorkflowConditionEntity>()
         clinicalTools.forEach { clinicalWorkflow ->
-            if (!CommonUtils.isSk() &&
-                (isRmnchClinicalWorkflow(clinicalWorkflow) || isOtherServicesClinicalWorkflow(clinicalWorkflow))
+            if (
+                !WorkflowMenuPolicy.shouldSave(
+                    clinicalWorkflow = clinicalWorkflow,
+                    isSk = CommonUtils.isSk(),
+                    isFoOrPo = CommonUtils.isFoOrPo(),
+                    isChcp = CommonUtils.isCHCP(),
+                )
             ) {
                 return@forEach
             }
@@ -842,20 +847,14 @@ class MetaRepository @Inject constructor(
 
                 Resource(
                     state = ResourceState.SUCCESS,
-                    data =
-                        filterCataractMenusForRole(
-                            menuList.filter { !it.isDisabled },
-                        ),
+                    data = menuList.filter { !it.isDisabled },
                 )
             } else if (!gender.isNullOrBlank()) {
                 val list = roomHelper.getAssessmentClinicalWorkflow(gender, DefinedParams.Assessment)
 
                 Resource(
                     state = ResourceState.SUCCESS,
-                    data =
-                        filterCataractMenusForRole(
-                            convertorClinicalWorkflowsToMenuEntity(list),
-                        ),
+                    data = convertorClinicalWorkflowsToMenuEntity(list),
                 )
             } else {
                 Resource(state = ResourceState.ERROR)
@@ -1147,68 +1146,22 @@ class MetaRepository @Inject constructor(
      */
     suspend fun getClinicalWorkflowWorkflowNamesLower(): Set<String> =
         try {
-            val workflowNames =
-                roomHelper
-                    .getMenuForClinicalWorkflows()
-                    .mapNotNull { wf ->
-                        wf.workflowName
-                            ?.trim()
-                            ?.lowercase()
-                            ?.takeIf { it.isNotEmpty() }
-                    }.toSet()
-            if (CommonUtils.isCataractWorkflowEnabledForUser()) {
-                workflowNames
-            } else {
-                workflowNames - MenuConstants.CATARACT_MENU_ID.lowercase()
-            }
+            roomHelper
+                .getMenuForClinicalWorkflows()
+                .mapNotNull { wf ->
+                    wf.workflowName
+                        ?.trim()
+                        ?.lowercase()
+                        ?.takeIf { it.isNotEmpty() }
+                }.toSet()
         } catch (_: Exception) {
             emptySet()
         }
-
-    private fun filterCataractMenusForRole(menus: List<MenuEntity>): List<MenuEntity> {
-        val cataractFiltered =
-            if (CommonUtils.isCataractWorkflowEnabledForUser()) {
-                menus
-            } else {
-                menus.filterNot { CommonUtils.isCataractMenuId(it.menuId) }
-            }
-        val roleFiltered =
-            if (CommonUtils.isEyeCareWorkflowEnabledForUser()) {
-                cataractFiltered
-            } else {
-                cataractFiltered.filterNot { CommonUtils.isEyeCareMenuId(it.menuId) }
-            }
-        return roleFiltered.filterNot { menu ->
-            menu.menuId.equals(MenuConstants.OTHER_SERVICES, ignoreCase = true) && !CommonUtils.isSk()
-        }
-    }
-
-    private fun isRmnchClinicalWorkflow(clinicalWorkflow: ClinicalWorkflow): Boolean {
-        if (isRmnchClinicalMenuId(clinicalWorkflow.workflowName)) return true
-        return clinicalWorkflow.conditions?.any { isRmnchClinicalMenuId(it.category) } == true
-    }
-
-    private fun isOtherServicesClinicalWorkflow(clinicalWorkflow: ClinicalWorkflow): Boolean =
-        clinicalWorkflow.workflowName.equals(MenuConstants.OTHER_SERVICES, ignoreCase = true)
-
-    private fun isRmnchClinicalMenuId(menuId: String?): Boolean {
-        if (menuId.isNullOrBlank()) return false
-        return RMNCH_CLINICAL_MENU_IDS.any { menuId.equals(it, ignoreCase = true) }
-    }
 
     private companion object {
         private const val CHILD_HEALTH_NEXT_VISIT_DAYS = 15
         private const val MAX_SERVICES_PER_DAY = 2
         private const val NCD_SERVICE_GAP_HOURS = 2L
-
-        private val RMNCH_CLINICAL_MENU_IDS =
-            setOf(
-                MenuConstants.RMNCH_MENU_ID,
-                MenuConstants.FP_MENU_ID,
-                MenuConstants.PREGNANT_WOMEN_PROFILE,
-                MenuConstants.PREGNANCY_OUTCOME,
-                MenuConstants.CBS_MENU_ID,
-            )
     }
 
     suspend fun getUserProfile(): Resource<UserProfile> =

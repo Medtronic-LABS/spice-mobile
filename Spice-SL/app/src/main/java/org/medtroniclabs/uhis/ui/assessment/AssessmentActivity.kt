@@ -70,10 +70,6 @@ class AssessmentActivity : BaseActivity() {
             },
         )
         getIntentValue()
-        if (isCataractAccessDenied() || isEyeCareAccessDenied()) {
-            finish()
-            return
-        }
         loadFragment()
         attachObservers()
         setListeners()
@@ -106,14 +102,6 @@ class AssessmentActivity : BaseActivity() {
             }
         }
     }
-
-    private fun isCataractAccessDenied(): Boolean =
-        CommonUtils.isCataractMenuId(viewModel.menuId) &&
-            !CommonUtils.isCataractWorkflowEnabledForUser()
-
-    private fun isEyeCareAccessDenied(): Boolean =
-        CommonUtils.isEyeCareMenuId(viewModel.menuId) &&
-            !CommonUtils.isEyeCareWorkflowEnabledForUser()
 
     private fun getCurrentLocation() {
         val locationManager = SpiceLocationManager(this)

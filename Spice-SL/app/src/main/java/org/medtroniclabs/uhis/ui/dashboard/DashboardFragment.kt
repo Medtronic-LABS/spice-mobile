@@ -44,13 +44,9 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
 
     private fun hasNcdWorkflow(): Boolean = workflowSlugsContain(MenuConstants.NCD_MENU_ID)
 
-    private fun hasEyeCareWorkflow(): Boolean =
-        CommonUtils.isEyeCareWorkflowEnabledForUser() &&
-            workflowSlugsContain(MenuConstants.EYE_CARE_MENU_ID)
+    private fun hasEyeCareWorkflow(): Boolean = workflowSlugsContain(MenuConstants.EYE_CARE_MENU_ID)
 
-    private fun hasCataractWorkflow(): Boolean =
-        CommonUtils.isCataractWorkflowEnabledForUser() &&
-            workflowSlugsContain(MenuConstants.CATARACT_MENU_ID)
+    private fun hasCataractWorkflow(): Boolean = workflowSlugsContain(MenuConstants.CATARACT_MENU_ID)
 
     /** FO/PO dashboard is limited to NCD, eye screening, and cataract KPIs only. */
     private fun isFoOrPoDashboard(): Boolean = CommonUtils.isFoOrPo()

@@ -1077,16 +1077,6 @@ object CommonUtils {
      */
     fun isFoPoOrChcp(): Boolean = isFoOrPo() || isCHCP()
 
-    /** Cataract camp workflow is available only to FO/PO, regardless of facility assignment. */
-    fun isCataractWorkflowEnabledForUser(): Boolean = isFoOrPo()
-
-    fun isCataractMenuId(menuId: String?): Boolean = menuId.equals(MenuConstants.CATARACT_MENU_ID, ignoreCase = true)
-
-    /** CHCP only handles NCD assessments, so the eye care workflow is hidden for them. */
-    fun isEyeCareWorkflowEnabledForUser(): Boolean = !isCHCP()
-
-    fun isEyeCareMenuId(menuId: String?): Boolean = menuId.equals(MenuConstants.EYE_CARE_MENU_ID, ignoreCase = true)
-
     fun parseUserLocale(): String {
         val preference = SecuredPreference.getCultureName()
         return when {

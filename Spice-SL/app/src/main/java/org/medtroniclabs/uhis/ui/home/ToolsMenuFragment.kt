@@ -183,12 +183,6 @@ class ToolsMenuFragment : BaseFragment<FragmentToolsMenuBinding>(), MenuSelectio
         menuId: String,
         subModule: String? = null,
     ) {
-        if (CommonUtils.isCataractMenuId(menuId) && !CommonUtils.isCataractWorkflowEnabledForUser()) {
-            return
-        }
-        if (CommonUtils.isEyeCareMenuId(menuId) && !CommonUtils.isEyeCareWorkflowEnabledForUser()) {
-            return
-        }
         when (menuId) {
             MenuConstants.RMNCH_MENU_ID -> {
                 subModule?.let {
