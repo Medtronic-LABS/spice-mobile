@@ -1455,6 +1455,8 @@
     <string name="pregnant_women_profile" translatable="false">Pregnant women registration</string>
     <string name="pregnancy_outcome" translatable="false">Pregnancy Outcome</string>
     <string name="baby_label">Baby %d</string>
+    <string name="baby_name">Baby Name</string>
+    <string name="enter_baby_name">Enter baby name</string>
     <string name="is_baby_alive">Is the baby alive</string>
     <string name="sex_label">Sex</string>
     <string name="cause_of_neonatal_death">Cause of neonatal death</string>

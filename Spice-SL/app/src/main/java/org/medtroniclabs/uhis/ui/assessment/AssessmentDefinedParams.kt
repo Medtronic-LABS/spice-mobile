@@ -444,6 +444,9 @@ object AssessmentDefinedParams {
     const val COUNSELLING_FUTURE_PREGNANCY_PLANNING = "counsellingFuturePregnancyPlanning"
     const val STILLBIRTH_NUMBERS = "stillbirthNumbers"
     const val NEWBORN_DETAILS = "newbornDetails"
+
+    // Shared key for the editable name in form state, submitted newborn details, and member creation.
+    const val BABY_NAME = "babyName"
     const val IS_BABY_ALIVE = "isBabyAlive"
     const val SEX = "sex"
     const val BIRTH_WEIGHT = "birthWeight"

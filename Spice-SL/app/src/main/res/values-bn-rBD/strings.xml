@@ -322,6 +322,8 @@
     <string name="no_risk_identified">কোন ঝুঁকি শনাক্ত করা হয়নি</string>
     <string name="no_gaps_found">কোন অসম্পূর্ণতা পাওয়া যায়নি</string>
     <string name="baby_label">শিশু %d</string>
+    <string name="baby_name">শিশুর নাম</string>
+    <string name="enter_baby_name">শিশুর নাম লিখুন</string>
     <string name="is_baby_alive">শিশুটি কি জীবিত আছে?</string>
     <string name="sex_label">লিঙ্গ</string>
     <string name="cause_of_neonatal_death">নবজাতকের মৃত্যুর কারণ</string>

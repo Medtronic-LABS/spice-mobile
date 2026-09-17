@@ -255,16 +255,23 @@ class AssessmentPregnancyOutcomeSummaryFragment : BaseFragment<FragmentAssessmen
 
                 // Is baby alive
                 val isBabyAlive = babyData[AssessmentDefinedParams.IS_BABY_ALIVE]
+                val isBabyAliveId = when (isBabyAlive) {
+                    is Boolean -> if (isBabyAlive) AssessmentDefinedParams.YES else AssessmentDefinedParams.NO
+                    else -> isBabyAlive?.toString()?.trim()
+                }
+
+                // A name is applicable only to a living baby and is omitted for neonatal deaths.
+                val babyName = babyData[AssessmentDefinedParams.BABY_NAME]?.toString()
+                if (!isBabyAliveId.equals(AssessmentDefinedParams.NO, ignoreCase = true) && !babyName.isNullOrBlank()) {
+                    bindSummaryView(getString(R.string.baby_name), babyName)
+                }
+
                 if (isBabyAlive != null) {
-                    val idForLabel = when (isBabyAlive) {
-                        is Boolean -> if (isBabyAlive) AssessmentDefinedParams.YES else AssessmentDefinedParams.NO
-                        else -> isBabyAlive.toString().trim()
-                    }
                     val displayValue = AssessmentDefinedParams.pregnancyOutcomeOptionDisplayLabel(
                         AssessmentDefinedParams.pregnancyOutcomeBabyAliveOptions,
-                        idForLabel,
+                        isBabyAliveId,
                         isTranslationEnabled,
-                    ) ?: idForLabel
+                    ) ?: isBabyAliveId
                     bindSummaryView(getString(R.string.is_baby_alive), displayValue)
                 }
 

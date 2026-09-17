@@ -421,14 +421,15 @@ class AssessmentViewModel @Inject constructor(
         val isExternalMother = details.householdLocalId <= 0L
 
         if (newbornDetailsList != null && !dateOfDelivery.isNullOrBlank()) {
-            newbornDetailsList.forEachIndexed { index, babyData ->
+            newbornDetailsList.forEach { babyData ->
                 if (babyData is Map<*, *>) {
                     val isBabyAlive = babyData[AssessmentDefinedParams.IS_BABY_ALIVE]?.toString()
                     // Only create members for live babies
                     if (isBabyAlive.equals(DefinedParams.YES_SMALL, ignoreCase = true)) {
-                        val babyNumber = index + 1
                         val babyMap = HashMap<String, Any>()
-                        babyMap[MemberRegistration.NAME] = "Baby $babyNumber of ${details.name}"
+                        // The fragment has already validated and stored the editable name in newbornDetails.
+                        babyMap[MemberRegistration.NAME] =
+                            babyData[AssessmentDefinedParams.BABY_NAME]?.toString()?.trim().orEmpty()
                         babyMap[MemberRegistration.DATE_OF_BIRTH] = dateOfDelivery
                         babyMap[MemberRegistration.GENDER] = babyData["sex"]?.toString() ?: ""
                         babyMap[MemberRegistration.IS_HOUSEHOLD_HEAD] = false

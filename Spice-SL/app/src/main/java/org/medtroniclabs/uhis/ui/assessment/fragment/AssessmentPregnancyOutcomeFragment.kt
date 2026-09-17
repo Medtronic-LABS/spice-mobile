@@ -1,12 +1,14 @@
 package org.medtroniclabs.uhis.ui.assessment.fragment
 
 import android.os.Bundle
+import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
@@ -17,6 +19,7 @@ import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.data.model.RecommendedDosageListModel
 import org.medtroniclabs.uhis.databinding.CardLayoutBinding
 import org.medtroniclabs.uhis.databinding.CheckboxDialogSpinnerLayoutBinding
+import org.medtroniclabs.uhis.databinding.EdittextLayoutBinding
 import org.medtroniclabs.uhis.databinding.FragmentAssessmentBinding
 import org.medtroniclabs.uhis.databinding.LayoutSingleSelectionBinding
 import org.medtroniclabs.uhis.db.entity.SignsAndSymptomsEntity
@@ -28,10 +31,12 @@ import org.medtroniclabs.uhis.formgeneration.model.FormLayout
 import org.medtroniclabs.uhis.formgeneration.ui.FormResultComposer
 import org.medtroniclabs.uhis.formgeneration.ui.SingleSelectionCustomView
 import org.medtroniclabs.uhis.formgeneration.utility.CheckBoxDialog
+import org.medtroniclabs.uhis.formgeneration.utility.PersonNameFilter
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
+import org.medtroniclabs.uhis.ui.assessment.PregnancyOutcome
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.ReferralResultGenerator
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
 import org.medtroniclabs.uhis.ui.assessment.utils.AssessmentUtil
@@ -60,7 +65,7 @@ class AssessmentPregnancyOutcomeFragment :
 
     private val babyAliveOptions = AssessmentDefinedParams.pregnancyOutcomeBabyAliveOptions
 
-    private var maximumBabyAllowed = 4
+    private var maximumBabyAllowed = PregnancyOutcome.MAX_BABIES
 
     override fun inflateBinding(
         inflater: LayoutInflater,
@@ -86,6 +91,11 @@ class AssessmentPregnancyOutcomeFragment :
         viewModel.pregnancyDetailLiveData.observe(viewLifecycleOwner) {
             // When pregnancy details are loaded, check and update preterm status if date exists
             checkAndUpdatePretermStatus()
+        }
+
+        // Member details load independently from the form, so populate defaults when they arrive.
+        viewModel.memberDetailsLiveData.observe(viewLifecycleOwner) { resource ->
+            resource.data?.name?.let(::populateMissingDefaultBabyNames)
         }
 
         viewModel.formLayoutsLiveData.observe(viewLifecycleOwner) { resourceState ->
@@ -226,6 +236,18 @@ class AssessmentPregnancyOutcomeFragment :
             if (!babyDataMap.containsKey(babyIndex)) {
                 babyDataMap[babyIndex] = HashMap()
             }
+            // Populate immediately when member details are already available. putIfAbsent
+            // preserves a name that the user entered before the baby cards were rebuilt.
+            viewModel.memberDetailsLiveData.value
+                ?.data
+                ?.name
+                ?.takeIf { it.isNotBlank() }
+                ?.let { motherName ->
+                    babyDataMap[babyIndex]?.putIfAbsent(
+                        AssessmentDefinedParams.BABY_NAME,
+                        PregnancyOutcome.defaultBabyName(babyIndex, motherName),
+                    )
+                }
 
             val babyCard = createBabyCard(babyIndex, isTranslationEnabled)
             container.addView(babyCard)
@@ -256,18 +278,79 @@ class AssessmentPregnancyOutcomeFragment :
 
         val familyRoot = cardBinding.llFamilyRoot
 
-        // 1. Is the baby alive - SingleSelectionView
+        // 1. Baby name - editable and pre-populated from birth order and mother's name
+        addBabyNameField(familyRoot, babyIndex)
+
+        // 2. Is the baby alive - SingleSelectionView
         addIsBabyAliveField(familyRoot, babyIndex, translate)
 
-        // 2. Sex - SingleSelectionView
+        // 3. Sex - SingleSelectionView
         addSexField(familyRoot, babyIndex, translate)
 
-        // 3. Birth Weight - Removed (no longer needed)
+        // 4. Birth Weight - Removed (no longer needed)
 
-        // 4. Cause of neonatal death - DialogCheckbox (initially hidden)
+        // 5. Cause of neonatal death - DialogCheckbox (initially hidden)
         addCauseOfDeathField(familyRoot, babyIndex)
 
         return cardBinding.root
+    }
+
+    /**
+     * Adds the editable baby-name field and restores its value when dynamic cards are rebuilt.
+     * The field is not applicable when the selected pregnancy outcome marks the baby as deceased.
+     */
+    private fun addBabyNameField(
+        parent: LinearLayout,
+        babyIndex: Int,
+    ) {
+        val editTextBinding = EdittextLayoutBinding.inflate(LayoutInflater.from(requireContext()))
+        editTextBinding.root.tag = "${AssessmentDefinedParams.BABY_NAME}_${babyIndex}_root"
+        editTextBinding.tvTitle.text = getString(R.string.baby_name)
+        editTextBinding.tvTitle.markMandatory()
+        editTextBinding.root.visibility =
+            if (babyDataMap[babyIndex]?.get(AssessmentDefinedParams.IS_BABY_ALIVE) == AssessmentDefinedParams.NO) {
+                View.GONE
+            } else {
+                View.VISIBLE
+            }
+        editTextBinding.etUserInput.apply {
+            tag = "${AssessmentDefinedParams.BABY_NAME}_$babyIndex"
+            hint = getString(R.string.enter_baby_name)
+            inputType =
+                InputType.TYPE_CLASS_TEXT or
+                InputType.TYPE_TEXT_FLAG_CAP_WORDS or
+                InputType.TYPE_TEXT_VARIATION_PERSON_NAME
+            // Match the name restrictions used by FormGenerator person-name fields.
+            filters = arrayOf(PersonNameFilter())
+            setText(babyDataMap[babyIndex]?.get(AssessmentDefinedParams.BABY_NAME)?.toString().orEmpty())
+            doAfterTextChanged { editable ->
+                babyDataMap[babyIndex]?.set(AssessmentDefinedParams.BABY_NAME, editable?.toString().orEmpty())
+                if (!editable.isNullOrBlank()) {
+                    editTextBinding.tvErrorMessage.visibility = View.GONE
+                }
+            }
+        }
+        parent.addView(editTextBinding.root)
+    }
+
+    /**
+     * Handles the case where the mother's details arrive after the baby cards are rendered.
+     * Existing map values are never replaced, so an edited baby name remains unchanged.
+     */
+    private fun populateMissingDefaultBabyNames(motherName: String) {
+        if (motherName.isBlank()) return
+
+        for (babyIndex in 1..currentBabyCount) {
+            val babyData = babyDataMap[babyIndex] ?: continue
+            if (!babyData.containsKey(AssessmentDefinedParams.BABY_NAME)) {
+                val defaultName = PregnancyOutcome.defaultBabyName(babyIndex, motherName)
+                babyData[AssessmentDefinedParams.BABY_NAME] = defaultName
+                binding.llForm
+                    .findViewWithTag<androidx.appcompat.widget.AppCompatEditText>(
+                        "${AssessmentDefinedParams.BABY_NAME}_$babyIndex",
+                    )?.setText(defaultName)
+            }
+        }
     }
 
     private fun addIsBabyAliveField(
@@ -310,11 +393,15 @@ class AssessmentPregnancyOutcomeFragment :
             // Clear error message when value is selected
             selectionBinding.tvErrorMessage.visibility = View.GONE
 
-            // Toggle cause of neonatal death visibility
+            // Toggle baby name and cause of neonatal death visibility
+            val babyNameRoot = parent.findViewWithTag<View>("${AssessmentDefinedParams.BABY_NAME}_${babyIndex}_root")
             val causeRoot = parent.findViewWithTag<View>("${AssessmentDefinedParams.CAUSE_OF_NEONATAL_DEATH}_${babyIndex}_root")
             if (name == AssessmentDefinedParams.NO) {
+                babyNameRoot?.visibility = View.GONE
+                babyNameRoot?.let { EdittextLayoutBinding.bind(it).tvErrorMessage.visibility = View.GONE }
                 causeRoot?.visibility = View.VISIBLE
             } else {
+                babyNameRoot?.visibility = View.VISIBLE
                 causeRoot?.visibility = View.GONE
                 // Clear cause of death data when baby is alive
                 babyDataMap[babyIndex]?.remove(AssessmentDefinedParams.CAUSE_OF_NEONATAL_DEATH)
@@ -540,8 +627,29 @@ class AssessmentPregnancyOutcomeFragment :
         var isValid = true
 
         for (babyIndex in 1..currentBabyCount) {
-            // Validate isBabyAlive
             val isBabyAliveValue = babyDataMap[babyIndex]?.get(AssessmentDefinedParams.IS_BABY_ALIVE)?.toString()
+
+            // A name is mandatory only for a living baby; use the same final validation as
+            // FormGenerator because InputFilter alone does not reject incomplete names.
+            val babyNameValue = babyDataMap[babyIndex]?.get(AssessmentDefinedParams.BABY_NAME)?.toString()
+            val babyNameRoot = binding.llForm.findViewWithTag<View>("${AssessmentDefinedParams.BABY_NAME}_${babyIndex}_root")
+            val babyNameBinding = babyNameRoot?.let { EdittextLayoutBinding.bind(it) }
+            val isBabyNameValid =
+                !babyNameValue.isNullOrBlank() &&
+                    Regex(PersonNameFilter.VALIDATION_PATTERN).matches(babyNameValue)
+
+            if (isBabyAliveValue != AssessmentDefinedParams.NO && !isBabyNameValid) {
+                isValid = false
+                babyNameBinding?.tvErrorMessage?.visibility = View.VISIBLE
+                babyNameBinding?.tvErrorMessage?.text = getString(R.string.error_person_name)
+            } else {
+                babyNameBinding?.tvErrorMessage?.visibility = View.GONE
+                if (!babyNameValue.isNullOrBlank()) {
+                    babyDataMap[babyIndex]?.set(AssessmentDefinedParams.BABY_NAME, babyNameValue.trim())
+                }
+            }
+
+            // Validate isBabyAlive
             val isBabyAliveRoot = binding.llForm.findViewWithTag<View>("isBabyAlive_${babyIndex}_root")
             val isBabyAliveBinding = isBabyAliveRoot?.let { LayoutSingleSelectionBinding.bind(it) }
 
@@ -619,9 +727,15 @@ class AssessmentPregnancyOutcomeFragment :
                     babyDataMap[babyIndex]?.let { babyData ->
                         if (babyData.isNotEmpty()) {
                             val cleanedBabyData = HashMap<String, Any>()
+                            val isBabyAlive = babyData[AssessmentDefinedParams.IS_BABY_ALIVE]?.toString()
                             babyData.forEach { (key, value) ->
-                                // Transform causeOfNeonatalDeath if it's ArrayList<HashMap>
-                                if (key == AssessmentDefinedParams.CAUSE_OF_NEONATAL_DEATH && value is ArrayList<*>) {
+                                if (
+                                    key == AssessmentDefinedParams.BABY_NAME &&
+                                    isBabyAlive == AssessmentDefinedParams.NO
+                                ) {
+                                    // Keep hidden, non-applicable names out of the submitted payload.
+                                } else if (key == AssessmentDefinedParams.CAUSE_OF_NEONATAL_DEATH && value is ArrayList<*>) {
+                                    // Transform causeOfNeonatalDeath if it's ArrayList<HashMap>
                                     val transformedList = ArrayList<String>()
                                     value.forEach { item ->
                                         if (item is HashMap<*, *>) {
