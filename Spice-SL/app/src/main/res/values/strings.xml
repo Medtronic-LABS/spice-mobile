@@ -144,7 +144,8 @@
     <string name="result">Result</string>
     <string name="patient_s_summary_could_not_be_fetched">Patient\'s Summary Could not be fetched</string>
     <string name="referred_for_further_assessment">Referred for Further Assessment</string>
-    <string name="other_services">Other Services</string>
+    <string name="other_services">Communicable Diseases</string>
+    <string name="dashboard_cd_services">CD Services</string>
     <string name="not_referred">Not Referred</string>
     <string name="reason_for_referral">Reason for Referral</string>
     <string name="referred_to_facility">Referred To</string>
