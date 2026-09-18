@@ -72,7 +72,7 @@ enum class ServiceStaticFilter(val value: String, val culturalValue: String) {
     EYE_SCREENING("Eye Screening", "চক্ষু পরীক্ষা স্ক্রিনিং"),
 
     /**
-     * Members who received Other Services screening from the logged-in SK
+     * Members who received Communicable Diseases screening from the logged-in SK
      */
-    OTHER_SERVICES("Other Services", "অন্যান্য সেবা"),
+    OTHER_SERVICES("Communicable Diseases", "সংক্রামক রোগ"),
 }
