@@ -138,7 +138,8 @@
     <string name="result">ফলাফল</string>
     <string name="patient_s_summary_could_not_be_fetched">রোগীর সারাংশ আনা যায়নি</string>
     <string name="referred_for_further_assessment">আরও মূল্যায়নের জন্য রেফার করা হয়েছে</string>
-    <string name="other_services">অন্যান্য সেবা</string>
+    <string name="other_services">সংক্রামক রোগ</string>
+    <string name="dashboard_cd_services">সংক্রামক রোগের সেবা</string>
     <string name="not_referred">রেফার করা হয়নি</string>
     <string name="reason_for_referral">রেফারের কারণ</string>
     <string name="referred_to_facility">রেফার করা হয়েছে</string>
