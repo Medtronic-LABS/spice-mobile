@@ -927,10 +927,19 @@ class RoomHelperImpl @Inject constructor(
             subVillageIds,
             subVillageIds.size,
         )
+        val memberRegisteredCount = householdDAO.getMemberRegisteredCount(
+            startDate,
+            endDate,
+            ssIds,
+            ssIds.size,
+            subVillageIds,
+            subVillageIds.size,
+        ) ?: 0
         return base?.copy(
             householdRegisteredCount = hhCount,
             pwIdentifiedFirst4MonthsWithAncCount = maternal?.pwIdentifiedFirst4MonthsWithAncCount ?: 0,
             anc3PlusCount = maternal?.anc3PlusCount ?: 0,
+            memberRegisteredCount = memberRegisteredCount,
         ) ?: DashboardCountsRow(
             screened = 0,
             referred = 0,
@@ -962,6 +971,7 @@ class RoomHelperImpl @Inject constructor(
             glassesSoldCustomStatusCount = 0,
             ncdServicesInCataractCampCount = 0,
             patientsReferredForOperationCount = 0,
+            memberRegisteredCount = memberRegisteredCount,
         )
     }
 

@@ -308,7 +308,8 @@ interface MemberAssessmentHistoryDao {
                               )
                         )
                   )
-            ) AS linkedToCareCount
+            ) AS linkedToCareCount,
+            0 AS memberRegisteredCount
         FROM memberassessmenthistory AS h
         LEFT JOIN householdmember AS hm ON hm.id = h.memberId
         LEFT JOIN household AS hh ON hh.id = hm.household_id

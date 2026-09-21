@@ -5,6 +5,10 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.view.doOnPreDraw
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
@@ -36,6 +40,7 @@ import org.medtroniclabs.uhis.ui.dashboard.viewmodel.NCDDashBoardViewModel
 class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClickListener {
     private val viewModel: NCDDashBoardViewModel by activityViewModels()
     private var dashboardFilterCount: Int = 0
+    private var selectedDashboardTab by mutableStateOf(DashboardTab.SERVICES)
 
     /** Lowercased clinical workflow slugs from forms sync; gates NCD / eye / cataract tiles. */
     private var clinicalWorkflowNamesLower: Set<String> = emptySet()
@@ -76,6 +81,7 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
+        setupDashboardTabs()
         clickListeners()
         applyTodayDefaultDatesToFields()
         attachObservers()
@@ -83,6 +89,29 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
         viewModel.loadDashboardClinicalWorkflowGate()
         if (CommonUtils.isCHCP()) {
             binding.llFilter?.root?.gone()
+        }
+    }
+
+    private fun setupDashboardTabs() {
+        if (!shouldShowSkRmnchKpis()) {
+            binding.dashboardTabs?.gone()
+            return
+        }
+        binding.dashboardTabs?.apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                dashboardTabs(
+                    selectedTab = selectedDashboardTab,
+                    onTabSelected = { tab ->
+                        if (selectedDashboardTab != tab) {
+                            selectedDashboardTab = tab
+                            viewModel.userDashboardDetails.value
+                                ?.data
+                                ?.let { showView(false, it) }
+                        }
+                    },
+                )
+            }
         }
     }
 
@@ -192,6 +221,34 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
     ) {
         val userDashboardList = ArrayList<DashboardCardItem>()
         entity.let {
+            if (selectedDashboardTab == DashboardTab.DEMOGRAPHIC && shouldShowSkRmnchKpis()) {
+                userDashboardList.add(
+                    DashboardCardItem(
+                        DashboardConstants.CARD_TOTAL_HOUSEHOLD,
+                        getString(R.string.total_household),
+                        it.householdRegisteredCount,
+                        R.drawable.ic_registration,
+                    ),
+                )
+                userDashboardList.add(
+                    DashboardCardItem(
+                        DashboardConstants.CARD_TOTAL_MEMBER,
+                        getString(R.string.total_member),
+                        it.memberRegisteredCount,
+                        R.drawable.ic_registration,
+                    ),
+                )
+                userDashboardList.add(
+                    DashboardCardItem(
+                        DashboardConstants.CARD_TOTAL_PREGNANT_WOMEN,
+                        getString(R.string.total_pregnant_women),
+                        it.pregnantWomenRegistrationCount,
+                        R.drawable.ic_rmnch_tool,
+                    ),
+                )
+                displayDashboardCards(customize, userDashboardList)
+                return
+            }
             if (shouldShowSkRmnchKpis()) {
                 userDashboardList.add(
                     DashboardCardItem(
@@ -369,9 +426,16 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                 )
             }
         }
+        displayDashboardCards(customize, userDashboardList)
+    }
+
+    private fun displayDashboardCards(
+        customize: Boolean,
+        dashboardCards: ArrayList<DashboardCardItem>,
+    ) {
         binding.rvActivitiesList.apply {
             layoutManager = LinearLayoutManager(requireContext())
-            adapter = UserDashboardAdapter(customize, userDashboardList) {
+            adapter = UserDashboardAdapter(customize, dashboardCards) {
                 // Navigation from dashboard cards is intentionally disabled.
             }
         }

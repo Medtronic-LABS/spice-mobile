@@ -32,4 +32,5 @@ data class DashboardCountsRow(
     val patientsReferredForOperationCount: Int?,
     val otherServicesCount: Int?,
     val linkedToCareCount: Int? = 0,
+    val memberRegisteredCount: Int? = 0,
 )

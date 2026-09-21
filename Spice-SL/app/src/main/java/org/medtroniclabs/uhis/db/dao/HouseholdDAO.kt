@@ -210,6 +210,35 @@ interface HouseholdDAO {
         subVillageIdsSize: Int,
     ): Int?
 
+    @Query(
+        """
+        SELECT COUNT(hm.id)
+        FROM HouseholdMember AS hm
+        LEFT JOIN Household AS hh ON hh.id = hm.household_id
+        WHERE (:startDate IS NULL OR date(datetime(hm.created_at / 1000, 'unixepoch', 'localtime')) >= :startDate)
+          AND (:endDate IS NULL OR date(datetime(hm.created_at / 1000, 'unixepoch', 'localtime')) <= :endDate)
+          AND (
+              CASE
+                  WHEN :subVillageIdsSize > 0 THEN COALESCE(hm.sub_village_id, hh.sub_village_id) IN (:subVillageIds)
+                  WHEN :ssIdsSize > 0 THEN COALESCE(hm.sub_village_id, hh.sub_village_id) IN (
+                      SELECT DISTINCT sslv.subVillageId
+                      FROM ShasthyaShebikaLinkedVillageEntity AS sslv
+                      WHERE sslv.shasthyaShebikaId IN (:ssIds)
+                  )
+                  ELSE 1
+              END
+          )
+        """,
+    )
+    suspend fun getMemberRegisteredCount(
+        startDate: String?,
+        endDate: String?,
+        ssIds: List<Long>,
+        ssIdsSize: Int,
+        subVillageIds: List<Long>,
+        subVillageIdsSize: Int,
+    ): Int?
+
     @Query("UPDATE HouseHold SET sync_status =:syncStatus WHERE id IN (:householdIds)")
     suspend fun updateInProgress(
         householdIds: List<String>,

@@ -39,4 +39,7 @@ object DashboardConstants {
     const val CARD_NCD_IN_CATARACT_CAMP = "ncd_in_cataract_camp"
     const val CARD_REFERRED_FOR_OPERATION = "referred_for_operation"
     const val CARD_GLASSES_SOLD = "glasses_sold"
+    const val CARD_TOTAL_HOUSEHOLD = "total_household"
+    const val CARD_TOTAL_MEMBER = "total_member"
+    const val CARD_TOTAL_PREGNANT_WOMEN = "total_pregnant_women"
 }

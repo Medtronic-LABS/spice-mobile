@@ -46,6 +46,7 @@ class DashboardLocalRepository @Inject constructor(
             ncdServicesInCataractCampCount = row.ncdServicesInCataractCampCount ?: 0,
             patientsReferredForOperationCount = row.patientsReferredForOperationCount ?: 0,
             linkedToCareCount = row.linkedToCareCount ?: 0,
+            memberRegisteredCount = row.memberRegisteredCount ?: 0,
         )
     }
 

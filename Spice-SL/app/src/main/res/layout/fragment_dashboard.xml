@@ -20,6 +20,14 @@
         android:orientation="vertical"
         app:layout_constraintGuide_percent="0.5" />
 
+    <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/dashboardTabs"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/tvFrom"
         android:layout_width="@dimen/_0dp"
@@ -31,7 +39,7 @@
         android:textSize="@dimen/_14ssp"
         app:layout_constraintEnd_toStartOf="@+id/centerGuideline"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/dashboardTabs" />
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/etFromDate"
@@ -66,7 +74,7 @@
         android:textSize="@dimen/_14ssp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/centerGuideline"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/dashboardTabs" />
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/etToDate"
