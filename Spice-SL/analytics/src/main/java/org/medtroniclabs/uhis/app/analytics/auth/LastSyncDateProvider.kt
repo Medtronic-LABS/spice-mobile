@@ -11,7 +11,7 @@ package org.medtroniclabs.uhis.app.analytics.auth
  */
 interface LastSyncDateProvider {
     /**
-     * Combined last-sync watermark (min of the four entity APIs), or empty if none has been recorded.
+     * Combined last-sync watermark (min of the three entity APIs), or empty if none has been recorded.
      */
     fun getLastSyncDate(): String
 
@@ -20,9 +20,6 @@ interface LastSyncDateProvider {
 
     /** Last successful members download, or empty if none has been recorded. */
     fun getMembersLastSyncDate(): String
-
-    /** Last successful pregnancy-info download, or empty if none has been recorded. */
-    fun getPregnancyInfoLastSyncDate(): String
 
     /** Last successful follow-ups download, or empty if none has been recorded. */
     fun getFollowUpsLastSyncDate(): String

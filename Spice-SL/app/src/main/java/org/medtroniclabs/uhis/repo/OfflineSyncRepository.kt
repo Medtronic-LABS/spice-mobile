@@ -77,14 +77,13 @@ private data class PendingOfflineSyncBatch(
 )
 
 /**
- * Result of the four parallel entity downloads, kept together so last-sync flags are written
+ * Result of the three parallel entity downloads, kept together so last-sync flags are written
  * only after local persist succeeds.
  */
 private data class SyncedEntityDownload(
     val download: ResponseInitialDownload,
     val householdsLastSynced: String?,
     val membersLastSynced: String?,
-    val pregnancyInfoLastSynced: String?,
     val followUpsLastSynced: String?,
 )
 
@@ -106,13 +105,18 @@ class OfflineSyncRepository @Inject constructor(
      */
     private suspend fun getPregnancyEpisodeId(entity: AssessmentDetails): String? {
         val assessmentType = entity.assessmentType
-        val assessmentTypes = listOf(PREGNANT_WOMEN_PROFILE, PREGNANCY_OUTCOME, ANC, PNC_MOTHER_MENU, CHILD_MENU)
-        val isPregnancyRelated = assessmentTypes.any { it.equals(assessmentType, true) }
+        return when {
+            CHILD_MENU.equals(assessmentType, true) -> {
+                roomHelper.getChildVisitDetailByPatientId(entity.householdMemberLocalId)?.episodeId
+            }
 
-        return if (isPregnancyRelated) {
-            roomHelper.getPregnancyDetailByPatientId(entity.householdMemberLocalId)?.pregnancyEpisodeId
-        } else {
-            null
+            listOf(PREGNANT_WOMEN_PROFILE, PREGNANCY_OUTCOME, ANC, PNC_MOTHER_MENU).any { it.equals(assessmentType, true) } -> {
+                roomHelper.getPregnancyDetailByPatientId(entity.householdMemberLocalId)?.pregnancyEpisodeId
+            }
+
+            else -> {
+                null
+            }
         }
     }
 
@@ -279,7 +283,7 @@ class OfflineSyncRepository @Inject constructor(
     }
 
     /**
-     * Downloads households, members, pregnancy info, and follow-ups in parallel, waits for all four,
+     * Downloads households, members, and follow-ups in parallel, waits for all three,
      * then fetches assessment history and persists everything. Last-sync flags are updated only after
      * a successful save.
      *
@@ -393,10 +397,6 @@ class OfflineSyncRepository @Inject constructor(
             ).takeIf { it > 0 } ?: roomHelper.getHouseholdMemberIdByFhirId(requestedMemberId)
             ?: return null
 
-        response.pregnancyInfos?.forEach {
-            roomHelper.insertUpdatePregnancyDetailFromBE(it)
-        }
-
         saveAssessmentHistory(response.assessmentHistory ?: emptyList())
 
         return SavedMemberDetails(
@@ -478,14 +478,6 @@ class OfflineSyncRepository @Inject constructor(
         Timber.tag("bug_n_bug").d("Time taken for follow up sync : ${followUpTimed.inWholeSeconds} for count : ${requestInitialDownload.followUps?.size}")
         roomHelper.deleteCompletedFollowUp()
 
-        // Insert Pregnancy Information
-        val pregnancyInfoTimed = measureTime {
-            requestInitialDownload.pregnancyInfos?.let { roomHelper.insertUpdatePregnancyDetailFromBE(it) }
-        }
-        Timber
-            .tag("bug_n_bug")
-            .d("Time taken for pregnancy info history sync : ${pregnancyInfoTimed.inWholeSeconds} for count : ${requestInitialDownload.pregnancyInfos?.size}")
-
         // Set FollowUpCriteria in Preference
         requestInitialDownload.followUpCriteria?.let {
             SecuredPreference.putFollowUpCriteria(it)
@@ -559,7 +551,7 @@ class OfflineSyncRepository @Inject constructor(
     }
 
     /**
-     * Fires the four entity download APIs at once. Returns null if any call fails or throws.
+     * Fires the three entity download APIs at once. Returns null if any call fails or throws.
      * Each request's lastSyncTime is [resolveEntityLastSyncTime] for that API.
      */
     private suspend fun getSyncedEntities(villageList: List<Long>): SyncedEntityDownload? =
@@ -575,11 +567,6 @@ class OfflineSyncRepository @Inject constructor(
                         RequestAllEntities(villageList, resolveEntityLastSyncTime(SecuredPreference.EnvironmentKey.MEMBERS_LAST_SYNCED)),
                     )
                 }
-                val pregnancyInfoDeferred = async {
-                    apiHelper.fetchSyncedPregnancyInfo(
-                        RequestAllEntities(villageList, resolveEntityLastSyncTime(SecuredPreference.EnvironmentKey.PREGNANCY_INFO_LAST_SYNCED)),
-                    )
-                }
                 val followUpsDeferred = async {
                     apiHelper.fetchSyncedFollowUps(
                         RequestAllEntities(villageList, resolveEntityLastSyncTime(SecuredPreference.EnvironmentKey.FOLLOW_UPS_LAST_SYNCED)),
@@ -588,14 +575,12 @@ class OfflineSyncRepository @Inject constructor(
 
                 val householdsResponse = householdsDeferred.await()
                 val membersResponse = membersDeferred.await()
-                val pregnancyInfoResponse = pregnancyInfoDeferred.await()
                 val followUpsResponse = followUpsDeferred.await()
 
                 val householdsBody = householdsResponse.takeIf { it.isSuccessful }?.body()
                 val membersBody = membersResponse.takeIf { it.isSuccessful }?.body()
-                val pregnancyInfoBody = pregnancyInfoResponse.takeIf { it.isSuccessful }?.body()
                 val followUpsBody = followUpsResponse.takeIf { it.isSuccessful }?.body()
-                if (householdsBody == null || membersBody == null || pregnancyInfoBody == null || followUpsBody == null) {
+                if (householdsBody == null || membersBody == null || followUpsBody == null) {
                     return@coroutineScope null
                 }
 
@@ -603,13 +588,11 @@ class OfflineSyncRepository @Inject constructor(
                     download = ResponseInitialDownload(
                         households = householdsBody.households,
                         members = membersBody.members,
-                        pregnancyInfos = pregnancyInfoBody.pregnancyInfos,
                         followUps = followUpsBody.followUps,
                         followUpCriteria = followUpsBody.followUpCriteria,
                     ),
                     householdsLastSynced = householdsBody.lastSyncTime,
                     membersLastSynced = membersBody.lastSyncTime,
-                    pregnancyInfoLastSynced = pregnancyInfoBody.lastSyncTime,
                     followUpsLastSynced = followUpsBody.lastSyncTime,
                 )
             }
@@ -943,20 +926,18 @@ class OfflineSyncRepository @Inject constructor(
             ?: SecuredPreference.getString(SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED.name)
 
     /**
-     * Writes each API's lastSyncTime and sets [SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED] to the min of the four
+     * Writes each API's lastSyncTime and sets [SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED] to the min of the three
      * (format `yyyy-MM-dd'T'HH:mm:ssXXX`, e.g. `2026-08-19T03:34:25+00:00`).
      */
     private fun persistEntityLastSyncTimes(syncedEntities: SyncedEntityDownload) {
         putLastSyncTime(SecuredPreference.EnvironmentKey.HOUSEHOLDS_LAST_SYNCED, syncedEntities.householdsLastSynced)
         putLastSyncTime(SecuredPreference.EnvironmentKey.MEMBERS_LAST_SYNCED, syncedEntities.membersLastSynced)
-        putLastSyncTime(SecuredPreference.EnvironmentKey.PREGNANCY_INFO_LAST_SYNCED, syncedEntities.pregnancyInfoLastSynced)
         putLastSyncTime(SecuredPreference.EnvironmentKey.FOLLOW_UPS_LAST_SYNCED, syncedEntities.followUpsLastSynced)
         putLastSyncTime(
             SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED,
             minLastSyncTime(
                 syncedEntities.householdsLastSynced,
                 syncedEntities.membersLastSynced,
-                syncedEntities.pregnancyInfoLastSynced,
                 syncedEntities.followUpsLastSynced,
             ),
         )
@@ -973,11 +954,10 @@ class OfflineSyncRepository @Inject constructor(
     }
 }
 
-/** Preference keys that each of the four entity download APIs persists independently. */
+/** Preference keys that each of the three entity download APIs persists independently. */
 private val entityLastSyncKeys = listOf(
     SecuredPreference.EnvironmentKey.HOUSEHOLDS_LAST_SYNCED,
     SecuredPreference.EnvironmentKey.MEMBERS_LAST_SYNCED,
-    SecuredPreference.EnvironmentKey.PREGNANCY_INFO_LAST_SYNCED,
     SecuredPreference.EnvironmentKey.FOLLOW_UPS_LAST_SYNCED,
 )
 

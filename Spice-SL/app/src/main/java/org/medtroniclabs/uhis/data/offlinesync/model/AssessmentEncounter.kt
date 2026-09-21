@@ -11,7 +11,6 @@ data class AssessmentEncounter(
     val latitude: Double,
     val longitude: Double,
     val visitNumber: Long? = null,
-    val neonatePatientId: String? = null,
     val pregnancyEpisodeId: String? = null,
     val customStatus: List<String>? = null,
     val startTime: String = System.currentTimeMillis().convertToUtcDateTime(),

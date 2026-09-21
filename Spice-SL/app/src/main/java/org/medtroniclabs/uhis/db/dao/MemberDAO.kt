@@ -5,6 +5,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.MapColumn
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.RawQuery
@@ -311,6 +312,13 @@ interface MemberDAO {
 
     @Query("SELECT fhir_id FROM HouseholdMember WHERE id =:hhmId")
     suspend fun getMemberFhirIdByLocalId(hhmId: Long): String?
+
+    /**
+     * Batch form of [getMemberFhirIdByLocalId] - one query for every id instead of one query per
+     * member, keyed by local id.
+     */
+    @Query("SELECT id, fhir_id FROM HouseholdMember WHERE id IN (:hhmIds)")
+    suspend fun getMemberFhirIdsByLocalIds(hhmIds: List<Long>): Map<@MapColumn("id") Long, @MapColumn("fhir_id") String?>
 
     @Query("SELECT hhm.id FROM HouseholdMember AS hhm JOIN TreatmentDetailsEntity AS td ON hhm.fhir_id = td.memberId WHERE hhm.household_id =:householdId")
     suspend fun getTbPatientLocalIdByHouseholdId(householdId: Long): MutableList<Long>

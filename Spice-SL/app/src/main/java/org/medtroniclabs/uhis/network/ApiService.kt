@@ -37,7 +37,6 @@ import org.medtroniclabs.uhis.data.offlinesync.model.RequestGetSyncStatus
 import org.medtroniclabs.uhis.data.offlinesync.model.ResponseSyncedFollowUps
 import org.medtroniclabs.uhis.data.offlinesync.model.ResponseSyncedHouseholds
 import org.medtroniclabs.uhis.data.offlinesync.model.ResponseSyncedMembers
-import org.medtroniclabs.uhis.data.offlinesync.model.ResponseSyncedPregnancyInfo
 import org.medtroniclabs.uhis.data.offlinesync.model.SyncResponse
 import org.medtroniclabs.uhis.data.registration.FillMedicineResponse
 import org.medtroniclabs.uhis.data.registration.FillPrescriptionListResponse
@@ -123,12 +122,6 @@ interface ApiService {
     suspend fun fetchSyncedMembers(
         @Body request: RequestAllEntities,
     ): Response<ResponseSyncedMembers>
-
-    /** Downloads pregnancy info. Same request shape as [fetchSyncedHouseholds]. */
-    @POST("/offline-service/offline-sync/pregnancy-info")
-    suspend fun fetchSyncedPregnancyInfo(
-        @Body request: RequestAllEntities,
-    ): Response<ResponseSyncedPregnancyInfo>
 
     /** Downloads follow-ups and follow-up criteria. Same request shape as [fetchSyncedHouseholds]. */
     @POST("/offline-service/offline-sync/follow-ups")

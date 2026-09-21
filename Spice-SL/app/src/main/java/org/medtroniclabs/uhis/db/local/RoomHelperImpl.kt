@@ -21,6 +21,7 @@ import org.medtroniclabs.uhis.data.offlinesync.model.HouseholdMemberWithTb
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
 import org.medtroniclabs.uhis.data.offlinesync.utils.TxnIds
 import org.medtroniclabs.uhis.db.dao.AssessmentDAO
+import org.medtroniclabs.uhis.db.dao.ChildVisitDetailDao
 import org.medtroniclabs.uhis.db.dao.ConsentFormDao
 import org.medtroniclabs.uhis.db.dao.ExaminationsComplaintsDAO
 import org.medtroniclabs.uhis.db.dao.FollowUpCallsDao
@@ -36,6 +37,7 @@ import org.medtroniclabs.uhis.db.dao.PregnancyDetailDao
 import org.medtroniclabs.uhis.db.dao.RiskFactorDAO
 import org.medtroniclabs.uhis.db.entity.AssessmentEntity
 import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
+import org.medtroniclabs.uhis.db.entity.ChildVisitDetail
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowConditionEntity
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowEntity
 import org.medtroniclabs.uhis.db.entity.ConsentForm
@@ -94,6 +96,7 @@ class RoomHelperImpl @Inject constructor(
     private val riskFactorDAO: RiskFactorDAO,
     private val ncdMedicalReviewDao: NcdMedicalReviewDao,
     private val memberAssessmentHistoryDao: MemberAssessmentHistoryDao,
+    private val childVisitDetailDao: ChildVisitDetailDao,
 ) : RoomHelper {
     override suspend fun saveHouseHoldEntry(householdEntity: HouseholdEntity): Long = householdDAO.insertHouseHold(householdEntity)
 
@@ -367,7 +370,7 @@ class RoomHelperImpl @Inject constructor(
         when (type) {
             RMNCH.ANC -> pregnancyDetailDao.getAncDetail(hhmLocalId)
             RMNCH.PNC -> pregnancyDetailDao.getPncDetail(hhmLocalId)
-            else -> pregnancyDetailDao.getChildhoodVisitDetail(hhmLocalId)
+            else -> childVisitDetailDao.getChildVisitDetail(hhmLocalId)
         }
 
     override suspend fun deleteExaminationsComplaints(menuType: String) {
@@ -458,14 +461,52 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun deleteAllPregnancyDetails() {
         pregnancyDetailDao.deleteAllPregnancyDetails()
+        childVisitDetailDao.deleteAllChildVisitDetails()
     }
 
-    override suspend fun insertUpdatePregnancyDetailFromBE(pregnancyDetail: PregnancyDetail) {
-        pregnancyDetailDao.insertOrUpdateFromBE(pregnancyDetail)
+    override suspend fun rebuildPregnancyDetailForMember(memberLocalId: Long) = rebuildPregnancyDetailForMembers(listOf(memberLocalId))
+
+    /**
+     * Rebuilds [PregnancyDetail] for every member in [memberLocalIds] in a handful of queries
+     * total, not one round trip per member: one history query and one fhir-id lookup for the
+     * whole batch, folded per member in Kotlin, then one existing-row lookup and one batch insert
+     * for every resulting episode. This is what keeps a large sync's rebuild fast - see
+     * `docs/pregnancy-detail-rebuild-implementation-plan.md`.
+     */
+    override suspend fun rebuildPregnancyDetailForMembers(memberLocalIds: List<Long>) {
+        val ids = memberLocalIds.distinct()
+        if (ids.isEmpty()) return
+        val history = memberAssessmentHistoryDao.getMemberAssessmentHistoryByMemberLocalIdsAndTypes(
+            ids,
+            PregnancyDetailRebuilder.MOTHER_SERVICE_TYPES.map { it.lowercase() },
+        )
+        if (history.isEmpty()) return
+        val memberFhirIds = memberDAO.getMemberFhirIdsByLocalIds(ids)
+        val details = history
+            .groupBy { it.memberId }
+            .flatMap { (memberId, rows) ->
+                if (memberId == null) emptyList() else PregnancyDetailRebuilder.rebuildMotherEpisodes(memberId, memberFhirIds[memberId], rows)
+            }
+        pregnancyDetailDao.upsertAllByEpisodeId(details)
     }
 
-    override suspend fun insertUpdatePregnancyDetailFromBE(pregnancyDetails: List<PregnancyDetail>) {
-        pregnancyDetailDao.insertOrUpdateFromBE(pregnancyDetails)
+    override suspend fun rebuildChildVisitDetailForMember(memberLocalId: Long) = rebuildChildVisitDetailForMembers(listOf(memberLocalId))
+
+    /**
+     * Batch form of the child-side rebuild, same shape as [rebuildPregnancyDetailForMembers].
+     */
+    override suspend fun rebuildChildVisitDetailForMembers(memberLocalIds: List<Long>) {
+        val ids = memberLocalIds.distinct()
+        if (ids.isEmpty()) return
+        val history = memberAssessmentHistoryDao.getMemberAssessmentHistoryByMemberLocalIdsAndTypes(
+            ids,
+            PregnancyDetailRebuilder.CHILD_SERVICE_TYPES.map { it.lowercase() },
+        )
+        if (history.isEmpty()) return
+        val details = history
+            .groupBy { it.memberId }
+            .flatMap { (memberId, rows) -> if (memberId == null) emptyList() else PregnancyDetailRebuilder.rebuildChildEpisodes(memberId, rows) }
+        childVisitDetailDao.upsertAllByEpisodeId(details)
     }
 
     override suspend fun addCallHistory(
@@ -530,6 +571,8 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun getPregnancyDetailByPatientId(hhmLocalId: Long): PregnancyDetail? = pregnancyDetailDao.getPregnancyDetailByPatientId(hhmLocalId)
 
     override suspend fun savePregnancyDetail(detail: PregnancyDetail): Long = pregnancyDetailDao.savePregnancyDetail(detail)
+
+    override suspend fun getChildVisitDetailByPatientId(hhmLocalId: Long): ChildVisitDetail? = childVisitDetailDao.getByHouseholdMemberLocalId(hhmLocalId)
 
     override suspend fun deleteAllFrequencyList() = frequencyDAO.deleteAllVillages()
 
@@ -785,8 +828,10 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun getMemberAssessmentHistoryByEncounterId(encounterId: String): MemberAssessmentHistoryEntity? =
         memberAssessmentHistoryDao.getAssessmentHistoryByEncounterId(encounterId)
 
-    override suspend fun insertMemberAssessmentHistory(historyList: List<MemberAssessmentHistoryEntity>) =
+    override suspend fun insertMemberAssessmentHistory(historyList: List<MemberAssessmentHistoryEntity>) {
         memberAssessmentHistoryDao.insertMemberAssessmentHistory(historyList)
+        rebuildPregnancyAndChildDetailForHistory(historyList)
+    }
 
     override suspend fun deleteAllMemberAssessmentHistory() = memberAssessmentHistoryDao.deleteMemberAssessmentHistory()
 
@@ -920,16 +965,45 @@ class RoomHelperImpl @Inject constructor(
         )
     }
 
-    override suspend fun insertMemberAssessmentHistory(assessmentHistory: MemberAssessmentHistoryEntity) =
-        memberAssessmentHistoryDao.insertMemberAssessmentHistory(assessmentHistory)
+    override suspend fun insertMemberAssessmentHistory(assessmentHistory: MemberAssessmentHistoryEntity): Long {
+        val id = memberAssessmentHistoryDao.insertMemberAssessmentHistory(assessmentHistory)
+        rebuildPregnancyAndChildDetailForHistory(listOf(assessmentHistory))
+        return id
+    }
 
-    override suspend fun updateMemberAssessmentHistory(assessmentHistory: MemberAssessmentHistoryEntity) =
+    override suspend fun updateMemberAssessmentHistory(assessmentHistory: MemberAssessmentHistoryEntity) {
         memberAssessmentHistoryDao.updateAssessmentHistory(assessmentHistory)
+        rebuildPregnancyAndChildDetailForHistory(listOf(assessmentHistory))
+    }
+
+    /**
+     * Rebuilds [PregnancyDetail]/[ChildVisitDetail] only for the members whose just-written history
+     * rows are actually mother-side or Child Visit rows, routing each to the matching rebuild.
+     */
+    private suspend fun rebuildPregnancyAndChildDetailForHistory(historyList: List<MemberAssessmentHistoryEntity>) {
+        val motherMemberIds = historyList
+            .filter { entity -> PregnancyDetailRebuilder.MOTHER_SERVICE_TYPES.any { it.equals(entity.serviceProvided, ignoreCase = true) } }
+            .mapNotNull { it.memberId }
+        val childMemberIds = historyList
+            .filter { entity -> PregnancyDetailRebuilder.CHILD_SERVICE_TYPES.any { it.equals(entity.serviceProvided, ignoreCase = true) } }
+            .mapNotNull { it.memberId }
+        rebuildPregnancyDetailForMembers(motherMemberIds)
+        rebuildChildVisitDetailForMembers(childMemberIds)
+    }
 
     override suspend fun getLastServiceHistory(
         memberLocalId: Long,
         serviceTypeFor: String,
     ): MemberAssessmentHistoryEntity? = memberAssessmentHistoryDao.getLatestMemberAssessmentHistoryByMemberLocalIdAndType(memberLocalId, serviceTypeFor)
+
+    override suspend fun getLatestMemberAssessmentHistoryByMemberLocalIdAndTypes(
+        memberLocalId: Long,
+        serviceTypesFor: List<String>,
+    ): MemberAssessmentHistoryEntity? =
+        memberAssessmentHistoryDao.getLatestMemberAssessmentHistoryByMemberLocalIdAndTypes(
+            memberLocalId,
+            serviceTypesFor.map { it.lowercase() },
+        )
 
     override suspend fun getTodayServiceHistory(
         memberLocalId: Long,

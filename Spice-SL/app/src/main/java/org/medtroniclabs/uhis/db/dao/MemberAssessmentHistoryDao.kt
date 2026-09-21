@@ -64,6 +64,42 @@ interface MemberAssessmentHistoryDao {
         serviceTypeFor: String,
     ): MemberAssessmentHistoryEntity?
 
+    /**
+     * Latest row for [memberLocalId] across any of [serviceTypesFor] (case-insensitive) - used to
+     * resolve the currently open pregnancy episode id at save time, independent of `PregnancyDetail`.
+     */
+    @Query(
+        """
+        SELECT * FROM memberassessmenthistory
+        WHERE memberId = :memberLocalId AND LOWER(serviceProvided) IN (:serviceTypesFor)
+        ORDER BY visitDate DESC, id DESC
+        LIMIT 1
+        """,
+    )
+    suspend fun getLatestMemberAssessmentHistoryByMemberLocalIdAndTypes(
+        memberLocalId: Long,
+        serviceTypesFor: List<String>,
+    ): MemberAssessmentHistoryEntity?
+
+    /**
+     * Every row for any of [memberLocalIds] across any of [serviceTypesFor] (case-insensitive),
+     * oldest first per member - the input [PregnancyDetailRebuilder][org.medtroniclabs.uhis.db.local.PregnancyDetailRebuilder]
+     * folds over (grouped by `memberId`) to rebuild each member's `PregnancyDetail`/`ChildVisitDetail`
+     * row(s). Takes a list even for a single member so a sync batch touching many members needs one
+     * query total instead of one per member.
+     */
+    @Query(
+        """
+        SELECT * FROM memberassessmenthistory
+        WHERE memberId IN (:memberLocalIds) AND LOWER(serviceProvided) IN (:serviceTypesFor)
+        ORDER BY memberId ASC, visitDate ASC, id ASC
+        """,
+    )
+    suspend fun getMemberAssessmentHistoryByMemberLocalIdsAndTypes(
+        memberLocalIds: List<Long>,
+        serviceTypesFor: List<String>,
+    ): List<MemberAssessmentHistoryEntity>
+
     @Query(
         """
         SELECT * FROM memberassessmenthistory

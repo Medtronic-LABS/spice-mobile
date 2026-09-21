@@ -362,4 +362,13 @@ class AssessmentRepository @Inject constructor(
         serviceA: String,
         serviceB: String,
     ) = roomHelper.getLatestMemberServiceBAfterServiceA(memberId, serviceA, serviceB)
+
+    /**
+     * Latest pregnancy-related history row for [memberLocalId] across any of [serviceTypesFor] -
+     * used to resolve the currently open pregnancy episode id at save time.
+     */
+    suspend fun getLatestMemberAssessmentHistoryByTypes(
+        memberLocalId: Long,
+        serviceTypesFor: List<String>,
+    ): MemberAssessmentHistoryEntity? = roomHelper.getLatestMemberAssessmentHistoryByMemberLocalIdAndTypes(memberLocalId, serviceTypesFor)
 }

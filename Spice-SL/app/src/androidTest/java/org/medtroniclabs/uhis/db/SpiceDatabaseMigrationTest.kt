@@ -13,17 +13,23 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.medtroniclabs.uhis.db.entity.COLUMN_TXN_ID
 import org.medtroniclabs.uhis.db.entity.EntitiesName.ASSESSMENT
+import org.medtroniclabs.uhis.db.entity.EntitiesName.CHILD_VISIT_DETAIL
 import org.medtroniclabs.uhis.db.entity.EntitiesName.COMMUNITY_PROFILE
 import org.medtroniclabs.uhis.db.entity.EntitiesName.FOLLOW_UP
 import org.medtroniclabs.uhis.db.entity.EntitiesName.HOUSEHOLD
 import org.medtroniclabs.uhis.db.entity.EntitiesName.HOUSEHOLD_MEMBER
+import org.medtroniclabs.uhis.db.entity.EntitiesName.PREGNANCY_DETAIL
 import org.medtroniclabs.uhis.db.entity.EntitiesName.RX_BUDDY_DETAILS
 import org.medtroniclabs.uhis.db.entity.EntitiesName.RX_BUDDY_FOLLOW_UP_ENTITY
 import java.io.IOException
 
 /**
- * Instrumented migration coverage for the txnId column added in [SpiceDatabaseMigration.MIGRATION_9_10].
- * txnId rides 9→10.
+ * Instrumented migration coverage for [SpiceDatabaseMigration].
+ *
+ * Covers the txnId column added in [SpiceDatabaseMigration.MIGRATION_9_10] (txnId rides 9→10),
+ * dropping patientId from FollowUp in [SpiceDatabaseMigration.MIGRATION_10_11], and dropping the
+ * unused PregnancyDetail columns and splitting childhood-visit tracking into its own table in
+ * [SpiceDatabaseMigration.MIGRATION_11_12].
  */
 @RunWith(AndroidJUnit4::class)
 class SpiceDatabaseMigrationTest {
@@ -211,6 +217,75 @@ class SpiceDatabaseMigrationTest {
         db.close()
     }
 
+    @Test
+    @Throws(IOException::class)
+    fun migrate11To12_dropsUnusedPregnancyDetailColumnsAndSplitsChildVisitDetail() {
+        helper.createDatabase(TEST_DB, 11).apply {
+            execSQL(
+                """
+                INSERT INTO $PREGNANCY_DETAIL (
+                    id, householdMemberLocalId, patientId, householdMemberId, pregnancyEpisodeId,
+                    tbContactTraceStatus, lastMenstrualPeriod, estimatedDeliveryDate, pregnancyTest,
+                    gravida, parity, numberOfLivingChildren, ageOfLastChild,
+                    ancVisitNo, previousPregnancyComplications, pregnantWomanExistingIllness,
+                    pregnantWomanOnTreatment, highRiskPregnantWoman, gapsInAnc, ancWeight, ancVisitDate,
+                    pncVisitNo, pncIllness, highRiskMother, gapsInPnc,
+                    dateOfDelivery, complicationsDuringDelivery, typeOfAbortion, noOfNeonates,
+                    neonatePatientId, isDeliveryAtHome, neonateHouseholdMemberLocalId,
+                    isNeonateDeathRecordedByPHU, childVisitNo, childCongenitalDefect, startAt, endAt
+                ) VALUES (
+                    1, 1, 'p1', 'hhm-1', 'episode-1',
+                    0, '2024-01-01', '2024-10-08', 'Positive',
+                    2, 1, 1, '2022-01-01',
+                    1, 'None', '["HTN"]',
+                    '["Yes"]', '{}', '[]', 55.0, '2024-02-01',
+                    0, '{}', '{}', '[]',
+                    NULL, NULL, NULL, 1,
+                    'neonate-p1', 1, 2,
+                    0, 0, 'No', 1000, 1000
+                )
+                """.trimIndent(),
+            )
+            close()
+        }
+
+        val db =
+            helper.runMigrationsAndValidate(
+                TEST_DB,
+                12,
+                true,
+                SpiceDatabaseMigration.MIGRATION_11_12,
+            )
+
+        DROPPED_PREGNANCY_DETAIL_COLUMNS.forEach { column ->
+            assertFalse(
+                "$PREGNANCY_DETAIL should not have $column",
+                hasColumn(db, PREGNANCY_DETAIL, column),
+            )
+        }
+
+        db.query("SELECT householdMemberId, pregnancyEpisodeId, gravida, dateOfDelivery FROM $PREGNANCY_DETAIL WHERE id = 1").use { cursor ->
+            assertTrue("$PREGNANCY_DETAIL row 1 should survive the migration", cursor.moveToFirst())
+            assertEquals("hhm-1", cursor.getString(0))
+            assertEquals("episode-1", cursor.getString(1))
+            assertEquals(2, cursor.getInt(2))
+            assertTrue("dateOfDelivery should remain NULL", cursor.isNull(3))
+        }
+
+        db
+            .query(
+                "SELECT householdMemberLocalId, episodeId, childVisitNo, childCongenitalDefect FROM $CHILD_VISIT_DETAIL WHERE householdMemberLocalId = 1",
+            ).use { cursor ->
+                assertTrue("$CHILD_VISIT_DETAIL should be backfilled from the dropped PregnancyDetail columns", cursor.moveToFirst())
+                assertEquals(1L, cursor.getLong(0))
+                assertEquals("episode-1", cursor.getString(1))
+                assertEquals(0, cursor.getInt(2))
+                assertEquals("No", cursor.getString(3))
+            }
+
+        db.close()
+    }
+
     companion object {
         private const val TEST_DB = "spice-migration-txnid-test"
 
@@ -223,6 +298,22 @@ class SpiceDatabaseMigrationTest {
                 COMMUNITY_PROFILE,
                 RX_BUDDY_DETAILS,
                 RX_BUDDY_FOLLOW_UP_ENTITY,
+            )
+
+        private val DROPPED_PREGNANCY_DETAIL_COLUMNS =
+            listOf(
+                "tbContactTraceStatus",
+                "pregnancyTest",
+                "previousPregnancyComplications",
+                "pregnantWomanOnTreatment",
+                "noOfNeonates",
+                "isDeliveryAtHome",
+                "isNeonateDeathRecordedByPHU",
+                "patientId",
+                "neonatePatientId",
+                "neonateHouseholdMemberLocalId",
+                "childVisitNo",
+                "childCongenitalDefect",
             )
     }
 }

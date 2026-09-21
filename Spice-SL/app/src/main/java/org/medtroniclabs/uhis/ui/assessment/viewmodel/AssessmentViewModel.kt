@@ -14,7 +14,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import org.medtroniclabs.uhis.R
-import org.medtroniclabs.uhis.appextensions.convertToUtcDateTime
 import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
@@ -22,16 +21,16 @@ import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.SpiceLocationManager
 import org.medtroniclabs.uhis.common.StringConverter
-import org.medtroniclabs.uhis.data.LocalSpinnerResponse
-import org.medtroniclabs.uhis.data.UserProfile
 import org.medtroniclabs.uhis.data.model.RecommendedDosageListModel
 import org.medtroniclabs.uhis.data.model.SymptomModel
 import org.medtroniclabs.uhis.db.entity.AssessmentEntity
+import org.medtroniclabs.uhis.db.entity.ChildVisitDetail
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
 import org.medtroniclabs.uhis.db.entity.MemberClinicalEntity
 import org.medtroniclabs.uhis.db.entity.PregnancyDetail
 import org.medtroniclabs.uhis.db.entity.RiskClassificationModel
 import org.medtroniclabs.uhis.db.entity.SignsAndSymptomsEntity
+import org.medtroniclabs.uhis.db.local.PregnancyDetailRebuilder
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.formgeneration.FormGenerator
 import org.medtroniclabs.uhis.formgeneration.config.ViewType
@@ -40,7 +39,6 @@ import org.medtroniclabs.uhis.formgeneration.model.FormLayout
 import org.medtroniclabs.uhis.formgeneration.model.FormResponse
 import org.medtroniclabs.uhis.mappingkey.HouseHoldRegistration
 import org.medtroniclabs.uhis.mappingkey.MemberRegistration
-import org.medtroniclabs.uhis.mappingkey.PregnantWomen
 import org.medtroniclabs.uhis.mappingkey.Screening
 import org.medtroniclabs.uhis.mappingkey.Screening.BMI_CATEGORY
 import org.medtroniclabs.uhis.model.assessment.AssessmentMemberDetails
@@ -133,13 +131,8 @@ class AssessmentViewModel @Inject constructor(
     var referralReason: ArrayList<String>? = null
     var selectedMemberDob: String? = null
     var selectedSymptoms = MutableLiveData<List<SymptomModel>>()
-    private var fbsBloodGlucose: Double? = null
-    private var rbsBloodGlucose: Double? = null
-    var mentalHealthQuestions = MutableLiveData<Resource<HashMap<String, LocalSpinnerResponse>>>()
-    private var phQ4Score: Int? = null
     var ageInMonth = MutableLiveData<String>()
     var formRenderedLiveData = MutableLiveData<Boolean>()
-    val userProfileLiveData = MutableLiveData<Resource<UserProfile>>()
 
     /**
      * Flag related to whether given lmp date
@@ -153,15 +146,16 @@ class AssessmentViewModel @Inject constructor(
     val pregnancyDetailLiveData = MutableLiveData<PregnancyDetail?>()
 
     /**
+     * Live data storing childhood visit details (visit count, congenital defect flag) - split out
+     * from [PregnancyDetail] since a childhood visit has no pregnancy-episode semantics of its own.
+     */
+    val childVisitDetailLiveData = MutableLiveData<ChildVisitDetail?>()
+
+    /**
      * Latest assessment based on menu/workflow
      */
     var previousAssessment: MemberAssessmentHistoryEntity? = null
         private set
-
-    /**
-     * Pregnancy detail pregnancy episodeId
-     */
-    private var pregnancyEpisodeId: String? = ""
 
     /**
      * A dummy flag for non prod, to do assessment on back tracked date
@@ -213,6 +207,12 @@ class AssessmentViewModel @Inject constructor(
     ) {
         viewModelScope.launch(dispatcherIO) {
             memberDetailsLiveData.value?.data?.let { details ->
+                if (menuId == PNC_MOTHER) {
+                    // Update Mother member details to NotSynced for PNC Flow
+                    memberRegistrationRepository.changeMemberDetailsToNotSynced(details.id)
+                    updatePregnantStatus(details.id, false)
+                }
+
                 referralStatus = referralResult?.first
                 val status = AssessmentStatusGenerator.evaluateStatus(assessmentMap, details, referralResult)
                 val assessmentDetail =
@@ -233,27 +233,15 @@ class AssessmentViewModel @Inject constructor(
                     assessmentMinutesMagnitude,
                 )
 
-                if (menuId == PREGNANT_WOMEN_PROFILE &&
-                    assessmentResult.isSuccess()
-                ) {
-                    savePregnancyDetails(details, assessmentMap)
-                }
-
                 if (menuId == PREGNANCY_OUTCOME &&
                     assessmentResult.isSuccess()
                 ) {
-                    savePregnancyOutcomeDetails(details, assessmentMap)
-                }
-
-                if (
-                    menuId == ANC.uppercase(Locale.getDefault()) &&
-                    assessmentResult.isSuccess()
-                ) {
-                    saveAncPregnancyDetails(details, assessmentMap)
+                    handlePregnancyOutcomeSideEffects(details, assessmentMap)
                 }
 
                 assessmentResult.data?.let {
                     val serviceProvider = getServiceProviderInfo()
+                    val resolvedPregnancyEpisodeId = resolvePregnancyEpisodeId(menuId, details.id, assessmentMap)
                     val history = MemberAssessmentHistoryEntity(
                         memberFhirId = details.memberId,
                         memberId = details.id,
@@ -270,7 +258,7 @@ class AssessmentViewModel @Inject constructor(
                         serviceProvidedByName = serviceProvider.first,
                         serviceProvidedByRole = serviceProvider.second,
                         practitionerId = SecuredPreference.getUserFhirId(),
-                        observations = AssessmentObservationUtils.buildMemberAssessmentObservations(assessmentMap, menuId, pregnancyEpisodeId),
+                        observations = AssessmentObservationUtils.buildMemberAssessmentObservations(assessmentMap, menuId, resolvedPregnancyEpisodeId),
                     )
                     assessmentHistoryResultLiveData.postValue(assessmentRepository.saveAssessmentHistory(history))
                 }
@@ -294,46 +282,13 @@ class AssessmentViewModel @Inject constructor(
     }
 
     /**
-     * Inserts pregnancy details from pregnant women registration
+     * Handles the non-PregnancyDetail side effects of a pregnancy outcome assessment: marking the
+     * mother deceased when a maternal death was recorded, and creating household members for live
+     * newborns. `PregnancyDetail` itself is no longer written here - it's rebuilt automatically
+     * from `MemberAssessmentHistoryEntity` once this assessment's history row is saved (see
+     * `docs/pregnancyinfo-local-rebuild-approach.md`).
      */
-    suspend fun savePregnancyDetails(
-        details: AssessmentMemberDetails,
-        assessmentMap: HashMap<String, Any>,
-    ) {
-        val pregnancyProfile = assessmentMap[PREGNANT_WOMEN_PROFILE] as? Map<String, Any?>
-        val pregnancy = pregnancyProfile?.get(PregnantWomen.ID_PREGNANCY_DETAILS_AND_HISTORY) as? Map<String, Any?>
-        val lmp = pregnancy?.get(PregnantWomen.ID_LMP) as? String
-        var edd = ""
-        if (!lmp.isNullOrBlank()) {
-            edd = DateUtils.getEstDeliveryDateFromLmp(lmp)
-        }
-
-        // Create new record
-        val pregnancyDetail = PregnancyDetail(
-            householdMemberLocalId = details.id,
-            patientId = details.patientId,
-            householdMemberId = details.memberId,
-            lastMenstrualPeriod = lmp,
-            estimatedDeliveryDate = edd,
-            pregnancyTest = pregnancy?.get(PregnantWomen.ID_PREGNANCY_TEST) as? String,
-            gravida = CommonUtils.getDouble(pregnancy?.get(PregnantWomen.ID_GRAVIDA)).toInt(),
-            parity = CommonUtils.getDouble(pregnancy?.get(PregnantWomen.ID_PARITY)).toInt(),
-            numberOfLivingChildren = CommonUtils.getDouble(pregnancy?.get(PregnantWomen.ID_LIVING_CHILDREN)).toInt(),
-            ageOfLastChild = pregnancy?.get(PregnantWomen.ID_AGE_OF_LAST_CHILD) as? String,
-        )
-
-        // Ensure pregnancyEpisodeId and timestamps are set
-        ensurePregnancyEpisodeIdAndTimestamps(pregnancyDetail)
-
-        memberRegistrationRepository.savePregnancyDetail(pregnancyDetail)
-    }
-
-    /**
-     * Saves pregnancy outcome details from pregnancy outcome assessment to PregnancyDetail entity.
-     * Extracts fields from deliveryOutcomes and abortion sections.
-     * Also creates household members for live babies from newborn details.
-     */
-    suspend fun savePregnancyOutcomeDetails(
+    suspend fun handlePregnancyOutcomeSideEffects(
         details: AssessmentMemberDetails,
         assessmentMap: HashMap<String, Any>,
     ) {
@@ -363,60 +318,10 @@ class AssessmentViewModel @Inject constructor(
             memberRegistrationRepository.updateMemberDeceasedStatus(details.id, false)
         }
 
-        // Extract fields from deliveryOutcomes section
-        val deliveryOutcomes = pregnancyOutcomeMap[AssessmentDefinedParams.ID_DELIVERY_OUTCOMES] as? Map<String, Any?>
-        val submittedDateOfDelivery = deliveryOutcomes?.get("dateOfDelivery") as? String
-
-        var existingPregnancyDetail = memberRegistrationRepository.getPregnancyDetailByPatientId(details.id)
-        // We need to check, date of delivery should be null and type of abortion should be null
-        // If any of them is not null, that means we already recorded pregnancy outcome.
-        // Also, the delivery date being submitted now must plausibly belong to this pregnancy
-        // (checked against its own LMP/EDD, not "as of today" - the delivery date can be backdated,
-        // so a late-but-correct recording shouldn't be mistaken for a new pregnancy).
-        // In either case, we should create a new record for this pregnancy outcome.
-        existingPregnancyDetail = if (existingPregnancyDetail != null &&
-            existingPregnancyDetail.dateOfDelivery.isNullOrBlank() &&
-            existingPregnancyDetail.typeOfAbortion.isNullOrBlank() &&
-            isSubmittedOutcomeForSamePregnancy(existingPregnancyDetail, submittedDateOfDelivery)
-        ) {
-            existingPregnancyDetail
-        } else {
-            null
-        }
-
-        val pregnancyDetail = existingPregnancyDetail ?: PregnancyDetail(
-            householdMemberLocalId = details.id,
-            patientId = details.patientId,
-            householdMemberId = details.memberId,
-        )
-
-        deliveryOutcomes?.let { delivery ->
-            pregnancyDetail.dateOfDelivery = submittedDateOfDelivery
-            pregnancyDetail.complicationsDuringDelivery = delivery["complicationsDuringDelivery"] as? String
-
-            // liveBirthNumbers → noOfNeonates (Int)
-            val liveBirthNumbers = delivery[AssessmentDefinedParams.ID_LIVE_BIRTH_NUMBERS]
-            pregnancyDetail.noOfNeonates = when (liveBirthNumbers) {
-                is Number -> liveBirthNumbers.toInt()
-                is String -> liveBirthNumbers.toIntOrNull()
-                else -> null
-            }
-
-            // placeOfDelivery → isDeliveryAtHome (Boolean)
-            val placeOfDelivery = delivery["placeOfDelivery"] as? String
-            pregnancyDetail.isDeliveryAtHome = placeOfDelivery?.equals("Home", ignoreCase = true)
-        }
-
-        // Extract typeOfAbortion from abortion section
-        val abortionMap = pregnancyOutcomeMap[AssessmentDefinedParams.ID_ABORTION] as? Map<String, Any?>
-        abortionMap?.let { abortion ->
-            pregnancyDetail.typeOfAbortion = abortion["typeOfAbortion"] as? String
-        }
-
         // Create household members for live babies
-        val dateOfDelivery = submittedDateOfDelivery
+        val deliveryOutcomes = pregnancyOutcomeMap[AssessmentDefinedParams.ID_DELIVERY_OUTCOMES] as? Map<String, Any?>
+        val dateOfDelivery = deliveryOutcomes?.get("dateOfDelivery") as? String
         val newbornDetailsList = AssessmentUtil.findNewbornDetailsFromMap(pregnancyOutcomeMap)
-        var firstBabyMemberId: Long? = null
         val motherMember = memberRegistrationRepository.getMemberDetails(details.id)
         val isExternalMother = details.householdLocalId <= 0L
 
@@ -442,122 +347,15 @@ class AssessmentViewModel @Inject constructor(
                             motherMember.subVillageId?.let { babyMap[HouseHoldRegistration.SUB_VILLAGE_ID] = it }
                         }
 
-                        val memberId = memberRegistrationRepository.registerMember(
+                        memberRegistrationRepository.registerMember(
                             map = babyMap,
                             householdId = if (isExternalMother) null else details.householdLocalId,
                             parentReferenceId = details.id,
                             location = lastLocation,
                         )
-
-                        // Store first baby's member ID
-                        if (firstBabyMemberId == null) {
-                            firstBabyMemberId = memberId
-                        }
                     }
                 }
             }
-        }
-
-        // Save first baby's member ID to pregnancy detail
-        firstBabyMemberId?.let {
-            pregnancyDetail.neonateHouseholdMemberLocalId = it
-        }
-
-        // Ensure pregnancyEpisodeId and timestamps are set
-        ensurePregnancyEpisodeIdAndTimestamps(pregnancyDetail)
-
-        memberRegistrationRepository.savePregnancyDetail(pregnancyDetail)
-    }
-
-    /**
-     * Decides whether a submitted delivery date plausibly belongs to [existingPregnancyDetail],
-     * instead of relying on "is this pregnancy still active/postnatal as of today" -
-     * date of delivery can be backdated, so a late-but-correct recording must not be
-     * mistaken for a new pregnancy just because today is past the usual grace window.
-     *
-     * Falls back to [PregnancyCohortRules.isRelevantForRmnchMenus] (the "as of today" check)
-     * when no delivery date was submitted, e.g. an abortion-only outcome.
-     */
-    private fun isSubmittedOutcomeForSamePregnancy(
-        existingPregnancyDetail: PregnancyDetail,
-        submittedDateOfDelivery: String?,
-    ): Boolean {
-        val delivery = metaRepository.parseToDate(submittedDateOfDelivery)
-            ?: return PregnancyCohortRules.isRelevantForRmnchMenus(existingPregnancyDetail)
-
-        val lmp = metaRepository.parseToDate(existingPregnancyDetail.lastMenstrualPeriod)
-        if (lmp != null && delivery.before(lmp)) return false
-
-        val edd = metaRepository.parseToDate(existingPregnancyDetail.estimatedDeliveryDate) ?: return true
-        if (!delivery.after(edd)) return true
-        return DateUtils.daysBetweenDates(edd, delivery) <= PregnancyCohortRules.OVERDUE_GRACE_DAYS
-    }
-
-    /**
-     * Saves ANC assessment fields to PregnancyDetail table.
-     * Updates the existing record if one exists, otherwise creates a new one.
-     */
-    suspend fun saveAncPregnancyDetails(
-        details: AssessmentMemberDetails,
-        assessmentMap: HashMap<String, Any>,
-    ) {
-        val ancMap = assessmentMap[ANC] as? Map<*, *>
-        if (ancMap != null) {
-            // Fetch existing record or create new
-            val existingPregnancyDetail = memberRegistrationRepository.getPregnancyDetailByPatientId(details.id)
-            val pregnancyDetail = existingPregnancyDetail ?: PregnancyDetail(
-                householdMemberLocalId = details.id,
-                patientId = details.patientId,
-                householdMemberId = details.memberId,
-            )
-
-            // Increment visit number on the existing record
-            pregnancyDetail.ancVisitNo = getVisitNumber(pregnancyDetail.ancVisitNo)
-
-            // Extract and save previousPregnancyComplications (string)
-            val medicalExaminationData = ancMap[AssessmentDefinedParams.GROUP_MEDICAL_HISTORY_PHYSICAL_EXAMINATION] as? Map<String, Any>
-            val complications = medicalExaminationData?.get(AssessmentDefinedParams.PREVIOUS_PREGNANCY_COMPLICATIONS)
-            pregnancyDetail.previousPregnancyComplications = StringConverter.convertListToString(complications)
-
-            // Extract and save pregnantWomanExistingIllness (list of strings -> JSON)
-            val existingIllness = medicalExaminationData?.get(AssessmentDefinedParams.PREGNANT_WOMAN_EXISTING_ILLNESS)
-            pregnancyDetail.pregnantWomanExistingIllness = StringConverter.convertListToString(existingIllness)
-
-            // Extract and save pregnantWomanOnTreatment (list of strings -> JSON)
-            val onTreatment = medicalExaminationData?.get(AssessmentDefinedParams.PREGNANT_WOMAN_ON_TREATMENT)
-            pregnancyDetail.pregnantWomanOnTreatment = StringConverter.convertListToString(onTreatment)
-
-            // Extract and save highRiskPregnantWoman (list of strings -> JSON)
-            val summary = ancMap[AssessmentDefinedParams.GROUP_SUMMARY] as? Map<String, Any>
-            val highRisk = summary?.get(AssessmentDefinedParams.HIGH_RISK_PREGNANT_WOMAN) as? HashMap<*, *>
-            val highRiskString = highRisk?.let { StringConverter.convertGivenMapToString(highRisk) }
-            pregnancyDetail.highRiskPregnantWoman = highRiskString
-
-            // Extract and save gapsInAnc (list of strings -> JSON)
-            val gapsInAnc = summary?.get(AssessmentDefinedParams.GAPS_IN_ANC)
-            pregnancyDetail.gapsInAnc = StringConverter.convertListToString(gapsInAnc)
-
-            // Weight during visit
-            val weight = CommonUtils.getDouble(medicalExaminationData?.get(Screening.Weight)).takeIf { it > 0 }
-            pregnancyDetail.ancWeight = weight
-
-            // Date of visit
-            pregnancyDetail.ancVisitDate = ancMap[AssessmentDefinedParams.ANC_VISIT_DATE] as? String
-
-            // Ensure pregnancyEpisodeId and timestamps are set
-            ensurePregnancyEpisodeIdAndTimestamps(pregnancyDetail)
-
-            // Save (updates existing record or inserts new one)
-            memberRegistrationRepository.savePregnancyDetail(pregnancyDetail)
-
-            // Fetch the saved record to refresh LiveData
-            val savedPregnancyDetail = memberRegistrationRepository.getPregnancyDetailByPatientId(details.id)
-
-            // Update the ViewModel's pregnancyDetail property with the saved record
-            this.pregnancyDetailLiveData.postValue(savedPregnancyDetail)
-
-            // Refresh memberClinicalLiveData to update the displayed visit number
-            getPatientVisitCountByType(ANC, details.id)
         }
     }
 
@@ -1028,69 +826,6 @@ class AssessmentViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Gets triggered for updating pregnancy details for PNC and ChildVisit
-     */
-    fun handlePregnancy(
-        details: HashMap<String, Any>,
-        workflowName: String,
-        memberDetail: AssessmentMemberDetails,
-    ) {
-        memberDetail.apply {
-            if (details.containsKey(workflowName) && details[workflowName] is Map<*, *>) {
-                val map = details[workflowName] as HashMap<String, Any>
-                val pregnancyDetail = pregnancyDetailLiveData.value
-                    ?: PregnancyDetail(householdMemberLocalId = id)
-                getClinicalDateAndVisitCount(
-                    map,
-                    workflowName,
-                    pregnancyDetail,
-                    memberDetail,
-                )
-                savePatientClinicalInformation(pregnancyDetail)
-            }
-        }
-    }
-
-    /**
-     * Ensures pregnancyEpisodeId exists and manages startAt/endAt timestamps
-     * @param pregnancyDetail The pregnancy detail entity to update
-     */
-    private fun ensurePregnancyEpisodeIdAndTimestamps(pregnancyDetail: PregnancyDetail) {
-        // Generate pregnancyEpisodeId if not exists
-        if (pregnancyDetail.pregnancyEpisodeId.isNullOrBlank()) {
-            pregnancyDetail.pregnancyEpisodeId = UUID.randomUUID().toString()
-        }
-        pregnancyEpisodeId = pregnancyDetail.pregnancyEpisodeId
-
-        // Set startAt when creating new pregnancyEpisodeId (first time)
-        if (pregnancyDetail.startAt.isNullOrBlank() && !pregnancyDetail.pregnancyEpisodeId.isNullOrBlank()) {
-            pregnancyDetail.startAt = System.currentTimeMillis().convertToUtcDateTime()
-        }
-
-        // Always update endAt on every save
-        pregnancyDetail.endAt = System.currentTimeMillis().convertToUtcDateTime()
-    }
-
-    fun savePatientClinicalInformation(pregnancyDetail: PregnancyDetail) {
-        viewModelScope.launch(dispatcherIO) {
-            // Get existing record to preserve pregnancyEpisodeId and startAt
-            val existingRecord = memberRegistrationRepository.getPregnancyDetailByPatientId(pregnancyDetail.householdMemberLocalId)
-
-            // If existing record found, preserve pregnancyEpisodeId and startAt
-            if (existingRecord != null) {
-                pregnancyDetail.pregnancyEpisodeId = existingRecord.pregnancyEpisodeId ?: pregnancyDetail.pregnancyEpisodeId
-                pregnancyDetail.startAt = existingRecord.startAt ?: pregnancyDetail.startAt
-                pregnancyDetail.id = existingRecord.id // Preserve ID for update
-            }
-
-            // Ensure pregnancyEpisodeId and timestamps are set
-            ensurePregnancyEpisodeIdAndTimestamps(pregnancyDetail)
-
-            memberRegistrationRepository.savePregnancyDetail(pregnancyDetail)
-        }
-    }
-
     fun getPregnancyDetailInformation() {
         viewModelScope.launch(dispatcherIO) {
             memberDetailsLiveData.value?.data?.let { detail ->
@@ -1101,194 +836,122 @@ class AssessmentViewModel @Inject constructor(
         }
     }
 
+    fun getChildVisitDetailInformation() {
+        viewModelScope.launch(dispatcherIO) {
+            memberDetailsLiveData.value?.data?.let { detail ->
+                childVisitDetailLiveData.postValue(
+                    memberRegistrationRepository.getChildVisitDetailByPatientId(detail.id),
+                )
+            }
+        }
+    }
+
     /**
-     * Updates details of pregnancy detail from the map
+     * Resolves the `pregnancyEpisodeId` to stamp onto this visit's observations, so
+     * `PregnancyDetail`'s rebuild can group visits into episodes. PW Profile always starts a new
+     * episode; ANC/PNC continue the member's most recently seen mother-side episode; Pregnancy
+     * Outcome has its own reuse-vs-new-episode check (see [resolvePregnancyOutcomeEpisodeId]);
+     * Child Visit gets its own independent per-child episode id. Resolved from
+     * `MemberAssessmentHistoryEntity` (not `PregnancyDetail`) wherever possible, so this write path
+     * doesn't depend on the thing `PregnancyDetail` is rebuilt from.
      */
-    private fun getClinicalDateAndVisitCount(
-        details: HashMap<String, Any>,
-        workflowName: String,
-        pregnancyDetail: PregnancyDetail,
-        memberDetail: AssessmentMemberDetails,
-    ) {
-        when (workflowName) {
-            RMNCH.PNC -> {
-                val visitNo = getVisitNumber(pregnancyDetail.pncVisitNo)
-                pregnancyDetail.pncVisitNo = visitNo
-                details[RMNCH.visitNo] = pregnancyDetail.pncVisitNo ?: 0L
-                val pregnancyHistory = details[RMNCH.ID_PREGNANCY_HISTORY] as? HashMap<String, Any>
-                if (pregnancyHistory != null) {
-                    if (pregnancyHistory.containsKey(PregnantWomen.ID_PARITY)) {
-                        pregnancyDetail.parity = CommonUtils.getDouble(pregnancyHistory[PregnantWomen.ID_PARITY]).toInt()
-                    }
-                    if (pregnancyHistory.containsKey(PregnantWomen.ID_LIVING_CHILDREN)) {
-                        pregnancyDetail.numberOfLivingChildren = CommonUtils.getDouble(pregnancyHistory[PregnantWomen.ID_LIVING_CHILDREN]).toInt()
-                    }
-                }
-                (details[RMNCH.ID_PNC_GAPS] as? List<*>)?.let {
-                    pregnancyDetail.gapsInPnc = StringConverter.convertListToString(it)
-                }
-                (details[RMNCH.ID_MOTHER_RISKS] as? HashMap<*, *>)?.let {
-                    pregnancyDetail.highRiskMother = StringConverter.convertGivenMapToString(it)
-                }
-                (details[RMNCH.ID_PNC_ILLNESS] as? HashMap<*, *>)?.let {
-                    pregnancyDetail.pncIllness = StringConverter.convertGivenMapToString(it)
-                }
-                updatePregnantStatus(memberDetail.id, false)
+    private suspend fun resolvePregnancyEpisodeId(
+        menuId: String?,
+        memberLocalId: Long,
+        assessmentMap: HashMap<String, Any>,
+    ): String? {
+        val service = menuId ?: return null
+        return when {
+            service.equals(PREGNANT_WOMEN_PROFILE, ignoreCase = true) -> {
+                UUID.randomUUID().toString()
+            }
+
+            service.equals(PREGNANCY_OUTCOME, ignoreCase = true) -> {
+                resolvePregnancyOutcomeEpisodeId(memberLocalId, assessmentMap)
+            }
+
+            service.equals(RMNCH.CHILD_MENU, ignoreCase = true) -> {
+                resolveContinuingEpisodeId(memberLocalId, listOf(RMNCH.CHILD_MENU))
+            }
+
+            service.equals(ANC, ignoreCase = true) ||
+                service.equals(RMNCH.PNC_MOTHER_MENU, ignoreCase = true)
+            -> {
+                resolveContinuingEpisodeId(memberLocalId, PregnancyDetailRebuilder.MOTHER_SERVICE_TYPES.toList())
             }
 
             else -> {
-                pregnancyDetail.childVisitNo =
-                    getVisitNumber(pregnancyDetail.childVisitNo)
-                (details[AssessmentDefinedParams.ID_CONGENITAL_DEFECT] as? String)?.let { congenitalDefect ->
-                    pregnancyDetail.childCongenitalDefect = congenitalDefect
-                }
-                details[RMNCH.visitNo] = pregnancyDetail.childVisitNo ?: 0L
+                null
             }
         }
     }
 
-    private fun getVisitNumber(
-        existingCount: Long?,
-        visitNo: Long = 1,
-    ): Long {
-        existingCount?.let { return (it + 1) } ?: return visitNo.let { it }
+    private suspend fun resolveContinuingEpisodeId(
+        memberLocalId: Long,
+        serviceTypes: List<String>,
+    ): String {
+        val latest = assessmentRepository.getLatestMemberAssessmentHistoryByTypes(memberLocalId, serviceTypes)
+        return latest?.observations?.pregnancyEpisodeId?.takeIf { it.isNotBlank() } ?: UUID.randomUUID().toString()
     }
 
-    fun updateMemberDeceasedStatus(
-        id: Long,
-        status: Boolean,
-        deceasedReason: String? = null,
-    ) {
-        viewModelScope.launch(dispatcherIO) {
-            memberRegistrationRepository.updateMemberDeceasedReason(
-                id,
-                status,
-                deceasedReason,
-            )
+    /**
+     * Pregnancy Outcome only reuses the member's current episode if it hasn't already recorded an
+     * outcome, and the submitted delivery date plausibly belongs to it - otherwise a fresh episode
+     * id is generated. This is the same reuse-vs-new-episode decision
+     * `savePregnancyOutcomeDetails()` used to make directly on `PregnancyDetail` (UHIS-2182),
+     * carried over here since the write path no longer mutates that entity itself. Reads the
+     * already-rebuilt `PregnancyDetail` (not raw history) since that decision needs the *episode's*
+     * LMP/EDD/recorded-outcome state, which the rebuild has already folded together.
+     */
+    private suspend fun resolvePregnancyOutcomeEpisodeId(
+        memberLocalId: Long,
+        assessmentMap: HashMap<String, Any>,
+    ): String {
+        val existing = memberRegistrationRepository.getPregnancyDetailByPatientId(memberLocalId)
+        val alreadyRecorded = existing != null &&
+            (!existing.dateOfDelivery.isNullOrBlank() || !existing.typeOfAbortion.isNullOrBlank())
+
+        val pregnancyOutcomeMap = assessmentMap[PREGNANCY_OUTCOME] as? Map<*, *>
+        val deliveryOutcomes = pregnancyOutcomeMap?.get(AssessmentDefinedParams.ID_DELIVERY_OUTCOMES) as? Map<*, *>
+        val submittedDateOfDelivery = deliveryOutcomes?.get("dateOfDelivery") as? String
+
+        return if (existing != null &&
+            !alreadyRecorded &&
+            isSubmittedOutcomeForSamePregnancy(existing, submittedDateOfDelivery)
+        ) {
+            existing.pregnancyEpisodeId?.takeIf { it.isNotBlank() } ?: UUID.randomUUID().toString()
+        } else {
+            UUID.randomUUID().toString()
         }
+    }
+
+    /**
+     * Decides whether a submitted delivery date plausibly belongs to [existingPregnancyDetail],
+     * instead of relying on "is this pregnancy still active/postnatal as of today" - date of
+     * delivery can be backdated, so a late-but-correct recording must not be mistaken for a new
+     * pregnancy just because today is past the usual grace window.
+     *
+     * Falls back to [PregnancyCohortRules.isRelevantForRmnchMenus] (the "as of today" check) when
+     * no delivery date was submitted, e.g. an abortion-only outcome.
+     */
+    private fun isSubmittedOutcomeForSamePregnancy(
+        existingPregnancyDetail: PregnancyDetail,
+        submittedDateOfDelivery: String?,
+    ): Boolean {
+        val delivery = metaRepository.parseToDate(submittedDateOfDelivery)
+            ?: return PregnancyCohortRules.isRelevantForRmnchMenus(existingPregnancyDetail)
+
+        val lmp = metaRepository.parseToDate(existingPregnancyDetail.lastMenstrualPeriod)
+        if (lmp != null && delivery.before(lmp)) return false
+
+        val edd = metaRepository.parseToDate(existingPregnancyDetail.estimatedDeliveryDate) ?: return true
+        if (!delivery.after(edd)) return true
+        return DateUtils.daysBetweenDates(edd, delivery) <= PregnancyCohortRules.OVERDUE_GRACE_DAYS
     }
 
     fun getSymptomList() {
         viewModelScope.launch(dispatcherIO) {
             symptomListResponse.postValue(assessmentRepository.getSymptomList())
-        }
-    }
-
-    fun setFbsBloodGlucose(glucose: Double) {
-        fbsBloodGlucose = glucose
-    }
-
-    fun setRbsBloodGlucose(glucose: Double) {
-        rbsBloodGlucose = glucose
-    }
-
-    fun getFbsBloodGlucose(): Double = fbsBloodGlucose ?: 0.0
-
-    fun getRbsBloodGlucose(): Double = rbsBloodGlucose ?: 0.0
-
-    fun fetchMentalHealthQuestions(type: String) {
-        viewModelScope.launch(dispatcherIO) {
-            var mhResponse = mentalHealthQuestions.value?.data
-            mentalHealthQuestions.postLoading()
-            try {
-                val phq4Questions = assessmentRepository.getMentalQuestion(type = Screening.PHQ4)
-                val phq9Questions =
-                    assessmentRepository.getMentalQuestion(type = AssessmentDefinedParams.PHQ9)
-                val gad7Questions =
-                    assessmentRepository.getMentalQuestion(type = AssessmentDefinedParams.GAD7)
-                if (mhResponse == null) {
-                    mhResponse = HashMap()
-                }
-                mhResponse[Screening.PHQ4] =
-                    LocalSpinnerResponse(
-                        tag = Screening.MentalHealthDetails,
-                        response = phq4Questions,
-                    )
-                mhResponse[AssessmentDefinedParams.PHQ9] =
-                    LocalSpinnerResponse(
-                        tag = AssessmentDefinedParams.PHQ9_Mental_Health,
-                        response = phq9Questions,
-                    )
-                mhResponse[AssessmentDefinedParams.GAD7] =
-                    LocalSpinnerResponse(
-                        tag = AssessmentDefinedParams.GAD7_Mental_Health,
-                        response = gad7Questions,
-                    )
-
-                mentalHealthQuestions.postValue(Resource(ResourceState.SUCCESS, mhResponse))
-            } catch (_: Exception) {
-                mentalHealthQuestions.postValue(Resource(ResourceState.ERROR))
-            }
-        }
-    }
-
-    fun setPhQ4Score(phQ4Score: Int) {
-        this.phQ4Score = phQ4Score
-    }
-
-    fun getPhQ4Score(): Int? = phQ4Score
-
-    fun savePNCDetails(
-        serverData: List<FormLayout>?,
-        assessmentMap: HashMap<String, Any>,
-        memberDetail: AssessmentMemberDetails,
-        followUpId: Long? = null,
-    ) {
-        viewModelScope.launch(dispatcherIO) {
-            // Update Mother member details to NotSynced for PNC Flow
-            memberRegistrationRepository.changeMemberDetailsToNotSynced(memberDetail.id)
-
-            val motherReferralResult =
-                ReferralResultGenerator().calculateRMNCHReferralResult(assessmentMap)
-            val status = AssessmentStatusGenerator.evaluateStatus(assessmentMap, memberDetail)
-            val assessmentDetail =
-                getAssessmentDetails(serverData, assessmentMap as HashMap<Any, Any>)
-            referralStatus = motherReferralResult.first
-            referralReason = motherReferralResult.second
-            assessmentStringLiveData.postValue(assessmentDetail.first)
-            val assessmentResult = assessmentRepository.saveAssessment(
-                assessmentDetail.second,
-                memberDetail,
-                RMNCH.PNC_MOTHER_MENU,
-                motherReferralResult,
-                null,
-                followUpId,
-                status = status,
-                assessmentDaysMagnitude,
-                assessmentHoursMagnitude,
-                assessmentMinutesMagnitude,
-            )
-            assessmentResult.data?.let {
-                val serviceProvider = getServiceProviderInfo()
-                val history = MemberAssessmentHistoryEntity(
-                    memberFhirId = memberDetail.memberId,
-                    memberId = memberDetail.id,
-                    visitDate = DateUtils.formatDate(
-                        it.createdAt,
-                    ),
-                    serviceProvided = RMNCH.PNC_MOTHER_MENU.uppercase(Locale.ENGLISH),
-                    customStatus = status,
-                    latestVisit = true,
-                    referralStatus = referralStatus,
-                    referralReason = referralReason.toString(),
-                    serviceProvidedByName = serviceProvider.first,
-                    serviceProvidedByRole = serviceProvider.second,
-                    practitionerId = SecuredPreference.getUserFhirId(),
-                    observations = AssessmentObservationUtils.buildMemberAssessmentObservations(
-                        assessmentMap,
-                        RMNCH.PNC_MOTHER_MENU,
-                        pregnancyEpisodeId,
-                    ),
-                )
-                assessmentHistoryResultLiveData.postValue(assessmentRepository.saveAssessmentHistory(history))
-            }
-            assessmentSaveLiveData.postValue(
-                when (assessmentResult.state) {
-                    ResourceState.ERROR -> Resource(state = ResourceState.ERROR)
-                    ResourceState.LOADING -> Resource(state = ResourceState.LOADING)
-                    ResourceState.SUCCESS -> Resource(state = assessmentResult.state, data = Pair(serverData, assessmentResult.data!!))
-                },
-            )
         }
     }
 
@@ -1322,13 +985,6 @@ class AssessmentViewModel @Inject constructor(
         val locationManager = SpiceLocationManager(context)
         locationManager.getCurrentLocation {
             setCurrentLocation(it)
-        }
-    }
-
-    fun getUserProfile() {
-        viewModelScope.launch(dispatcherIO) {
-            userProfileLiveData.postLoading()
-            userProfileLiveData.postValue(metaRepository.getUserProfile())
         }
     }
 

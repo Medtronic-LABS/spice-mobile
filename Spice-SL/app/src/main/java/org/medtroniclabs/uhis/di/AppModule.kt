@@ -27,6 +27,7 @@ import org.medtroniclabs.uhis.common.DefinedParams.SL_SESSION
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.db.SpiceDataBase
 import org.medtroniclabs.uhis.db.dao.AssessmentDAO
+import org.medtroniclabs.uhis.db.dao.ChildVisitDetailDao
 import org.medtroniclabs.uhis.db.dao.ConsentFormDao
 import org.medtroniclabs.uhis.db.dao.ExaminationsComplaintsDAO
 import org.medtroniclabs.uhis.db.dao.FollowUpCallsDao
@@ -226,6 +227,10 @@ object AppModule {
     @Singleton
     @Provides
     fun providePregnancyDetailDAO(db: SpiceDataBase): PregnancyDetailDao = db.pregnancyDetailDao()
+
+    @Singleton
+    @Provides
+    fun provideChildVisitDetailDAO(db: SpiceDataBase): ChildVisitDetailDao = db.childVisitDetailDao()
 
     @Singleton
     @Provides

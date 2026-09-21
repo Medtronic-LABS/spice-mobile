@@ -64,6 +64,7 @@ class BioDataFragment : BaseFragment<FragmentBioDataBinding>() {
                 ResourceState.SUCCESS -> {
                     hideProgress()
                     viewModel.getPregnancyDetailInformation()
+                    viewModel.getChildVisitDetailInformation()
                     showPatientBioData(resourceState.data)
                 }
 

@@ -29,6 +29,7 @@ import org.medtroniclabs.uhis.common.EntityMapper
 import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.data.model.RecommendedDosageListModel
 import org.medtroniclabs.uhis.databinding.FragmentAssessmentRmnchBinding
+import org.medtroniclabs.uhis.db.entity.ChildVisitDetail
 import org.medtroniclabs.uhis.db.entity.PregnancyDetail
 import org.medtroniclabs.uhis.formgeneration.FormGenerator
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
@@ -185,9 +186,13 @@ class AssessmentRMNCHFragment :
                     updateAllFieldStatuses()
                 }
 
-                RMNCH.ChildHoodVisit -> {
-                    manageChildFormBasedOnPregnancyDetail(detail)
-                }
+                else -> {}
+            }
+        }
+
+        viewModel.childVisitDetailLiveData.observe(viewLifecycleOwner) { detail ->
+            if (viewModel.workflowName == RMNCH.ChildHoodVisit) {
+                manageChildFormBasedOnPregnancyDetail(detail)
             }
         }
 
@@ -720,59 +725,36 @@ class AssessmentRMNCHFragment :
     ) {
         viewModel.workflowName?.let { name ->
             when (name) {
+                // Evaluate and add highRiskPregnantWoman and gapsInAnc to result map for ANC workflow
+                RMNCH.ANC -> {
+                    if (second.containsKey(name) && second[name] is Map<*, *>) {
+                        val clinicalMap = second[name] as HashMap<String, Any>
+                        clinicalMap[RMNCH.visitNo] = getANCVisitNumber()
+                    }
+                    evaluateAndAddAncSummaryData(second)
+                }
+
                 RMNCH.PNC -> {
-                    savePNC(second)
+                    evaluateAndAddPncSummaryData(second)
+                    (second[RMNCH.PNC] as? HashMap<String, Any>)?.let { pncMap ->
+                        pncMap[RMNCH.visitNo] = getPncVisitNumber()
+                    }
                 }
 
                 else -> {
-                    // Evaluate and add highRiskPregnantWoman and gapsInAnc to result map for ANC workflow
-                    if (name == RMNCH.ANC) {
-                        if (second.containsKey(name) && second[name] is Map<*, *>) {
-                            val clinicalMap = second[name] as HashMap<String, Any>
-                            clinicalMap[RMNCH.visitNo] = getANCVisitNumber()
-                        }
-                        evaluateAndAddAncSummaryData(second)
-                    } else {
-                        if (second.containsKey(name) && second[name] is Map<*, *>) {
-                            val clinicalMap = second[name] as HashMap<String, Any>
-                            clinicalMap[RMNCH.visitNo] = getChildVisitNumber()
-                        }
-                        // Save visit detail into the pregnancy table
-                        viewModel.memberDetailsLiveData.value?.data?.let { memberDetail ->
-                            viewModel.handlePregnancy(
-                                second,
-                                workflowName = name,
-                                memberDetail,
-                            )
-                        }
+                    if (second.containsKey(name) && second[name] is Map<*, *>) {
+                        val clinicalMap = second[name] as HashMap<String, Any>
+                        clinicalMap[RMNCH.visitNo] = getChildVisitNumber()
                     }
-
-                    val resultGenerator = ReferralResultGenerator()
-                    val referralResult = resultGenerator.calculateRMNCHReferralResult(second)
-                    viewModel.saveAssessment(
-                        serverData,
-                        second,
-                        referralResult,
-                        RMNCH.getMenuName(viewModel.workflowName),
-                    )
                 }
             }
-        }
-    }
 
-    private fun savePNC(assessmentMap: HashMap<String, Any>) {
-        viewModel.memberDetailsLiveData.value?.data?.let { memberDetail ->
-            evaluateAndAddPncSummaryData(assessmentMap)
-            viewModel.handlePregnancy(
-                assessmentMap,
-                workflowName = RMNCH.PNC,
-                memberDetail,
-            )
-            viewModel.savePNCDetails(
-                formGenerator.getServerData(),
-                assessmentMap = assessmentMap,
-                memberDetail = memberDetail,
-                followUpId = viewModel.followUpId,
+            val referralResult = ReferralResultGenerator().calculateRMNCHReferralResult(second)
+            viewModel.saveAssessment(
+                serverData,
+                second,
+                referralResult,
+                RMNCH.getMenuName(viewModel.workflowName),
             )
         }
     }
@@ -871,15 +853,15 @@ class AssessmentRMNCHFragment :
                     updateANCConditionalFieldVisibility()
                     updateAllFieldStatuses()
                 }
+            }
+        }
 
-                RMNCH.ChildHoodVisit -> {
-                    manageChildFormBasedOnPregnancyDetail(viewModel.pregnancyDetailLiveData.value)
-                    // Apply age-specific child weight validation for Childhood Visit.
-                    viewModel.memberDetailsLiveData.value?.data?.dateOfBirth?.let { dateOfBirth ->
-                        calculateAgeInMonths(dateOfBirth)?.let { pair ->
-                            updateChildWeightValidationRanges(pair.first)
-                        }
-                    }
+        if (viewModel.workflowName == RMNCH.ChildHoodVisit && viewModel.childVisitDetailLiveData.isInitialized) {
+            manageChildFormBasedOnPregnancyDetail(viewModel.childVisitDetailLiveData.value)
+            // Apply age-specific child weight validation for Childhood Visit.
+            viewModel.memberDetailsLiveData.value?.data?.dateOfBirth?.let { dateOfBirth ->
+                calculateAgeInMonths(dateOfBirth)?.let { pair ->
+                    updateChildWeightValidationRanges(pair.first)
                 }
             }
         }
@@ -1055,7 +1037,7 @@ class AssessmentRMNCHFragment :
     /**
      * Manipulates form based on pregnancy details
      */
-    private fun manageChildFormBasedOnPregnancyDetail(details: PregnancyDetail?) {
+    private fun manageChildFormBasedOnPregnancyDetail(details: ChildVisitDetail?) {
         val visitNumber = getChildVisitNumber()
         if (visitNumber > 1) {
             // CongenitalDefect
@@ -2230,7 +2212,7 @@ class AssessmentRMNCHFragment :
     /**
      * Returns child visit number from the DB + 1 to count current visit
      */
-    private fun getChildVisitNumber(): Int = (viewModel.pregnancyDetailLiveData.value?.childVisitNo ?: 0L).toInt() + 1
+    private fun getChildVisitNumber(): Int = (viewModel.childVisitDetailLiveData.value?.childVisitNo ?: 0L).toInt() + 1
 
     /**
      * Returns anc visit count

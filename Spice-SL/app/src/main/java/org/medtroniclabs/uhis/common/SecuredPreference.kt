@@ -52,9 +52,6 @@ object SecuredPreference {
         /** Per-API last sync watermark for POST /offline-sync/members. */
         MEMBERS_LAST_SYNCED,
 
-        /** Per-API last sync watermark for POST /offline-sync/pregnancy-info. */
-        PREGNANCY_INFO_LAST_SYNCED,
-
         /** Per-API last sync watermark for POST /offline-sync/follow-ups. */
         FOLLOW_UPS_LAST_SYNCED,
         IS_MOTHER_LOADED_PNC,
@@ -330,9 +327,9 @@ object SecuredPreference {
         key: String,
         value: Long,
     ) {
-        val editor = preferences.edit()
-        editor.putLong(key, value)
-        editor.apply()
+        preferences.edit {
+            putLong(key, value)
+        }
     }
 
     /**
@@ -346,9 +343,9 @@ object SecuredPreference {
         key: String,
         value: Int,
     ) {
-        val editor = preferences.edit()
-        editor.putInt(key, value)
-        editor.apply()
+        preferences.edit {
+            putInt(key, value)
+        }
     }
 
     /**
@@ -362,9 +359,9 @@ object SecuredPreference {
         key: String,
         value: Double,
     ) {
-        val editor = preferences.edit()
-        editor.putLong(key, java.lang.Double.doubleToRawLongBits(value))
-        editor.apply()
+        preferences.edit {
+            putLong(key, java.lang.Double.doubleToRawLongBits(value))
+        }
     }
 
     /**
@@ -378,9 +375,9 @@ object SecuredPreference {
         key: String,
         value: Float,
     ) {
-        val editor = preferences.edit()
-        editor.putFloat(key, value)
-        editor.apply()
+        preferences.edit {
+            putFloat(key, value)
+        }
     }
 
     /**
@@ -394,9 +391,9 @@ object SecuredPreference {
         key: String,
         value: Boolean,
     ) {
-        val editor = preferences.edit()
-        editor.putBoolean(key, value)
-        editor.apply()
+        preferences.edit {
+            putBoolean(key, value)
+        }
     }
 
     fun putBoolean(
@@ -417,9 +414,9 @@ object SecuredPreference {
         key: String,
         value: String?,
     ) {
-        val editor = preferences.edit()
-        editor.putString(key, value)
-        editor.apply()
+        preferences.edit {
+            putString(key, value)
+        }
     }
 
     /**
@@ -458,11 +455,11 @@ object SecuredPreference {
         key: String,
         array: Array<String>,
     ) {
-        val editor = preferences.edit()
-        val set = HashSet<String>()
-        set.addAll(array)
-        editor.putStringSet(key, set)
-        editor.apply()
+        preferences.edit {
+            val set = HashSet<String>()
+            set.addAll(array)
+            putStringSet(key, set)
+        }
     }
 
     fun getStringArray(key: String): Array<String>? {
@@ -474,10 +471,10 @@ object SecuredPreference {
         key: String,
         list: List<Long>,
     ) {
-        val editor = preferences.edit()
-        val jsonString = Gson().toJson(list)
-        editor.putString(key, jsonString)
-        editor.apply()
+        preferences.edit {
+            val jsonString = Gson().toJson(list)
+            putString(key, jsonString)
+        }
     }
 
     fun getLongList(key: String): List<Long> {
@@ -502,7 +499,6 @@ object SecuredPreference {
         val serverLastSyncedTime = getString(EnvironmentKey.SERVER_LAST_SYNCED.name)
         val householdsLastSynced = getString(EnvironmentKey.HOUSEHOLDS_LAST_SYNCED.name)
         val membersLastSynced = getString(EnvironmentKey.MEMBERS_LAST_SYNCED.name)
-        val pregnancyInfoLastSynced = getString(EnvironmentKey.PREGNANCY_INFO_LAST_SYNCED.name)
         val followUpsLastSynced = getString(EnvironmentKey.FOLLOW_UPS_LAST_SYNCED.name)
         val deviceId = getString(EnvironmentKey.DEVICE_ID.name)
         val community = getBoolean(EnvironmentKey.IS_COMMUNITY.name)
@@ -512,11 +508,11 @@ object SecuredPreference {
         val organizationFhirId = getString(EnvironmentKey.ORGANIZATION_FHIR_ID.name)
         val spiceUserId = getLong(EnvironmentKey.USER_ID.name)
         try {
-            preferences.edit().clear().apply()
+            preferences.edit { clear() }
         } catch (e: Exception) {
             val sharedPreferences =
                 context.getSharedPreferences("SecuredPreference", Context.MODE_PRIVATE)
-            sharedPreferences.edit().clear().apply()
+            sharedPreferences.edit { clear() }
         } finally {
             putString(EnvironmentKey.USERNAME.name, username)
             putString(EnvironmentKey.PHONE_NUMBER.name, phoneNumber)
@@ -531,7 +527,6 @@ object SecuredPreference {
             putString(EnvironmentKey.SERVER_LAST_SYNCED.name, serverLastSyncedTime)
             putString(EnvironmentKey.HOUSEHOLDS_LAST_SYNCED.name, householdsLastSynced)
             putString(EnvironmentKey.MEMBERS_LAST_SYNCED.name, membersLastSynced)
-            putString(EnvironmentKey.PREGNANCY_INFO_LAST_SYNCED.name, pregnancyInfoLastSynced)
             putString(EnvironmentKey.FOLLOW_UPS_LAST_SYNCED.name, followUpsLastSynced)
             putString(EnvironmentKey.DEVICE_ID.name, deviceId)
             putBoolean(EnvironmentKey.IS_COMMUNITY.name, community)
@@ -698,7 +693,7 @@ object SecuredPreference {
             culture
         }
         val cultureJson = Gson().toJson(toSave)
-        preferences.edit().putString(EnvironmentKey.USER_CULTURE.name, cultureJson).commit()
+        preferences.edit(commit = true) { putString(EnvironmentKey.USER_CULTURE.name, cultureJson) }
     }
 
     private fun getCulturePreference(): CulturePreference? {

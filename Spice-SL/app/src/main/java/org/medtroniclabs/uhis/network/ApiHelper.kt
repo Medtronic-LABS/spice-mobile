@@ -37,7 +37,6 @@ import org.medtroniclabs.uhis.data.offlinesync.model.RequestGetSyncStatus
 import org.medtroniclabs.uhis.data.offlinesync.model.ResponseSyncedFollowUps
 import org.medtroniclabs.uhis.data.offlinesync.model.ResponseSyncedHouseholds
 import org.medtroniclabs.uhis.data.offlinesync.model.ResponseSyncedMembers
-import org.medtroniclabs.uhis.data.offlinesync.model.ResponseSyncedPregnancyInfo
 import org.medtroniclabs.uhis.data.offlinesync.model.SyncResponse
 import org.medtroniclabs.uhis.data.registration.FillMedicineResponse
 import org.medtroniclabs.uhis.data.registration.FillPrescriptionListResponse
@@ -92,9 +91,6 @@ interface ApiHelper {
 
     /** See [ApiService.fetchSyncedMembers]. */
     suspend fun fetchSyncedMembers(request: RequestAllEntities): Response<ResponseSyncedMembers>
-
-    /** See [ApiService.fetchSyncedPregnancyInfo]. */
-    suspend fun fetchSyncedPregnancyInfo(request: RequestAllEntities): Response<ResponseSyncedPregnancyInfo>
 
     /** See [ApiService.fetchSyncedFollowUps]. */
     suspend fun fetchSyncedFollowUps(request: RequestAllEntities): Response<ResponseSyncedFollowUps>

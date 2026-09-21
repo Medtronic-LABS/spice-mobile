@@ -6,6 +6,7 @@ import org.medtroniclabs.uhis.common.CommonUtils.getStringOrEmptyString
 import org.medtroniclabs.uhis.common.RoleConstant
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
+import org.medtroniclabs.uhis.db.entity.ChildVisitDetail
 import org.medtroniclabs.uhis.db.entity.HouseholdMemberEntity
 import org.medtroniclabs.uhis.db.entity.MemberClinicalEntity
 import org.medtroniclabs.uhis.db.entity.PregnancyDetail
@@ -341,7 +342,7 @@ class HouseholdMemberRepository @Inject constructor(
 
     suspend fun getPregnancyDetailByPatientId(hhmLocalId: Long): PregnancyDetail? = roomHelper.getPregnancyDetailByPatientId(hhmLocalId)
 
-    suspend fun savePregnancyDetail(pregnancyDetail: PregnancyDetail): Long = roomHelper.savePregnancyDetail(pregnancyDetail)
+    suspend fun getChildVisitDetailByPatientId(hhmLocalId: Long): ChildVisitDetail? = roomHelper.getChildVisitDetailByPatientId(hhmLocalId)
 
     suspend fun updateMemberDeceasedStatus(
         id: Long,

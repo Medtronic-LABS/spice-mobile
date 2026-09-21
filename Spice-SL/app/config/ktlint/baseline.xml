@@ -131,12 +131,6 @@
     <file name="src/main/java/org/medtroniclabs/uhis/data/DispenseUpdateRequest.kt">
         <error line="3" column="160" source="standard:max-line-length" />
     </file>
-    <file name="src/main/java/org/medtroniclabs/uhis/data/MedicationResponse.kt">
-        <error line="50" column="9" source="standard:property-naming" />
-    </file>
-    <file name="src/main/java/org/medtroniclabs/uhis/data/resource/labourDeliverySummaryRequest.kt">
-        <error line="1" column="1" source="standard:filename" />
-    </file>
     <file name="src/main/java/org/medtroniclabs/uhis/db/entity/BaseEntity.kt">
         <error line="14" column="9" source="standard:property-naming" />
     </file>

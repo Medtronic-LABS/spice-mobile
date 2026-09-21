@@ -1,7 +1,6 @@
 package org.medtroniclabs.uhis.data.offlinesync.model
 
 import org.medtroniclabs.uhis.db.entity.FollowUp
-import org.medtroniclabs.uhis.db.entity.PregnancyDetail
 
 /**
  * Combined payload used after the four entity download APIs succeed.
@@ -10,7 +9,6 @@ import org.medtroniclabs.uhis.db.entity.PregnancyDetail
 data class ResponseInitialDownload(
     val households: List<HouseHold>?,
     val members: List<HouseHoldMember>?,
-    val pregnancyInfos: List<PregnancyDetail>?,
     val followUps: List<FollowUp>?,
     val followUpCriteria: FollowUpCriteria?,
     val lastSyncTime: String = "",
@@ -25,12 +23,6 @@ data class ResponseSyncedHouseholds(
 /** Response of POST /offline-sync/members. */
 data class ResponseSyncedMembers(
     val members: List<HouseHoldMember>?,
-    val lastSyncTime: String?,
-)
-
-/** Response of POST /offline-sync/pregnancy-info. */
-data class ResponseSyncedPregnancyInfo(
-    val pregnancyInfos: List<PregnancyDetail>?,
     val lastSyncTime: String?,
 )
 

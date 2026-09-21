@@ -6,6 +6,7 @@ object EntitiesName {
     const val ASSESSMENT = "Assessment"
     const val COMMUNITY_PROFILE = "CommunityProfile"
     const val PREGNANCY_DETAIL = "PregnancyDetail"
+    const val CHILD_VISIT_DETAIL = "ChildVisitDetail"
     const val FREQUENCY_ENTITY = "FrequencyEntity"
     const val CONSENT_FORM = "ConsentForm"
     const val LINK_HOUSEHOLD_MEMBER = "LinkHouseholdMember"

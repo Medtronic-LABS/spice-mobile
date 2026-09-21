@@ -25,6 +25,24 @@ data class MemberAssessmentObservations(
     val abortion: String? = null,
     val newbornDeathNumbers: String? = null,
     val pregnancyEpisodeId: String? = null,
+    // Pregnant women profile
+    val lastMenstrualPeriod: String? = null,
+    val estimatedDeliveryDate: String? = null,
+    val ageOfLastChild: String? = null,
+    // Anc
+    val pregnantWomanExistingIllness: String? = null, // JSON string of list
+    val highRiskPregnantWoman: String? = null, // JSON string of map
+    val gapsInAnc: String? = null, // JSON string of list
+    // Pnc
+    val pncIllness: String? = null, // JSON string of map
+    val highRiskMother: String? = null, // JSON string of map
+    val gapsInPnc: String? = null, // JSON string of list
+    // Pregnancy outcome
+    val dateOfDelivery: String? = null,
+    val typeOfAbortion: String? = null,
+    // Childhood visit
+    val childVisitNo: String? = null,
+    val childCongenitalDefect: String? = null,
     val heartAttack: String? = null,
     val stroke: String? = null,
     val kidneyDisease: String? = null,

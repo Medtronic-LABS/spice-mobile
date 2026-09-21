@@ -1,8 +1,10 @@
 package org.medtroniclabs.uhis.ui.assessment.utils
 
+import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.DefinedParams.CVD_RISK_LEVEL
 import org.medtroniclabs.uhis.common.DefinedParams.CVD_RISK_SCORE
+import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentObservations
 import org.medtroniclabs.uhis.mappingkey.PregnantWomen
 import org.medtroniclabs.uhis.ui.MenuConstants
@@ -13,11 +15,13 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.BIOMETRIC_FA
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.BIO_METRICS
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.BP_LOG
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.CATARACT
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.DATE_OF_DELIVERY
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.DESIRE_FOR_CHILDREN_IN_FUTURE
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.FUNDAL_HEIGHT
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.FamilyPlanning
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.FamilyPlanningDetails
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.FamilyPlanningMethods
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.GAPS_IN_ANC
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.GESTATION_MONTH_AT_ABORTION
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.GLUCOSE
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.GLUCOSE_LOG
@@ -25,9 +29,12 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.GLUCOSE_TYPE
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.GROUP_ANC_SERVICES_BIRTH_PREPAREDNESS
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.GROUP_MEDICAL_HISTORY_PHYSICAL_EXAMINATION
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.GROUP_POINT_OF_CARE_INVESTIGATIONS
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.GROUP_SUMMARY
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.HEIGHT
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.HEMOGLOBIN
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.HIGH_RISK_PREGNANT_WOMAN
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.ID_ABORTION
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.ID_CONGENITAL_DEFECT
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.ID_DELIVERY_OUTCOMES
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.ID_LIVE_BIRTH_NUMBERS
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.ID_MODE_OF_DELIVERY
@@ -37,6 +44,7 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.IS_BABY_ALIV
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.MATERNAL_DEATH
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.NAME
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.NUMBER_OF_LIVING_CHILDREN
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.PREGNANT_WOMAN_EXISTING_ILLNESS
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.TIME_OF_DEATH
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.TYPE_OF_ABORTION
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.WEIGHT
@@ -65,7 +73,7 @@ object AssessmentObservationUtils {
      * Maps [assessmentMap] to [MemberAssessmentObservations] for [menuId].
      *
      * Supported services: NCD, cataract, pregnant women profile, pregnancy outcome,
-     * ANC, PNC mother, and family planning. Unsupported or empty results return `null`.
+     * ANC, PNC mother, childhood visit, and family planning. Unsupported or empty results return `null`.
      */
     fun buildMemberAssessmentObservations(
         assessmentMap: HashMap<String, Any>,
@@ -81,7 +89,7 @@ object AssessmentObservationUtils {
             }
 
             MenuConstants.PREGNANT_WOMEN_PROFILE.lowercase() -> {
-                buildPregnantWomenProfileObservations(assessmentMap)
+                buildPregnantWomenProfileObservations(assessmentMap, pregnancyEpisodeId)
             }
 
             MenuConstants.PREGNANCY_OUTCOME.lowercase() -> {
@@ -89,11 +97,15 @@ object AssessmentObservationUtils {
             }
 
             MenuConstants.ANC.lowercase() -> {
-                buildAncObservations(assessmentMap)
+                buildAncObservations(assessmentMap, pregnancyEpisodeId)
             }
 
             MenuConstants.PNC_MOTHER.lowercase() -> {
-                buildPncObservations(assessmentMap)
+                buildPncObservations(assessmentMap, pregnancyEpisodeId)
+            }
+
+            MenuConstants.CHILDHOOD_VISIT.lowercase() -> {
+                buildChildVisitObservations(assessmentMap, pregnancyEpisodeId)
             }
 
             MenuConstants.FP_MENU_ID.lowercase() -> {
@@ -136,19 +148,41 @@ object AssessmentObservationUtils {
     }
 
     /**
-     * Gravida and parity from the pregnancy details and history group.
+     * Gravida, parity, LMP/EDD, age of last child, and number of living children from the
+     * pregnancy details and history group of a pregnant women registration. Each field is
+     * extracted independently - one being absent from the form doesn't imply anything about
+     * whether another was answered.
+     *
+     * Doesn't short-circuit to `null` just because the pregnancy-history section is missing -
+     * PW Profile is the one visit type that always anchors a brand new pregnancy episode, so
+     * [pregnancyEpisodeId] must still come through even when every other field is blank; only
+     * returns `null` when every field, [pregnancyEpisodeId] included, is null.
      */
-    private fun buildPregnantWomenProfileObservations(assessmentMap: HashMap<String, Any>): MemberAssessmentObservations? {
-        val profile = assessmentMap[MenuConstants.PREGNANT_WOMEN_PROFILE] as? Map<*, *> ?: return null
-        val pregnancyHistory = profile[PregnantWomen.ID_PREGNANCY_DETAILS_AND_HISTORY] as? Map<*, *> ?: return null
-        val gravida = formatNumericValue(pregnancyHistory[PregnantWomen.ID_GRAVIDA])
-        val parity = formatNumericValue(pregnancyHistory[PregnantWomen.ID_PARITY])
+    private fun buildPregnantWomenProfileObservations(
+        assessmentMap: HashMap<String, Any>,
+        pregnancyEpisodeId: String?,
+    ): MemberAssessmentObservations? {
+        val profile = assessmentMap[MenuConstants.PREGNANT_WOMEN_PROFILE] as? Map<*, *>
+        val pregnancyHistory = profile?.get(PregnantWomen.ID_PREGNANCY_DETAILS_AND_HISTORY) as? Map<*, *>
+        val gravida = formatNumericValue(pregnancyHistory?.get(PregnantWomen.ID_GRAVIDA))
+        val parity = formatNumericValue(pregnancyHistory?.get(PregnantWomen.ID_PARITY))
+        val numberOfLivingChildren = formatNumericValue(pregnancyHistory?.get(PregnantWomen.ID_LIVING_CHILDREN))
+        val ageOfLastChild = stringValue(pregnancyHistory?.get(PregnantWomen.ID_AGE_OF_LAST_CHILD))
+        val lmp = stringValue(pregnancyHistory?.get(PregnantWomen.ID_LMP))
+        val estimatedDeliveryDate = lmp?.let { DateUtils.getEstDeliveryDateFromLmp(it) }
+        val episodeId = pregnancyEpisodeId?.trim()?.takeIf { it.isNotEmpty() }
 
-        if (gravida == null && parity == null) return null
+        val values = listOf(gravida, parity, numberOfLivingChildren, ageOfLastChild, lmp, episodeId)
+        if (values.all { it == null }) return null
 
         return MemberAssessmentObservations(
             gravida = gravida,
             parity = parity,
+            numberOfLivingChildren = numberOfLivingChildren,
+            ageOfLastChild = ageOfLastChild,
+            lastMenstrualPeriod = lmp,
+            estimatedDeliveryDate = estimatedDeliveryDate,
+            pregnancyEpisodeId = episodeId,
         )
     }
 
@@ -170,26 +204,31 @@ object AssessmentObservationUtils {
         val modeOfDelivery = stringValue(deliveryOutcomes?.get(ID_MODE_OF_DELIVERY))
         val anyComplications = stringValue(deliveryOutcomes?.get(ANY_COMPLICATIONS_DURING_DELIVERY))
         val complications = joinListValue(deliveryOutcomes?.get(COMPLICATIONS_DURING_DELIVERY))
+        val dateOfDelivery = stringValue(deliveryOutcomes?.get(DATE_OF_DELIVERY))
+
+        val abortionMap = outcome[ID_ABORTION] as? Map<*, *>
+        val typeOfAbortion = stringValue(abortionMap?.get(TYPE_OF_ABORTION))
 
         val maternalDeath = resolveYesNoFlag(isMaternalDeathOutcome(outcome))
         val abortion = resolveYesNoFlag(isAbortionOutcome(outcome))
         val newbornDeathNumbers = formatNewbornDeathCount(outcome)
         val episodeId = pregnancyEpisodeId?.trim()?.takeIf { it.isNotEmpty() }
 
-        if (
-            ancVisitsOtherProviders == null &&
-            liveBirthNumbers == null &&
-            stillbirthNumbers == null &&
-            modeOfDelivery == null &&
-            anyComplications == null &&
-            complications == null &&
-            maternalDeath == null &&
-            abortion == null &&
-            newbornDeathNumbers == null &&
-            episodeId == null
-        ) {
-            return null
-        }
+        val values = listOf(
+            ancVisitsOtherProviders,
+            liveBirthNumbers,
+            stillbirthNumbers,
+            modeOfDelivery,
+            anyComplications,
+            complications,
+            dateOfDelivery,
+            typeOfAbortion,
+            maternalDeath,
+            abortion,
+            newbornDeathNumbers,
+            episodeId,
+        )
+        if (values.all { it == null }) return null
 
         return MemberAssessmentObservations(
             modeOfDelivery = modeOfDelivery,
@@ -201,6 +240,8 @@ object AssessmentObservationUtils {
             maternalDeath = maternalDeath,
             abortion = abortion,
             newbornDeathNumbers = newbornDeathNumbers,
+            dateOfDelivery = dateOfDelivery,
+            typeOfAbortion = typeOfAbortion,
             pregnancyEpisodeId = episodeId,
         )
     }
@@ -274,43 +315,118 @@ object AssessmentObservationUtils {
         }
 
     /**
-     * ANC visit number, weight, fundal height, and hemoglobin.
+     * ANC visit number, weight, fundal height, hemoglobin, existing illness, high-risk flag, and gaps.
      */
-    private fun buildAncObservations(assessmentMap: HashMap<String, Any>): MemberAssessmentObservations? {
+    private fun buildAncObservations(
+        assessmentMap: HashMap<String, Any>,
+        pregnancyEpisodeId: String?,
+    ): MemberAssessmentObservations? {
         val ancMap = assessmentMap[RMNCH.ANC] as? Map<*, *> ?: return null
         val medicalExamination = ancMap[GROUP_MEDICAL_HISTORY_PHYSICAL_EXAMINATION] as? Map<*, *>
         val pointOfCare = ancMap[GROUP_POINT_OF_CARE_INVESTIGATIONS] as? Map<*, *>
+        val summary = ancMap[GROUP_SUMMARY] as? Map<*, *>
 
         val visitNumber = formatNumericValue(ancMap[RMNCH.visitNo])
         val weight = formatNumericValue(medicalExamination?.get(WEIGHT))
         val fundalHeight = formatNumericValue(medicalExamination?.get(FUNDAL_HEIGHT))
         val hemoglobin = formatNumericValue(pointOfCare?.get(HEMOGLOBIN))
+        val existingIllness = StringConverter.convertListToString(medicalExamination?.get(PREGNANT_WOMAN_EXISTING_ILLNESS))
+        val highRiskPregnantWoman = (summary?.get(HIGH_RISK_PREGNANT_WOMAN) as? HashMap<*, *>)
+            ?.let { StringConverter.convertGivenMapToString(it) }
+        val gapsInAnc = StringConverter.convertListToString(summary?.get(GAPS_IN_ANC))
+        val episodeId = pregnancyEpisodeId?.trim()?.takeIf { it.isNotEmpty() }
 
-        if (visitNumber == null && weight == null && fundalHeight == null && hemoglobin == null) return null
+        val values = listOf(
+            visitNumber,
+            weight,
+            fundalHeight,
+            hemoglobin,
+            existingIllness,
+            highRiskPregnantWoman,
+            gapsInAnc,
+            episodeId,
+        )
+        if (values.all { it == null }) return null
 
         return MemberAssessmentObservations(
             ancVisitNumber = visitNumber,
             weight = weight,
             fundalHeight = fundalHeight,
             hemoglobin = hemoglobin,
+            pregnantWomanExistingIllness = existingIllness,
+            highRiskPregnantWoman = highRiskPregnantWoman,
+            gapsInAnc = gapsInAnc,
+            pregnancyEpisodeId = episodeId,
         )
     }
 
     /**
-     * PNC visit number and maternal hemoglobin.
+     * PNC visit number, maternal hemoglobin, parity/living-children fallback (asked again on PNC
+     * only when not already known from a PW Profile registration), illness, high-risk flag, and gaps.
      */
-    private fun buildPncObservations(assessmentMap: HashMap<String, Any>): MemberAssessmentObservations? {
+    private fun buildPncObservations(
+        assessmentMap: HashMap<String, Any>,
+        pregnancyEpisodeId: String?,
+    ): MemberAssessmentObservations? {
         val pncMap = assessmentMap[RMNCH.PNC] as? Map<*, *> ?: return null
         val maternalHealth = pncMap[RMNCH.ID_MATERNAL_HEALTH_ASSESSMENT] as? Map<*, *>
+        val pregnancyHistory = pncMap[RMNCH.ID_PREGNANCY_HISTORY] as? Map<*, *>
 
         val visitNumber = formatNumericValue(pncMap[RMNCH.visitNo])
         val hemoglobin = formatNumericValue(maternalHealth?.get(RMNCH.ID_HEMOGLOBIN))
+        val parity = formatNumericValue(pregnancyHistory?.get(PregnantWomen.ID_PARITY))
+        val numberOfLivingChildren = formatNumericValue(pregnancyHistory?.get(PregnantWomen.ID_LIVING_CHILDREN))
+        val gapsInPnc = StringConverter.convertListToString(pncMap[RMNCH.ID_PNC_GAPS])
+        val highRiskMother = (pncMap[RMNCH.ID_MOTHER_RISKS] as? HashMap<*, *>)
+            ?.let { StringConverter.convertGivenMapToString(it) }
+        val pncIllness = (pncMap[RMNCH.ID_PNC_ILLNESS] as? HashMap<*, *>)
+            ?.let { StringConverter.convertGivenMapToString(it) }
+        val episodeId = pregnancyEpisodeId?.trim()?.takeIf { it.isNotEmpty() }
 
-        if (visitNumber == null && hemoglobin == null) return null
+        val values = listOf(
+            visitNumber,
+            hemoglobin,
+            parity,
+            numberOfLivingChildren,
+            gapsInPnc,
+            highRiskMother,
+            pncIllness,
+            episodeId,
+        )
+        if (values.all { it == null }) return null
 
         return MemberAssessmentObservations(
             pncVisitNumber = visitNumber,
             hemoglobin = hemoglobin,
+            parity = parity,
+            numberOfLivingChildren = numberOfLivingChildren,
+            gapsInPnc = gapsInPnc,
+            highRiskMother = highRiskMother,
+            pncIllness = pncIllness,
+            pregnancyEpisodeId = episodeId,
+        )
+    }
+
+    /**
+     * Childhood visit number and congenital defect flag.
+     */
+    private fun buildChildVisitObservations(
+        assessmentMap: HashMap<String, Any>,
+        pregnancyEpisodeId: String?,
+    ): MemberAssessmentObservations? {
+        val childMap = assessmentMap[RMNCH.ChildHoodVisit] as? Map<*, *> ?: return null
+
+        val visitNumber = formatNumericValue(childMap[RMNCH.visitNo])
+        val congenitalDefect = stringValue(childMap[ID_CONGENITAL_DEFECT])
+        val episodeId = pregnancyEpisodeId?.trim()?.takeIf { it.isNotEmpty() }
+
+        val values = listOf(visitNumber, congenitalDefect, episodeId)
+        if (values.all { it == null }) return null
+
+        return MemberAssessmentObservations(
+            childVisitNo = visitNumber,
+            childCongenitalDefect = congenitalDefect,
+            pregnancyEpisodeId = episodeId,
         )
     }
 

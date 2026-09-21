@@ -19,6 +19,7 @@ import org.medtroniclabs.uhis.data.ShortageReasonEntity
 import org.medtroniclabs.uhis.data.UnitMetricEntity
 import org.medtroniclabs.uhis.db.converters.OfflineStatusTypeConverter
 import org.medtroniclabs.uhis.db.dao.AssessmentDAO
+import org.medtroniclabs.uhis.db.dao.ChildVisitDetailDao
 import org.medtroniclabs.uhis.db.dao.ConsentFormDao
 import org.medtroniclabs.uhis.db.dao.ExaminationsComplaintsDAO
 import org.medtroniclabs.uhis.db.dao.FollowUpCallsDao
@@ -34,6 +35,7 @@ import org.medtroniclabs.uhis.db.dao.RiskFactorDAO
 import org.medtroniclabs.uhis.db.entity.AssessmentEntity
 import org.medtroniclabs.uhis.db.entity.CallHistory
 import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
+import org.medtroniclabs.uhis.db.entity.ChildVisitDetail
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowConditionEntity
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowEntity
 import org.medtroniclabs.uhis.db.entity.CommunityProfile
@@ -106,8 +108,9 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentNCDEntity
         SiteEntity::class, ComorbidityEntity::class,
         ComplicationEntity::class, CurrentMedicationEntity::class, PhysicalExaminationEntity::class, ComplaintsEntity::class,
         SymptomEntity::class, ShasthyaKormiEntity::class, ShasthyaKormiLinkedVillageEntity::class, DivisionEntity::class,
+        ChildVisitDetail::class,
     ],
-    version = 11,
+    version = 12,
     autoMigrations = [
         AutoMigration(1, 2),
         AutoMigration(2, 3),
@@ -132,6 +135,8 @@ abstract class SpiceDataBase : RoomDatabase() {
     abstract fun followUpCallsDao(): FollowUpCallsDao
 
     abstract fun pregnancyDetailDao(): PregnancyDetailDao
+
+    abstract fun childVisitDetailDao(): ChildVisitDetailDao
 
     abstract fun frequencyDao(): FrequencyDAO
 
@@ -168,6 +173,7 @@ abstract class SpiceDataBase : RoomDatabase() {
                 .addMigrations(SpiceDatabaseMigration.MIGRATION_8_9)
                 .addMigrations(SpiceDatabaseMigration.MIGRATION_9_10)
                 .addMigrations(SpiceDatabaseMigration.MIGRATION_10_11)
+                .addMigrations(SpiceDatabaseMigration.MIGRATION_11_12)
             if (!BuildConfig.DEBUG) {
                 db.openHelperFactory(factory)
             }

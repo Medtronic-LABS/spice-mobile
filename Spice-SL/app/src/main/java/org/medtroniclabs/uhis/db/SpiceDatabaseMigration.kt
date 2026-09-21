@@ -5,6 +5,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.db.entity.COLUMN_TXN_ID
 import org.medtroniclabs.uhis.db.entity.EntitiesName.ASSESSMENT
+import org.medtroniclabs.uhis.db.entity.EntitiesName.CHILD_VISIT_DETAIL
 import org.medtroniclabs.uhis.db.entity.EntitiesName.COMMUNITY_PROFILE
 import org.medtroniclabs.uhis.db.entity.EntitiesName.FOLLOW_UP
 import org.medtroniclabs.uhis.db.entity.EntitiesName.FOLLOW_UP_CALL
@@ -197,6 +198,64 @@ object SpiceDatabaseMigration {
     val MIGRATION_10_11 = object : Migration(10, 11) {
         override fun migrate(db: SupportSQLiteDatabase) {
             db.execSQL("ALTER TABLE $FOLLOW_UP DROP COLUMN patientId;")
+        }
+    }
+
+    /**
+     * Database migration from version 11 to 12.
+     *
+     * [PREGNANCY_DETAIL]: drop tbContactTraceStatus, pregnancyTest, previousPregnancyComplications,
+     * pregnantWomanOnTreatment, noOfNeonates, isDeliveryAtHome, isNeonateDeathRecordedByPHU,
+     * patientId, neonatePatientId, and neonateHouseholdMemberLocalId — all unread by the app
+     * (never surfaced to the UI or referral logic).
+     *
+     * Also splits childhood-visit tracking (`childVisitNo`/`childCongenitalDefect`) out of
+     * [PREGNANCY_DETAIL] into its own [CHILD_VISIT_DETAIL] table - a childhood visit has no
+     * pregnancy-episode semantics of its own (no LMP/gravida, and the backend does not send or
+     * receive these two fields at all); it only shared that table because it happened to already
+     * exist. Existing rows are backfilled by copying any row that has one of those two fields set.
+     */
+    val MIGRATION_11_12 = object : Migration(11, 12) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE $PREGNANCY_DETAIL DROP COLUMN tbContactTraceStatus;")
+            db.execSQL("ALTER TABLE $PREGNANCY_DETAIL DROP COLUMN pregnancyTest;")
+            db.execSQL("ALTER TABLE $PREGNANCY_DETAIL DROP COLUMN previousPregnancyComplications;")
+            db.execSQL("ALTER TABLE $PREGNANCY_DETAIL DROP COLUMN pregnantWomanOnTreatment;")
+            db.execSQL("ALTER TABLE $PREGNANCY_DETAIL DROP COLUMN noOfNeonates;")
+            db.execSQL("ALTER TABLE $PREGNANCY_DETAIL DROP COLUMN isDeliveryAtHome;")
+            db.execSQL("ALTER TABLE $PREGNANCY_DETAIL DROP COLUMN isNeonateDeathRecordedByPHU;")
+            db.execSQL("ALTER TABLE $PREGNANCY_DETAIL DROP COLUMN patientId;")
+            db.execSQL("ALTER TABLE $PREGNANCY_DETAIL DROP COLUMN neonatePatientId;")
+            db.execSQL("ALTER TABLE $PREGNANCY_DETAIL DROP COLUMN neonateHouseholdMemberLocalId;")
+
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `$CHILD_VISIT_DETAIL` (
+                    `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    `householdMemberLocalId` INTEGER NOT NULL,
+                    `episodeId` TEXT,
+                    `childVisitNo` INTEGER,
+                    `childCongenitalDefect` TEXT,
+                    `startAt` TEXT,
+                    `endAt` TEXT
+                )
+                """.trimIndent(),
+            )
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_${CHILD_VISIT_DETAIL}_episodeId` ON `$CHILD_VISIT_DETAIL` (`episodeId`);")
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `idx_child_visit_detail_member_local_id` ON `$CHILD_VISIT_DETAIL` (`householdMemberLocalId`, `endAt`);",
+            )
+            db.execSQL(
+                """
+                INSERT INTO $CHILD_VISIT_DETAIL (householdMemberLocalId, episodeId, childVisitNo, childCongenitalDefect, startAt, endAt)
+                SELECT householdMemberLocalId, pregnancyEpisodeId, childVisitNo, childCongenitalDefect, startAt, endAt
+                FROM $PREGNANCY_DETAIL
+                WHERE childVisitNo IS NOT NULL OR childCongenitalDefect IS NOT NULL
+                """.trimIndent(),
+            )
+
+            db.execSQL("ALTER TABLE $PREGNANCY_DETAIL DROP COLUMN childVisitNo;")
+            db.execSQL("ALTER TABLE $PREGNANCY_DETAIL DROP COLUMN childCongenitalDefect;")
         }
     }
 }

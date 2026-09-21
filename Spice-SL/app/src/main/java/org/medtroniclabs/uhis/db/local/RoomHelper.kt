@@ -15,6 +15,7 @@ import org.medtroniclabs.uhis.data.offlinesync.model.HouseholdMemberWithTb
 import org.medtroniclabs.uhis.db.dao.HouseholdSortOrder
 import org.medtroniclabs.uhis.db.entity.AssessmentEntity
 import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
+import org.medtroniclabs.uhis.db.entity.ChildVisitDetail
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowConditionEntity
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowEntity
 import org.medtroniclabs.uhis.db.entity.ConsentForm
@@ -300,9 +301,31 @@ interface RoomHelper {
 
     suspend fun deleteAllPregnancyDetails()
 
-    suspend fun insertUpdatePregnancyDetailFromBE(pregnancyDetail: PregnancyDetail)
+    /**
+     * Rebuilds every `PregnancyDetail` episode row for [memberLocalId] from their mother-side
+     * (PW Profile/ANC/PNC/Pregnancy Outcome) `MemberAssessmentHistoryEntity` rows. `PregnancyDetail`
+     * is a locally-owned materialized view - see `docs/pregnancyinfo-local-rebuild-approach.md` - so
+     * this is called from every insert/update of that history (both local saves and sync), not by
+     * callers directly.
+     */
+    suspend fun rebuildPregnancyDetailForMember(memberLocalId: Long)
 
-    suspend fun insertUpdatePregnancyDetailFromBE(pregnancyDetails: List<PregnancyDetail>)
+    /**
+     * Batch form of [rebuildPregnancyDetailForMember] for a sync batch touching multiple members.
+     */
+    suspend fun rebuildPregnancyDetailForMembers(memberLocalIds: List<Long>)
+
+    /**
+     * Rebuilds every `ChildVisitDetail` episode row for [memberLocalId] from their own Child Visit
+     * `MemberAssessmentHistoryEntity` rows. Same locally-owned-materialized-view treatment as
+     * [rebuildPregnancyDetailForMember], just for the child side.
+     */
+    suspend fun rebuildChildVisitDetailForMember(memberLocalId: Long)
+
+    /**
+     * Batch form of [rebuildChildVisitDetailForMember] for a sync batch touching multiple members.
+     */
+    suspend fun rebuildChildVisitDetailForMembers(memberLocalIds: List<Long>)
 
     suspend fun addCallHistory(
         followUp: FollowUp,
@@ -357,6 +380,8 @@ interface RoomHelper {
     suspend fun getPregnancyDetailByPatientId(hhmLocalId: Long): PregnancyDetail?
 
     suspend fun savePregnancyDetail(detail: PregnancyDetail): Long
+
+    suspend fun getChildVisitDetailByPatientId(hhmLocalId: Long): ChildVisitDetail?
 
     suspend fun deleteAllFrequencyList()
 
@@ -541,6 +566,16 @@ interface RoomHelper {
     suspend fun getLastServiceHistory(
         memberLocalId: Long,
         serviceTypeFor: String,
+    ): MemberAssessmentHistoryEntity?
+
+    /**
+     * Latest pregnancy-related history row for [memberLocalId] across any of [serviceTypesFor] -
+     * used to resolve the currently open pregnancy episode id at save time, independent of
+     * `PregnancyDetail`.
+     */
+    suspend fun getLatestMemberAssessmentHistoryByMemberLocalIdAndTypes(
+        memberLocalId: Long,
+        serviceTypesFor: List<String>,
     ): MemberAssessmentHistoryEntity?
 
     suspend fun getTodayServiceHistory(
