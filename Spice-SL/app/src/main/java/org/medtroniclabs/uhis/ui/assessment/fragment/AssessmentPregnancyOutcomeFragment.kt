@@ -324,8 +324,10 @@ class AssessmentPregnancyOutcomeFragment :
             filters = arrayOf(PersonNameFilter())
             setText(babyDataMap[babyIndex]?.get(AssessmentDefinedParams.BABY_NAME)?.toString().orEmpty())
             doAfterTextChanged { editable ->
-                babyDataMap[babyIndex]?.set(AssessmentDefinedParams.BABY_NAME, editable?.toString().orEmpty())
-                if (!editable.isNullOrBlank()) {
+                // Match FormGenerator EditText handling by storing the trimmed value.
+                val babyName = editable?.trim()?.toString().orEmpty()
+                babyDataMap[babyIndex]?.set(AssessmentDefinedParams.BABY_NAME, babyName)
+                if (babyName.isNotBlank()) {
                     editTextBinding.tvErrorMessage.visibility = View.GONE
                 }
             }
@@ -477,10 +479,22 @@ class AssessmentPregnancyOutcomeFragment :
         checkboxBinding.tvTitle.text = getString(R.string.cause_of_neonatal_death)
         checkboxBinding.tvTitle.markMandatory()
         checkboxBinding.etUserInput.tag = "${AssessmentDefinedParams.CAUSE_OF_NEONATAL_DEATH}_$babyIndex"
-        checkboxBinding.etUserInput.text = getString(R.string.cause_of_death_hint)
+        val selectedCauses =
+            babyDataMap[babyIndex]
+                ?.get(AssessmentDefinedParams.CAUSE_OF_NEONATAL_DEATH) as? ArrayList<HashMap<String, Any>>
+                ?: arrayListOf()
+        checkboxBinding.etUserInput.text = if (selectedCauses.isEmpty()) {
+            getString(R.string.cause_of_death_hint)
+        } else {
+            getSelectedNeonatalDeathCauseLabels(selectedCauses)
+        }
 
-        // Initially hidden
-        checkboxBinding.root.visibility = View.GONE
+        checkboxBinding.root.visibility =
+            if (babyDataMap[babyIndex]?.get(AssessmentDefinedParams.IS_BABY_ALIVE) == AssessmentDefinedParams.NO) {
+                View.VISIBLE
+            } else {
+                View.GONE
+            }
 
         checkboxBinding.etUserInput.safeClickListener {
             openCauseOfDeathDialog(babyIndex, checkboxBinding.etUserInput)
@@ -527,21 +541,27 @@ class AssessmentPregnancyOutcomeFragment :
                         checkboxBinding?.tvErrorMessage?.text = getString(R.string.default_user_input_error)
                     }
                 } else {
-                    // Transform ArrayList<HashMap> to ArrayList<String> (extract 'value' field)
-                    val valueList = ArrayList<String>()
-                    map.forEach { item ->
-                        val value = item[DefinedParams.Value]?.toString()
-                            ?: item[DefinedParams.ID]?.toString()
-                        value?.let { valueList.add(it) }
-                    }
-                    babyDataMap[babyIndex]?.set(AssessmentDefinedParams.CAUSE_OF_NEONATAL_DEATH, valueList)
-                    val count = valueList.size
-                    textView.text = "$count ${getString(R.string.selected)}"
+                    // Match standard DialogCheckbox fields by retaining the selected option maps
+                    // and displaying their labels. Submission converts these maps to API ids.
+                    babyDataMap[babyIndex]?.set(AssessmentDefinedParams.CAUSE_OF_NEONATAL_DEATH, map)
+                    textView.text = getSelectedNeonatalDeathCauseLabels(map)
                     // Clear error message when value is selected
                     checkboxBinding?.tvErrorMessage?.visibility = View.GONE
                 }
             }.show(childFragmentManager, CheckBoxDialog.TAG)
     }
+
+    /**
+     * Produces the comma-separated selection text used by FormGenerator checkbox fields.
+     */
+    private fun getSelectedNeonatalDeathCauseLabels(selectedCauses: List<Map<String, Any>>): String =
+        selectedCauses.joinToString { cause ->
+            if (isTranslationEnabled && cause[DefinedParams.CULTURE_VALUE]?.toString().orEmpty().isNotBlank()) {
+                cause[DefinedParams.CULTURE_VALUE].toString()
+            } else {
+                cause[DefinedParams.NAME].toString()
+            }
+        }
 
     override fun loadLocalCache(
         id: String,
@@ -631,11 +651,11 @@ class AssessmentPregnancyOutcomeFragment :
 
             // A name is mandatory only for a living baby; use the same final validation as
             // FormGenerator because InputFilter alone does not reject incomplete names.
-            val babyNameValue = babyDataMap[babyIndex]?.get(AssessmentDefinedParams.BABY_NAME)?.toString()
+            val babyNameValue = babyDataMap[babyIndex]?.get(AssessmentDefinedParams.BABY_NAME)?.toString().orEmpty()
             val babyNameRoot = binding.llForm.findViewWithTag<View>("${AssessmentDefinedParams.BABY_NAME}_${babyIndex}_root")
             val babyNameBinding = babyNameRoot?.let { EdittextLayoutBinding.bind(it) }
             val isBabyNameValid =
-                !babyNameValue.isNullOrBlank() &&
+                babyNameValue.isNotBlank() &&
                     Regex(PersonNameFilter.VALIDATION_PATTERN).matches(babyNameValue)
 
             if (isBabyAliveValue != AssessmentDefinedParams.NO && !isBabyNameValid) {
@@ -644,8 +664,8 @@ class AssessmentPregnancyOutcomeFragment :
                 babyNameBinding?.tvErrorMessage?.text = getString(R.string.error_person_name)
             } else {
                 babyNameBinding?.tvErrorMessage?.visibility = View.GONE
-                if (!babyNameValue.isNullOrBlank()) {
-                    babyDataMap[babyIndex]?.set(AssessmentDefinedParams.BABY_NAME, babyNameValue.trim())
+                if (babyNameValue.isNotBlank()) {
+                    babyDataMap[babyIndex]?.set(AssessmentDefinedParams.BABY_NAME, babyNameValue)
                 }
             }
 
