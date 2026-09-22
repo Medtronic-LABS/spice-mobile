@@ -10,11 +10,17 @@ import androidx.fragment.app.FragmentManager
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import dagger.hilt.android.HiltAndroidApp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import org.medtroniclabs.uhis.app.analytics.db.AnalyticsRepository
 import org.medtroniclabs.uhis.app.analytics.model.AppAnalyticDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
 import org.medtroniclabs.uhis.appextensions.isDebug
 import org.medtroniclabs.uhis.common.AnalyticsInputDataFactory
+import org.medtroniclabs.uhis.common.DeviceSystemInfoUtils
 import org.medtroniclabs.uhis.common.SPICE
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.log.CrashReportingTree
@@ -30,6 +36,11 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
     @Inject
     lateinit var hiltWorkerFactory: HiltWorkerFactory
 
+    @Inject
+    lateinit var analyticsRepository: AnalyticsRepository
+
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     private var activityCount = 0
 
     private var fragmentCallbacks =
@@ -41,8 +52,22 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
         initPreference()
         saveApplicationType()
         startUserJourneySession()
+        logAppLaunchEvent()
         handleAppForeground()
         AnalyticsUtils.deleteLegacyAnalyticsFiles(applicationContext)
+    }
+
+    /**
+     * Fires a single device_system_info analytics event for this process start.
+     */
+    private fun logAppLaunchEvent() {
+        appScope.launch {
+            val params = DeviceSystemInfoUtils.collectParams(this@SpiceBaseApplication)
+            analyticsRepository.logEvent(
+                eventName = AnalyticsDefinedParams.DEVICE_SYSTEM_INFO,
+                additionalParams = params,
+            )
+        }
     }
 
     private fun logActivityState(

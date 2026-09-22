@@ -213,4 +213,15 @@ object AnalyticsDefinedParams {
     const val SYNC_HOUSEHOLD_MEMBER_COUNT = "householdMemberCount"
     const val SYNC_ASSESSMENT_COUNT = "assessmentCount"
     const val SYNC_FOLLOW_UP_COUNT = "followUpCount"
+
+    const val DEVICE_SYSTEM_INFO = "device_system_info"
+    const val TOTAL_DEVICE_STORAGE = "totalDeviceStorage"
+    const val AVAILABLE_DEVICE_STORAGE = "availableDeviceStorage"
+    const val APP_STORAGE = "appStorage"
+    const val TOTAL_RAM = "totalRam"
+    const val USED_RAM = "usedRam"
+    const val DEVICE_MANUFACTURER = "deviceManufacturer"
+    const val DEVICE_MODEL = "deviceModel"
+    const val OS_VERSION = "osVersion"
+    const val SCREEN_INFO = "screenInfo"
 }
