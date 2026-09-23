@@ -210,6 +210,33 @@ interface MemberAssessmentHistoryDao {
                             AND INSTR(h.customStatus, 'NCD_SERVICE_IN_CATARACT_CAMP') > 0
                         )
                     )
+                    AND (h.memberId IS NOT NULL OR NULLIF(h.memberFhirId, '') IS NOT NULL)
+                    AND NOT EXISTS (
+                        SELECT 1 FROM memberassessmenthistory AS previous
+                        WHERE (
+                            (h.memberId IS NOT NULL AND previous.memberId = h.memberId)
+                            OR (
+                                NULLIF(h.memberFhirId, '') IS NOT NULL
+                                AND previous.memberFhirId = h.memberFhirId
+                            )
+                        )
+                        AND (
+                            previous.referralStatus = 'Referred'
+                            OR previous.referralStatus LIKE 'Referred To%'
+                        )
+                        AND (
+                            LOWER(previous.serviceProvided) = 'ncd'
+                            OR (
+                                LOWER(previous.serviceProvided) = 'cataract'
+                                AND previous.customStatus IS NOT NULL
+                                AND INSTR(previous.customStatus, 'NCD_SERVICE_IN_CATARACT_CAMP') > 0
+                            )
+                        )
+                        AND (
+                            previous.visitDate < h.visitDate
+                            OR (previous.visitDate = h.visitDate AND previous.id < h.id)
+                        )
+                    )
                     THEN 1
                     ELSE 0
                 END
