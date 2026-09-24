@@ -10,6 +10,7 @@ import androidx.room.RawQuery
 import androidx.room.Transaction
 import androidx.room.Update
 import androidx.sqlite.db.SimpleSQLiteQuery
+import org.medtroniclabs.uhis.common.RoleConstant
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseHold
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
 import org.medtroniclabs.uhis.db.entity.AssessmentEntity
@@ -217,6 +218,11 @@ interface HouseholdDAO {
         LEFT JOIN Household AS hh ON hh.id = hm.household_id
         WHERE (:startDate IS NULL OR date(datetime(hm.created_at / 1000, 'unixepoch', 'localtime')) >= :startDate)
           AND (:endDate IS NULL OR date(datetime(hm.created_at / 1000, 'unixepoch', 'localtime')) <= :endDate)
+          AND (
+              hm.created_by_role_name IS NULL
+              OR TRIM(hm.created_by_role_name) = ''
+              OR LOWER(hm.created_by_role_name) = LOWER('${RoleConstant.SHASTIYA_KORMI}')
+          )
           AND (
               CASE
                   WHEN :subVillageIdsSize > 0 THEN COALESCE(hm.sub_village_id, hh.sub_village_id) IN (:subVillageIds)
