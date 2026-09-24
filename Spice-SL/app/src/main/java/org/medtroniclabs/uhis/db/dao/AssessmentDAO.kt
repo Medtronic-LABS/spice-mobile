@@ -29,7 +29,7 @@ interface AssessmentDAO {
     suspend fun getSymptomListByType(type: String): List<SignsAndSymptomsEntity>
 
     @Query(
-        "SELECT a.id, a.householdMemberLocalId, a.villageId, a.assessmentType, a.assessmentDetails, a.patientId, a.referralStatus, a.referredReason, a.otherDetails, a.callResult, a.memberId, a.householdId, a.isReferred, a.created_at AS createdAt, a.followUpId, a.latitude, a.longitude, a.txnId, a.status as status FROM Assessment AS a " +
+        "SELECT a.id, a.householdMemberLocalId, a.villageId, a.assessmentType, a.assessmentDetails, a.patientId, a.referralStatus, a.referredReason, a.otherDetails, a.callResult, a.memberId, a.householdId, a.isReferred, a.created_at AS createdAt, a.followUpId, a.latitude, a.longitude, a.txnId, a.status as status, a.shasthyaShebikaId FROM Assessment AS a " +
             "WHERE a.sync_status IN (:status) AND a.householdMemberLocalId =:hhmId",
     )
     suspend fun getUnSyncedAssessmentByHHMId(
@@ -38,7 +38,7 @@ interface AssessmentDAO {
     ): List<AssessmentDetails>
 
     @Query(
-        "SELECT a.id, a.householdMemberLocalId, a.villageId, a.assessmentType, a.assessmentDetails, hhm.patient_id as patientId, a.referralStatus, a.referredReason, a.otherDetails, a.callResult, hhm.fhir_id as memberId, hh.fhir_id as householdId, a.isReferred, a.created_at AS createdAt, a.followUpId, a.latitude, a.longitude, a.txnId, a.status as status FROM Assessment AS a " +
+        "SELECT a.id, a.householdMemberLocalId, a.villageId, a.assessmentType, a.assessmentDetails, hhm.patient_id as patientId, a.referralStatus, a.referredReason, a.otherDetails, a.callResult, hhm.fhir_id as memberId, hh.fhir_id as householdId, a.isReferred, a.created_at AS createdAt, a.followUpId, a.latitude, a.longitude, a.txnId, a.status as status, a.shasthyaShebikaId FROM Assessment AS a " +
             "INNER JOIN HouseholdMember AS hhm ON a.householdMemberLocalId = hhm.id " +
             "LEFT JOIN Household AS hh ON hhm.household_id = hh.id " +
             "WHERE a.id NOT IN (:addedAssessmentIds) AND hhm.fhir_id IS NOT NULL AND (hh.id IS NULL OR hh.fhir_id IS NOT NULL) AND a.sync_status IN (:status)",

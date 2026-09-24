@@ -44,10 +44,13 @@ data class MemberAssessmentHistoryEntity(
     @ColumnInfo(MAH_COLUMN_PRACTITIONER_ID)
     var practitionerId: String? = null,
     val observations: MemberAssessmentObservations? = null,
+    @ColumnInfo(name = MAH_COLUMN_SHASTHYA_SHEBIKA_ID)
+    val shasthyaShebikaId: String? = null,
 )
 
 const val MAH_COLUMN_PRACTITIONER_ID = "practitionerId"
 const val MAH_COLUMN_REFERRAL_FACILITY_TYPE = "referralFacilityType"
+const val MAH_COLUMN_SHASTHYA_SHEBIKA_ID = "shasthyaShebikaId"
 const val INDEX_MAH_PRACTITIONER_ID = "idx_mah_practitioner_id"
 const val INDEX_MAH_MEMBER_VISIT = "idx_mah_member_visit"
 const val INDEX_MAH_MEMBER_SERVICE_VISIT = "idx_mah_member_service_visit"

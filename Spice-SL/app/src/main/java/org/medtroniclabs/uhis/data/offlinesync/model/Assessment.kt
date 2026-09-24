@@ -6,7 +6,7 @@ data class Assessment(
     val referenceId: Long,
     val assessmentType: String,
     val assessmentDetails: JsonElement,
-    val villageId: String,
+    val villageId: String, // Sub-Village id of household else member
     val assessmentDate: String? = null,
     val patientStatus: String,
     val referredReasons: String? = null,
@@ -16,4 +16,5 @@ data class Assessment(
     val followUpId: Long? = null,
     val updatedAt: Long,
     var txnId: String? = null,
+    val shasthyaShebikaId: String? = null,
 )

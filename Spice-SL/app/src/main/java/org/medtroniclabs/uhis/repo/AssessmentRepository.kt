@@ -48,6 +48,7 @@ class AssessmentRepository @Inject constructor(
         assessmentDaysMagnitude: Int,
         assessmentHoursMagnitude: Int = 0,
         assessmentMinutesMagnitude: Int = 0,
+        shasthyaShebikaId: String? = null,
     ): Resource<AssessmentEntity> {
         val latitude = SecuredPreference.getDouble(
             SecuredPreference.EnvironmentKey.CURRENT_LATITUDE.name,
@@ -88,6 +89,7 @@ class AssessmentRepository @Inject constructor(
                     latitude = latitude,
                     longitude = longitude,
                     txnId = UUID.randomUUID().toString(),
+                    shasthyaShebikaId = shasthyaShebikaId,
                 ).apply {
                     this@apply.createdAt = createdAt
                     // Kept out of NotSynced/NetworkError until the whole assessment flow

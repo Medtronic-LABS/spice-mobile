@@ -3,7 +3,7 @@ package org.medtroniclabs.uhis.data.offlinesync.model
 data class AssessmentDetails(
     val id: Long,
     val householdMemberLocalId: Long,
-    val villageId: String, // Sub village id of household member
+    val villageId: String, // Sub-Village id of household else member
     val assessmentType: String,
     val assessmentDetails: String,
     val patientId: String?, // member - patient Id
@@ -20,4 +20,5 @@ data class AssessmentDetails(
     var latitude: Double = 0.0,
     var longitude: Double = 0.0,
     val txnId: String? = null,
+    val shasthyaShebikaId: String? = null,
 )

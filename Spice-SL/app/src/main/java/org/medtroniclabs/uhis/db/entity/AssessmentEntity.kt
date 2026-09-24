@@ -1,5 +1,6 @@
 package org.medtroniclabs.uhis.db.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -20,7 +21,7 @@ data class AssessmentEntity(
     val memberId: String?, // Member -FHIR id
     val householdId: String?, // Household - FHIR id
     val patientId: String?, // member - patient id
-    val villageId: String, // Sub-Village id of household
+    val villageId: String, // Sub-Village id of household else member
     val assessmentType: String,
     var assessmentDetails: String,
     var otherDetails: String? = null,
@@ -33,4 +34,8 @@ data class AssessmentEntity(
     var latitude: Double = 0.0,
     var longitude: Double = 0.0,
     var txnId: String? = null,
+    @ColumnInfo(name = ASSESSMENT_COLUMN_SHASTHYA_SHEBIKA_ID)
+    val shasthyaShebikaId: String? = null,
 ) : BaseEntity()
+
+const val ASSESSMENT_COLUMN_SHASTHYA_SHEBIKA_ID = "shasthyaShebikaId"

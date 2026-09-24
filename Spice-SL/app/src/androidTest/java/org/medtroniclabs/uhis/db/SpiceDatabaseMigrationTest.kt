@@ -18,6 +18,7 @@ import org.medtroniclabs.uhis.db.entity.EntitiesName.COMMUNITY_PROFILE
 import org.medtroniclabs.uhis.db.entity.EntitiesName.FOLLOW_UP
 import org.medtroniclabs.uhis.db.entity.EntitiesName.HOUSEHOLD
 import org.medtroniclabs.uhis.db.entity.EntitiesName.HOUSEHOLD_MEMBER
+import org.medtroniclabs.uhis.db.entity.EntitiesName.MEMBER_ASSESSMENT_HISTORY_ENTITY
 import org.medtroniclabs.uhis.db.entity.EntitiesName.PREGNANCY_DETAIL
 import org.medtroniclabs.uhis.db.entity.EntitiesName.RX_BUDDY_DETAILS
 import org.medtroniclabs.uhis.db.entity.EntitiesName.RX_BUDDY_FOLLOW_UP_ENTITY
@@ -28,7 +29,8 @@ import java.io.IOException
  *
  * Covers the txnId column added in [SpiceDatabaseMigration.MIGRATION_9_10] (txnId rides 9→10),
  * dropping patientId from FollowUp in [SpiceDatabaseMigration.MIGRATION_10_11], and dropping the
- * unused PregnancyDetail columns and splitting childhood-visit tracking into its own table in
+ * unused PregnancyDetail columns, splitting childhood-visit tracking into its own table, and adding
+ * the shasthyaShebikaId column to MemberAssessmentHistoryEntity and AssessmentEntity in
  * [SpiceDatabaseMigration.MIGRATION_11_12].
  */
 @RunWith(AndroidJUnit4::class)
@@ -282,6 +284,16 @@ class SpiceDatabaseMigrationTest {
                 assertEquals(0, cursor.getInt(2))
                 assertEquals("No", cursor.getString(3))
             }
+
+        assertTrue(
+            "$MEMBER_ASSESSMENT_HISTORY_ENTITY should have shasthyaShebikaId",
+            hasColumn(db, MEMBER_ASSESSMENT_HISTORY_ENTITY, "shasthyaShebikaId"),
+        )
+
+        assertTrue(
+            "$ASSESSMENT should have shasthyaShebikaId",
+            hasColumn(db, ASSESSMENT, "shasthyaShebikaId"),
+        )
 
         db.close()
     }

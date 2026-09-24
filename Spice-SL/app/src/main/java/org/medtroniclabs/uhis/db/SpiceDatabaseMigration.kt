@@ -3,6 +3,7 @@ package org.medtroniclabs.uhis.db
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import org.medtroniclabs.uhis.common.SecuredPreference
+import org.medtroniclabs.uhis.db.entity.ASSESSMENT_COLUMN_SHASTHYA_SHEBIKA_ID
 import org.medtroniclabs.uhis.db.entity.COLUMN_TXN_ID
 import org.medtroniclabs.uhis.db.entity.EntitiesName.ASSESSMENT
 import org.medtroniclabs.uhis.db.entity.EntitiesName.CHILD_VISIT_DETAIL
@@ -22,6 +23,7 @@ import org.medtroniclabs.uhis.db.entity.INDEX_MAH_MEMBER_VISIT
 import org.medtroniclabs.uhis.db.entity.INDEX_MAH_PRACTITIONER_ID
 import org.medtroniclabs.uhis.db.entity.MAH_COLUMN_PRACTITIONER_ID
 import org.medtroniclabs.uhis.db.entity.MAH_COLUMN_REFERRAL_FACILITY_TYPE
+import org.medtroniclabs.uhis.db.entity.MAH_COLUMN_SHASTHYA_SHEBIKA_ID
 import java.util.UUID
 
 object SpiceDatabaseMigration {
@@ -214,6 +216,10 @@ object SpiceDatabaseMigration {
      * pregnancy-episode semantics of its own (no LMP/gravida, and the backend does not send or
      * receive these two fields at all); it only shared that table because it happened to already
      * exist. Existing rows are backfilled by copying any row that has one of those two fields set.
+     *
+     * [MEMBER_ASSESSMENT_HISTORY_ENTITY]: add [MAH_COLUMN_SHASTHYA_SHEBIKA_ID].
+     *
+     * [ASSESSMENT]: add [ASSESSMENT_COLUMN_SHASTHYA_SHEBIKA_ID].
      */
     val MIGRATION_11_12 = object : Migration(11, 12) {
         override fun migrate(db: SupportSQLiteDatabase) {
@@ -256,6 +262,10 @@ object SpiceDatabaseMigration {
 
             db.execSQL("ALTER TABLE $PREGNANCY_DETAIL DROP COLUMN childVisitNo;")
             db.execSQL("ALTER TABLE $PREGNANCY_DETAIL DROP COLUMN childCongenitalDefect;")
+
+            db.execSQL("ALTER TABLE $MEMBER_ASSESSMENT_HISTORY_ENTITY ADD COLUMN $MAH_COLUMN_SHASTHYA_SHEBIKA_ID TEXT;")
+
+            db.execSQL("ALTER TABLE $ASSESSMENT ADD COLUMN $ASSESSMENT_COLUMN_SHASTHYA_SHEBIKA_ID TEXT;")
         }
     }
 }

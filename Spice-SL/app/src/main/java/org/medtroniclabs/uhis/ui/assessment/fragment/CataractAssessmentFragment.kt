@@ -10,12 +10,16 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.common.CVDRiskCalculator
+import org.medtroniclabs.uhis.common.CommonUtils
+import org.medtroniclabs.uhis.common.EntityMapper.getResultSpinnerMapList
 import org.medtroniclabs.uhis.data.model.RecommendedDosageListModel
 import org.medtroniclabs.uhis.databinding.FragmentAssessmentBinding
 import org.medtroniclabs.uhis.formgeneration.FormGenerator
 import org.medtroniclabs.uhis.formgeneration.listener.FormEventListener
 import org.medtroniclabs.uhis.formgeneration.model.FormLayout
 import org.medtroniclabs.uhis.formgeneration.ui.FormResultComposer
+import org.medtroniclabs.uhis.mappingkey.HouseHoldRegistration.SHASTHYA_KORMI_ID
+import org.medtroniclabs.uhis.mappingkey.HouseHoldRegistration.SHASTHYA_SHEBIKA_ID
 import org.medtroniclabs.uhis.mappingkey.Screening
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseFragment
@@ -26,11 +30,13 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.YES
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.ReferralResultGenerator
 import org.medtroniclabs.uhis.ui.assessment.utils.AssessmentUtil
 import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
+import org.medtroniclabs.uhis.ui.household.viewmodel.HouseRegistrationViewModel
 
 @AndroidEntryPoint
 class CataractAssessmentFragment() : BaseFragment<FragmentAssessmentBinding>(), FormEventListener {
     private lateinit var formGenerator: FormGenerator
     private val viewModel: AssessmentViewModel by activityViewModels()
+    private val householdRegistrationViewModel: HouseRegistrationViewModel by activityViewModels()
 
     companion object {
         const val TAG: String = "CataractAssessmentFragment"
@@ -107,6 +113,28 @@ class CataractAssessmentFragment() : BaseFragment<FragmentAssessmentBinding>(), 
                 }
             }
         }
+
+        householdRegistrationViewModel.shasthyaKormiListResponse.observe(viewLifecycleOwner) { resourceState ->
+            if (resourceState.state == ResourceState.SUCCESS) {
+                resourceState.data?.let { data ->
+                    val mapList = getResultSpinnerMapList(data)
+                    if (mapList.isNotEmpty()) {
+                        formGenerator.spinnerDataInjection(data, mapList)
+                    }
+                }
+            }
+        }
+
+        householdRegistrationViewModel.shasthyaShebikaListResponse.observe(viewLifecycleOwner) { resourceState ->
+            if (resourceState.state == ResourceState.SUCCESS) {
+                resourceState.data?.let { data ->
+                    val mapList = getResultSpinnerMapList(data)
+                    if (mapList.isNotEmpty()) {
+                        formGenerator.spinnerDataInjection(data, mapList)
+                    }
+                }
+            }
+        }
     }
 
     override fun loadLocalCache(
@@ -114,6 +142,16 @@ class CataractAssessmentFragment() : BaseFragment<FragmentAssessmentBinding>(), 
         localDataCache: Any,
         selectedParent: Long?,
     ) {
+        if (localDataCache !is String || !CommonUtils.isFoOrPo()) return
+        when (id) {
+            SHASTHYA_KORMI_ID -> {
+                householdRegistrationViewModel.loadAllShasthyaKormis()
+            }
+
+            SHASTHYA_SHEBIKA_ID -> {
+                selectedParent?.let { householdRegistrationViewModel.loadShasthyaShebikaForKormiId(it) }
+            }
+        }
     }
 
     override fun onPopulate(targetId: String) {

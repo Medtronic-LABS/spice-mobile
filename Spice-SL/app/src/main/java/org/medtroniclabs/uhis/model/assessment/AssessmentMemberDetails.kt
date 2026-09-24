@@ -15,6 +15,7 @@ package org.medtroniclabs.uhis.model.assessment
  * @param householdLocalId Auto generated id of household
  * @param id Auto generated id of household member
  * @param phoneNumber Phone number of the household member
+ * @param shasthyaShebikaId Id of the Shasthya Shebika linked to [subVillageId]
  */
 data class AssessmentMemberDetails(
     val name: String,
@@ -31,4 +32,5 @@ data class AssessmentMemberDetails(
     var isPregnant: Boolean? = null,
     val contactTracingStatus: Int? = null,
     val phoneNumber: String? = null,
+    val shasthyaShebikaId: String? = null,
 )

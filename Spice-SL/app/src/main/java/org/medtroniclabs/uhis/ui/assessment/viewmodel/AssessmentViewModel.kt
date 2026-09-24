@@ -38,6 +38,8 @@ import org.medtroniclabs.uhis.formgeneration.model.BPModel
 import org.medtroniclabs.uhis.formgeneration.model.FormLayout
 import org.medtroniclabs.uhis.formgeneration.model.FormResponse
 import org.medtroniclabs.uhis.mappingkey.HouseHoldRegistration
+import org.medtroniclabs.uhis.mappingkey.HouseHoldRegistration.SHASTHYA_KORMI_ID
+import org.medtroniclabs.uhis.mappingkey.HouseHoldRegistration.SHASTHYA_SHEBIKA_ID
 import org.medtroniclabs.uhis.mappingkey.MemberRegistration
 import org.medtroniclabs.uhis.mappingkey.Screening
 import org.medtroniclabs.uhis.mappingkey.Screening.BMI_CATEGORY
@@ -129,6 +131,18 @@ class AssessmentViewModel @Inject constructor(
     var instructionId: String? = null
     val treatmentDays = HashMap<String, Int>()
     var referralReason: ArrayList<String>? = null
+
+    /**
+     * SS id to stamp on the assessment/history being saved.
+     *
+     * For FO/PO, this is extracted in [getAssessmentDetails] from the submitted form's
+     * `generalInformation` (the SK id next to it is discarded - SK selection only exists to scope
+     * the SS dropdown, it isn't persisted) before that map is serialized for storage. For SK, the
+     * form never shows SK/SS fields at all, so [saveAssessment] overrides this with the member's
+     * own resolved SS id instead (`AssessmentMemberDetails.shasthyaShebikaId`). CHCP has no SS
+     * concept, so it stays null there.
+     */
+    var shasthyaShebikaId: String? = null
     var selectedMemberDob: String? = null
     var selectedSymptoms = MutableLiveData<List<SymptomModel>>()
     var ageInMonth = MutableLiveData<String>()
@@ -206,23 +220,28 @@ class AssessmentViewModel @Inject constructor(
         menuId: String?,
     ) {
         viewModelScope.launch(dispatcherIO) {
-            memberDetailsLiveData.value?.data?.let { details ->
+            memberDetailsLiveData.value?.data?.let { memberDetails ->
                 if (menuId == PNC_MOTHER) {
                     // Update Mother member details to NotSynced for PNC Flow
-                    memberRegistrationRepository.changeMemberDetailsToNotSynced(details.id)
-                    updatePregnantStatus(details.id, false)
+                    memberRegistrationRepository.changeMemberDetailsToNotSynced(memberDetails.id)
+                    updatePregnantStatus(memberDetails.id, false)
                 }
 
                 referralStatus = referralResult?.first
-                val status = AssessmentStatusGenerator.evaluateStatus(assessmentMap, details, referralResult)
+                val status = AssessmentStatusGenerator.evaluateStatus(assessmentMap, memberDetails, referralResult)
                 val assessmentDetail =
                     getAssessmentDetails(serverData, assessmentMap as HashMap<Any, Any>)
                 assessmentStringLiveData.postValue(assessmentDetail.first)
                 referralReason = referralResult?.second
                 val otherDetails = calculateOtherDetails(assessmentMap, referralStatus, menuId)
+                // For SK, since we are not showing SS selection during assessment,
+                // taking the latest ss based on households sub-village else members sub-village.
+                if (CommonUtils.isSk()) {
+                    shasthyaShebikaId = memberDetails.shasthyaShebikaId
+                }
                 val assessmentResult = assessmentRepository.saveAssessment(
                     assessmentDetail.second,
-                    details,
+                    memberDetails,
                     menuId,
                     referralResult,
                     otherDetails,
@@ -231,20 +250,21 @@ class AssessmentViewModel @Inject constructor(
                     assessmentDaysMagnitude,
                     assessmentHoursMagnitude,
                     assessmentMinutesMagnitude,
+                    shasthyaShebikaId = shasthyaShebikaId,
                 )
 
                 if (menuId == PREGNANCY_OUTCOME &&
                     assessmentResult.isSuccess()
                 ) {
-                    handlePregnancyOutcomeSideEffects(details, assessmentMap)
+                    handlePregnancyOutcomeSideEffects(memberDetails, assessmentMap)
                 }
 
                 assessmentResult.data?.let {
                     val serviceProvider = getServiceProviderInfo()
-                    val resolvedPregnancyEpisodeId = resolvePregnancyEpisodeId(menuId, details.id, assessmentMap)
+                    val resolvedPregnancyEpisodeId = resolvePregnancyEpisodeId(menuId, memberDetails.id, assessmentMap)
                     val history = MemberAssessmentHistoryEntity(
-                        memberFhirId = details.memberId,
-                        memberId = details.id,
+                        memberFhirId = memberDetails.memberId,
+                        memberId = memberDetails.id,
                         visitDate = DateUtils.formatDate(
                             it.createdAt,
                         ),
@@ -259,6 +279,7 @@ class AssessmentViewModel @Inject constructor(
                         serviceProvidedByRole = serviceProvider.second,
                         practitionerId = SecuredPreference.getUserFhirId(),
                         observations = AssessmentObservationUtils.buildMemberAssessmentObservations(assessmentMap, menuId, resolvedPregnancyEpisodeId),
+                        shasthyaShebikaId = shasthyaShebikaId,
                     )
                     assessmentHistoryResultLiveData.postValue(assessmentRepository.saveAssessmentHistory(history))
                 }
@@ -471,6 +492,11 @@ class AssessmentViewModel @Inject constructor(
         // Request modification for syncing NCD Symptoms to Backend
         if (map.containsKey(ncd)) {
             val ncdMap = map[ncd] as HashMap<Any, Any>
+            (ncdMap[AssessmentDefinedParams.GENERAL_INFORMATION] as? HashMap<Any, Any>)?.let { generalInformation ->
+                generalInformation.remove(SHASTHYA_KORMI_ID)
+                shasthyaShebikaId = generalInformation.remove(SHASTHYA_SHEBIKA_ID)?.toString()
+            }
+
             if (ncdMap.containsKey(signsAndSymptoms)) {
                 val signsAndSymptom = ncdMap[signsAndSymptoms] as HashMap<Any, Any>
                 signsAndSymptom[symptomsDTO]?.let {
@@ -500,6 +526,11 @@ class AssessmentViewModel @Inject constructor(
         // Eye care: transform eyeTestOutcome only; keep generalInformation (camp_type) under eye_care.
         if (map.containsKey(EYE_CARE_MENU_ID)) {
             val eyeCareMainMap = map[EYE_CARE_MENU_ID] as HashMap<Any, Any>
+            (eyeCareMainMap[AssessmentDefinedParams.GENERAL_INFORMATION] as? HashMap<Any, Any>)?.let { generalInformation ->
+                generalInformation.remove(SHASTHYA_KORMI_ID)
+                shasthyaShebikaId = generalInformation.remove(SHASTHYA_SHEBIKA_ID)?.toString()
+            }
+
             val eyeCareMap = eyeCareMainMap[EYE_CARE] as? HashMap<Any, Any>
             if (eyeCareMap != null && eyeCareMap.containsKey(EYE_TEST_OUTCOME)) {
                 val eyeTestOutCome = eyeCareMap[EYE_TEST_OUTCOME] as String
@@ -522,6 +553,11 @@ class AssessmentViewModel @Inject constructor(
 
         if (map.containsKey(CATARACT_MENU_ID)) {
             val cataract = map[CATARACT_MENU_ID] as HashMap<Any, Any>
+
+            (cataract[AssessmentDefinedParams.GENERAL_INFORMATION] as? HashMap<Any, Any>)?.let { generalInformation ->
+                generalInformation.remove(SHASTHYA_KORMI_ID)
+                shasthyaShebikaId = generalInformation.remove(SHASTHYA_SHEBIKA_ID)?.toString()
+            }
 
             cataract.remove(HISTORY_OF_OTHER_DISEASES_)
             cataract.remove(OPERATION_NAME_)
@@ -740,8 +776,8 @@ class AssessmentViewModel @Inject constructor(
     }
 
     /**
-     * Bangladesh FO/PO flows: show camp date (cataract) or camp type (eye care / NCD)
-     * from assets JSON where those rows default to [gone].
+     * Bangladesh FO/PO flows: show camp date (cataract) or camp type (eye care / NCD),
+     * plus the SK/SS selection fields, from assets JSON where those rows default to [gone].
      */
     private fun applyBdCampFieldVisibility(
         formResponse: Resource<FormResponse>,
@@ -795,6 +831,10 @@ class AssessmentViewModel @Inject constructor(
                     if (showCampType) {
                         field.visibility = "visible"
                     }
+                }
+
+                SHASTHYA_KORMI_ID, SHASTHYA_SHEBIKA_ID -> {
+                    field.visibility = "visible"
                 }
             }
         }

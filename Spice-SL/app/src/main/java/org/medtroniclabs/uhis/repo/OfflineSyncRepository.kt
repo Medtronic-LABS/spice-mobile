@@ -127,6 +127,7 @@ class OfflineSyncRepository @Inject constructor(
             Assessment(
                 referenceId = entity.id,
                 villageId = entity.villageId,
+                shasthyaShebikaId = entity.shasthyaShebikaId,
                 assessmentType = entity.assessmentType,
                 assessmentDetails = assessmentDetail,
                 patientStatus = entity.referralStatus,

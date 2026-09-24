@@ -17,10 +17,14 @@ import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.DefinedParams.DEFAULT_ID
 import org.medtroniclabs.uhis.common.DefinedParams.ID
+import org.medtroniclabs.uhis.common.EntityMapper.getResultSpinnerMapList
 import org.medtroniclabs.uhis.common.SecuredPreference
+import org.medtroniclabs.uhis.data.LocalSpinnerResponse
 import org.medtroniclabs.uhis.databinding.FragmentBdNcdSummaryBinding
 import org.medtroniclabs.uhis.formgeneration.model.FormLayout
 import org.medtroniclabs.uhis.formgeneration.utility.CustomSpinnerAdapter
+import org.medtroniclabs.uhis.mappingkey.HouseHoldRegistration.SHASTHYA_KORMI_ID
+import org.medtroniclabs.uhis.mappingkey.HouseHoldRegistration.SHASTHYA_SHEBIKA_ID
 import org.medtroniclabs.uhis.model.AssessmentSummaryModel
 import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.assessment.AssessmentCommonUtils
@@ -36,10 +40,12 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.ReferredPHUS
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.TYPE_OF_GLASS
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.utils.ReferralStatus
 import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
+import org.medtroniclabs.uhis.ui.household.viewmodel.HouseRegistrationViewModel
 
 @AndroidEntryPoint
 class EyeCareAssessmentSummaryFragment : BaseFragment<FragmentBdNcdSummaryBinding>() {
     private val viewModel: AssessmentViewModel by activityViewModels()
+    private val householdRegistrationViewModel: HouseRegistrationViewModel by activityViewModels()
 
     companion object {
         const val TAG = "EyeCareAssessmentSummaryFragment"
@@ -99,18 +105,36 @@ class EyeCareAssessmentSummaryFragment : BaseFragment<FragmentBdNcdSummaryBindin
             }
 
             summaryData.forEach { item ->
-                val displayValue =
-                    getSpinnerDisplayValue(
-                        item.id.toString(),
-                        item.value,
-                        isTranslationEnabled,
-                        viewModel.formLayoutsLiveData.value
-                            ?.data
-                            ?.formLayout,
-                    ) ?: item.value
-                bindSummaryView(if (isTranslationEnabled) item.cultureValue else item.title, displayValue)
+                val title = if (isTranslationEnabled) item.cultureValue else item.title
+                val displayValue = when (item.id) {
+                    SHASTHYA_KORMI_ID -> resolveShasthyaName(item.value, householdRegistrationViewModel.shasthyaKormiListResponse.value?.data)
+                    SHASTHYA_SHEBIKA_ID -> resolveShasthyaName(item.value, householdRegistrationViewModel.shasthyaShebikaListResponse.value?.data)
+                    else -> null
+                } ?: getSpinnerDisplayValue(
+                    item.id.toString(),
+                    item.value,
+                    isTranslationEnabled,
+                    viewModel.formLayoutsLiveData.value
+                        ?.data
+                        ?.formLayout,
+                ) ?: item.value
+                bindSummaryView(title, displayValue)
             }
         }
+    }
+
+    /**
+     * FormGenerator only stores the selected SK/SS's id; resolve it to a display name from the
+     * same household-registration SK/SS list the assessment form used to populate the spinner.
+     */
+    private fun resolveShasthyaName(
+        selectedId: String?,
+        entities: LocalSpinnerResponse?,
+    ): String? {
+        if (selectedId.isNullOrBlank() || entities == null) return null
+        return getResultSpinnerMapList(entities)
+            .find { it[DefinedParams.ID]?.toString() == selectedId }
+            ?.get(DefinedParams.NAME) as? String
     }
 
     private fun getStatus(referralStatus: String?): String? =
