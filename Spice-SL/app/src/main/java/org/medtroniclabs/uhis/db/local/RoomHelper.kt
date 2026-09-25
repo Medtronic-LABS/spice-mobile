@@ -557,6 +557,7 @@ interface RoomHelper {
         endDate: String?,
         ssIds: List<Long>,
         subVillageIds: List<Long>,
+        useEncounterSsFilter: Int = 0,
     ): DashboardCountsRow
 
     suspend fun insertMemberAssessmentHistory(assessmentHistory: MemberAssessmentHistoryEntity): Long

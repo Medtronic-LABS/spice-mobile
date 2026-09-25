@@ -132,21 +132,22 @@ class DashboardFilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment<F
                     viewModel.getFilterLiveData().value?.filterBySs,
                 )
             }
-        }
-        viewModel.subVillagesLiveData.observe(viewLifecycleOwner) {
-            binding.subVillageChipGroup.clearCheck()
-            if (it.isEmpty()) {
-                hideVillage()
-            } else {
-                binding.tvSubVillage.post {
-                    binding.tvSubVillage.visible()
-                    binding.subVillageChipGroup.visible()
+            // Village chips after SS are for non-PO/FO only; PO/FO filter is SK/SS only.
+            viewModel.subVillagesLiveData.observe(viewLifecycleOwner) {
+                binding.subVillageChipGroup.clearCheck()
+                if (it.isEmpty()) {
+                    hideVillage()
+                } else {
+                    binding.tvSubVillage.post {
+                        binding.tvSubVillage.visible()
+                        binding.subVillageChipGroup.visible()
+                    }
                 }
+                subVillageListTagView.addChipItemList(
+                    it,
+                    viewModel.getFilterLiveData().value?.filterBySubVillages,
+                )
             }
-            subVillageListTagView.addChipItemList(
-                it,
-                viewModel.getFilterLiveData().value?.filterBySubVillages,
-            )
         }
     }
 
@@ -205,7 +206,10 @@ class DashboardFilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment<F
         }
 
         ssListTagView = TagListCustomView(binding.root.context, binding.ssChipGroup, true) { _, _, _ ->
-            if (ssListTagView.getSelectedTags().isEmpty()) {
+            if (isFoPoFilterMode) {
+                // PO/FO: no village selection after SS.
+                hideVillage()
+            } else if (ssListTagView.getSelectedTags().isEmpty()) {
                 hideVillage()
             } else {
                 viewModel.onShashtyaShebikaSelected(ssListTagView.getSelectedTags())
@@ -321,7 +325,13 @@ class DashboardFilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment<F
 
     private fun applyFilter() {
         val ssSelection = ssListTagView.getSelectedTags()
-        val subSelection = subVillageListTagView.getSelectedTags()
+        // PO/FO filter UI has no village step, so do not send village ids.
+        val subSelection =
+            if (isFoPoFilterMode) {
+                emptyList()
+            } else {
+                subVillageListTagView.getSelectedTags()
+            }
         val filterSk = if (isFoPoFilterMode && hasValidSkSelected()) {
             val position = binding.spShasthyaKormi.selectedItemPosition
             skSpinnerAdapter?.getData(position)?.get(DefinedParams.ID) as? Long

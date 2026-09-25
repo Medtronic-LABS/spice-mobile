@@ -113,6 +113,14 @@ interface MemberAssessmentHistoryDao {
         serviceTypeFor: String,
     ): List<MemberAssessmentHistoryEntity>
 
+    /**
+     * Dashboard encounter counts with optional SS / sub-village filters.
+     *
+     * [useEncounterSsFilter] comes from the dashboard ViewModel via the request:
+     * `1` = match encounter [MemberAssessmentHistoryEntity.shasthyaShebikaId] first; if missing,
+     * fall back to selected SS villages vs member village (PO/FO).
+     * `0` = village-based SS match only.
+     */
     @Query(
         """
         SELECT
@@ -279,6 +287,25 @@ interface MemberAssessmentHistoryDao {
                           WHEN :subVillageIdsSize > 0
                           THEN COALESCE(ehm.sub_village_id, ehh.sub_village_id) IN (:subVillageIds)
 
+                          -- PO/FO: encounter SS first; village match only if encounter SS is missing
+                          WHEN :ssIdsSize > 0 AND :useEncounterSsFilter = 1
+                          THEN (
+                              (
+                                  NULLIF(e.shasthyaShebikaId, '') IS NOT NULL
+                                  AND CAST(e.shasthyaShebikaId AS INTEGER) IN (:ssIds)
+                              )
+                              OR
+                              (
+                                  NULLIF(e.shasthyaShebikaId, '') IS NULL
+                                  AND COALESCE(ehm.sub_village_id, ehh.sub_village_id) IN (
+                                      SELECT DISTINCT sslv.subVillageId
+                                      FROM ShasthyaShebikaLinkedVillageEntity AS sslv
+                                      WHERE sslv.shasthyaShebikaId IN (:ssIds)
+                                  )
+                              )
+                          )
+
+                          -- Other roles: village-based SS filter
                           WHEN :ssIdsSize > 0
                           THEN COALESCE(ehm.sub_village_id, ehh.sub_village_id) IN (
                               SELECT DISTINCT sslv.subVillageId
@@ -347,8 +374,31 @@ interface MemberAssessmentHistoryDao {
                 WHEN :subVillageIdsSize > 0
                 THEN COALESCE(hm.sub_village_id, hh.sub_village_id) IN (:subVillageIds)
 
+                -- PO/FO: encounter SS first; village match only if encounter SS is missing
+                WHEN :ssIdsSize > 0 AND :useEncounterSsFilter = 1
+                THEN (
+                    (
+                        NULLIF(h.shasthyaShebikaId, '') IS NOT NULL
+                        AND CAST(h.shasthyaShebikaId AS INTEGER) IN (:ssIds)
+                    )
+                    OR
+                    (
+                        NULLIF(h.shasthyaShebikaId, '') IS NULL
+                        AND COALESCE(hm.sub_village_id, hh.sub_village_id) IN (
+                            SELECT DISTINCT sslv.subVillageId
+                            FROM ShasthyaShebikaLinkedVillageEntity AS sslv
+                            WHERE sslv.shasthyaShebikaId IN (:ssIds)
+                        )
+                    )
+                )
+
+                -- Other roles: village-based SS filter
                 WHEN :ssIdsSize > 0
-                THEN COALESCE(hm.sub_village_id, hh.sub_village_id) IN (SELECT DISTINCT sslv.subVillageId FROM ShasthyaShebikaLinkedVillageEntity AS sslv WHERE sslv.shasthyaShebikaId IN (:ssIds))
+                THEN COALESCE(hm.sub_village_id, hh.sub_village_id) IN (
+                    SELECT DISTINCT sslv.subVillageId
+                    FROM ShasthyaShebikaLinkedVillageEntity AS sslv
+                    WHERE sslv.shasthyaShebikaId IN (:ssIds)
+                )
 
                 ELSE 1
             END
@@ -363,9 +413,14 @@ interface MemberAssessmentHistoryDao {
         ssIdsSize: Int,
         subVillageIds: List<Long>,
         subVillageIdsSize: Int,
+        useEncounterSsFilter: Int,
         userId: String = SecuredPreference.getUserFhirId(),
     ): DashboardCountsRow?
 
+    /**
+     * Maternal KPIs (early PW with ANC, ANC 3+).
+     * Keeps village-based SS filter; encounter-SS mode is not applied here (PO/FO UI does not show these).
+     */
     @Query(
         """
         WITH latest_pregnancy AS (

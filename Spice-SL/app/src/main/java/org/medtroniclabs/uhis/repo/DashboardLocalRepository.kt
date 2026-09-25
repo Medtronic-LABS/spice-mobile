@@ -13,7 +13,13 @@ class DashboardLocalRepository @Inject constructor(
         val (start, end) = resolveDateRange(request)
         val ssIds = request.filterBySs ?: emptyList()
         val subVillageIds = request.filterBySubVillages ?: emptyList()
-        val row = roomHelper.getDashboardCounts(start, end, ssIds, subVillageIds)
+        val row = roomHelper.getDashboardCounts(
+            start,
+            end,
+            ssIds,
+            subVillageIds,
+            request.useEncounterSsFilter,
+        )
         return NCDUserDashboardResponse(
             screened = row.screened ?: 0,
             assessed = row.assessed ?: 0,

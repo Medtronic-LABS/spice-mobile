@@ -62,6 +62,7 @@ class NCDDashBoardViewModel @Inject constructor(
                     userId = SecuredPreference.getUserFhirId(),
                     filterBySs = ssIds.ifEmpty { null },
                     filterBySubVillages = subVillageIds.ifEmpty { null },
+                    useEncounterSsFilter = if (isFoPo) 1 else 0,
                 ),
             )
         }

@@ -6,6 +6,12 @@ data class NCDUserDashboardRequest(
     val userId: String? = null,
     val filterBySs: List<Long>? = null,
     val filterBySubVillages: List<Long>? = null,
+    /**
+     * `1` = match encounter SS first, then SS villages vs member village (PO/FO).
+     * `0` = match SS villages vs member village only.
+     * Set by the dashboard ViewModel.
+     */
+    val useEncounterSsFilter: Int = 0,
 )
 
 data class CustomDateModel(val startDate: String? = null, val endDate: String? = null)

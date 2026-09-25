@@ -902,6 +902,7 @@ class RoomHelperImpl @Inject constructor(
         endDate: String?,
         ssIds: List<Long>,
         subVillageIds: List<Long>,
+        useEncounterSsFilter: Int,
     ): DashboardCountsRow {
         val base = memberAssessmentHistoryDao.getDashboardCounts(
             startDate,
@@ -910,6 +911,7 @@ class RoomHelperImpl @Inject constructor(
             ssIds.size,
             subVillageIds,
             subVillageIds.size,
+            useEncounterSsFilter,
         )
         val hhCount = householdDAO.getHouseholdRegisteredCount(
             startDate,
