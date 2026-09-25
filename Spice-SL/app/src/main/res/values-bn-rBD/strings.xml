@@ -1331,7 +1331,7 @@
     <string name="ambulance_driver" translatable="false">Ambulance Driver</string>
     <string name="ambulance_driver_contact" translatable="false">Ambulance Driver Contact no</string>
     <string name="colon" translatable="false">:</string>
-    <string name="support_label" translatable="false">Kindly share your challenges with the ComEMR application below</string>
+    <string name="support_label">অনুগ্রহ করে নিচে UHIS অ্যাপ্লিকেশনটি ব্যবহারের ক্ষেত্রে আপনার সম্মুখীন হওয়া চ্যালেঞ্জগুলো জানান।</string>
     <string name="support" translatable="false">Support</string>
     <string name="comment" translatable="false">Comment</string>
     <string name="description" translatable="false">Description</string>
