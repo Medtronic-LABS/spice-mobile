@@ -56,6 +56,12 @@ import org.medtroniclabs.uhis.model.followup.FollowUpSortOrder
 import org.medtroniclabs.uhis.model.services.ServiceStaticFilter
 
 interface RoomHelper {
+    /**
+     * Runs [block] as one Room transaction, so several separate DAO calls made inside it commit
+     * once instead of once per call. See the implementation for why that matters on real hardware.
+     */
+    suspend fun <T> runInTransaction(block: suspend () -> T): T
+
     suspend fun saveHouseHoldEntry(householdEntity: HouseholdEntity): Long
 
     suspend fun updateHousehold(householdEntity: HouseholdEntity)
@@ -260,6 +266,9 @@ interface RoomHelper {
     suspend fun insertExaminationsComplaint(symptomEntity: List<MedicalReviewMetaItems>)
 
     suspend fun getHouseholdMemberIdByFhirId(fhirId: String?): Long?
+
+    /** Batch form of [getHouseholdMemberIdByFhirId], keyed by fhirId. */
+    suspend fun getHouseholdMemberIdsByFhirIds(fhirIds: List<String>): Map<String, Long>
 
     suspend fun getAssessmentMemberDetails(id: Long): AssessmentMemberDetails
 
@@ -543,6 +552,18 @@ interface RoomHelper {
         visitDate: String?,
         serviceProvided: String?,
     ): MemberAssessmentHistoryEntity?
+
+    /** Batch form of [getMemberAssessmentHistoryByEncounterId], keyed by encounterId. */
+    suspend fun getAssessmentHistoriesByEncounterIds(encounterIds: List<String>): Map<String, MemberAssessmentHistoryEntity>
+
+    /**
+     * Every existing row that could match [getMemberAssessmentHistory]'s fallback (no encounterId)
+     * for the given members, fetched once instead of one query per incoming row.
+     */
+    suspend fun getAssessmentHistoriesByMemberFhirIdsOrMemberIds(
+        memberFhirIds: List<String>,
+        memberIds: List<Long>,
+    ): List<MemberAssessmentHistoryEntity>
 
     suspend fun getMemberAssessmentHistoryByEncounterId(encounterId: String): MemberAssessmentHistoryEntity?
 

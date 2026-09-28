@@ -48,6 +48,26 @@ interface MemberAssessmentHistoryDao {
         serviceProvided: String?,
     ): MemberAssessmentHistoryEntity?
 
+    /**
+     * Batch form of [getAssessmentHistoryByEncounterId] for rows that carry an encounterId - keys
+     * the result by encounterId itself in Kotlin rather than one query per incoming row (see
+     * [getHouseholdMemberIdsByFhirIds][org.medtroniclabs.uhis.db.dao.MemberDAO.getHouseholdMemberIdsByFhirIds]
+     * for why this matters on real hardware).
+     */
+    @Query("SELECT * FROM memberassessmenthistory WHERE encounterId IN (:encounterIds)")
+    suspend fun getAssessmentHistoriesByEncounterIds(encounterIds: List<String>): List<MemberAssessmentHistoryEntity>
+
+    /**
+     * Batch form of [getAssessmentHistory]'s fallback match (no encounterId) - fetches every
+     * candidate row for the given members in one query; the caller narrows to the exact
+     * visitDate/serviceProvided match in memory, same precedence as the per-row version.
+     */
+    @Query("SELECT * FROM memberassessmenthistory WHERE memberFhirId IN (:memberFhirIds) OR memberId IN (:memberIds)")
+    suspend fun getAssessmentHistoriesByMemberFhirIdsOrMemberIds(
+        memberFhirIds: List<String>,
+        memberIds: List<Long>,
+    ): List<MemberAssessmentHistoryEntity>
+
     @Query("DELETE FROM memberassessmenthistory")
     suspend fun deleteMemberAssessmentHistory()
 

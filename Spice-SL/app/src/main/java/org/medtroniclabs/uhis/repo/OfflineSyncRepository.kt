@@ -38,6 +38,7 @@ import org.medtroniclabs.uhis.data.resource.RequestAllEntities
 import org.medtroniclabs.uhis.db.entity.FollowUp
 import org.medtroniclabs.uhis.db.entity.FollowUpCall
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
+import org.medtroniclabs.uhis.db.local.AssessmentHistoryResolver
 import org.medtroniclabs.uhis.db.local.RoomHelper
 import org.medtroniclabs.uhis.network.ApiHelper
 import org.medtroniclabs.uhis.network.resource.Resource
@@ -406,30 +407,48 @@ class OfflineSyncRepository @Inject constructor(
         )
     }
 
+    /**
+     * Resolves each row against existing local data, then persists in a single batch insert.
+     *
+     * The lookups feeding that resolution are themselves batched (one `IN (...)` query per lookup
+     * kind, not one query per row) via [AssessmentHistoryResolver] - a per-row insert here once
+     * turned a full first-time sync into N separate Room transactions (UHIS-1387), and per-row
+     * *lookups* left in its place turned out to be just as costly on real hardware: ~53s of a 62s
+     * sync for ~4000 rows on a device, against ~3s for the same rows on an emulator, because each
+     * of those ~8000 individual SQLCipher-encrypted reads pays real per-call overhead that a fast
+     * host CPU mostly hides (UHIS-2496 investigation).
+     */
     private suspend fun saveAssessmentHistory(assessmentHistory: List<MemberAssessmentHistoryEntity>) {
         val filteredHistory = assessmentHistory
             .filterNot { AssessmentUtil.isMedicalReviewVisitService(it.serviceProvided) }
             .distinctBy(::assessmentHistoryDedupKey)
         if (filteredHistory.isEmpty()) return
-        // Resolve each row against existing local data, then persist in a single batch insert.
-        // A per-row insert here turns a full first-time sync into N separate Room transactions (UHIS-1387).
-        val updatedHistoryList = filteredHistory.map { history ->
-            val memberId = roomHelper.getHouseholdMemberIdByFhirId(history.memberFhirId)
-            val existingHistory = history.encounterId
-                ?.takeIf { it.isNotBlank() }
-                ?.let { roomHelper.getMemberAssessmentHistoryByEncounterId(it) }
-                ?: roomHelper.getMemberAssessmentHistory(
-                    history.memberFhirId,
-                    memberId,
-                    history.visitDate,
-                    history.serviceProvided,
-                )
-            if (existingHistory != null) {
-                history.copy(id = existingHistory.id, memberId = memberId)
-            } else {
-                history.copy(memberId = memberId)
-            }
+
+        val memberFhirIds = filteredHistory.mapNotNull { it.memberFhirId }.distinct()
+        val memberIdByFhirId = roomHelper.getHouseholdMemberIdsByFhirIds(memberFhirIds)
+
+        val encounterIds = filteredHistory.mapNotNull { it.encounterId?.takeIf { id -> id.isNotBlank() } }.distinct()
+        val existingByEncounterId = roomHelper.getAssessmentHistoriesByEncounterIds(encounterIds)
+
+        // Only rows that still need the fallback match (no encounterId) pay for the candidate
+        // fetch - and only for the members those rows actually reference.
+        val fallbackMemberFhirIds = filteredHistory
+            .filter { it.encounterId.isNullOrBlank() }
+            .mapNotNull { it.memberFhirId }
+            .distinct()
+        val fallbackMemberIds = fallbackMemberFhirIds.mapNotNull { memberIdByFhirId[it] }.distinct()
+        val existingCandidatesForFallback = if (fallbackMemberFhirIds.isEmpty() && fallbackMemberIds.isEmpty()) {
+            emptyList()
+        } else {
+            roomHelper.getAssessmentHistoriesByMemberFhirIdsOrMemberIds(fallbackMemberFhirIds, fallbackMemberIds)
         }
+
+        val updatedHistoryList = AssessmentHistoryResolver.resolve(
+            history = filteredHistory,
+            memberIdByFhirId = memberIdByFhirId,
+            existingByEncounterId = existingByEncounterId,
+            existingCandidatesForFallback = existingCandidatesForFallback,
+        )
         roomHelper.insertMemberAssessmentHistory(updatedHistoryList)
     }
 
@@ -441,10 +460,18 @@ class OfflineSyncRepository @Inject constructor(
                 history.serviceProvided?.lowercase(Locale.ENGLISH),
             ).joinToString("|")
 
+    /**
+     * Persists one sync batch's households/members/follow-ups/assessment-history as a single Room
+     * transaction, so this commits once instead of once per DAO call. Room's journal mode isn't set
+     * explicitly here, so it defaults to `AUTOMATIC`: WAL where available, but a plain rollback
+     * journal on any device Android classifies as low-RAM - and on a rollback journal, N separate
+     * transactions pay N full commit/fsync costs where one shared transaction pays for one
+     * (UHIS-2676 investigation).
+     */
     private suspend fun saveRequestInitialDownload(
         requestInitialDownload: ResponseInitialDownload,
         assessmentHistory: List<MemberAssessmentHistoryEntity>,
-    ) {
+    ) = roomHelper.runInTransaction {
         val hhMappingTimed = measureTimedValue { insertHouseholds(requestInitialDownload.households) }
         Timber
             .tag("bug_n_bug")

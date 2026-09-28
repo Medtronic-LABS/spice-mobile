@@ -266,6 +266,17 @@ object SpiceDatabaseMigration {
             db.execSQL("ALTER TABLE $MEMBER_ASSESSMENT_HISTORY_ENTITY ADD COLUMN $MAH_COLUMN_SHASTHYA_SHEBIKA_ID TEXT;")
 
             db.execSQL("ALTER TABLE $ASSESSMENT ADD COLUMN $ASSESSMENT_COLUMN_SHASTHYA_SHEBIKA_ID TEXT;")
+
+            // Index on encounterId (UHIS-2676). Every sync - first and incremental - resolves
+            // incoming rows by encounterId; without an index that lookup is a full scan of the
+            // whole local table rather than just the incoming batch, so it gets slower every month
+            // as a real user's history grows, independent of any query-batching fix. Folded into
+            // this migration rather than a new 12->13 step since version 12 has not yet reached
+            // the field.
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `idx_member_assessment_history_encounter_id` " +
+                    "ON `$MEMBER_ASSESSMENT_HISTORY_ENTITY` (`encounterId`);",
+            )
         }
     }
 }

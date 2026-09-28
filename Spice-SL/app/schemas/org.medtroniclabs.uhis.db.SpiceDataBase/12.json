@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 12,
-    "identityHash": "6b6051cdd11e0450ac42cce698a3210d",
+    "identityHash": "2c9a71e1ab229afeb4020869e73965ba",
     "entities": [
       {
         "tableName": "Household",
@@ -3672,6 +3672,15 @@
             ],
             "orders": [],
             "createSql": "CREATE INDEX IF NOT EXISTS `idx_mah_member_service_visit` ON `${TABLE_NAME}` (`memberId`, `serviceProvided`, `visitDate`)"
+          },
+          {
+            "name": "idx_member_assessment_history_encounter_id",
+            "unique": false,
+            "columnNames": [
+              "encounterId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `idx_member_assessment_history_encounter_id` ON `${TABLE_NAME}` (`encounterId`)"
           }
         ]
       },
@@ -4301,7 +4310,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6b6051cdd11e0450ac42cce698a3210d')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '2c9a71e1ab229afeb4020869e73965ba')"
     ]
   }
 }
