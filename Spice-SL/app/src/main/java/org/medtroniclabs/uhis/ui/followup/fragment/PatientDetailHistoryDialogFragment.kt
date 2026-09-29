@@ -14,6 +14,7 @@ import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.CommonUtils.checkIsTablet
 import org.medtroniclabs.uhis.data.servicerecipient.PatientHistoryData
 import org.medtroniclabs.uhis.databinding.DialogFragmentPatientHistoryBinding
+import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.followup.customview.PatientHistoryCardView
 import org.medtroniclabs.uhis.ui.followup.viewmodel.FollowUpViewModel
@@ -44,7 +45,7 @@ class PatientDetailHistoryDialogFragment() : BaseDialogFragment<DialogFragmentPa
             }
             if (showCallButton) {
                 binding.btnCall.visible()
-                binding.btnCall.setOnClickListener {
+                binding.btnCall.safeClickListener {
                     baseViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.TELE_SUPPORT_PATIENT_DIALOG_CALL)
                     dismiss()
                     viewModel.triggerCall()
@@ -52,7 +53,7 @@ class PatientDetailHistoryDialogFragment() : BaseDialogFragment<DialogFragmentPa
             }
         }
 
-        binding.btnClose.setOnClickListener {
+        binding.btnClose.safeClickListener {
             baseViewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.TELE_SUPPORT_PATIENT_DIALOG_CLOSE)
             dismiss()
         }

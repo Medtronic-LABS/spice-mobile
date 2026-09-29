@@ -16,6 +16,7 @@ import org.medtroniclabs.uhis.common.DefinedParams.TB
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseholdMemberWithTb
 import org.medtroniclabs.uhis.databinding.ActivityHouseholdSummaryBinding
 import org.medtroniclabs.uhis.formgeneration.extension.capitalizeFirstChar
+import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.formgeneration.extension.safePopupMenuClickListener
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.assessment.AssessmentActivity
@@ -194,8 +195,8 @@ class HouseholdSummaryActivity : BaseActivity(), MemberSelectionListener, View.O
     }
 
     private fun setListener() {
-        binding.btnAddNewMember.setOnClickListener(this)
-        binding.btnFinishRegistration.setOnClickListener(this)
+        binding.btnAddNewMember.safeClickListener(this)
+        binding.btnFinishRegistration.safeClickListener(this)
     }
 
     override fun onClick(v: View?) {

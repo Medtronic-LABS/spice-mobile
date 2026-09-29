@@ -361,7 +361,7 @@ class FormGenerator(
                 binding.ivInfo.visibility = getVisibility(it)
             }
 
-            binding.ivInfo.setOnClickListener {
+            binding.ivInfo.safeClickListener {
                 listener.onInstructionClicked(
                     id,
                     title,
@@ -1496,7 +1496,7 @@ class FormGenerator(
                         R.drawable.ic_job_aid,
                         0,
                     )
-                    binding.ivInfo.setOnClickListener {
+                    binding.ivInfo.safeClickListener {
                         listener.onInstructionClicked(
                             id,
                             title,
@@ -1578,7 +1578,7 @@ class FormGenerator(
                 binding.ivInfo.visibility = getVisibility(it)
             }
 
-            binding.ivInfo.setOnClickListener {
+            binding.ivInfo.safeClickListener {
                 listener.onInstructionClicked(
                     id,
                     title,

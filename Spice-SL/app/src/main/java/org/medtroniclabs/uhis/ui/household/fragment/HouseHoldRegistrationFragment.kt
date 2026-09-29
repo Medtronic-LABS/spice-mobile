@@ -23,6 +23,7 @@ import org.medtroniclabs.uhis.databinding.FragmentHouseHoldRegistrationBinding
 import org.medtroniclabs.uhis.db.entity.HouseholdEntity
 import org.medtroniclabs.uhis.db.entity.SubVillageEntity
 import org.medtroniclabs.uhis.formgeneration.FormGenerator
+import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.formgeneration.listener.FormEventListener
 import org.medtroniclabs.uhis.formgeneration.model.FormLayout
 import org.medtroniclabs.uhis.formgeneration.model.FormResponse
@@ -344,8 +345,8 @@ class HouseHoldRegistrationFragment : BaseFragment<FragmentHouseHoldRegistration
     }
 
     private fun setListeners() {
-        binding.btnNext.setOnClickListener(this)
-        binding.btnCancel.setOnClickListener(this)
+        binding.btnNext.safeClickListener(this)
+        binding.btnCancel.safeClickListener(this)
     }
 
     override fun onClick(v: View?) {
