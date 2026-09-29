@@ -430,10 +430,14 @@ class OfflineSyncRepository @Inject constructor(
         val encounterIds = filteredHistory.mapNotNull { it.encounterId?.takeIf { id -> id.isNotBlank() } }.distinct()
         val existingByEncounterId = roomHelper.getAssessmentHistoriesByEncounterIds(encounterIds)
 
-        // Only rows that still need the fallback match (no encounterId) pay for the candidate
-        // fetch - and only for the members those rows actually reference.
+        // A row needs the fallback candidate fetch unless its own encounterId already has a
+        // confirmed direct hit in existingByEncounterId - having an encounterId at all is not
+        // enough, since a locally-created placeholder row (no encounterId of its own) can only be
+        // found via this fallback, even when the incoming server row does carry one (UHIS-2676
+        // regression: the original filter skipped fallback fetch for any row with an encounterId,
+        // which missed exactly that case and produced duplicate rows).
         val fallbackMemberFhirIds = filteredHistory
-            .filter { it.encounterId.isNullOrBlank() }
+            .filter { row -> row.encounterId?.takeIf { it.isNotBlank() }?.let(existingByEncounterId::containsKey) != true }
             .mapNotNull { it.memberFhirId }
             .distinct()
         val fallbackMemberIds = fallbackMemberFhirIds.mapNotNull { memberIdByFhirId[it] }.distinct()
