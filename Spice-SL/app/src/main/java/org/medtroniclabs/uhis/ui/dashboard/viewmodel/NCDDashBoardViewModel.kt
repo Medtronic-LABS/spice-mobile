@@ -21,6 +21,8 @@ import org.medtroniclabs.uhis.repo.DashboardLocalRepository
 import org.medtroniclabs.uhis.repo.HouseHoldRepository
 import org.medtroniclabs.uhis.repo.MetaRepository
 import org.medtroniclabs.uhis.ui.BaseFilterViewModel
+import org.medtroniclabs.uhis.ui.dashboard.DashboardUserIdentity
+import org.medtroniclabs.uhis.ui.dashboard.dashboardUserIdentity
 import javax.inject.Inject
 
 @HiltViewModel
@@ -36,6 +38,7 @@ class NCDDashBoardViewModel @Inject constructor(
     val filterUiData = MutableLiveData<Resource<HouseHoldFilterUiData>>()
     private val filterLiveData = MutableLiveData(DashboardSearchFilter())
     val triggerShareLiveData = MutableLiveData<Boolean>()
+    val loggedInUserIdentity = MutableLiveData<DashboardUserIdentity?>()
 
     val isFoPo = CommonUtils.isFoOrPo()
 
@@ -147,6 +150,37 @@ class NCDDashBoardViewModel @Inject constructor(
         viewModelScope.launch(dispatcherIO) {
             filterUiData.postLoading()
             filterUiData.postValue(houseHoldRepository.getHouseHoldFilterUiDataForShasthyaKormi(kormiId))
+        }
+    }
+
+    /**
+     * Loads the signed-in user's name and id for the dashboard footer.
+     *
+     * Uses the stored user profile, then the login session, so the footer shows
+     * whoever is currently authenticated.
+     */
+    fun loadLoggedInUserIdentity() {
+        viewModelScope.launch(dispatcherIO) {
+            val profile = metaRepository.getUserProfile().data
+            val identity = if (profile != null) {
+                dashboardUserIdentity(
+                    firstName = profile.firstName,
+                    middleName = profile.middleName,
+                    lastName = profile.lastName,
+                    username = profile.username,
+                    phoneNumber = profile.phoneNumber,
+                )
+            } else {
+                val login = SecuredPreference.getUserDetails()
+                dashboardUserIdentity(
+                    firstName = login?.firstName,
+                    middleName = null,
+                    lastName = login?.lastName,
+                    username = login?.username,
+                    phoneNumber = login?.phoneNumber,
+                )
+            }
+            loggedInUserIdentity.postValue(identity)
         }
     }
 

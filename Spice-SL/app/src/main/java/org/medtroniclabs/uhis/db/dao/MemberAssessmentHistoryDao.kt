@@ -136,7 +136,6 @@ interface MemberAssessmentHistoryDao {
             SUM(CASE WHEN LOWER(h.serviceProvided) IN ('pwprofile') THEN 1 ELSE 0 END) AS pregnantWomenRegistrationCount,
             SUM(CASE WHEN LOWER(h.serviceProvided) IN ('pregnancyoutcome') THEN 1 ELSE 0 END) AS pregnancyOutcomeCount,
             SUM(CASE WHEN LOWER(h.serviceProvided) IN ('anc') THEN 1 ELSE 0 END) AS ancCount,
-            SUM(CASE WHEN LOWER(h.serviceProvided) IN ('pnc_mother') THEN 1 ELSE 0 END) AS pncCount,
             SUM(CASE WHEN LOWER(h.serviceProvided) IN ('childhood_visit') THEN 1 ELSE 0 END) AS childVisitCount,
             SUM(CASE WHEN LOWER(h.serviceProvided) IN ('tb') THEN 1 ELSE 0 END) AS tbAssessmentCount,
             SUM(CASE WHEN LOWER(h.serviceProvided) IN ('tbcontacttracing') THEN 1 ELSE 0 END) AS tbContactTracingCount,
@@ -418,8 +417,13 @@ interface MemberAssessmentHistoryDao {
     ): DashboardCountsRow?
 
     /**
-     * Maternal KPIs (early PW with ANC, ANC 3+).
-     * Keeps village-based SS filter; encounter-SS mode is not applied here (PO/FO UI does not show these).
+     * Maternal KPI counts for the in-app dashboard.
+     *
+     * A pregnancy is included in the first-trimester registration count when it was
+     * registered on or after LMP and no more than 90 days later, and the woman has
+     * at least one ANC visit. SS, sub-village, period, and practitioner filters still
+     * apply to that ANC visit. Village-based SS filtering is kept; encounter-SS mode
+     * is not applied here.
      */
     @Query(
         """
@@ -455,9 +459,20 @@ interface MemberAssessmentHistoryDao {
                                   AND LOWER(h.serviceProvided) = 'anc'
                                   AND (:startDate IS NULL OR date(datetime(h.visitDate, 'localtime')) >= :startDate)
                                   AND (:endDate IS NULL OR date(datetime(h.visitDate, 'localtime')) <= :endDate)
-                                  AND date(datetime(h.visitDate, 'localtime')) >= substr(lp.lastMenstrualPeriod, 1, 10)
-                                  AND date(datetime(h.visitDate, 'localtime')) <= date(substr(lp.lastMenstrualPeriod, 1, 10), '+4 months')
                                   AND (h.practitionerId IS NULL OR h.practitionerId IS :userId)
+                            )
+                            AND EXISTS (
+                                SELECT 1
+                                FROM MemberAssessmentHistory AS reg
+                                WHERE reg.memberId = lp.householdMemberLocalId
+                                  AND LOWER(reg.serviceProvided) = 'pwprofile'
+                                  AND (
+                                      lp.pregnancyEpisodeId IS NULL
+                                      OR TRIM(lp.pregnancyEpisodeId) = ''
+                                      OR json_extract(reg.observations, '$.pregnancyEpisodeId') = lp.pregnancyEpisodeId
+                                  )
+                                  AND date(datetime(reg.visitDate, 'localtime')) >= substr(lp.lastMenstrualPeriod, 1, 10)
+                                  AND date(datetime(reg.visitDate, 'localtime')) <= date(substr(lp.lastMenstrualPeriod, 1, 10), '+90 days')
                             )
                             THEN 1 ELSE 0
                         END

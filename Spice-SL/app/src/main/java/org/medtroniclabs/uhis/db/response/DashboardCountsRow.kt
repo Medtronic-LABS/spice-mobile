@@ -13,7 +13,6 @@ data class DashboardCountsRow(
     val pregnantWomenRegistrationCount: Int?,
     val pregnancyOutcomeCount: Int?,
     val ancCount: Int?,
-    val pncCount: Int?,
     val childVisitCount: Int?,
     val tbAssessmentCount: Int?,
     val tbContactTracingCount: Int?,

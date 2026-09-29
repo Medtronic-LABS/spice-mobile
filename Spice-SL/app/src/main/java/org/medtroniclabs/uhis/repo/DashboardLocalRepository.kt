@@ -33,7 +33,6 @@ class DashboardLocalRepository @Inject constructor(
             pregnantWomenRegistrationCount = row.pregnantWomenRegistrationCount ?: 0,
             pregnancyOutcomeCount = row.pregnancyOutcomeCount ?: 0,
             ancCount = row.ancCount ?: 0,
-            pncCount = row.pncCount ?: 0,
             childVisitCount = row.childVisitCount ?: 0,
             tbAssessmentCount = row.tbAssessmentCount ?: 0,
             tbContactTracingCount = row.tbContactTracingCount ?: 0,

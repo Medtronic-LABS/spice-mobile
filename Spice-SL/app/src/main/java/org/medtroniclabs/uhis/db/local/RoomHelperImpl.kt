@@ -955,7 +955,6 @@ class RoomHelperImpl @Inject constructor(
             pregnantWomenRegistrationCount = 0,
             pregnancyOutcomeCount = 0,
             ancCount = 0,
-            pncCount = 0,
             childVisitCount = 0,
             tbAssessmentCount = 0,
             tbContactTracingCount = 0,

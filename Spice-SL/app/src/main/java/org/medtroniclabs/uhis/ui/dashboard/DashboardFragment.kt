@@ -87,6 +87,7 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
         attachObservers()
         viewModel.getMenus()
         viewModel.loadDashboardClinicalWorkflowGate()
+        viewModel.loadLoggedInUserIdentity()
         if (CommonUtils.isCHCP()) {
             binding.llFilter?.root?.gone()
         }
@@ -150,18 +151,59 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                 }
             }
         }
+        viewModel.loggedInUserIdentity.observe(viewLifecycleOwner) { identity ->
+            showLoggedInUser(identity)
+        }
         viewModel.triggerShareLiveData.observe(viewLifecycleOwner) {
             if (it) {
                 binding.tvDateRange?.visible()
+                if (!binding.tvUserInfo.text.isNullOrBlank()) {
+                    binding.tvUserInfoCapture?.visible()
+                }
                 binding.llActivities?.doOnPreDraw {
                     viewLifecycleOwner.lifecycleScope.launch {
                         binding.llActivities?.captureAndShare(requireContext())
                         viewModel.shareDone()
                         binding.tvDateRange?.gone()
+                        binding.tvUserInfoCapture?.gone()
                     }
                 }
             }
         }
+    }
+
+    private fun showLoggedInUser(identity: DashboardUserIdentity?) {
+        val label = identity?.let(::formatDashboardUserInfo)
+        if (label.isNullOrBlank()) {
+            binding.tvUserInfo.gone()
+            binding.userInfoDivider.gone()
+            binding.tvUserInfoCapture?.text = null
+            return
+        }
+        binding.tvUserInfo.text = label
+        binding.tvUserInfo.visible()
+        binding.userInfoDivider.visible()
+        binding.tvUserInfoCapture?.text = label
+    }
+
+    /**
+     * Formats the footer as "User Info: Full Name (User ID)".
+     */
+    private fun formatDashboardUserInfo(identity: DashboardUserIdentity): String {
+        val detail = when {
+            identity.fullName.isNotBlank() && identity.userId.isNotBlank() -> {
+                "${identity.fullName} (${identity.userId})"
+            }
+
+            identity.fullName.isNotBlank() -> {
+                identity.fullName
+            }
+
+            else -> {
+                "(${identity.userId})"
+            }
+        }
+        return getString(R.string.user_info, detail)
     }
 
     private fun clickListeners() {
@@ -268,8 +310,8 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                 )
                 userDashboardList.add(
                     DashboardCardItem(
-                        DashboardConstants.CARD_PW_IDENTIFIED_4_MONTHS_ANC,
-                        getString(R.string.pw_identified_first_4_months_received_anc),
+                        DashboardConstants.CARD_PW_REGISTERED_WITHIN_3_MONTHS_ANC,
+                        getString(R.string.pw_registered_within_3_months_received_anc),
                         it.pwIdentifiedFirst4MonthsWithAncCount,
                         R.drawable.ic_rmnch_tool,
                     ),
@@ -287,14 +329,6 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                         DashboardConstants.CARD_PREGNANCY_OUTCOME,
                         getString(R.string.pregnancy_outcome_dashboard),
                         it.pregnancyOutcomeCount,
-                        R.drawable.ic_rmnch_tool,
-                    ),
-                )
-                userDashboardList.add(
-                    DashboardCardItem(
-                        DashboardConstants.CARD_PNC,
-                        getString(R.string.pnc_dashboard),
-                        it.pncCount,
                         R.drawable.ic_rmnch_tool,
                     ),
                 )

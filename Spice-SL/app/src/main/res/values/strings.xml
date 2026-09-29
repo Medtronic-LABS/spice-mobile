@@ -239,7 +239,8 @@
     <string name="anc_dashboard">ANC services</string>
     <string name="pnc_dashboard">PNC services</string>
     <string name="pregnant_women_registration">Pregnancy registration</string>
-    <string name="pw_identified_first_4_months_received_anc">PW identified &lt; 4 months &amp; got ANC</string>
+    <string name="pw_registered_within_3_months_received_anc">PW Registered within 3 Months and Received ANC</string>
+    <string name="user_info">User Info: %1$s</string>
     <string name="anc_3_plus_services">3/3+ ANC services</string>
     <string name="highrisk_pregnant_women">Highrisk pregnant women</string>
     <string name="child_visit">Under-2 children counselled</string>
