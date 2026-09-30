@@ -111,6 +111,39 @@
       "visibility": "visible"
     },
     {
+      "visibility": "gone",
+      "errorMessage": "Please select the union",
+      "isSummary": true,
+      "title": "Union",
+      "titleCulture": "ইউনিয়ন/ওয়ার্ড",
+      "isEditable": true,
+      "isEnabled": true,
+      "viewType": "Spinner",
+      "id": "village",
+      "family": "bioData",
+      "orderId": 4,
+      "isMandatory": true,
+      "localDataCache": "village",
+      "dependentID": "subVillage",
+      "cultureErrorMessage": "অনুগ্রহ করে একটি ইউনিয়ন/ওয়ার্ড নির্বাচন করুন"
+    },
+    {
+      "visibility": "gone",
+      "errorMessage": "Please select the village/area",
+      "isSummary": true,
+      "title": "Village/Area",
+      "titleCulture": "গ্রাম/এলাকা",
+      "isEditable": true,
+      "isEnabled": true,
+      "viewType": "Spinner",
+      "id": "subVillage",
+      "family": "bioData",
+      "orderId": 5,
+      "isMandatory": true,
+      "localDataCache": "subVillage",
+      "cultureErrorMessage": "অনুগ্রহ করে একটি গ্রাম/এলাকা নির্বাচন করুন"
+    },
+    {
       "visibility": "visible",
       "minLength": 1.0,
       "errorMessage": "",
@@ -126,7 +159,7 @@
       "inputType": -1.0,
       "id": "houseNumber",
       "family": "bioData",
-      "orderId": 4,
+      "orderId": 6,
       "isMandatory": false,
       "maxLength": 100.0,
       "cultureErrorMessage": ""

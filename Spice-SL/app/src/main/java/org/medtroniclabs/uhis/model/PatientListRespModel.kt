@@ -36,6 +36,9 @@ data class PatientListRespModel(
     val maritalStatus: String? = null,
     val houseHoldId: String? = null,
     val houseHoldNumber: String? = null,
+    val subVillageId: String? = null,
+    @SerializedName(value = "createdByRoleName")
+    val createdByRoleName: String? = null,
     val dateOfOnset: String? = null,
     var isPregnant: Boolean? = null,
     var isPregnancyRisk: Boolean? = null,

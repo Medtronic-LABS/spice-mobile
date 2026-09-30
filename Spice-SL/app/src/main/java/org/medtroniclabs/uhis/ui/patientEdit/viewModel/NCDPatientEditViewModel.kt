@@ -13,12 +13,15 @@ import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.postError
 import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.appextensions.postSuccess
+import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.ErrorResponse
+import org.medtroniclabs.uhis.data.LocalSpinnerResponse
 import org.medtroniclabs.uhis.data.registration.QRCodeRequest
 import org.medtroniclabs.uhis.data.registration.QRCodeResponse
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.mappingkey.MemberRegistration
 import org.medtroniclabs.uhis.network.resource.Resource
+import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.network.utils.DoesNetworkHaveInternet
 import org.medtroniclabs.uhis.repo.HouseholdMemberRepository
 import org.medtroniclabs.uhis.repo.NCDPatientEditRepository
@@ -36,12 +39,49 @@ class NCDPatientEditViewModel @Inject constructor(
     var updatePatientMap = MutableLiveData<Resource<HashMap<String, Any>>>()
     val nationalIdsSet = HashSet<String>()
     var qrCodeValidationResult = MutableLiveData<Resource<QRCodeResponse>>()
+    val unionListResponse = MutableLiveData<Resource<LocalSpinnerResponse>>()
+    val villageListResponse = MutableLiveData<Resource<LocalSpinnerResponse>>()
 
     fun prefetchNationalIds() {
         viewModelScope.launch(dispatcherIO) {
             val ids = householdMemberRepository.getAllNationalIds(MemberRegistration.IdType.NATIONAL_ID.value)
             nationalIdsSet.clear()
             nationalIdsSet.addAll(ids)
+        }
+    }
+
+    /**
+     * Loads unions for the nurse's upazila. In this app a union is stored as village.
+     */
+    fun loadUnionsForNurse() {
+        viewModelScope.launch(dispatcherIO) {
+            unionListResponse.postLoading()
+            val chiefDomId = SecuredPreference.getLong(
+                SecuredPreference.EnvironmentKey.DEFAULT_CHIEFDOM_ID_FOR_NURSE.name,
+            )
+            val unions = onBoardingRepo.getVillageList(chiefDomId)
+            unionListResponse.postValue(
+                Resource(
+                    ResourceState.SUCCESS,
+                    LocalSpinnerResponse(UNION_FIELD, unions),
+                ),
+            )
+        }
+    }
+
+    /**
+     * Loads villages under the selected union. In this app a village is stored as subVillage.
+     */
+    fun loadVillages(unionId: Long) {
+        viewModelScope.launch(dispatcherIO) {
+            villageListResponse.postLoading()
+            val villages = onBoardingRepo.getSubVillageByVillageId(unionId)
+            villageListResponse.postValue(
+                Resource(
+                    ResourceState.SUCCESS,
+                    LocalSpinnerResponse(VILLAGE_FIELD, villages),
+                ),
+            )
         }
     }
 
@@ -99,5 +139,10 @@ class NCDPatientEditViewModel @Inject constructor(
         } catch (_: Exception) {
             null
         }
+    }
+
+    companion object {
+        const val UNION_FIELD = "village"
+        const val VILLAGE_FIELD = "subVillage"
     }
 }

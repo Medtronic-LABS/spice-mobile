@@ -24,11 +24,14 @@ import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DefinedParams
+import org.medtroniclabs.uhis.common.EntityMapper
 import org.medtroniclabs.uhis.common.FormAutofill
+import org.medtroniclabs.uhis.common.RoleConstant
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.qrscanner.QRScanContract
 import org.medtroniclabs.uhis.common.qrscanner.QRScanResult
 import org.medtroniclabs.uhis.common.qrscanner.QRScannerActivity
+import org.medtroniclabs.uhis.data.LocalSpinnerResponse
 import org.medtroniclabs.uhis.data.model.RecommendedDosageListModel
 import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.databinding.FragmentNcdPatientEditBinding
@@ -43,6 +46,7 @@ import org.medtroniclabs.uhis.formgeneration.utility.CustomSpinnerAdapter
 import org.medtroniclabs.uhis.mappingkey.MemberRegistration
 import org.medtroniclabs.uhis.mappingkey.Screening
 import org.medtroniclabs.uhis.model.PatientListRespModel
+import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.BaseFragment
@@ -52,6 +56,8 @@ import org.medtroniclabs.uhis.ui.patient.UIConstants
 import org.medtroniclabs.uhis.ui.patientEdit.NCDPatientEditActivity
 import org.medtroniclabs.uhis.ui.patientEdit.viewModel.NCDFormViewModel
 import org.medtroniclabs.uhis.ui.patientEdit.viewModel.NCDPatientEditViewModel
+import org.medtroniclabs.uhis.ui.patientEdit.viewModel.NCDPatientEditViewModel.Companion.UNION_FIELD
+import org.medtroniclabs.uhis.ui.patientEdit.viewModel.NCDPatientEditViewModel.Companion.VILLAGE_FIELD
 import org.medtroniclabs.uhis.ui.patientEdit.viewModel.PatientDetailViewModel
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams as FormDefinedParams
 
@@ -64,6 +70,9 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
 
     private var isFormResolved = false
     private var isPatientResolved = false
+    private var nurseLocationLoaded = false
+    private var pendingUnionId: Long? = null
+    private var pendingVillageId: Long? = null
 
     override fun inflateBinding(
         inflater: LayoutInflater,
@@ -174,6 +183,9 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
                 }
             }
         }
+
+        viewModel.unionListResponse.observe(viewLifecycleOwner, ::onUnionListLoaded)
+        viewModel.villageListResponse.observe(viewLifecycleOwner, ::onVillageListLoaded)
 
         viewModel.qrCodeValidationResult.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
@@ -307,6 +319,11 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
         localDataCache: Any,
         selectedParent: Long?,
     ) {
+        if (id != VILLAGE_FIELD || selectedParent == null) return
+        if (selectedParent != pendingUnionId) {
+            pendingVillageId = null
+        }
+        viewModel.loadVillages(selectedParent)
     }
 
     override fun onCheckBoxDialogueClicked(
@@ -397,6 +414,7 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
         FormAutofill.start(requireContext(), formGenerator, model)
         prefillHouseNumber(model)
         prefillCommunityFields(model)
+        applyNurseLocationFields(model)
     }
 
     private fun prefillHouseNumber(model: PatientListRespModel) {
@@ -602,9 +620,80 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
         // as the enrollment flow). Convert before grouping so the value lands in its family bucket
         // already typed as a Boolean.
         changeToBoolean(mapCopy, FormDefinedParams.IS_REGULAR_SMOKER)
+        wrapSelectedId(mapCopy, UNION_FIELD)
+        wrapSelectedId(mapCopy, VILLAGE_FIELD)
         return serverData?.let {
             FormResultComposer().groupValues(serverData = it, resultMap = mapCopy).second
         } ?: hashMapOf(DefinedParams.BioData to mapCopy)
+    }
+
+    /**
+     * Union and Village are editable only for a nurse login when the patient has no household
+     * and was enrolled by a nurse.
+     */
+    private fun canEditNurseLocation(model: PatientListRespModel): Boolean {
+        if (!CommonUtils.isNurse()) return false
+        if (model.houseHoldId != null) return false
+        return model.createdByRoleName.equals(RoleConstant.NURSE, ignoreCase = true)
+    }
+
+    private fun applyNurseLocationFields(model: PatientListRespModel) {
+        if (!canEditNurseLocation(model)) return
+        if (!showLocationFields()) return
+        pendingUnionId = model.villageId?.toLongOrNull()
+        pendingVillageId = model.subVillageId?.toLongOrNull()
+        if (!nurseLocationLoaded) {
+            nurseLocationLoaded = true
+            viewModel.loadUnionsForNurse()
+        }
+    }
+
+    private fun showLocationFields(): Boolean {
+        val unionRoot = formGenerator.getViewByTag(UNION_FIELD + AssessmentDefinedParams.rootSuffix) ?: return false
+        val villageRoot = formGenerator.getViewByTag(VILLAGE_FIELD + AssessmentDefinedParams.rootSuffix) ?: return false
+        unionRoot.visibility = View.VISIBLE
+        villageRoot.visibility = View.VISIBLE
+        return true
+    }
+
+    private fun onUnionListLoaded(resourceState: Resource<LocalSpinnerResponse>) {
+        if (resourceState.state != ResourceState.SUCCESS) return
+        val data = resourceState.data ?: return
+        formGenerator.spinnerDataInjection(data, EntityMapper.getResultSpinnerMapList(data))
+        pendingUnionId?.let { unionId ->
+            formGenerator.getViewByTag(UNION_FIELD)?.let { view ->
+                formGenerator.setValueForView(unionId, view)
+            }
+        }
+    }
+
+    private fun onVillageListLoaded(resourceState: Resource<LocalSpinnerResponse>) {
+        if (resourceState.state != ResourceState.SUCCESS) return
+        val data = resourceState.data ?: return
+        formGenerator.spinnerDataInjection(data, EntityMapper.getResultSpinnerMapList(data))
+        val villageId = pendingVillageId ?: return
+        formGenerator.getViewByTag(VILLAGE_FIELD)?.let { view ->
+            formGenerator.setValueForView(villageId, view)
+        }
+        pendingVillageId = null
+    }
+
+    /**
+     * Puts the selected Union and Village into the update body as
+     * bioData.village.id and bioData.subVillage.id, and drops the spinner name
+     * leftover from the top-level map.
+     */
+    private fun wrapSelectedId(
+        map: HashMap<String, Any>,
+        key: String,
+    ) {
+        val value = map.remove(key) ?: return
+        map.remove(key + FormDefinedParams.SPINNER_VALUE)
+        if (value is Map<*, *>) {
+            map[key] = value
+            return
+        }
+        map[key] = mapOf(FormDefinedParams.ID to value)
     }
 
     /** Rewrites a Yes/No single-select answer stored as a string into the Boolean the backend expects. */
