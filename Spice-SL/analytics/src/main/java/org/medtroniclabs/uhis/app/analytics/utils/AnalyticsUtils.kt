@@ -91,7 +91,7 @@ object AnalyticsUtils {
     fun getCurrentDateTimeInUTC(): String {
         val currentTime = System.currentTimeMillis()
         val dateFormat =
-            SimpleDateFormat(AnalyticsDefinedParams.YYYYMMDDHHMMSS, Locale.getDefault())
+            SimpleDateFormat(AnalyticsDefinedParams.YYYYMMDDHHMMSS, Locale.ENGLISH)
         dateFormat.timeZone = TimeZone.getTimeZone("UTC")
         return dateFormat.format(currentTime)
     }
@@ -99,7 +99,7 @@ object AnalyticsUtils {
     fun getAnalyticsFileName(ids: String): String {
         val strBuilder = StringBuilder()
         val currentTime = System.currentTimeMillis()
-        val dateFormat = SimpleDateFormat("yyyy_MM_dd_HH_mm_ss", Locale.getDefault())
+        val dateFormat = SimpleDateFormat("yyyy_MM_dd_HH_mm_ss", Locale.ENGLISH)
         dateFormat.timeZone = TimeZone.getTimeZone("UTC")
         strBuilder.append(dateFormat.format(currentTime))
         strBuilder.append("_")
@@ -127,7 +127,7 @@ object AnalyticsUtils {
     fun getCurrentDateTimeInLocalTime(): String {
         val currentTime = System.currentTimeMillis()
         val dateFormat =
-            SimpleDateFormat(AnalyticsDefinedParams.YYYYMMDDHHMMSS, Locale.getDefault())
+            SimpleDateFormat(AnalyticsDefinedParams.YYYYMMDDHHMMSS, Locale.ENGLISH)
         return dateFormat.format(currentTime)
     }
 
