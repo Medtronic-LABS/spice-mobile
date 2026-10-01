@@ -3,6 +3,7 @@ package org.medtroniclabs.uhis.db.local
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.map
+import androidx.room.withTransaction
 import androidx.sqlite.db.SimpleSQLiteQuery
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -20,6 +21,7 @@ import org.medtroniclabs.uhis.data.offlinesync.model.HouseHoldMember
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseholdMemberWithTb
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
 import org.medtroniclabs.uhis.data.offlinesync.utils.TxnIds
+import org.medtroniclabs.uhis.db.SpiceDataBase
 import org.medtroniclabs.uhis.db.dao.AssessmentDAO
 import org.medtroniclabs.uhis.db.dao.ChildVisitDetailDao
 import org.medtroniclabs.uhis.db.dao.ConsentFormDao
@@ -97,7 +99,18 @@ class RoomHelperImpl @Inject constructor(
     private val ncdMedicalReviewDao: NcdMedicalReviewDao,
     private val memberAssessmentHistoryDao: MemberAssessmentHistoryDao,
     private val childVisitDetailDao: ChildVisitDetailDao,
+    private val spiceDataBase: SpiceDataBase,
 ) : RoomHelper {
+    /**
+     * Runs [block] as one Room transaction, so a caller making several separate DAO calls (e.g. a
+     * sync batch's household/member/assessment-history writes) commits once instead of once per
+     * call. No journal mode is set explicitly, so Room's `AUTOMATIC` default applies: WAL where
+     * available, but a plain rollback journal on any device Android classifies as low-RAM - and on
+     * a rollback journal, each separate transaction pays a full commit/fsync that a shared
+     * transaction pays only once (UHIS-2676 investigation).
+     */
+    override suspend fun <T> runInTransaction(block: suspend () -> T): T = spiceDataBase.withTransaction(block)
+
     override suspend fun saveHouseHoldEntry(householdEntity: HouseholdEntity): Long = householdDAO.insertHouseHold(householdEntity)
 
     override suspend fun updateHousehold(householdEntity: HouseholdEntity) = householdDAO.updateHouseHold(householdEntity)
@@ -387,6 +400,9 @@ class RoomHelperImpl @Inject constructor(
         } else {
             null
         }
+
+    override suspend fun getHouseholdMemberIdsByFhirIds(fhirIds: List<String>): Map<String, Long> =
+        if (fhirIds.isEmpty()) emptyMap() else memberDAO.getHouseholdMemberIdsByFhirIds(fhirIds)
 
     override suspend fun getAssessmentMemberDetails(id: Long): AssessmentMemberDetails = memberDAO.getAssessmentMemberDetails(id)
 
@@ -827,6 +843,25 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun getMemberAssessmentHistoryByEncounterId(encounterId: String): MemberAssessmentHistoryEntity? =
         memberAssessmentHistoryDao.getAssessmentHistoryByEncounterId(encounterId)
+
+    override suspend fun getAssessmentHistoriesByEncounterIds(encounterIds: List<String>): Map<String, MemberAssessmentHistoryEntity> =
+        if (encounterIds.isEmpty()) {
+            emptyMap()
+        } else {
+            memberAssessmentHistoryDao
+                .getAssessmentHistoriesByEncounterIds(encounterIds)
+                .associateBy { it.encounterId!! }
+        }
+
+    override suspend fun getAssessmentHistoriesByMemberFhirIdsOrMemberIds(
+        memberFhirIds: List<String>,
+        memberIds: List<Long>,
+    ): List<MemberAssessmentHistoryEntity> =
+        if (memberFhirIds.isEmpty() && memberIds.isEmpty()) {
+            emptyList()
+        } else {
+            memberAssessmentHistoryDao.getAssessmentHistoriesByMemberFhirIdsOrMemberIds(memberFhirIds, memberIds)
+        }
 
     override suspend fun insertMemberAssessmentHistory(historyList: List<MemberAssessmentHistoryEntity>) {
         memberAssessmentHistoryDao.insertMemberAssessmentHistory(historyList)

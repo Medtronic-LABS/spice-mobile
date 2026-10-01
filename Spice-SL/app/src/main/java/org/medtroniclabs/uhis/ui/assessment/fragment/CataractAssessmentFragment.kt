@@ -15,6 +15,7 @@ import org.medtroniclabs.uhis.common.EntityMapper.getResultSpinnerMapList
 import org.medtroniclabs.uhis.data.model.RecommendedDosageListModel
 import org.medtroniclabs.uhis.databinding.FragmentAssessmentBinding
 import org.medtroniclabs.uhis.formgeneration.FormGenerator
+import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.formgeneration.listener.FormEventListener
 import org.medtroniclabs.uhis.formgeneration.model.FormLayout
 import org.medtroniclabs.uhis.formgeneration.ui.FormResultComposer
@@ -89,7 +90,7 @@ class CataractAssessmentFragment() : BaseFragment<FragmentAssessmentBinding>(), 
     }
 
     private fun setListeners() {
-        binding.btnSubmit.setOnClickListener {
+        binding.btnSubmit.safeClickListener {
             formGenerator.formSubmitAction(binding.btnSubmit)
         }
     }

@@ -53,6 +53,7 @@ import org.medtroniclabs.uhis.databinding.FragmentMemberRegistrationBinding
 import org.medtroniclabs.uhis.db.entity.HouseholdMemberEntity
 import org.medtroniclabs.uhis.formgeneration.FormGenerator
 import org.medtroniclabs.uhis.formgeneration.extension.markMandatory
+import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.formgeneration.listener.FormEventListener
 import org.medtroniclabs.uhis.formgeneration.model.FormLayout
 import org.medtroniclabs.uhis.formgeneration.model.FormResponse
@@ -434,9 +435,9 @@ class MemberRegistrationFragment : BaseFragment<FragmentMemberRegistrationBindin
     }
 
     private fun setListener() {
-        binding.btnSubmit.setOnClickListener(this)
-        binding.btnStartAssessment.setOnClickListener(this)
-        binding.btnSubmitPhu.setOnClickListener(this)
+        binding.btnSubmit.safeClickListener(this)
+        binding.btnStartAssessment.safeClickListener(this)
+        binding.btnSubmitPhu.safeClickListener(this)
     }
 
     private fun initializeView() {

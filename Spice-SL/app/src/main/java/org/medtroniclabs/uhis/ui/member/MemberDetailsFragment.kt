@@ -26,6 +26,7 @@ import org.medtroniclabs.uhis.databinding.FragmentMemberDetailsBinding
 import org.medtroniclabs.uhis.databinding.SummaryListItemBinding
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
 import org.medtroniclabs.uhis.db.entity.PregnancyDetail
+import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.assessment.rmnch.PregnancyCohortRules
@@ -97,7 +98,7 @@ class MemberDetailsFragment : BaseFragment<FragmentMemberDetailsBinding>(), View
                 val tvValue = familyBinding.tvValue
                 tvValue.setTextColor(Color.BLUE)
                 tvValue.paintFlags = tvValue.paintFlags or Paint.UNDERLINE_TEXT_FLAG
-                tvValue.setOnClickListener {
+                tvValue.safeClickListener {
                     activity?.let { safeActivity ->
                         val intent = Intent(safeActivity, HouseholdSummaryActivity::class.java)
                         intent.putExtra(DefinedParams.householdId, householdId)
@@ -172,7 +173,7 @@ class MemberDetailsFragment : BaseFragment<FragmentMemberDetailsBinding>(), View
     }
 
     private fun setListeners() {
-        binding.tvEdit.setOnClickListener(this)
+        binding.tvEdit.safeClickListener(this)
     }
 
     /**

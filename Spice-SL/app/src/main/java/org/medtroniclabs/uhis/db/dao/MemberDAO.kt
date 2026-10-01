@@ -129,6 +129,16 @@ interface MemberDAO {
     @Query("SELECT id FROM HouseholdMember WHERE fhir_id =:fhirId")
     suspend fun getHouseholdMemberIdByFhirId(fhirId: String): Long?
 
+    /**
+     * Batch form of [getHouseholdMemberIdByFhirId], keyed by fhirId. A per-row call here turns a
+     * full first-time sync's assessment-history resolution into one Room round trip per incoming
+     * row (thousands on a first sync) - cheap on an emulator's host CPU, but each round trip pays
+     * real hardware/SQLCipher decrypt cost on a device, where it dominates total sync time
+     * (UHIS-2496 investigation: 53s of a 62s sync for ~4000 rows, collapsing to ~3s once batched).
+     */
+    @Query("SELECT fhir_id, id FROM HouseholdMember WHERE fhir_id IN (:fhirIds)")
+    suspend fun getHouseholdMemberIdsByFhirIds(fhirIds: List<String>): Map<@MapColumn("fhir_id") String, @MapColumn("id") Long>
+
     @Query(
         "SELECT hhm.name, hhm.gender, hhm.date_of_birth AS dateOfBirth, hhm.patient_id AS patientId, CASE WHEN hh.sub_village_id IS NOT NULL THEN CAST(hh.sub_village_id AS TEXT) WHEN hhm.sub_village_id IS NOT NULL THEN CAST(hhm.sub_village_id AS TEXT) ELSE '0' END as subVillageId, CASE WHEN hh.village_id IS NOT NULL THEN CAST(hh.village_id AS TEXT) WHEN hhm.villageId IS NOT NULL THEN CAST(hhm.villageId AS TEXT) ELSE '0' END as villageId, hhm.fhir_id AS memberId, hh.household_no as householdNo, hh.fhir_id AS householdId, hhm.id AS id, COALESCE(hh.id, 0) AS householdLocalId, NULL AS contactTracingStatus, NULL AS isPregnant, hhm.phone_number AS phoneNumber, " +
             "CAST(sslv.shasthyaShebikaId AS TEXT) AS shasthyaShebikaId " +

@@ -20,6 +20,11 @@ import org.medtroniclabs.uhis.db.entity.EntitiesName.MEMBER_ASSESSMENT_HISTORY_E
         Index(value = ["serviceProvided"], name = "idx_member_assessment_history_service_provided"),
         Index(value = [MAH_COLUMN_PRACTITIONER_ID], name = INDEX_MAH_PRACTITIONER_ID),
         Index(value = ["memberId", "serviceProvided", "visitDate"], name = INDEX_MAH_MEMBER_SERVICE_VISIT),
+        // Every sync (first and incremental) resolves incoming rows by encounterId - without this,
+        // that lookup is a full scan of the whole local table, not just the incoming batch, so it
+        // gets slower every month as a real user's history grows (UHIS-2676 investigation: masked
+        // during testing by how large the local table happened to be on a given run).
+        Index(value = ["encounterId"], name = "idx_member_assessment_history_encounter_id"),
     ],
 )
 data class MemberAssessmentHistoryEntity(

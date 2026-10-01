@@ -44,6 +44,7 @@ import org.medtroniclabs.uhis.formgeneration.config.DefinedParams.IS_REGULAR_SMO
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams.SUB_VILLAGE
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams.VILLAGE
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams.YES
+import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.formgeneration.listener.FormEventListener
 import org.medtroniclabs.uhis.formgeneration.model.FormLayout
 import org.medtroniclabs.uhis.formgeneration.ui.FormResultComposer
@@ -153,7 +154,7 @@ class EnrollmentFormFragment : BaseFragment<FragmentEnrollmentFormBinding>(), Fo
     fun getCurrentAnsweredStatus(): Boolean = formGenerator.getResultMap().isNotEmpty()
 
     private fun setListeners() {
-        binding.btnSubmit.setOnClickListener {
+        binding.btnSubmit.safeClickListener {
             formGenerator.formSubmitAction(binding.btnSubmit)
         }
     }

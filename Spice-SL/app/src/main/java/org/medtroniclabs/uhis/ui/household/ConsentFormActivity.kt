@@ -60,7 +60,7 @@ class ConsentFormActivity : BaseActivity(), View.OnClickListener {
             binding.btnAccept.gone()
             binding.btnSignature.visible()
         }
-        binding.btnSignature.setOnClickListener {
+        binding.btnSignature.safeClickListener {
             val dialog = ConsentSignatureDialogFragment().apply {
                 arguments = Bundle().apply {
                     putLong(VILLAGE_ID, intent.getLongExtra(VILLAGE_ID, -1L))
