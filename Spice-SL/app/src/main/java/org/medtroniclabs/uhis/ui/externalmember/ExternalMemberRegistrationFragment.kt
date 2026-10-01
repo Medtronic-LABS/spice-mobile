@@ -47,6 +47,7 @@ import org.medtroniclabs.uhis.db.entity.ShasthyaShebikaEntity
 import org.medtroniclabs.uhis.db.entity.SubVillageEntity
 import org.medtroniclabs.uhis.db.entity.VillageEntity
 import org.medtroniclabs.uhis.formgeneration.FormGenerator
+import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.formgeneration.listener.FormEventListener
 import org.medtroniclabs.uhis.formgeneration.model.FormLayout
 import org.medtroniclabs.uhis.formgeneration.model.FormResponse
@@ -112,8 +113,8 @@ class ExternalMemberRegistrationFragment : BaseFragment<FragmentExternalMemberRe
     }
 
     private fun setListener() {
-        binding.btnSubmit.setOnClickListener(this)
-        binding.btnStartAssessment.setOnClickListener(this)
+        binding.btnSubmit.safeClickListener(this)
+        binding.btnStartAssessment.safeClickListener(this)
     }
 
     private fun initializeView() {

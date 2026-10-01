@@ -19,6 +19,7 @@ import org.medtroniclabs.uhis.common.DefinedParams.MEMBER_ID
 import org.medtroniclabs.uhis.common.DefinedParams.VILLAGE_ID
 import org.medtroniclabs.uhis.common.DefinedParams.isCreateHouseholdForPhu
 import org.medtroniclabs.uhis.databinding.DialogConsentSignatureBinding
+import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.signature.view.SignatureView
 import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.household.HouseholdActivity
@@ -71,21 +72,21 @@ class ConsentSignatureDialogFragment : BaseDialogFragment<DialogConsentSignature
         }
 
         binding.signatureView.setOnSignedListener(signListener)
-        binding.btnClearSign.setOnClickListener {
+        binding.btnClearSign.safeClickListener {
             binding.signatureView.clear()
         }
 
-        binding.clTitleCard.ivClose.setOnClickListener {
+        binding.clTitleCard.ivClose.safeClickListener {
             viewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.SIGNATURE_DIALOG_DISMISS)
             dismiss()
         }
 
-        binding.btnCancel.setOnClickListener {
+        binding.btnCancel.safeClickListener {
             viewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.SIGNATURE_DIALOG_CANCEL)
             dismiss()
         }
 
-        binding.btnConfirm.setOnClickListener {
+        binding.btnConfirm.safeClickListener {
             viewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.SIGNATURE_DIALOG_CONFIRM)
             onConfirm()
         }

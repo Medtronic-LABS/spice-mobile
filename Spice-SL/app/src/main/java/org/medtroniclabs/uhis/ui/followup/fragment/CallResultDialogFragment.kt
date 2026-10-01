@@ -177,7 +177,7 @@ class CallResultDialogFragment : BaseDialogFragment<CallResultsDialogBinding>(),
     }
 
     private fun setListeners() {
-        binding.btnViewPatientDetail.setOnClickListener {
+        binding.btnViewPatientDetail.safeClickListener {
             callViewModel.selectedFollowUpDetail
                 ?.toPatientHistoryData(requireContext())
                 ?.takeIf { it.isNotEmpty() }
@@ -194,7 +194,7 @@ class CallResultDialogFragment : BaseDialogFragment<CallResultsDialogBinding>(),
             ContextCompat.getDrawable(requireContext(), R.drawable.right_mh_view_selector)
         binding.tvYes.safeClickListener(this)
         binding.tvNo.safeClickListener(this)
-        binding.btnSubmit.setOnClickListener {
+        binding.btnSubmit.safeClickListener {
             if (callViewModel.isSuccessful == true) {
                 updateValueForSuccessful()
             } else {

@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import org.medtroniclabs.uhis.databinding.ListItemUserDashboardBinding
+import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 
 data class DashboardCardItem(
     val key: String,
@@ -39,7 +40,7 @@ class UserDashboardAdapter(
             holder.binding.apply {
                 tvKey.text = dashboard.title.uppercase()
                 tvValue.text = if (customize) "0" else dashboard.count.toString()
-                root.setOnClickListener {
+                root.safeClickListener {
                     onCardClick(dashboard)
                 }
             }

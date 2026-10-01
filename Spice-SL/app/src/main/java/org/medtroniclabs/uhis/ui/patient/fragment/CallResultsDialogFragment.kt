@@ -235,7 +235,7 @@ class CallResultsDialogFragment : BaseDialogFragment<CallResultsDialogBinding>()
     }
 
     private fun setListeners() {
-        binding.btnViewPatientDetail.setOnClickListener {
+        binding.btnViewPatientDetail.safeClickListener {
             patientHistoryDetail?.let {
                 val type = object : TypeToken<ArrayList<PatientHistoryData>>() {}.type
                 val historyList: List<PatientHistoryData> = Gson().fromJson(it, type)
@@ -251,7 +251,7 @@ class CallResultsDialogFragment : BaseDialogFragment<CallResultsDialogBinding>()
             ContextCompat.getDrawable(requireContext(), R.drawable.right_mh_view_selector)
         binding.tvYes.safeClickListener(this)
         binding.tvNo.safeClickListener(this)
-        binding.btnSubmit.setOnClickListener {
+        binding.btnSubmit.safeClickListener {
             val totalTimeTaken = calculateTotalTimeTaken()
 
             if (callViewModel.isCalled == true) {

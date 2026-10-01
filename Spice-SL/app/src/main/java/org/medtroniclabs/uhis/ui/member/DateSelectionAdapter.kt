@@ -1,4 +1,4 @@
-package org.medtroniclabs.uhis.ui.household.adapter
+package org.medtroniclabs.uhis.ui.member
 
 import android.view.ViewGroup
 import android.widget.TextView

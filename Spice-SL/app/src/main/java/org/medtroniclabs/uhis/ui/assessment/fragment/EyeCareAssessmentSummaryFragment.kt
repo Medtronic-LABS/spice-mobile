@@ -21,6 +21,7 @@ import org.medtroniclabs.uhis.common.EntityMapper.getResultSpinnerMapList
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.LocalSpinnerResponse
 import org.medtroniclabs.uhis.databinding.FragmentBdNcdSummaryBinding
+import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.formgeneration.model.FormLayout
 import org.medtroniclabs.uhis.formgeneration.utility.CustomSpinnerAdapter
 import org.medtroniclabs.uhis.mappingkey.HouseHoldRegistration.SHASTHYA_KORMI_ID
@@ -70,7 +71,7 @@ class EyeCareAssessmentSummaryFragment : BaseFragment<FragmentBdNcdSummaryBindin
     private fun initView() {
         viewModel.otherAssessmentDetails[REFERRED_SITE] = SecuredPreference.getOrganizationFhirId()
 
-        binding.btnDone.setOnClickListener {
+        binding.btnDone.safeClickListener {
             viewModel.setAnalyticsData(
                 eventName = "${viewModel.eventName} ${AnalyticsDefinedParams.SUMMARY} ${AnalyticsDefinedParams.SUBMIT_BUTTON_TRIGGERED}",
                 isCompleted = true,

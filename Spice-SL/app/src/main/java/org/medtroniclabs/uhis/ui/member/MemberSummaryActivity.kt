@@ -30,10 +30,10 @@ import org.medtroniclabs.uhis.databinding.ActivityMemberSummaryBinding
 import org.medtroniclabs.uhis.databinding.PopupMemberSummaryDateSelectionBinding
 import org.medtroniclabs.uhis.db.entity.HouseholdMemberEntity
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
+import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.SignedNumberDialog
 import org.medtroniclabs.uhis.ui.home.AssessmentToolsActivity
-import org.medtroniclabs.uhis.ui.household.adapter.DateSelectionAdapter
 
 /**
  * Screen to display member details with services they have received
@@ -122,9 +122,9 @@ class MemberSummaryActivity : BaseActivity(), View.OnClickListener {
         ).toString()
 
     private fun setListeners() {
-        binding.fabServices.setOnClickListener(this)
+        binding.fabServices.safeClickListener(this)
         binding.ivLeftArrow.setOnClickListener(this)
-        binding.ivDate.setOnClickListener(this)
+        binding.ivDate.safeClickListener(this)
         binding.ivRightArrow.setOnClickListener(this)
         if (memberSummaryViewModel.isNonProdEnv()) {
             getTitleToolbar().setOnLongClickListener {

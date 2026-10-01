@@ -18,6 +18,7 @@ import org.medtroniclabs.uhis.databinding.FragmentSymptomsAdherenceBinding
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.formgeneration.extension.capitalizeFirstChar
 import org.medtroniclabs.uhis.formgeneration.extension.markMandatory
+import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.formgeneration.model.FormLayout
 import org.medtroniclabs.uhis.formgeneration.ui.SingleSelectionCustomView
 import org.medtroniclabs.uhis.formgeneration.utility.CustomSpinnerAdapter
@@ -56,7 +57,7 @@ class SymptomsAdherenceFragment : BaseFragment<FragmentSymptomsAdherenceBinding>
         initView()
         attachObserver()
         spinner()
-        binding.symptomsSpinner.setOnClickListener {
+        binding.symptomsSpinner.safeClickListener {
             SymptomsChooseDialog
                 .newInstance()
                 .show(childFragmentManager, SymptomsChooseDialog.TAG)
