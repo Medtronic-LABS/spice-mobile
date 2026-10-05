@@ -3,7 +3,7 @@ package org.medtroniclabs.uhis.db.entity
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "LinkedVillageEntity")
+@Entity(tableName = EntitiesName.LINKED_VILLAGE_ENTITY)
 data class LinkedVillageEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,

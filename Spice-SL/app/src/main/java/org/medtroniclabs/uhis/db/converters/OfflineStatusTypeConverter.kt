@@ -6,7 +6,6 @@ import com.google.gson.reflect.TypeToken
 import org.medtroniclabs.uhis.data.DiseaseConditionItems
 import org.medtroniclabs.uhis.data.offlinesync.model.FollowUpCallStatus
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
-import org.medtroniclabs.uhis.db.entity.LifeStyleAnswer
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentObservations
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.utils.ReferralStatus
 import java.lang.reflect.Type
@@ -65,18 +64,6 @@ class OfflineStatusTypeConverter {
 
     @TypeConverter
     fun toFollowUpCallStatus(status: String): FollowUpCallStatus = FollowUpCallStatus.valueOf(status)
-
-    @TypeConverter
-    fun fromLifestyleAnswersList(list: ArrayList<LifeStyleAnswer>): String {
-        val gson = Gson()
-        return gson.toJson(list)
-    }
-
-    @TypeConverter
-    fun toLifestyleAnswersList(value: String): ArrayList<LifeStyleAnswer> {
-        val listType = object : TypeToken<ArrayList<LifeStyleAnswer?>?>() {}.type
-        return Gson().fromJson(value, listType)
-    }
 
     @TypeConverter
     fun toLongList(value: String?): ArrayList<Long>? {

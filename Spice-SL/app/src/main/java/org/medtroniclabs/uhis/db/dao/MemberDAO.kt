@@ -45,12 +45,10 @@ interface MemberDAO {
         """
         SELECT
             hhm.*,
-            td.diagnoses,
             (SELECT MAX(strftime('%s', visitDate) * 1000)
              FROM MemberAssessmentHistory mah
              WHERE mah.memberId = hhm.id) AS recent_service_date
         FROM householdmember AS hhm
-        LEFT JOIN TreatmentDetailsEntity AS td ON hhm.fhir_id = td.memberId
         WHERE hhm.household_id = :houseHoldId
         """,
     )
@@ -86,11 +84,10 @@ interface MemberDAO {
     suspend fun getDobAndGenderById(memberId: Long): MemberDobGenderModel
 
     @Query(
-        "SELECT hhm.*, hh.fhir_id as household_fhir_id, hh.village_id as village_id, ve.name as village_name, hh.sub_village_id as sub_village_id, sv.name as sub_village_name, CASE WHEN lhhm.memberId IS NOT NULL AND lhhm.syncStatus IN (:status) THEN 1 ELSE NULL END AS assignHousehold FROM HouseHoldMember AS hhm " +
+        "SELECT hhm.*, hh.fhir_id as household_fhir_id, hh.village_id as village_id, ve.name as village_name, hh.sub_village_id as sub_village_id, sv.name as sub_village_name FROM HouseHoldMember AS hhm " +
             "INNER JOIN Household as hh ON hh.id = hhm.household_id " +
             "INNER JOIN VillageEntity AS ve ON hh.village_id = ve.id " +
             "LEFT JOIN SubVillageEntity AS sv ON hh.sub_village_id = sv.id " +
-            "LEFT JOIN LinkHouseholdMember AS lhhm ON lhhm.memberId = hhm.fhir_id " +
             "WHERE hhm.id NOT IN (:memberIds) AND (hh.fhir_id IS NULL OR hhm.fhir_id IS NULL) AND hhm.household_id = :houseHoldId AND hhm.sync_status IN (:status)",
     )
     suspend fun getAllUnSyncedHouseHoldMembers(
@@ -103,11 +100,10 @@ interface MemberDAO {
     ): List<HouseHoldMember>
 
     @Query(
-        "SELECT hhm.*, hh.fhir_id as household_fhir_id, COALESCE(hh.village_id, hhm.villageId) as village_id, ve.name as village_name, COALESCE(hh.sub_village_id, hhm.sub_village_id) as sub_village_id, sv.name as sub_village_name, CASE WHEN lhhm.memberId IS NOT NULL AND lhhm.syncStatus IN (:status) THEN 1 ELSE NULL END AS assignHousehold FROM HouseHoldMember AS hhm " +
+        "SELECT hhm.*, hh.fhir_id as household_fhir_id, COALESCE(hh.village_id, hhm.villageId) as village_id, ve.name as village_name, COALESCE(hh.sub_village_id, hhm.sub_village_id) as sub_village_id, sv.name as sub_village_name FROM HouseHoldMember AS hhm " +
             "LEFT JOIN Household as hh ON hh.id = hhm.household_id " +
             "LEFT JOIN VillageEntity AS ve ON ve.id = COALESCE(hh.village_id, hhm.villageId) " +
             "LEFT JOIN SubVillageEntity AS sv ON sv.id = COALESCE(hh.sub_village_id, hhm.sub_village_id) " +
-            "LEFT JOIN LinkHouseholdMember AS lhhm ON lhhm.memberId = hhm.fhir_id " +
             "WHERE hhm.id NOT IN (:memberIds) AND (hh.id IS NULL OR hh.fhir_id IS NOT NULL) AND hhm.sync_status IN (:status)",
     )
     suspend fun getOtherHouseholdMembers(
@@ -170,9 +166,6 @@ interface MemberDAO {
     // Merges a backend member into the local row. Keeps the local copy if it's NotSynced.
     @Transaction
     suspend fun insertOrUpdateFromBE(entity: HouseholdMemberEntity): Long {
-        if (!entity.isActive && entity.fhirId != null) {
-            deleteRxBuddyOnDeceased(entity.fhirId!!)
-        }
         val existingEntity = entity.fhirId?.let {
             getByUniqueField(it)
         }
@@ -196,12 +189,6 @@ interface MemberDAO {
     @Transaction
     suspend fun insertOrUpdateFromBE(entities: List<HouseholdMemberEntity>): List<Long> {
         if (entities.isEmpty()) return emptyList()
-
-        val deceasedFhirIds = entities.mapNotNull { if (!it.isActive) it.fhirId else null }
-        if (deceasedFhirIds.isNotEmpty()) {
-            deleteRxBuddyOnDeceased(deceasedFhirIds)
-        }
-
         val fhirIds = entities.mapNotNull { it.fhirId }
         val existingByFhirId = if (fhirIds.isEmpty()) emptyMap() else getByUniqueFields(fhirIds).associateBy { it.fhirId }
 
@@ -231,12 +218,6 @@ interface MemberDAO {
 
         return results.map { it!! }
     }
-
-    @Query("DELETE FROM RxBuddyDetails WHERE patientMemberId = :memberId")
-    suspend fun deleteRxBuddyOnDeceased(memberId: String)
-
-    @Query("DELETE FROM RxBuddyDetails WHERE patientMemberId IN (:memberIds)")
-    suspend fun deleteRxBuddyOnDeceased(memberIds: List<String>)
 
     @Query("UPDATE HouseholdMember SET sync_status =:syncStatus WHERE id IN (:memberIds)")
     suspend fun updateInProgress(
@@ -336,9 +317,6 @@ interface MemberDAO {
      */
     @Query("SELECT id, fhir_id FROM HouseholdMember WHERE id IN (:hhmIds)")
     suspend fun getMemberFhirIdsByLocalIds(hhmIds: List<Long>): Map<@MapColumn("id") Long, @MapColumn("fhir_id") String?>
-
-    @Query("SELECT hhm.id FROM HouseholdMember AS hhm JOIN TreatmentDetailsEntity AS td ON hhm.fhir_id = td.memberId WHERE hhm.household_id =:householdId")
-    suspend fun getTbPatientLocalIdByHouseholdId(householdId: Long): MutableList<Long>
 
     @Query("UPDATE HouseholdMember SET sync_status =:syncStatus, updated_at =:updatedAt, txnId =:txnId WHERE id = :memberId AND (:status IS NULL OR :status IS NOT NULL)")
     suspend fun updateContactTracingStatus(

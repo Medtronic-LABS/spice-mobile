@@ -28,10 +28,11 @@ import java.io.IOException
  * Instrumented migration coverage for [SpiceDatabaseMigration].
  *
  * Covers the txnId column added in [SpiceDatabaseMigration.MIGRATION_9_10] (txnId rides 9→10),
- * dropping patientId from FollowUp in [SpiceDatabaseMigration.MIGRATION_10_11], and dropping the
+ * dropping patientId from FollowUp in [SpiceDatabaseMigration.MIGRATION_10_11], dropping the
  * unused PregnancyDetail columns, splitting childhood-visit tracking into its own table, and adding
  * the shasthyaShebikaId column to MemberAssessmentHistoryEntity and AssessmentEntity in
- * [SpiceDatabaseMigration.MIGRATION_11_12].
+ * [SpiceDatabaseMigration.MIGRATION_11_12], and dropping the tables for entities with no remaining
+ * DAO usage in [SpiceDatabaseMigration.MIGRATION_12_13].
  */
 @RunWith(AndroidJUnit4::class)
 class SpiceDatabaseMigrationTest {
@@ -171,6 +172,15 @@ class SpiceDatabaseMigrationTest {
         return false
     }
 
+    private fun tableExists(
+        db: androidx.sqlite.db.SupportSQLiteDatabase,
+        table: String,
+    ): Boolean {
+        db.query("SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?", arrayOf(table)).use { cursor ->
+            return cursor.moveToFirst()
+        }
+    }
+
     private fun assertTxnIdBackfilled(
         db: androidx.sqlite.db.SupportSQLiteDatabase,
         table: String,
@@ -298,8 +308,71 @@ class SpiceDatabaseMigrationTest {
         db.close()
     }
 
+    @Test
+    @Throws(IOException::class)
+    fun migrate12To13_dropsTablesForEntitiesWithNoRemainingDaoUsage() {
+        helper.createDatabase(TEST_DB, 12).apply {
+            // A representative sample of the dropped tables, populated so the test proves a real
+            // DROP TABLE happened rather than merely asserting against an empty v12 schema.
+            execSQL(
+                """
+                INSERT INTO FrequencyEntity (id, name, displayValue, displayOrder, frequency, description)
+                VALUES (1, 'Once a day', 'Once a day', 1, 1, NULL)
+                """.trimIndent(),
+            )
+            execSQL(
+                """
+                INSERT INTO AssessmentNCDEntity (id, assessmentDetails, uploadStatus, createdAt, userId)
+                VALUES (1, '{}', 0, 1000, 1)
+                """.trimIndent(),
+            )
+            // DiseaseCategoryItems's table - capitalized "DiagnosisEntity", distinct from the
+            // unrelated DiagnosisEntity class's own table ("diagnosis", lowercase, below).
+            execSQL(
+                """
+                INSERT INTO DiagnosisEntity (id, name, displayOrder, value, type, diseaseCondition, cultureValue)
+                VALUES (1, 'Diabetes', 1, 'diabetes', NULL, '[]', NULL)
+                """.trimIndent(),
+            )
+            // Survives the migration - must not be touched despite the name collision above.
+            execSQL(
+                """
+                INSERT INTO diagnosis (_id, diagnosis, type, gender, culture_value, display_order, value)
+                VALUES (1, 'Diabetes', NULL, NULL, NULL, 1, 'diabetes')
+                """.trimIndent(),
+            )
+            close()
+        }
+
+        val db =
+            helper.runMigrationsAndValidate(
+                TEST_DB,
+                13,
+                true,
+                SpiceDatabaseMigration.MIGRATION_12_13,
+            )
+
+        DROPPED_TABLES_12_13.forEach { table ->
+            assertFalse("$table should have been dropped", tableExists(db, table))
+        }
+
+        assertTrue("diagnosis should survive the migration", tableExists(db, "diagnosis"))
+        db.query("SELECT diagnosis FROM diagnosis WHERE _id = 1").use { cursor ->
+            assertTrue("diagnosis row 1 should survive the migration", cursor.moveToFirst())
+            assertEquals("Diabetes", cursor.getString(0))
+        }
+
+        assertTrue(
+            "$MENTAL_HEALTH_ENTITY should survive the migration (restored to the entity list)",
+            tableExists(db, MENTAL_HEALTH_ENTITY),
+        )
+
+        db.close()
+    }
+
     companion object {
         private const val TEST_DB = "spice-migration-txnid-test"
+        private const val MENTAL_HEALTH_ENTITY = "MentalHealthEntity"
 
         private val TXN_ID_TABLES =
             listOf(
@@ -326,6 +399,40 @@ class SpiceDatabaseMigrationTest {
                 "neonateHouseholdMemberLocalId",
                 "childVisitNo",
                 "childCongenitalDefect",
+            )
+
+        private val DROPPED_TABLES_12_13 =
+            listOf(
+                "FrequencyEntity",
+                "CallHistory",
+                "ConsentEntity",
+                "MedicalComplianceEntity",
+                "ScreeningEntity",
+                "LifestyleEntity",
+                "NCDMedicalReviewMetaEntity",
+                "NCDDiagnosisEntity",
+                "TreatmentPlanEntity",
+                "NCDFollowUp",
+                "NCDCallDetails",
+                "NCDPatientDetailsEntity",
+                "CommunityProfile",
+                "RxBuddyFollowUpEntity",
+                "SiteEntity",
+                "comorbidity",
+                "complication",
+                "current_medication",
+                "physical_examination",
+                "complaints",
+                "LinkHouseholdMember",
+                "RxBuddyDetails",
+                "TreatmentDetailsEntity",
+                "AssessmentNCDEntity",
+                "MetaItemByTypeAndCategoryEntity",
+                "ExaminationsEntity",
+                "LabourDeliveryMetaEntity",
+                "ProgramEntity",
+                "DiagnosisEntity",
+                "DosageDurationEntity",
             )
     }
 }

@@ -12,7 +12,6 @@ import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.appextensions.postSuccess
 import org.medtroniclabs.uhis.common.DefinedParams.TYPE_REFILL
 import org.medtroniclabs.uhis.common.StringConverter
-import org.medtroniclabs.uhis.data.ShortageReasonEntity
 import org.medtroniclabs.uhis.data.registration.FillMedicineResponse
 import org.medtroniclabs.uhis.data.registration.FillPrescription
 import org.medtroniclabs.uhis.data.registration.FillPrescriptionListResponse
@@ -20,6 +19,7 @@ import org.medtroniclabs.uhis.data.registration.FillPrescriptionRequest
 import org.medtroniclabs.uhis.data.registration.FillPrescriptionUpdateRequest
 import org.medtroniclabs.uhis.data.registration.PatientPrescriptionModel
 import org.medtroniclabs.uhis.data.registration.PrescriptionRefillHistoryResponse
+import org.medtroniclabs.uhis.db.entity.ShortageReasonEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager

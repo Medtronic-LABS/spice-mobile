@@ -3,7 +3,7 @@ package org.medtroniclabs.uhis.db.entity
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "ShasthyaKormiEntity")
+@Entity(tableName = EntitiesName.SHASTHYA_KORMI_ENTITY)
 data class ShasthyaKormiEntity(
     @PrimaryKey
     val id: Long,

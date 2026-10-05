@@ -6,7 +6,7 @@ import androidx.room.Ignore
 import androidx.room.PrimaryKey
 import com.google.gson.annotations.SerializedName
 
-@Entity(tableName = "Symptom")
+@Entity(tableName = EntitiesName.SYMPTOM_ENTITY)
 class SymptomEntity(
     @PrimaryKey
     @SerializedName("id")

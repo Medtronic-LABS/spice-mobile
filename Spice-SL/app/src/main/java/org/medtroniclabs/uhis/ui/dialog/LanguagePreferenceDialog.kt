@@ -19,8 +19,8 @@ import org.medtroniclabs.uhis.appextensions.setDialogPercent
 import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.SecuredPreference
-import org.medtroniclabs.uhis.data.CulturesEntity
 import org.medtroniclabs.uhis.databinding.DialogLanguagePreferenceBinding
+import org.medtroniclabs.uhis.db.entity.CulturesEntity
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.ui.BaseDialogFragment
 import org.medtroniclabs.uhis.ui.landing.viewmodel.LanguagePreferenceViewModel

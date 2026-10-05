@@ -8,7 +8,7 @@ import kotlinx.coroutines.launch
 import org.medtroniclabs.uhis.appextensions.postError
 import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.appextensions.postSuccess
-import org.medtroniclabs.uhis.data.CulturesEntity
+import org.medtroniclabs.uhis.db.entity.CulturesEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.model.CultureLocaleModel
 import org.medtroniclabs.uhis.network.resource.Resource

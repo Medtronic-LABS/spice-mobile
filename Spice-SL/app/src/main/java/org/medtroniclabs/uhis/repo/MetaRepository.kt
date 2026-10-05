@@ -12,19 +12,15 @@ import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.ConsentFormType
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DefinedParams
-import org.medtroniclabs.uhis.common.MedicalReviewTypeEnums
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.ClinicalWorkflow
 import org.medtroniclabs.uhis.data.ConsentFormResponse
-import org.medtroniclabs.uhis.data.CulturesEntity
 import org.medtroniclabs.uhis.data.FormData
 import org.medtroniclabs.uhis.data.FormMetaRequest
 import org.medtroniclabs.uhis.data.FormRequest
 import org.medtroniclabs.uhis.data.HealthFacility
-import org.medtroniclabs.uhis.data.MedicalReviewMetaItems
 import org.medtroniclabs.uhis.data.Menu
 import org.medtroniclabs.uhis.data.MenuDetail
-import org.medtroniclabs.uhis.data.ProgramEntity
 import org.medtroniclabs.uhis.data.UserProfile
 import org.medtroniclabs.uhis.data.model.ShasthyaKormi
 import org.medtroniclabs.uhis.data.model.ShasthyaShebika
@@ -34,6 +30,7 @@ import org.medtroniclabs.uhis.data.ncd.NCDSupportRequest
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowConditionEntity
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowEntity
 import org.medtroniclabs.uhis.db.entity.ConsentForm
+import org.medtroniclabs.uhis.db.entity.CulturesEntity
 import org.medtroniclabs.uhis.db.entity.FormEntity
 import org.medtroniclabs.uhis.db.entity.HealthFacilityEntity
 import org.medtroniclabs.uhis.db.entity.LinkedVillageEntity
@@ -169,10 +166,6 @@ class MetaRepository @Inject constructor(
                             // Save ShasthyaShebikas (includes saving linked subVillages)
                             saveShasthyaShebikas(shasthyaShebikas)
                             saveShasthyaKormisFromMeta(shasthyaKormis)
-                            deleteAllFrequencyList()
-                            frequency?.let {
-                                saveFrequencyList(it)
-                            }
                             saveConsentForm(consentForm)
                             saveFhirId(userProfile.fhirId, defaultHealthFacility, changeFacility)
                             saveUserProfileDetailsInDb(userProfile)
@@ -204,21 +197,6 @@ class MetaRepository @Inject constructor(
                                 roomHelper.deleteDistricts()
                                 roomHelper.saveDistricts(districtList)
                             }
-
-                            programs?.let {
-                                roomHelper.deletePrograms()
-                                val list = ArrayList<ProgramEntity>()
-                                programs.forEach { item ->
-                                    list.add(
-                                        ProgramEntity(
-                                            id = item.id,
-                                            name = item.name,
-                                            healthFacilityIds = fetchIds(item.healthFacilities),
-                                        ),
-                                    )
-                                }
-                                roomHelper.savePrograms(list)
-                            }
                             cultures?.let { cultureList ->
                                 roomHelper.deleteCultures()
                                 roomHelper.saveCultures(cultureList)
@@ -229,10 +207,6 @@ class MetaRepository @Inject constructor(
                                     SecuredPreference.EnvironmentKey.REMAINING_ATTEMPTS_COUNT.name,
                                     remAttempts,
                                 )
-                            }
-                            medicationInstructions?.let { items ->
-                                deleteExaminationsComplaints(MedicalReviewTypeEnums.PRESCRIPTION_INSTRUCTION.name)
-                                insertExaminationsComplaint(insertPrescriptionInstruction(items))
                             }
                         }
                         onProgress?.invoke(ResourceLoadingSyncProgress.USER_DATA_COMPLETE)
@@ -312,10 +286,6 @@ class MetaRepository @Inject constructor(
                                                 )
                                             }
                                     }
-                                    res.medicalCompliances?.let {
-                                        roomHelper.deleteMedicalCompliance()
-                                        roomHelper.saveMedicalCompliance(it)
-                                    }
 
                                     res.units?.let {
                                         roomHelper.deleteUnitMetric()
@@ -373,27 +343,6 @@ class MetaRepository @Inject constructor(
             e.printStackTrace()
             Resource(state = ResourceState.ERROR)
         }
-    }
-
-    private fun insertPrescriptionInstruction(items: List<String>): List<MedicalReviewMetaItems> {
-        var itemId = 1L
-        val resultList = ArrayList<MedicalReviewMetaItems>()
-        items.forEach { value ->
-            resultList.add(
-                MedicalReviewMetaItems(
-                    itemId = itemId,
-                    id = itemId,
-                    name = value,
-                    category = MedicalReviewTypeEnums.PRESCRIPTION_INSTRUCTION.name,
-                    type = MedicalReviewTypeEnums.PRESCRIPTION_INSTRUCTION.name,
-                    displayOrder = itemId.toInt(),
-                    value = value,
-                ),
-            )
-            itemId++
-        }
-
-        return resultList
     }
 
     private fun updateCulturesMeta(cultureList: ArrayList<CulturesEntity>) {
@@ -481,14 +430,6 @@ class MetaRepository @Inject constructor(
 
         roomHelper.deleteAllLinkedVillages()
         roomHelper.insertLinkedVillages(linkedVillages)
-    }
-
-    private fun fetchIds(healthFacilities: ArrayList<HealthFacility>?): ArrayList<Long> {
-        val ids = ArrayList<Long>()
-        healthFacilities?.forEach {
-            ids.add(it.id)
-        }
-        return ids
     }
 
     private suspend fun handleMeta(

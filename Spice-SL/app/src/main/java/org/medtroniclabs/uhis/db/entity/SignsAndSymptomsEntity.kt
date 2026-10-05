@@ -7,7 +7,7 @@ import androidx.room.PrimaryKey
 import com.google.gson.annotations.SerializedName
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 
-@Entity(tableName = "SymptomEntity")
+@Entity(tableName = EntitiesName.SIGNS_AND_SYMPTOMS_ENTITY)
 data class SignsAndSymptomsEntity(
     @PrimaryKey
     @SerializedName("id")

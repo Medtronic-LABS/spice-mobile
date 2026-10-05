@@ -9,8 +9,8 @@ import androidx.core.widget.addTextChangedListener
 import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.internal.LinkedTreeMap
 import org.medtroniclabs.uhis.R
-import org.medtroniclabs.uhis.data.UnitMetricEntity
 import org.medtroniclabs.uhis.databinding.LabTestResultItemBinding
+import org.medtroniclabs.uhis.db.entity.UnitMetricEntity
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.formgeneration.extension.capitalizeFirstChar
 import org.medtroniclabs.uhis.formgeneration.extension.fetchString

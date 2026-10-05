@@ -5,7 +5,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 @Entity(
-    tableName = "ShasthyaShebikaEntity",
+    tableName = EntitiesName.SHASTHYA_SHEBIKA_ENTITY,
     indices = [Index(value = ["ssId"], name = "idx_shasthya_shebika_ssId")],
 )
 data class ShasthyaShebikaEntity(

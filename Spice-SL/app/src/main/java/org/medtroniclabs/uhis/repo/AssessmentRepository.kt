@@ -15,7 +15,6 @@ import org.medtroniclabs.uhis.data.LocalSpinnerResponse
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
 import org.medtroniclabs.uhis.db.entity.AssessmentEntity
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
-import org.medtroniclabs.uhis.db.entity.MentalHealthEntity
 import org.medtroniclabs.uhis.db.entity.SignsAndSymptomsEntity
 import org.medtroniclabs.uhis.db.local.RoomHelper
 import org.medtroniclabs.uhis.formgeneration.model.FormResponse
@@ -314,8 +313,6 @@ class AssessmentRepository @Inject constructor(
     suspend fun getUnSyncedAssessmentCount(): Int = roomHelper.getUnSyncedAssessmentCount()
 
     suspend fun getSymptomList(): List<SignsAndSymptomsEntity> = roomHelper.getSymptomList()
-
-    suspend fun getMentalQuestion(type: String): MentalHealthEntity = roomHelper.getModelQuestions(type)
 
     suspend fun saveAssessmentHistory(history: MemberAssessmentHistoryEntity): Resource<MemberAssessmentHistoryEntity> =
         try {

@@ -282,31 +282,6 @@ class EnrollmentFormFragment : BaseFragment<FragmentEnrollmentFormBinding>(), Fo
         }
     }
 
-    private fun getCountyByTag(tag: String) {
-        when (tag) {
-            DefinedParams.COUNTY -> patientDetailsViewModel.getCountySubCountyIds()
-            DefinedParams.SUB_COUNTY -> patientDetailsViewModel.getSubCountyById()
-        }
-    }
-
-    private fun subCountyCacheResponse(resourceState: Resource<LocalSpinnerResponse>) {
-        when (resourceState.state) {
-            ResourceState.SUCCESS -> {
-                resourceState.data?.let {
-                    getCountyByTag(it.tag)
-                    formGenerator.spinnerDataInjection(
-                        it,
-                        EntityMapper.getResultSpinnerMapList(it),
-                    )
-                }
-            }
-
-            else -> {
-                // Invoked if response state is not success
-            }
-        }
-    }
-
     private fun unionCacheResponse(resourceState: Resource<LocalSpinnerResponse>) {
         when (resourceState.state) {
             ResourceState.SUCCESS -> {

@@ -3,7 +3,7 @@ package org.medtroniclabs.uhis.db.entity
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "RiskFactorEntity")
+@Entity(tableName = EntitiesName.RISK_FACTOR_ENTITY)
 data class RiskFactorEntity(
     @PrimaryKey(autoGenerate = true)
     var id: Int = 0,

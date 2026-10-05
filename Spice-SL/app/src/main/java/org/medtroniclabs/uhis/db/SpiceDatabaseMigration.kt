@@ -7,15 +7,12 @@ import org.medtroniclabs.uhis.db.entity.ASSESSMENT_COLUMN_SHASTHYA_SHEBIKA_ID
 import org.medtroniclabs.uhis.db.entity.COLUMN_TXN_ID
 import org.medtroniclabs.uhis.db.entity.EntitiesName.ASSESSMENT
 import org.medtroniclabs.uhis.db.entity.EntitiesName.CHILD_VISIT_DETAIL
-import org.medtroniclabs.uhis.db.entity.EntitiesName.COMMUNITY_PROFILE
 import org.medtroniclabs.uhis.db.entity.EntitiesName.FOLLOW_UP
 import org.medtroniclabs.uhis.db.entity.EntitiesName.FOLLOW_UP_CALL
 import org.medtroniclabs.uhis.db.entity.EntitiesName.HOUSEHOLD
 import org.medtroniclabs.uhis.db.entity.EntitiesName.HOUSEHOLD_MEMBER
 import org.medtroniclabs.uhis.db.entity.EntitiesName.MEMBER_ASSESSMENT_HISTORY_ENTITY
 import org.medtroniclabs.uhis.db.entity.EntitiesName.PREGNANCY_DETAIL
-import org.medtroniclabs.uhis.db.entity.EntitiesName.RX_BUDDY_DETAILS
-import org.medtroniclabs.uhis.db.entity.EntitiesName.RX_BUDDY_FOLLOW_UP_ENTITY
 import org.medtroniclabs.uhis.db.entity.FU_COLUMN_REFERRAL_FACILITY_TYPE
 import org.medtroniclabs.uhis.db.entity.HH_COLUMN_MONTHLY_INCOME_RANGE
 import org.medtroniclabs.uhis.db.entity.INDEX_MAH_MEMBER_SERVICE_VISIT
@@ -162,9 +159,9 @@ object SpiceDatabaseMigration {
                 HOUSEHOLD,
                 HOUSEHOLD_MEMBER,
                 ASSESSMENT,
-                COMMUNITY_PROFILE,
-                RX_BUDDY_DETAILS,
-                RX_BUDDY_FOLLOW_UP_ENTITY,
+                "CommunityProfile",
+                "RxBuddyDetails",
+                "RxBuddyFollowUpEntity",
             )
             tablesWithId.forEach { table ->
                 db.execSQL("ALTER TABLE $table ADD COLUMN $COLUMN_TXN_ID TEXT;")
@@ -277,6 +274,61 @@ object SpiceDatabaseMigration {
                 "CREATE INDEX IF NOT EXISTS `idx_member_assessment_history_encounter_id` " +
                     "ON `$MEMBER_ASSESSMENT_HISTORY_ENTITY` (`encounterId`);",
             )
+        }
+    }
+
+    /**
+     * Database migration from version 12 to 13.
+     *
+     * Drops the tables for entities with no remaining DAO usage - no `@Insert`/`SELECT`/`JOIN`
+     * reference anywhere under `db/dao/`, confirmed by a full scan of that package. Most back
+     * features whose DAOs were already removed in an earlier cleanup (see git history for
+     * `RxBuddyDetailsDAO`, `TreatmentDetailsDAO`, `LinkHouseholdMemberDao`, `FrequencyDAO`,
+     * `CallHistoryDao`, `ScreeningDAO`, `NCDFollowUpDao`, `NcdMedicalReviewDao`,
+     * `RxBuddyFollowUpDAO`, `CommunityDetailsDAO`, `ExaminationsComplaintsDAO`, `ExaminationsDAO`,
+     * `HivMetaDataDAO`, `LabourDeliveryDAO`, `MemberClinicalDAO`, `AboveFiveYearsDAO`,
+     * `DiagnosisDAO`).
+     *
+     * `DiagnosisEntity` here is the table backing `DiseaseCategoryItems` - a different table from
+     * the unrelated `DiagnosisEntity` class's own table (`diagnosis`, lowercase), which is not
+     * touched by this migration.
+     *
+     * `DosageDurationEntity` is dropped too: its only DAO methods (`insertDosageDurations`,
+     * `getDosageDurationsList`, `deleteDosageDurations` in `MetaDataDAO`) were never wired into
+     * `RoomHelper`/`RoomHelperImpl` and had no caller anywhere in the app.
+     */
+    val MIGRATION_12_13 = object : Migration(12, 13) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("DROP TABLE IF EXISTS FrequencyEntity;")
+            db.execSQL("DROP TABLE IF EXISTS CallHistory;")
+            db.execSQL("DROP TABLE IF EXISTS ConsentEntity;")
+            db.execSQL("DROP TABLE IF EXISTS MedicalComplianceEntity;")
+            db.execSQL("DROP TABLE IF EXISTS ScreeningEntity;")
+            db.execSQL("DROP TABLE IF EXISTS LifestyleEntity;")
+            db.execSQL("DROP TABLE IF EXISTS NCDMedicalReviewMetaEntity;")
+            db.execSQL("DROP TABLE IF EXISTS NCDDiagnosisEntity;")
+            db.execSQL("DROP TABLE IF EXISTS TreatmentPlanEntity;")
+            db.execSQL("DROP TABLE IF EXISTS NCDFollowUp;")
+            db.execSQL("DROP TABLE IF EXISTS NCDCallDetails;")
+            db.execSQL("DROP TABLE IF EXISTS NCDPatientDetailsEntity;")
+            db.execSQL("DROP TABLE IF EXISTS CommunityProfile;")
+            db.execSQL("DROP TABLE IF EXISTS RxBuddyFollowUpEntity;")
+            db.execSQL("DROP TABLE IF EXISTS SiteEntity;")
+            db.execSQL("DROP TABLE IF EXISTS comorbidity;")
+            db.execSQL("DROP TABLE IF EXISTS complication;")
+            db.execSQL("DROP TABLE IF EXISTS current_medication;")
+            db.execSQL("DROP TABLE IF EXISTS physical_examination;")
+            db.execSQL("DROP TABLE IF EXISTS complaints;")
+            db.execSQL("DROP TABLE IF EXISTS LinkHouseholdMember;")
+            db.execSQL("DROP TABLE IF EXISTS RxBuddyDetails;")
+            db.execSQL("DROP TABLE IF EXISTS TreatmentDetailsEntity;")
+            db.execSQL("DROP TABLE IF EXISTS AssessmentNCDEntity;")
+            db.execSQL("DROP TABLE IF EXISTS MetaItemByTypeAndCategoryEntity;")
+            db.execSQL("DROP TABLE IF EXISTS ExaminationsEntity;")
+            db.execSQL("DROP TABLE IF EXISTS LabourDeliveryMetaEntity;")
+            db.execSQL("DROP TABLE IF EXISTS ProgramEntity;")
+            db.execSQL("DROP TABLE IF EXISTS DiagnosisEntity;")
+            db.execSQL("DROP TABLE IF EXISTS DosageDurationEntity;")
         }
     }
 }

@@ -1,13 +1,7 @@
 package org.medtroniclabs.uhis.db.local
 
 import androidx.lifecycle.LiveData
-import org.medtroniclabs.uhis.data.CulturesEntity
-import org.medtroniclabs.uhis.data.DosageFrequency
 import org.medtroniclabs.uhis.data.FollowUpPatientModel
-import org.medtroniclabs.uhis.data.MedicalReviewMetaItems
-import org.medtroniclabs.uhis.data.ProgramEntity
-import org.medtroniclabs.uhis.data.ShortageReasonEntity
-import org.medtroniclabs.uhis.data.UnitMetricEntity
 import org.medtroniclabs.uhis.data.offlinesync.model.AssessmentDetails
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseHold
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseHoldMember
@@ -19,21 +13,20 @@ import org.medtroniclabs.uhis.db.entity.ChildVisitDetail
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowConditionEntity
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowEntity
 import org.medtroniclabs.uhis.db.entity.ConsentForm
+import org.medtroniclabs.uhis.db.entity.CulturesEntity
 import org.medtroniclabs.uhis.db.entity.DiagnosisEntity
 import org.medtroniclabs.uhis.db.entity.DistrictEntity
 import org.medtroniclabs.uhis.db.entity.DivisionEntity
+import org.medtroniclabs.uhis.db.entity.DosageFrequency
 import org.medtroniclabs.uhis.db.entity.FollowUp
 import org.medtroniclabs.uhis.db.entity.FollowUpCall
 import org.medtroniclabs.uhis.db.entity.FormEntity
-import org.medtroniclabs.uhis.db.entity.FrequencyEntity
 import org.medtroniclabs.uhis.db.entity.HealthFacilityEntity
 import org.medtroniclabs.uhis.db.entity.HouseholdEntity
 import org.medtroniclabs.uhis.db.entity.HouseholdMemberEntity
 import org.medtroniclabs.uhis.db.entity.LinkedVillageEntity
-import org.medtroniclabs.uhis.db.entity.MedicalComplianceEntity
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
 import org.medtroniclabs.uhis.db.entity.MemberClinicalEntity
-import org.medtroniclabs.uhis.db.entity.MentalHealthEntity
 import org.medtroniclabs.uhis.db.entity.MenuEntity
 import org.medtroniclabs.uhis.db.entity.NCDAssessmentClinicalWorkflow
 import org.medtroniclabs.uhis.db.entity.PregnancyDetail
@@ -42,9 +35,11 @@ import org.medtroniclabs.uhis.db.entity.ShasthyaKormiEntity
 import org.medtroniclabs.uhis.db.entity.ShasthyaKormiLinkedVillageEntity
 import org.medtroniclabs.uhis.db.entity.ShasthyaShebikaEntity
 import org.medtroniclabs.uhis.db.entity.ShasthyaShebikaLinkedVillageEntity
+import org.medtroniclabs.uhis.db.entity.ShortageReasonEntity
 import org.medtroniclabs.uhis.db.entity.SignsAndSymptomsEntity
 import org.medtroniclabs.uhis.db.entity.SubVillageEntity
 import org.medtroniclabs.uhis.db.entity.SymptomEntity
+import org.medtroniclabs.uhis.db.entity.UnitMetricEntity
 import org.medtroniclabs.uhis.db.entity.UserProfileEntity
 import org.medtroniclabs.uhis.db.entity.VillageEntity
 import org.medtroniclabs.uhis.db.response.DashboardCountsRow
@@ -261,10 +256,6 @@ interface RoomHelper {
         hhmLocalId: Long,
     ): MemberClinicalEntity?
 
-    suspend fun deleteExaminationsComplaints(menuType: String)
-
-    suspend fun insertExaminationsComplaint(symptomEntity: List<MedicalReviewMetaItems>)
-
     suspend fun getHouseholdMemberIdByFhirId(fhirId: String?): Long?
 
     /** Batch form of [getHouseholdMemberIdByFhirId], keyed by fhirId. */
@@ -279,8 +270,6 @@ interface RoomHelper {
     suspend fun getUnSyncedAssessmentCount(): Int
 
     suspend fun deleteAllAssessments()
-
-    suspend fun getDiagnosisList(): List<DiagnosisEntity>
 
     suspend fun deleteAllFollowUps()
 
@@ -392,10 +381,6 @@ interface RoomHelper {
 
     suspend fun getChildVisitDetailByPatientId(hhmLocalId: Long): ChildVisitDetail?
 
-    suspend fun deleteAllFrequencyList()
-
-    suspend fun saveFrequencyList(frequencyList: List<FrequencyEntity>): List<Long>
-
     suspend fun saveUnitMetric(list: ArrayList<UnitMetricEntity>)
 
     suspend fun getDosageFrequencyList(): List<DosageFrequency>
@@ -425,12 +410,6 @@ interface RoomHelper {
 
     suspend fun changeMemberDetailsToNotSynced(id: Long)
 
-    suspend fun getModelQuestions(formType: String): MentalHealthEntity
-
-    suspend fun saveMedicalCompliance(list: List<MedicalComplianceEntity>)
-
-    suspend fun deleteMedicalCompliance()
-
     suspend fun saveDivisions(divisions: List<DivisionEntity>)
 
     suspend fun getDivisions(countryId: Long): List<DivisionEntity>
@@ -444,10 +423,6 @@ interface RoomHelper {
     suspend fun saveChiefDoms(chiefdoms: List<ChiefDomEntity>)
 
     suspend fun deleteChiefDoms()
-
-    suspend fun savePrograms(programs: List<ProgramEntity>)
-
-    suspend fun deletePrograms()
 
     suspend fun insertRiskFactor(riskFactorEntity: RiskFactorEntity)
 
@@ -613,8 +588,6 @@ interface RoomHelper {
     suspend fun deleteDuplicateAssessmentHistory(date: String)
 
     suspend fun getVillageList(selectedParent: Long): List<VillageEntity>
-
-    suspend fun getUpazilaList(): Any
 
     suspend fun updateSequenceCode(
         villageId: Long,

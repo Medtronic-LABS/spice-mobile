@@ -22,8 +22,6 @@ import org.medtroniclabs.uhis.data.registration.PrescriptionModel
 import org.medtroniclabs.uhis.data.registration.RequestPatientDetail
 import org.medtroniclabs.uhis.data.registration.ResponsePatientDetail
 import org.medtroniclabs.uhis.data.registration.SummaryResponse
-import org.medtroniclabs.uhis.db.entity.DiagnosisEntity
-import org.medtroniclabs.uhis.db.entity.SiteEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.formgeneration.model.FormLayout
 import org.medtroniclabs.uhis.model.PatientDetailRequest
@@ -58,8 +56,6 @@ class PatientDetailViewModel @Inject constructor(
     var weight: FormLayout? = null
     var bpLog: FormLayout? = null
     val resultHashMap = HashMap<String, Any>()
-    var diagnosisList = ArrayList<DiagnosisEntity>()
-    val siteEntity = MutableLiveData<SiteEntity>()
     val recommendationResponse = MutableLiveData<Resource<ArrayList<PrescriptionModel>>>()
 
     @Inject
@@ -243,43 +239,6 @@ class PatientDetailViewModel @Inject constructor(
             }
         } else {
             screeningDetailResponse.postError()
-        }
-    }
-
-    fun getCountySubCountyIds() {
-        try {
-            viewModelScope.launch(dispatcherIO) {
-                (medicalReviewRepo.getUpazilaList() as? List<*>?)?.let { list ->
-                    if (list.isNotEmpty()) {
-                        (list[0] as? SiteEntity?)?.let { site ->
-                            siteEntity.postValue(site)
-                        }
-                    }
-                }
-            }
-        } catch (_: Exception) {
-            // Exception - Catch block
-        }
-    }
-
-    fun getSubCountyById() {
-        viewModelScope.launch(dispatcherIO) {
-            siteEntity.value?.subCountyId?.let {
-                // autoPopulateSubCounty.postValue(medicalReviewRepo.getSubCountyById(it).name)
-            }
-        }
-    }
-
-    fun getDiagnosisList() {
-        try {
-            viewModelScope.launch(dispatcherIO) {
-                val res = medicalReviewRepo.getDiagnosisList()
-                if (res.isNotEmpty()) {
-                    diagnosisList = ArrayList(res)
-                }
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
         }
     }
 

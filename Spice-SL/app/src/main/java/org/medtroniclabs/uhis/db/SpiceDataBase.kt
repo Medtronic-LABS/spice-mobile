@@ -8,109 +8,76 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import org.medtroniclabs.uhis.BuildConfig
-import org.medtroniclabs.uhis.data.CulturesEntity
-import org.medtroniclabs.uhis.data.DiseaseCategoryItems
-import org.medtroniclabs.uhis.data.DosageFrequency
-import org.medtroniclabs.uhis.data.ExaminationListItems
-import org.medtroniclabs.uhis.data.LabourDeliveryMetaEntity
-import org.medtroniclabs.uhis.data.MedicalReviewMetaItems
-import org.medtroniclabs.uhis.data.ProgramEntity
-import org.medtroniclabs.uhis.data.ShortageReasonEntity
-import org.medtroniclabs.uhis.data.UnitMetricEntity
 import org.medtroniclabs.uhis.db.converters.OfflineStatusTypeConverter
 import org.medtroniclabs.uhis.db.dao.AssessmentDAO
 import org.medtroniclabs.uhis.db.dao.ChildVisitDetailDao
 import org.medtroniclabs.uhis.db.dao.ConsentFormDao
-import org.medtroniclabs.uhis.db.dao.ExaminationsComplaintsDAO
 import org.medtroniclabs.uhis.db.dao.FollowUpCallsDao
 import org.medtroniclabs.uhis.db.dao.FollowUpDao
-import org.medtroniclabs.uhis.db.dao.FrequencyDAO
 import org.medtroniclabs.uhis.db.dao.HouseholdDAO
 import org.medtroniclabs.uhis.db.dao.MemberAssessmentHistoryDao
 import org.medtroniclabs.uhis.db.dao.MemberDAO
 import org.medtroniclabs.uhis.db.dao.MetaDataDAO
-import org.medtroniclabs.uhis.db.dao.NcdMedicalReviewDao
 import org.medtroniclabs.uhis.db.dao.PregnancyDetailDao
 import org.medtroniclabs.uhis.db.dao.RiskFactorDAO
+import org.medtroniclabs.uhis.db.dao.ShortageReasonDao
 import org.medtroniclabs.uhis.db.entity.AssessmentEntity
-import org.medtroniclabs.uhis.db.entity.CallHistory
 import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
 import org.medtroniclabs.uhis.db.entity.ChildVisitDetail
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowConditionEntity
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowEntity
-import org.medtroniclabs.uhis.db.entity.CommunityProfile
-import org.medtroniclabs.uhis.db.entity.ComorbidityEntity
-import org.medtroniclabs.uhis.db.entity.ComplaintsEntity
-import org.medtroniclabs.uhis.db.entity.ComplicationEntity
-import org.medtroniclabs.uhis.db.entity.ConsentEntity
 import org.medtroniclabs.uhis.db.entity.ConsentForm
-import org.medtroniclabs.uhis.db.entity.CurrentMedicationEntity
+import org.medtroniclabs.uhis.db.entity.CulturesEntity
 import org.medtroniclabs.uhis.db.entity.DiagnosisEntity
 import org.medtroniclabs.uhis.db.entity.DistrictEntity
 import org.medtroniclabs.uhis.db.entity.DivisionEntity
-import org.medtroniclabs.uhis.db.entity.DosageDurationEntity
+import org.medtroniclabs.uhis.db.entity.DosageFrequency
 import org.medtroniclabs.uhis.db.entity.FollowUp
 import org.medtroniclabs.uhis.db.entity.FollowUpCall
 import org.medtroniclabs.uhis.db.entity.FormEntity
-import org.medtroniclabs.uhis.db.entity.FrequencyEntity
 import org.medtroniclabs.uhis.db.entity.HealthFacilityEntity
 import org.medtroniclabs.uhis.db.entity.HouseholdEntity
 import org.medtroniclabs.uhis.db.entity.HouseholdMemberEntity
-import org.medtroniclabs.uhis.db.entity.LifestyleEntity
-import org.medtroniclabs.uhis.db.entity.LinkHouseholdMember
 import org.medtroniclabs.uhis.db.entity.LinkedVillageEntity
-import org.medtroniclabs.uhis.db.entity.MedicalComplianceEntity
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
 import org.medtroniclabs.uhis.db.entity.MentalHealthEntity
 import org.medtroniclabs.uhis.db.entity.MenuEntity
-import org.medtroniclabs.uhis.db.entity.NCDCallDetails
-import org.medtroniclabs.uhis.db.entity.NCDDiagnosisEntity
-import org.medtroniclabs.uhis.db.entity.NCDFollowUp
-import org.medtroniclabs.uhis.db.entity.NCDMedicalReviewMetaEntity
-import org.medtroniclabs.uhis.db.entity.NCDPatientDetailsEntity
-import org.medtroniclabs.uhis.db.entity.PhysicalExaminationEntity
 import org.medtroniclabs.uhis.db.entity.PregnancyDetail
 import org.medtroniclabs.uhis.db.entity.RiskFactorEntity
-import org.medtroniclabs.uhis.db.entity.RxBuddyDetails
-import org.medtroniclabs.uhis.db.entity.RxBuddyFollowUpEntity
-import org.medtroniclabs.uhis.db.entity.ScreeningEntity
 import org.medtroniclabs.uhis.db.entity.ShasthyaKormiEntity
 import org.medtroniclabs.uhis.db.entity.ShasthyaKormiLinkedVillageEntity
 import org.medtroniclabs.uhis.db.entity.ShasthyaShebikaEntity
 import org.medtroniclabs.uhis.db.entity.ShasthyaShebikaLinkedVillageEntity
+import org.medtroniclabs.uhis.db.entity.ShortageReasonEntity
 import org.medtroniclabs.uhis.db.entity.SignsAndSymptomsEntity
-import org.medtroniclabs.uhis.db.entity.SiteEntity
 import org.medtroniclabs.uhis.db.entity.SubVillageEntity
 import org.medtroniclabs.uhis.db.entity.SymptomEntity
-import org.medtroniclabs.uhis.db.entity.TreatmentDetailsEntity
-import org.medtroniclabs.uhis.db.entity.TreatmentPlanEntity
+import org.medtroniclabs.uhis.db.entity.UnitMetricEntity
 import org.medtroniclabs.uhis.db.entity.UserProfileEntity
 import org.medtroniclabs.uhis.db.entity.VillageEntity
-import org.medtroniclabs.uhis.ui.assessment.AssessmentNCDEntity
 
+/**
+ * See `docs/database_design.md` for the full schema design reference - entity catalog by
+ * domain, DAO responsibilities, type converters, and the version-by-version migration history.
+ */
 @Database(
     entities = [
         HouseholdEntity::class, HouseholdMemberEntity::class, SignsAndSymptomsEntity::class, AssessmentEntity::class, MenuEntity::class,
         UserProfileEntity::class, VillageEntity::class, HealthFacilityEntity::class, ClinicalWorkflowEntity::class, FormEntity::class,
-        ClinicalWorkflowConditionEntity::class, MedicalReviewMetaItems::class, DiseaseCategoryItems::class,
-        ExaminationListItems::class, LabourDeliveryMetaEntity::class,
-        FollowUp::class, FollowUpCall::class, PregnancyDetail::class, FrequencyEntity::class, ConsentForm::class,
-        LinkHouseholdMember::class, CallHistory::class, ProgramEntity::class, CulturesEntity::class, ConsentEntity::class,
-        MentalHealthEntity::class, MedicalComplianceEntity::class, ChiefDomEntity::class, DistrictEntity::class, ScreeningEntity::class,
-        RiskFactorEntity::class, LifestyleEntity::class, NCDMedicalReviewMetaEntity::class, AssessmentNCDEntity::class, UnitMetricEntity::class,
-        DosageFrequency::class, NCDDiagnosisEntity::class, TreatmentPlanEntity::class,
-        ShortageReasonEntity::class, DosageDurationEntity::class, NCDFollowUp::class,
-        LinkedVillageEntity::class, NCDCallDetails::class, NCDPatientDetailsEntity::class,
-        CommunityProfile::class, RxBuddyDetails::class, TreatmentDetailsEntity::class,
-        RxBuddyFollowUpEntity::class,
+        ClinicalWorkflowConditionEntity::class,
+        FollowUp::class, FollowUpCall::class, PregnancyDetail::class, ConsentForm::class,
+        CulturesEntity::class,
+        ChiefDomEntity::class, DistrictEntity::class,
+        RiskFactorEntity::class, UnitMetricEntity::class,
+        DosageFrequency::class,
+        ShortageReasonEntity::class,
+        LinkedVillageEntity::class,
         SubVillageEntity::class, ShasthyaShebikaEntity::class, ShasthyaShebikaLinkedVillageEntity::class,
         MemberAssessmentHistoryEntity::class, DiagnosisEntity::class,
-        SiteEntity::class, ComorbidityEntity::class,
-        ComplicationEntity::class, CurrentMedicationEntity::class, PhysicalExaminationEntity::class, ComplaintsEntity::class,
         SymptomEntity::class, ShasthyaKormiEntity::class, ShasthyaKormiLinkedVillageEntity::class, DivisionEntity::class,
-        ChildVisitDetail::class,
+        ChildVisitDetail::class, MentalHealthEntity::class,
     ],
-    version = 12,
+    version = 13,
     autoMigrations = [
         AutoMigration(1, 2),
         AutoMigration(2, 3),
@@ -128,8 +95,6 @@ abstract class SpiceDataBase : RoomDatabase() {
 
     abstract fun metaDataDAO(): MetaDataDAO
 
-    abstract fun examinationsComplaintsDAO(): ExaminationsComplaintsDAO
-
     abstract fun followUpDao(): FollowUpDao
 
     abstract fun followUpCallsDao(): FollowUpCallsDao
@@ -138,13 +103,11 @@ abstract class SpiceDataBase : RoomDatabase() {
 
     abstract fun childVisitDetailDao(): ChildVisitDetailDao
 
-    abstract fun frequencyDao(): FrequencyDAO
-
     abstract fun consentFormDao(): ConsentFormDao
 
     abstract fun riskFactorDao(): RiskFactorDAO
 
-    abstract fun ncdMedicalReviewDao(): NcdMedicalReviewDao
+    abstract fun shortageReasonDao(): ShortageReasonDao
 
     abstract fun memberAssessmentHistoryDao(): MemberAssessmentHistoryDao
 
@@ -174,6 +137,7 @@ abstract class SpiceDataBase : RoomDatabase() {
                 .addMigrations(SpiceDatabaseMigration.MIGRATION_9_10)
                 .addMigrations(SpiceDatabaseMigration.MIGRATION_10_11)
                 .addMigrations(SpiceDatabaseMigration.MIGRATION_11_12)
+                .addMigrations(SpiceDatabaseMigration.MIGRATION_12_13)
             if (!BuildConfig.DEBUG) {
                 db.openHelperFactory(factory)
             }

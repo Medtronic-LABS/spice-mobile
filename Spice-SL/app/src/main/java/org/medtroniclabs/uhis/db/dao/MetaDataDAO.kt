@@ -5,40 +5,28 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import org.medtroniclabs.uhis.data.CulturesEntity
-import org.medtroniclabs.uhis.data.DosageFrequency
-import org.medtroniclabs.uhis.data.ProgramEntity
-import org.medtroniclabs.uhis.data.ShortageReasonEntity
-import org.medtroniclabs.uhis.data.UnitMetricEntity
 import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowConditionEntity
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowEntity
-import org.medtroniclabs.uhis.db.entity.ComorbidityEntity
-import org.medtroniclabs.uhis.db.entity.ComplaintsEntity
-import org.medtroniclabs.uhis.db.entity.ComplicationEntity
-import org.medtroniclabs.uhis.db.entity.ConsentEntity
-import org.medtroniclabs.uhis.db.entity.CurrentMedicationEntity
+import org.medtroniclabs.uhis.db.entity.CulturesEntity
 import org.medtroniclabs.uhis.db.entity.DiagnosisEntity
 import org.medtroniclabs.uhis.db.entity.DistrictEntity
 import org.medtroniclabs.uhis.db.entity.DivisionEntity
-import org.medtroniclabs.uhis.db.entity.DosageDurationEntity
+import org.medtroniclabs.uhis.db.entity.DosageFrequency
 import org.medtroniclabs.uhis.db.entity.FormEntity
 import org.medtroniclabs.uhis.db.entity.HealthFacilityEntity
 import org.medtroniclabs.uhis.db.entity.LinkedVillageEntity
-import org.medtroniclabs.uhis.db.entity.MedicalComplianceEntity
-import org.medtroniclabs.uhis.db.entity.MentalHealthEntity
 import org.medtroniclabs.uhis.db.entity.MenuEntity
 import org.medtroniclabs.uhis.db.entity.NCDAssessmentClinicalWorkflow
-import org.medtroniclabs.uhis.db.entity.PhysicalExaminationEntity
 import org.medtroniclabs.uhis.db.entity.ShasthyaKormiEntity
 import org.medtroniclabs.uhis.db.entity.ShasthyaKormiLinkedVillageEntity
 import org.medtroniclabs.uhis.db.entity.ShasthyaShebikaEntity
 import org.medtroniclabs.uhis.db.entity.ShasthyaShebikaLinkedVillageEntity
+import org.medtroniclabs.uhis.db.entity.ShortageReasonEntity
 import org.medtroniclabs.uhis.db.entity.SignsAndSymptomsEntity
-import org.medtroniclabs.uhis.db.entity.SiteEntity
 import org.medtroniclabs.uhis.db.entity.SubVillageEntity
 import org.medtroniclabs.uhis.db.entity.SymptomEntity
-import org.medtroniclabs.uhis.db.entity.TreatmentPlanEntity
+import org.medtroniclabs.uhis.db.entity.UnitMetricEntity
 import org.medtroniclabs.uhis.db.entity.UserProfileEntity
 import org.medtroniclabs.uhis.db.entity.VillageEntity
 
@@ -141,15 +129,6 @@ interface MetaDataDAO {
     suspend fun getUserHealthFacility(isUserSite: Boolean): List<HealthFacilityEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertPrograms(programEntity: List<ProgramEntity>)
-
-    @Query("SELECT * FROM ProgramEntity")
-    suspend fun getPrograms(): List<ProgramEntity>
-
-    @Query("DELETE FROM ProgramEntity")
-    suspend fun deletePrograms()
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertCultures(culturesEntity: List<CulturesEntity>)
 
     @Query("SELECT * FROM CulturesEntity")
@@ -160,33 +139,6 @@ interface MetaDataDAO {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveForm(forms: FormEntity)
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertConsent(consentEntity: ConsentEntity)
-
-    @Query("SELECT formInput FROM ConsentEntity where formType=:formType")
-    fun getConsent(formType: String): LiveData<String>
-
-    @Query("SELECT formInput FROM ConsentEntity where formType=:formType")
-    suspend fun getConsentString(formType: String): String
-
-    @Query("DELETE FROM ConsentEntity")
-    suspend fun deleteConsent()
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertModelQuestions(mentalHealthEntity: List<MentalHealthEntity>)
-
-    @Query("SELECT * FROM MentalHealthEntity where formType=:formType")
-    suspend fun getModelQuestions(formType: String): MentalHealthEntity
-
-    @Query("DELETE FROM MentalHealthEntity")
-    suspend fun deleteModelQuestions()
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertMedicalCompliance(list: List<MedicalComplianceEntity>)
-
-    @Query("DELETE FROM MedicalComplianceEntity")
-    suspend fun deleteMedicalComplianceList()
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertDivisions(divisions: List<DivisionEntity>)
@@ -271,15 +223,6 @@ interface MetaDataDAO {
 
     @Query("SELECT * FROM VillageEntity Where isUserVillage =:isUserVillage ORDER BY name ASC")
     suspend fun getUserVillages(isUserVillage: Boolean): List<VillageEntity>
-
-    @Query("DELETE FROM DosageDurationEntity")
-    suspend fun deleteDosageDurations()
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertDosageDurations(dosageDurationEntity: List<DosageDurationEntity>)
-
-    @Query("SELECT * FROM DosageDurationEntity")
-    suspend fun getDosageDurationsList(): List<DosageDurationEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertLinkedVillages(linkedVillages: List<LinkedVillageEntity>)
@@ -439,107 +382,14 @@ interface MetaDataDAO {
     @Query("SELECT * FROM VillageEntity")
     suspend fun getOtherVillage(): VillageEntity
 
-    @Query("SELECT * FROM ProgramEntity")
-    suspend fun getProgramList(): List<ProgramEntity>
-
-    @Query("SELECT * FROM ProgramEntity where id = :selectedParent")
-    suspend fun getProgramList(selectedParent: Long): List<ProgramEntity>
-
-    @Query("SELECT * FROM SiteEntity where subCountyId =:districtID AND siteLevel = 'Level 1'")
-    suspend fun getUpazilaListByDistrict(districtID: Long): List<SiteEntity>
-
-    @Query("SELECT * FROM SiteEntity where siteLevel = 'Level 1'")
-    suspend fun getUpazilaList(): List<SiteEntity>
-
-    @Query("SELECT * FROM SiteEntity Where userId=:userId")
-    suspend fun getAccountSiteList(userId: Long): List<SiteEntity>
-
-    @Query("SELECT * FROM SiteEntity Where userId=:userId AND siteLevel=:level")
-    suspend fun getAccountSiteListByLevel(
-        userId: Long,
-        level: String,
-    ): List<SiteEntity>
-
-    @Query("SELECT * FROM SiteEntity where siteLevel = 'Level 1' AND eyeCare = 1")
-    suspend fun getUpazilaListEyeCareOnly(): List<SiteEntity>
-
-    @Query("SELECT * FROM SiteEntity where siteLevel = 'Level 1' AND cataract = 1")
-    suspend fun getUpazilaListCataractOnly(): List<SiteEntity>
-
-    @Query("SELECT * FROM SiteEntity Where userSite=:userSite AND userId=:userId")
-    suspend fun getSiteEntityList(
-        userSite: Boolean,
-        userId: Long,
-    ): List<SiteEntity>
-
-    @Query("SELECT * FROM SiteEntity where id=:upazilaId")
-    suspend fun getUpazilaById(upazilaId: Long): SiteEntity
-
-    @Query("SELECT * FROM TreatmentPlanEntity")
-    suspend fun getTreatmentPlanData(): List<TreatmentPlanEntity>
-
-    @Query("SELECT * FROM diagnosis")
-    suspend fun getDiagnosisList(): List<DiagnosisEntity>
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveDiagnosis(diseaseEntityList: ArrayList<DiagnosisEntity>)
 
-    @Query("DELETE FROM DiagnosisEntity")
+    @Query("DELETE FROM diagnosis")
     suspend fun deleteDiagnosisList()
 
     @Query("SELECT * FROM shortageReason where type = :type")
     suspend fun getShortageEntries(type: String): List<ShortageReasonEntity>
-
-    @Query("SELECT * FROM comorbidity WHERE (type IN (:workflowList)) OR type  IS NULL ORDER BY display_order ASC")
-    suspend fun getComorbidityBasedOnWorkflow(workflowList: ArrayList<String>): List<ComorbidityEntity>
-
-    @Query("SELECT * FROM comorbidity ORDER BY display_order ASC")
-    suspend fun getComorbidity(): List<ComorbidityEntity>
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun saveComorbidity(list: ArrayList<ComorbidityEntity>)
-
-    @Query("DELETE FROM comorbidity")
-    suspend fun deleteComorbidity()
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun saveComplication(list: ArrayList<ComplicationEntity>)
-
-    @Query("DELETE FROM complication")
-    suspend fun deleteComplication()
-
-    @Query("SELECT * FROM complication ORDER BY display_order ASC")
-    suspend fun getComplication(): List<ComplicationEntity>
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun saveCurrentMedication(list: ArrayList<CurrentMedicationEntity>)
-
-    @Query("DELETE FROM current_medication")
-    suspend fun deleteCurrentMedication()
-
-    @Query("SELECT * FROM current_medication ORDER BY display_order ASC")
-    suspend fun getCurrentMedicationList(): List<CurrentMedicationEntity>
-
-    @Query("SELECT * FROM current_medication where type =:type or type = 'Other' ORDER BY display_order ASC")
-    suspend fun getCurrentMedicationList(type: String): List<CurrentMedicationEntity>
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun savePhysicalExamination(list: ArrayList<PhysicalExaminationEntity>)
-
-    @Query("DELETE FROM physical_examination")
-    suspend fun deletePhysicalExamination()
-
-    @Query("SELECT * FROM physical_examination WHERE (type IN (:workFlowList)) OR type  IS NULL ORDER BY display_order ASC")
-    suspend fun getPhysicalExaminationList(workFlowList: ArrayList<String>): List<PhysicalExaminationEntity>
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun saveComplaints(list: ArrayList<ComplaintsEntity>)
-
-    @Query("DELETE FROM complaints")
-    suspend fun deleteComplaints()
-
-    @Query("SELECT * FROM complaints WHERE (type IN (:workflowList)) OR type  IS NULL ORDER BY display_order ASC")
-    suspend fun getChiefComplaints(workflowList: ArrayList<String>): List<ComplaintsEntity>
 
     @Query("SELECT * FROM diagnosis where (UPPER(gender) IN (:gender) OR UPPER(diagnosis) = 'OTHER') AND (UPPER(type) NOT IN (:type)) ORDER BY display_order ASC")
     suspend fun getDiagnosis(
@@ -547,29 +397,11 @@ interface MetaDataDAO {
         type: ArrayList<String>,
     ): List<DiagnosisEntity>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertSymptomsList(symptomEntity: List<SymptomEntity>)
-
-    @Query("DELETE FROM Symptom")
-    suspend fun deleteSymptomList()
-
-    @Query("SELECT * FROM Symptom ORDER BY display_order")
-    suspend fun getSymptomList(): List<SymptomEntity>
-
     @Query("SELECT * FROM Symptom WHERE LOWER(type) = LOWER(:type) ORDER BY display_order")
     suspend fun getSymptomsListByType(type: String): List<SymptomEntity>
 
-    @Query("SELECT * FROM SiteEntity where siteLevel = 'Level 6'")
-    suspend fun getOperatingUnitSites(): List<SiteEntity>
-
     @Query("SELECT * FROM HealthFacilityEntity WHERE LOWER(type) = LOWER(:type) ORDER BY name ASC")
     suspend fun getHealthFacilitiesByType(type: String): List<HealthFacilityEntity>
-
-    @Query("DELETE FROM SiteEntity")
-    suspend fun deleteSiteList()
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertSiteDetails(siteEntity: List<SiteEntity>)
 
     @Query("SELECT * FROM SubVillageEntity WHERE villageId =:villageId ORDER BY name ASC")
     suspend fun getSubVillage(villageId: Long): List<SubVillageEntity>

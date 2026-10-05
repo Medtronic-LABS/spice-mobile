@@ -12,9 +12,9 @@ import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.appextensions.postError
 import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.appextensions.postSuccess
-import org.medtroniclabs.uhis.data.UnitMetricEntity
 import org.medtroniclabs.uhis.data.registration.LabTestModel
 import org.medtroniclabs.uhis.db.entity.DiagnosisEntity
+import org.medtroniclabs.uhis.db.entity.UnitMetricEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.formgeneration.config.ViewType
@@ -227,19 +227,6 @@ class LabTestViewModel @Inject constructor(
             } else {
                 reviewResultResponse.postError(context.getString(R.string.no_internet_error))
             }
-        }
-    }
-
-    fun getDiagnosisList() {
-        try {
-            viewModelScope.launch(dispatcherIO) {
-                val res = medicalReviewRepo.getDiagnosisList()
-                if (res.isNotEmpty()) {
-                    diagnosisList = ArrayList(res)
-                }
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
         }
     }
 

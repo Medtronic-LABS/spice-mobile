@@ -13,7 +13,6 @@ import org.medtroniclabs.uhis.data.model.UpdatePatientCallRegister
 import org.medtroniclabs.uhis.data.ncd.BPBGListModel
 import org.medtroniclabs.uhis.data.ncd.NCDDiagnosisRequestResponse
 import org.medtroniclabs.uhis.data.ncd.PatientVisitRequest
-import org.medtroniclabs.uhis.data.registration.ConfirmDiagnosesRequest
 import org.medtroniclabs.uhis.data.registration.FillPrescriptionRequest
 import org.medtroniclabs.uhis.data.registration.FillPrescriptionUpdateRequest
 import org.medtroniclabs.uhis.data.registration.InvestigationReq
@@ -66,8 +65,6 @@ class MedicalReviewRepository @Inject constructor(
 
     suspend fun getScreeningDetails(request: RequestPatientDetail) = apiHelper.getScreeningDetails(request)
 
-    suspend fun getUpazilaList(): Any = roomHelper.getUpazilaList()
-
     suspend fun getAllChiefDoms(): List<ChiefDomEntity> = roomHelper.getAllChiefDoms()
 
     suspend fun getChiefDomsByDistrictId(districtId: Long): List<ChiefDomEntity> = roomHelper.getChiefDomsByDistrictId(districtId)
@@ -75,8 +72,6 @@ class MedicalReviewRepository @Inject constructor(
     suspend fun getDivisionList(countryId: Long) = roomHelper.getDivisions(countryId)
 
     suspend fun getDistrictList(): List<DistrictEntity> = roomHelper.getAllDistricts()
-
-    suspend fun getDiagnosisList() = roomHelper.getDiagnosisList()
 
     suspend fun getShortageReasonList(type: String) = roomHelper.getShortageReason(type)
 

@@ -1,5 +1,7 @@
 package org.medtroniclabs.uhis.data
 
+import org.medtroniclabs.uhis.db.entity.CulturesEntity
+
 data class LoginResponse(
     val firstName: String?,
     val lastName: String?,

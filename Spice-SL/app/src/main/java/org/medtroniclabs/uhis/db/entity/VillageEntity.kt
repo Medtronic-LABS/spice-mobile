@@ -5,7 +5,7 @@ import androidx.room.Ignore
 import androidx.room.PrimaryKey
 import com.google.gson.annotations.SerializedName
 
-@Entity(tableName = "VillageEntity")
+@Entity(tableName = EntitiesName.VILLAGE_ENTITY)
 data class VillageEntity(
     @PrimaryKey
     val id: Long,

@@ -29,17 +29,15 @@ import org.medtroniclabs.uhis.db.SpiceDataBase
 import org.medtroniclabs.uhis.db.dao.AssessmentDAO
 import org.medtroniclabs.uhis.db.dao.ChildVisitDetailDao
 import org.medtroniclabs.uhis.db.dao.ConsentFormDao
-import org.medtroniclabs.uhis.db.dao.ExaminationsComplaintsDAO
 import org.medtroniclabs.uhis.db.dao.FollowUpCallsDao
 import org.medtroniclabs.uhis.db.dao.FollowUpDao
-import org.medtroniclabs.uhis.db.dao.FrequencyDAO
 import org.medtroniclabs.uhis.db.dao.HouseholdDAO
 import org.medtroniclabs.uhis.db.dao.MemberAssessmentHistoryDao
 import org.medtroniclabs.uhis.db.dao.MemberDAO
 import org.medtroniclabs.uhis.db.dao.MetaDataDAO
-import org.medtroniclabs.uhis.db.dao.NcdMedicalReviewDao
 import org.medtroniclabs.uhis.db.dao.PregnancyDetailDao
 import org.medtroniclabs.uhis.db.dao.RiskFactorDAO
+import org.medtroniclabs.uhis.db.dao.ShortageReasonDao
 import org.medtroniclabs.uhis.db.local.RoomHelper
 import org.medtroniclabs.uhis.db.local.RoomHelperImpl
 import org.medtroniclabs.uhis.network.ApiHelper
@@ -206,10 +204,6 @@ object AppModule {
 
     @Singleton
     @Provides
-    fun provideExaminationComplaintsDAO(db: SpiceDataBase): ExaminationsComplaintsDAO = db.examinationsComplaintsDAO()
-
-    @Singleton
-    @Provides
     fun provideConsentFormDAO(db: SpiceDataBase): ConsentFormDao = db.consentFormDao()
 
     @DefaultDispatcher
@@ -232,10 +226,6 @@ object AppModule {
     @Provides
     fun provideChildVisitDetailDAO(db: SpiceDataBase): ChildVisitDetailDao = db.childVisitDetailDao()
 
-    @Singleton
-    @Provides
-    fun provideFrequencyDAO(db: SpiceDataBase): FrequencyDAO = db.frequencyDao()
-
     private fun getAppVersionName(): String = BuildConfig.VERSION_NAME
 
     private fun getAppVersionCode(): Int = BuildConfig.VERSION_CODE
@@ -247,7 +237,7 @@ object AppModule {
 
     @Singleton
     @Provides
-    fun provideNcdMedicalReviewDao(db: SpiceDataBase): NcdMedicalReviewDao = db.ncdMedicalReviewDao()
+    fun provideShortageReasonDao(db: SpiceDataBase): ShortageReasonDao = db.shortageReasonDao()
 
     @Singleton
     @Provides

@@ -4,7 +4,7 @@ import androidx.room.Entity
 import androidx.room.Index
 
 @Entity(
-    tableName = "ShasthyaShebikaLinkedVillageEntity",
+    tableName = EntitiesName.SHASTHYA_SHEBIKA_LINKED_VILLAGE_ENTITY,
     primaryKeys = ["shasthyaShebikaId", "subVillageId"],
     indices = [
         Index(value = ["shasthyaShebikaId"], name = "idx_linked_shasthya_shebika_id"),

@@ -3,7 +3,7 @@ package org.medtroniclabs.uhis.db.entity
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "FormEntity")
+@Entity(tableName = EntitiesName.FORM_ENTITY)
 data class FormEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long,

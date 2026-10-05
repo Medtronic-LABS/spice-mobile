@@ -5,13 +5,15 @@ import org.medtroniclabs.uhis.data.model.ShasthyaKormi
 import org.medtroniclabs.uhis.data.model.ShasthyaShebika
 import org.medtroniclabs.uhis.data.model.SubVillage
 import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
+import org.medtroniclabs.uhis.db.entity.CulturesEntity
 import org.medtroniclabs.uhis.db.entity.DiagnosisEntity
 import org.medtroniclabs.uhis.db.entity.DistrictEntity
 import org.medtroniclabs.uhis.db.entity.DivisionEntity
-import org.medtroniclabs.uhis.db.entity.FrequencyEntity
-import org.medtroniclabs.uhis.db.entity.MedicalComplianceEntity
+import org.medtroniclabs.uhis.db.entity.DosageFrequency
 import org.medtroniclabs.uhis.db.entity.RiskClassificationModel
+import org.medtroniclabs.uhis.db.entity.ShortageReasonEntity
 import org.medtroniclabs.uhis.db.entity.SignsAndSymptomsEntity
+import org.medtroniclabs.uhis.db.entity.UnitMetricEntity
 import org.medtroniclabs.uhis.db.entity.VillageEntity
 
 data class MetaDataResponse(
@@ -20,7 +22,6 @@ data class MetaDataResponse(
     val menu: Menu,
     val userProfile: UserProfile,
     val workflowIds: ArrayList<Long>?,
-    val frequency: List<FrequencyEntity>? = null,
     val userHealthFacilities: List<HealthFacility>? = null,
     val identityTypes: ArrayList<IdentityType>? = null,
     val divisions: ArrayList<DivisionEntity>? = null,
@@ -31,7 +32,6 @@ data class MetaDataResponse(
     val villages: List<VillageEntity>? = null,
     // Village
     val subVillages: List<SubVillage>? = null,
-    val programs: ArrayList<ProgramEntity>? = null,
     val cultures: ArrayList<CulturesEntity>? = null,
     val appTypes: ArrayList<String>? = null,
     val remainingAttemptsCount: Int? = null,
@@ -235,7 +235,6 @@ data class FormMetaRequest(
 
 data class UserSymptomsEntity(
     val symptoms: ArrayList<SignsAndSymptomsEntity>,
-    var medicalCompliances: ArrayList<MedicalComplianceEntity>? = null,
     val cvdRiskAlgorithms: RiskFactorResponse? = null,
     val diagnosis: ArrayList<DiagnosisEntity>? = null,
     val units: ArrayList<UnitMetricEntity>? = null,

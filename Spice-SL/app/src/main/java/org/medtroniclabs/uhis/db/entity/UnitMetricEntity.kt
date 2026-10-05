@@ -1,10 +1,10 @@
-package org.medtroniclabs.uhis.data
+package org.medtroniclabs.uhis.db.entity
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.google.gson.annotations.SerializedName
 
-@Entity(tableName = "unit_metric_entity")
+@Entity(tableName = EntitiesName.UNIT_METRIC_ENTITY)
 data class UnitMetricEntity(
     @PrimaryKey
     val id: Long,

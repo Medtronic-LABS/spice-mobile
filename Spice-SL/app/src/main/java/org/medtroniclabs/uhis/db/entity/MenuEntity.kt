@@ -5,7 +5,7 @@ import androidx.room.Entity
 import androidx.room.Ignore
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "MenuEntity")
+@Entity(tableName = EntitiesName.MENU_ENTITY)
 data class MenuEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long,

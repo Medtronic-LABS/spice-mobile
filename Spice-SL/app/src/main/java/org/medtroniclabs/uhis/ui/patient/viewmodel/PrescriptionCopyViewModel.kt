@@ -8,11 +8,11 @@ import kotlinx.coroutines.launch
 import org.medtroniclabs.uhis.appextensions.postError
 import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.appextensions.postSuccess
-import org.medtroniclabs.uhis.data.DosageFrequency
 import org.medtroniclabs.uhis.data.PrescriptionListRequest
-import org.medtroniclabs.uhis.data.UnitMetricEntity
 import org.medtroniclabs.uhis.data.UpdateMedicationModel
 import org.medtroniclabs.uhis.data.registration.PrescriptionModel
+import org.medtroniclabs.uhis.db.entity.DosageFrequency
+import org.medtroniclabs.uhis.db.entity.UnitMetricEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.network.resource.Resource

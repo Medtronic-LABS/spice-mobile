@@ -2,7 +2,6 @@ package org.medtroniclabs.uhis.common
 
 import org.medtroniclabs.uhis.data.CountryModel
 import org.medtroniclabs.uhis.data.LocalSpinnerResponse
-import org.medtroniclabs.uhis.data.ProgramEntity
 import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
 import org.medtroniclabs.uhis.db.entity.DistrictEntity
 import org.medtroniclabs.uhis.db.entity.HealthFacilityEntity
@@ -10,7 +9,6 @@ import org.medtroniclabs.uhis.db.entity.HouseholdMemberEntity
 import org.medtroniclabs.uhis.db.entity.ShasthyaKormiEntity
 import org.medtroniclabs.uhis.db.entity.ShasthyaShebikaEntity
 import org.medtroniclabs.uhis.db.entity.SignsAndSymptomsEntity
-import org.medtroniclabs.uhis.db.entity.SiteEntity
 import org.medtroniclabs.uhis.db.entity.SubVillageEntity
 import org.medtroniclabs.uhis.db.entity.VillageEntity
 
@@ -33,10 +31,6 @@ object EntityMapper {
         map: HashMap<String, Any>,
     ) {
         when (properties) {
-            is SiteEntity -> {
-                updateMapsIdName(map, properties.id, properties.name)
-            }
-
             is ChiefDomEntity -> {
                 updateMapsIdName(map, properties.id, properties.name)
             }
@@ -58,10 +52,6 @@ object EntityMapper {
             }
 
             is DistrictEntity -> {
-                updateMapsIdName(map, properties.id, properties.name)
-            }
-
-            is ProgramEntity -> {
                 updateMapsIdName(map, properties.id, properties.name)
             }
 

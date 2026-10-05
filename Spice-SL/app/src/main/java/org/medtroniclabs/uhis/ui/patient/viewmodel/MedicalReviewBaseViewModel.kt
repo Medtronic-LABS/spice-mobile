@@ -37,7 +37,6 @@ class MedicalReviewBaseViewModel @Inject constructor(
     var medicalReViewRequest: MedicalReviewBaseRequest? = null
     val medicalReviewEditModel: MedicalReviewEditModel = MedicalReviewEditModel()
     var patientTrackId: Long = -1
-    var diagnosisList = MutableLiveData<List<DiagnosisEntity>>()
     var nextMedicalReviewDate: String? = null
 
     val selfCareSelection = HashMap<String, Any>()
@@ -58,12 +57,6 @@ class MedicalReviewBaseViewModel @Inject constructor(
     ) {
         viewModelScope.launch(dispatcherIO) {
             diagnosisListResponse.postValue(medicalReviewRepo.getDiagnosis(gender, type))
-        }
-    }
-
-    fun getDiagnosisList() {
-        viewModelScope.launch(dispatcherIO) {
-            diagnosisList.postValue(medicalReviewRepo.getDiagnosisList())
         }
     }
 

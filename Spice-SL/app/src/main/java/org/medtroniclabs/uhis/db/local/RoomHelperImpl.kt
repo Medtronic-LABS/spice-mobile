@@ -8,13 +8,7 @@ import androidx.sqlite.db.SimpleSQLiteQuery
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.medtroniclabs.uhis.common.SecuredPreference
-import org.medtroniclabs.uhis.data.CulturesEntity
-import org.medtroniclabs.uhis.data.DosageFrequency
 import org.medtroniclabs.uhis.data.FollowUpPatientModel
-import org.medtroniclabs.uhis.data.MedicalReviewMetaItems
-import org.medtroniclabs.uhis.data.ProgramEntity
-import org.medtroniclabs.uhis.data.ShortageReasonEntity
-import org.medtroniclabs.uhis.data.UnitMetricEntity
 import org.medtroniclabs.uhis.data.offlinesync.model.AssessmentDetails
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseHold
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseHoldMember
@@ -25,40 +19,37 @@ import org.medtroniclabs.uhis.db.SpiceDataBase
 import org.medtroniclabs.uhis.db.dao.AssessmentDAO
 import org.medtroniclabs.uhis.db.dao.ChildVisitDetailDao
 import org.medtroniclabs.uhis.db.dao.ConsentFormDao
-import org.medtroniclabs.uhis.db.dao.ExaminationsComplaintsDAO
 import org.medtroniclabs.uhis.db.dao.FollowUpCallsDao
 import org.medtroniclabs.uhis.db.dao.FollowUpDao
-import org.medtroniclabs.uhis.db.dao.FrequencyDAO
 import org.medtroniclabs.uhis.db.dao.HouseholdDAO
 import org.medtroniclabs.uhis.db.dao.HouseholdSortOrder
 import org.medtroniclabs.uhis.db.dao.MemberAssessmentHistoryDao
 import org.medtroniclabs.uhis.db.dao.MemberDAO
 import org.medtroniclabs.uhis.db.dao.MetaDataDAO
-import org.medtroniclabs.uhis.db.dao.NcdMedicalReviewDao
 import org.medtroniclabs.uhis.db.dao.PregnancyDetailDao
 import org.medtroniclabs.uhis.db.dao.RiskFactorDAO
+import org.medtroniclabs.uhis.db.dao.ShortageReasonDao
 import org.medtroniclabs.uhis.db.entity.AssessmentEntity
 import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
 import org.medtroniclabs.uhis.db.entity.ChildVisitDetail
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowConditionEntity
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowEntity
 import org.medtroniclabs.uhis.db.entity.ConsentForm
+import org.medtroniclabs.uhis.db.entity.CulturesEntity
 import org.medtroniclabs.uhis.db.entity.DiagnosisEntity
 import org.medtroniclabs.uhis.db.entity.DistrictEntity
 import org.medtroniclabs.uhis.db.entity.DivisionEntity
+import org.medtroniclabs.uhis.db.entity.DosageFrequency
 import org.medtroniclabs.uhis.db.entity.EntitiesName
 import org.medtroniclabs.uhis.db.entity.FollowUp
 import org.medtroniclabs.uhis.db.entity.FollowUpCall
 import org.medtroniclabs.uhis.db.entity.FormEntity
-import org.medtroniclabs.uhis.db.entity.FrequencyEntity
 import org.medtroniclabs.uhis.db.entity.HealthFacilityEntity
 import org.medtroniclabs.uhis.db.entity.HouseholdEntity
 import org.medtroniclabs.uhis.db.entity.HouseholdMemberEntity
 import org.medtroniclabs.uhis.db.entity.LinkedVillageEntity
-import org.medtroniclabs.uhis.db.entity.MedicalComplianceEntity
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
 import org.medtroniclabs.uhis.db.entity.MemberClinicalEntity
-import org.medtroniclabs.uhis.db.entity.MentalHealthEntity
 import org.medtroniclabs.uhis.db.entity.MenuEntity
 import org.medtroniclabs.uhis.db.entity.NCDAssessmentClinicalWorkflow
 import org.medtroniclabs.uhis.db.entity.PregnancyDetail
@@ -67,9 +58,11 @@ import org.medtroniclabs.uhis.db.entity.ShasthyaKormiEntity
 import org.medtroniclabs.uhis.db.entity.ShasthyaKormiLinkedVillageEntity
 import org.medtroniclabs.uhis.db.entity.ShasthyaShebikaEntity
 import org.medtroniclabs.uhis.db.entity.ShasthyaShebikaLinkedVillageEntity
+import org.medtroniclabs.uhis.db.entity.ShortageReasonEntity
 import org.medtroniclabs.uhis.db.entity.SignsAndSymptomsEntity
 import org.medtroniclabs.uhis.db.entity.SubVillageEntity
 import org.medtroniclabs.uhis.db.entity.SymptomEntity
+import org.medtroniclabs.uhis.db.entity.UnitMetricEntity
 import org.medtroniclabs.uhis.db.entity.UserProfileEntity
 import org.medtroniclabs.uhis.db.entity.VillageEntity
 import org.medtroniclabs.uhis.db.response.DashboardCountsRow
@@ -89,14 +82,12 @@ class RoomHelperImpl @Inject constructor(
     private val memberDAO: MemberDAO,
     private val assessmentDAO: AssessmentDAO,
     private val metaDataDAO: MetaDataDAO,
-    private val examinationsComplaintsDAO: ExaminationsComplaintsDAO,
     private val followUpDao: FollowUpDao,
     private val followUpCallsDao: FollowUpCallsDao,
     private val pregnancyDetailDao: PregnancyDetailDao,
-    private val frequencyDAO: FrequencyDAO,
     private val consentFormDao: ConsentFormDao,
     private val riskFactorDAO: RiskFactorDAO,
-    private val ncdMedicalReviewDao: NcdMedicalReviewDao,
+    private val shortageReasonDao: ShortageReasonDao,
     private val memberAssessmentHistoryDao: MemberAssessmentHistoryDao,
     private val childVisitDetailDao: ChildVisitDetailDao,
     private val spiceDataBase: SpiceDataBase,
@@ -386,14 +377,6 @@ class RoomHelperImpl @Inject constructor(
             else -> childVisitDetailDao.getChildVisitDetail(hhmLocalId)
         }
 
-    override suspend fun deleteExaminationsComplaints(menuType: String) {
-        examinationsComplaintsDAO.deleteExaminationsComplaints(menuType)
-    }
-
-    override suspend fun insertExaminationsComplaint(symptomEntity: List<MedicalReviewMetaItems>) {
-        examinationsComplaintsDAO.insertExaminationsComplaints(symptomEntity)
-    }
-
     override suspend fun getHouseholdMemberIdByFhirId(fhirId: String?): Long? =
         if (fhirId != null) {
             memberDAO.getHouseholdMemberIdByFhirId(fhirId)
@@ -412,8 +395,6 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun getUnSyncedAssessmentByHHMId(hhmId: Long): List<AssessmentDetails> = assessmentDAO.getUnSyncedAssessmentByHHMId(hhmId)
 
     override suspend fun getUnSyncedAssessmentCount(): Int = assessmentDAO.getUnSyncedCount()
-
-    override suspend fun getDiagnosisList(): List<DiagnosisEntity> = metaDataDAO.getDiagnosisList()
 
     override suspend fun deleteAllFollowUps() {
         followUpDao.deleteAllFollowUps()
@@ -590,10 +571,6 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun getChildVisitDetailByPatientId(hhmLocalId: Long): ChildVisitDetail? = childVisitDetailDao.getByHouseholdMemberLocalId(hhmLocalId)
 
-    override suspend fun deleteAllFrequencyList() = frequencyDAO.deleteAllVillages()
-
-    override suspend fun saveFrequencyList(frequencyList: List<FrequencyEntity>): List<Long> = frequencyDAO.insertFrequencyList(frequencyList)
-
     override suspend fun insertOrUpdateFollowUp(entities: List<FollowUp>) {
         followUpDao.insertOrUpdateFromBE(entities)
     }
@@ -610,8 +587,6 @@ class RoomHelperImpl @Inject constructor(
     ) {
         memberDAO.updateMemberDeceasedStatus(id, status, OfflineSyncStatus.NotSynced, txnId = TxnIds.new())
     }
-
-    override suspend fun getModelQuestions(formType: String): MentalHealthEntity = metaDataDAO.getModelQuestions(formType)
 
     override suspend fun changeFollowUpCallStatus(
         idList: List<Long>,
@@ -642,14 +617,6 @@ class RoomHelperImpl @Inject constructor(
         memberDAO.changeMemberDetailsToNotSynced(id, txnId = TxnIds.new())
     }
 
-    override suspend fun saveMedicalCompliance(list: List<MedicalComplianceEntity>) {
-        metaDataDAO.insertMedicalCompliance(list)
-    }
-
-    override suspend fun deleteMedicalCompliance() {
-        metaDataDAO.deleteMedicalComplianceList()
-    }
-
     override suspend fun saveDivisions(divisions: List<DivisionEntity>) {
         metaDataDAO.insertDivisions(divisions)
     }
@@ -676,14 +643,6 @@ class RoomHelperImpl @Inject constructor(
         metaDataDAO.deleteChiefDoms()
     }
 
-    override suspend fun savePrograms(programs: List<ProgramEntity>) {
-        metaDataDAO.insertPrograms(programs)
-    }
-
-    override suspend fun deletePrograms() {
-        metaDataDAO.deletePrograms()
-    }
-
     override suspend fun insertRiskFactor(riskFactorEntity: RiskFactorEntity) {
         riskFactorDAO.insertRiskFactor(riskFactorEntity)
     }
@@ -699,12 +658,11 @@ class RoomHelperImpl @Inject constructor(
         name: String,
     ): List<NCDAssessmentClinicalWorkflow> = metaDataDAO.getAssessmentClinicalWorkflow(gender, name)
 
-    override suspend fun getNCDShortageReason(type: String): List<ShortageReasonEntity> = ncdMedicalReviewDao.getNCDShortageEntries(type)
+    override suspend fun getNCDShortageReason(type: String): List<ShortageReasonEntity> = shortageReasonDao.getNCDShortageEntries(type)
 
-    override suspend fun deleteNCDShortageReason() = ncdMedicalReviewDao.deleteNCDShortageReason()
+    override suspend fun deleteNCDShortageReason() = shortageReasonDao.deleteNCDShortageReason()
 
-    override suspend fun saveNCDShortageReason(shortageReasonEntity: List<ShortageReasonEntity>) =
-        ncdMedicalReviewDao.saveNCDShortageReason(shortageReasonEntity)
+    override suspend fun saveNCDShortageReason(shortageReasonEntity: List<ShortageReasonEntity>) = shortageReasonDao.saveNCDShortageReason(shortageReasonEntity)
 
     override suspend fun getUnitList(type: String): List<UnitMetricEntity> = metaDataDAO.getUnitList(type)
 
@@ -1066,8 +1024,6 @@ class RoomHelperImpl @Inject constructor(
     }
 
     override suspend fun getVillageList(selectedParent: Long): List<VillageEntity> = metaDataDAO.getVillagesByChiefDom(selectedParent)
-
-    override suspend fun getUpazilaList(): Any = metaDataDAO.getUpazilaList()
 
     override suspend fun updateSequenceCode(
         villageId: Long,

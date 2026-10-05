@@ -204,7 +204,7 @@ internal object ServiceMemberQueryBuilder {
             """
             $withPrefix
             SELECT
-                hhm.*, td.diagnoses,
+                hhm.*,
                 ${ServiceFilterConditions.RECENT_SERVICE_DATE_EXPR} AS recent_service_date,
                 COALESCE(ss.name, ss_fallback.name, '') AS shasthya_shebika_name,
                 COALESCE(ss.ssId, ss_fallback.ssId, '') AS shasthya_shebika_ssId,
@@ -216,9 +216,6 @@ internal object ServiceMemberQueryBuilder {
             $ssJoin
 
             $svJoin
-
-            LEFT JOIN TreatmentDetailsEntity AS td
-                ON hhm.fhir_id = td.memberId
 
             ${ServiceFilterConditions.LATEST_PREGNANCY_JOIN}
 

@@ -5,7 +5,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 @Entity(
-    tableName = "SubVillageEntity",
+    tableName = EntitiesName.SUB_VILLAGE_ENTITY,
     indices = [Index(value = ["villageId"], name = "idx_subvillage_villageId")],
 )
 data class SubVillageEntity(
