@@ -12,7 +12,6 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.view.doOnPreDraw
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import org.medtroniclabs.uhis.R
@@ -32,8 +31,6 @@ import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.MenuConstants
-import org.medtroniclabs.uhis.ui.dashboard.adapter.DashboardCardItem
-import org.medtroniclabs.uhis.ui.dashboard.adapter.UserDashboardAdapter
 import org.medtroniclabs.uhis.ui.dashboard.viewmodel.NCDDashBoardViewModel
 
 @AndroidEntryPoint
@@ -41,6 +38,7 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
     private val viewModel: NCDDashBoardViewModel by activityViewModels()
     private var dashboardFilterCount: Int = 0
     private var selectedDashboardTab by mutableStateOf(DashboardTab.SERVICES)
+    private var selectedProgrammeGroup by mutableStateOf(DashboardProgrammeGroup.RMNCH)
 
     /** Lowercased clinical workflow slugs from forms sync; gates NCD / eye / cataract tiles. */
     private var clinicalWorkflowNamesLower: Set<String> = emptySet()
@@ -82,6 +80,7 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
     ) {
         super.onViewCreated(view, savedInstanceState)
         setupDashboardTabs()
+        setupProgrammeGroups()
         clickListeners()
         applyTodayDefaultDatesToFields()
         attachObservers()
@@ -106,6 +105,7 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                     onTabSelected = { tab ->
                         if (selectedDashboardTab != tab) {
                             selectedDashboardTab = tab
+                            updateProgrammeGroupVisibility()
                             viewModel.userDashboardDetails.value
                                 ?.data
                                 ?.let { showView(false, it) }
@@ -113,6 +113,39 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                     },
                 )
             }
+        }
+    }
+
+    private fun setupProgrammeGroups() {
+        if (!shouldShowSkRmnchKpis()) {
+            binding.programmeGroups.gone()
+            return
+        }
+        binding.programmeGroups.apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                dashboardProgrammeGroups(
+                    selectedGroup = selectedProgrammeGroup,
+                    onGroupSelected = { group ->
+                        if (selectedProgrammeGroup != group) {
+                            selectedProgrammeGroup = group
+                            viewModel.userDashboardDetails.value
+                                ?.data
+                                ?.let { showView(false, it) }
+                        }
+                    },
+                )
+            }
+        }
+        updateProgrammeGroupVisibility()
+    }
+
+    private fun updateProgrammeGroupVisibility() {
+        val showGroups = shouldShowSkRmnchKpis() && selectedDashboardTab == DashboardTab.SERVICES
+        if (showGroups) {
+            binding.programmeGroups.visible()
+        } else {
+            binding.programmeGroups.gone()
         }
     }
 
@@ -160,12 +193,22 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                 if (!binding.tvUserInfo.text.isNullOrBlank()) {
                     binding.tvUserInfoCapture?.visible()
                 }
-                binding.llActivities?.doOnPreDraw {
+                val captureView = binding.llActivities
+                val dateRangeCapture = binding.tvDateRange
+                val userInfoCapture = binding.tvUserInfoCapture
+                captureView.doOnPreDraw {
                     viewLifecycleOwner.lifecycleScope.launch {
-                        binding.llActivities?.captureAndShare(requireContext())
-                        viewModel.shareDone()
-                        binding.tvDateRange?.gone()
-                        binding.tvUserInfoCapture?.gone()
+                        try {
+                            if (isAdded) {
+                                captureView.captureAndShare(requireContext())
+                            }
+                        } finally {
+                            // The date range and logged-in user are included in the image only.
+                            // Restore the dashboard even when bitmap creation or the share sheet fails.
+                            dateRangeCapture?.gone()
+                            userInfoCapture?.gone()
+                            viewModel.shareDone()
+                        }
                     }
                 }
             }
@@ -261,216 +304,224 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
         customize: Boolean,
         entity: NCDUserDashboardResponse,
     ) {
-        val userDashboardList = ArrayList<DashboardCardItem>()
-        entity.let {
-            if (selectedDashboardTab == DashboardTab.DEMOGRAPHIC && shouldShowSkRmnchKpis()) {
-                userDashboardList.add(
-                    DashboardCardItem(
-                        DashboardConstants.CARD_TOTAL_HOUSEHOLD,
-                        getString(R.string.total_household),
-                        it.householdRegisteredCount,
-                        R.drawable.ic_registration,
-                    ),
-                )
-                userDashboardList.add(
-                    DashboardCardItem(
-                        DashboardConstants.CARD_TOTAL_MEMBER,
-                        getString(R.string.total_member),
-                        it.memberRegisteredCount,
-                        R.drawable.ic_registration,
-                    ),
-                )
-                userDashboardList.add(
-                    DashboardCardItem(
-                        DashboardConstants.CARD_TOTAL_PREGNANT_WOMEN,
-                        getString(R.string.total_pregnant_women),
-                        it.pregnantWomenRegistrationCount,
-                        R.drawable.ic_rmnch_tool,
-                    ),
-                )
-                displayDashboardCards(customize, userDashboardList)
-                return
-            }
-            if (shouldShowSkRmnchKpis()) {
-                userDashboardList.add(
-                    DashboardCardItem(
-                        DashboardConstants.CARD_PREGNANT_WOMEN_REGISTRATION,
-                        getString(R.string.pregnant_women_registration),
-                        it.pregnantWomenRegistrationCount,
-                        R.drawable.ic_rmnch_tool,
-                    ),
-                )
-                userDashboardList.add(
-                    DashboardCardItem(
-                        DashboardConstants.CARD_ANC,
-                        getString(R.string.anc_dashboard),
-                        it.ancCount,
-                        R.drawable.ic_rmnch_tool,
-                    ),
-                )
-                userDashboardList.add(
-                    DashboardCardItem(
-                        DashboardConstants.CARD_PW_REGISTERED_WITHIN_3_MONTHS_ANC,
-                        getString(R.string.pw_registered_within_3_months_received_anc),
-                        it.pwIdentifiedFirst4MonthsWithAncCount,
-                        R.drawable.ic_rmnch_tool,
-                    ),
-                )
-                userDashboardList.add(
-                    DashboardCardItem(
-                        DashboardConstants.CARD_ANC_3_PLUS,
-                        getString(R.string.anc_3_plus_services),
-                        it.anc3PlusCount,
-                        R.drawable.ic_rmnch_tool,
-                    ),
-                )
-                userDashboardList.add(
-                    DashboardCardItem(
-                        DashboardConstants.CARD_PREGNANCY_OUTCOME,
-                        getString(R.string.pregnancy_outcome_dashboard),
-                        it.pregnancyOutcomeCount,
-                        R.drawable.ic_rmnch_tool,
-                    ),
-                )
-                userDashboardList.add(
-                    DashboardCardItem(
-                        DashboardConstants.CARD_HIGH_RISK_PREGNANT_WOMEN,
-                        getString(R.string.highrisk_pregnant_women),
-                        it.highRiskPregnantWomenCount,
-                        R.drawable.ic_referred,
-                    ),
-                )
-                userDashboardList.add(
-                    DashboardCardItem(
-                        DashboardConstants.CARD_CHILD_VISIT,
-                        getString(R.string.child_visit),
-                        it.childVisitCount,
-                        R.drawable.ic_child_under_5,
-                    ),
-                )
-                userDashboardList.add(
-                    DashboardCardItem(
-                        DashboardConstants.CARD_HOUSEHOLD_REGISTERED,
-                        getString(R.string.household_registered),
-                        it.householdRegisteredCount,
-                        R.drawable.ic_registration,
-                    ),
-                )
-                userDashboardList.add(
-                    DashboardCardItem(
-                        DashboardConstants.CARD_FAMILY_PLANNING,
-                        getString(R.string.family_planning_dashboard),
-                        it.familyPlanningCount,
-                        R.drawable.ic_family_planning,
-                    ),
-                )
-                userDashboardList.add(
-                    DashboardCardItem(
-                        DashboardConstants.CARD_OTHER_SERVICES,
-                        getString(R.string.dashboard_cd_services),
-                        it.otherServicesCount,
-                        R.drawable.ic_general_screener_tool,
-                    ),
-                )
-            }
-            if (shouldShowNcdKpis()) {
-                userDashboardList.add(
-                    DashboardCardItem(
-                        DashboardConstants.CARD_NCD_SCREENING,
-                        getString(R.string.dashboard_ncd_screening),
-                        it.ncdScreeningFirstServiceCount,
-                        R.drawable.ic_ncd_tool,
-                    ),
-                )
-                userDashboardList.add(
-                    DashboardCardItem(
-                        DashboardConstants.CARD_NCD_REFERRED_FOLLOWUP,
-                        getString(R.string.dashboard_ncd_referred_followup),
-                        it.ncdFollowUpReferralCount,
-                        R.drawable.ic_referred,
-                    ),
-                )
-                userDashboardList.add(
-                    DashboardCardItem(
-                        DashboardConstants.CARD_NCD_FOLLOW_UP_ASSESSMENT,
-                        getString(R.string.dashboard_ncd_follow_up_assessment),
-                        it.ncdFollowUpAssessmentCount,
-                        R.drawable.ic_ncd_tool,
-                    ),
-                )
-                userDashboardList.add(
-                    DashboardCardItem(
-                        DashboardConstants.CARD_TOTAL_NCD_SERVICES,
-                        getString(R.string.dashboard_total_ncd_services),
-                        it.totalNcdServicesCount,
-                        R.drawable.ic_ncd_tool,
-                    ),
-                )
-                userDashboardList.add(
-                    DashboardCardItem(
-                        DashboardConstants.CARD_LINKED_TO_CARE,
-                        getString(R.string.linked_to_care),
-                        it.linkedToCareCount,
-                        R.drawable.ic_referred,
-                    ),
-                )
-            }
+        if (selectedDashboardTab == DashboardTab.DEMOGRAPHIC && shouldShowSkRmnchKpis()) {
+            displayDashboardCards(customize, demographicRows(entity))
+            return
+        }
+        val cardsByGroup = mapOf(
+            DashboardProgrammeGroup.RMNCH to rmnchCards(entity),
+            DashboardProgrammeGroup.NCD to ncdCards(entity),
+            DashboardProgrammeGroup.EYE to eyeCards(entity),
+            DashboardProgrammeGroup.CD to cdCards(entity),
+        )
+        val rows = if (shouldShowSkRmnchKpis()) {
+            dashboardRowsForSelection(
+                selected = selectedProgrammeGroup,
+                cardsByGroup = cardsByGroup,
+                headingTitle = { group -> getString(group.labelRes) },
+            )
+        } else {
+            cardsByGroup.values.flatMap { cards -> cards.map { DashboardRow.Card(it) } }
+        }
+        displayDashboardCards(customize, rows)
+    }
+
+    private fun demographicRows(entity: NCDUserDashboardResponse): List<DashboardRow> =
+        listOf(
+            dashboardCard(
+                DashboardConstants.CARD_TOTAL_HOUSEHOLD,
+                R.string.total_household,
+                entity.householdRegisteredCount,
+                R.drawable.ic_registration,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_TOTAL_MEMBER,
+                R.string.total_member,
+                entity.memberRegisteredCount,
+                R.drawable.ic_registration,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_TOTAL_PREGNANT_WOMEN,
+                R.string.total_pregnant_women,
+                entity.pregnantWomenRegistrationCount,
+                R.drawable.ic_rmnch_tool,
+            ),
+        ).map { DashboardRow.Card(it) }
+
+    private fun rmnchCards(entity: NCDUserDashboardResponse): List<DashboardCardItem> {
+        if (!shouldShowSkRmnchKpis()) return emptyList()
+        return listOf(
+            dashboardCard(
+                DashboardConstants.CARD_PREGNANT_WOMEN_REGISTRATION,
+                R.string.pregnant_women_registration,
+                entity.pregnantWomenRegistrationCount,
+                R.drawable.ic_rmnch_tool,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_ANC,
+                R.string.anc_dashboard,
+                entity.ancCount,
+                R.drawable.ic_rmnch_tool,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_PW_REGISTERED_WITHIN_3_MONTHS_ANC,
+                R.string.pw_registered_within_3_months_received_anc,
+                entity.pwIdentifiedFirst4MonthsWithAncCount,
+                R.drawable.ic_rmnch_tool,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_ANC_3_PLUS,
+                R.string.anc_3_plus_services,
+                entity.anc3PlusCount,
+                R.drawable.ic_rmnch_tool,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_PREGNANCY_OUTCOME,
+                R.string.pregnancy_outcome_dashboard,
+                entity.pregnancyOutcomeCount,
+                R.drawable.ic_rmnch_tool,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_HIGH_RISK_PREGNANT_WOMEN,
+                R.string.highrisk_pregnant_women,
+                entity.highRiskPregnantWomenCount,
+                R.drawable.ic_referred,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_CHILD_VISIT,
+                R.string.child_visit,
+                entity.childVisitCount,
+                R.drawable.ic_child_under_5,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_HOUSEHOLD_REGISTERED,
+                R.string.household_registered,
+                entity.householdRegisteredCount,
+                R.drawable.ic_registration,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_FAMILY_PLANNING,
+                R.string.family_planning_dashboard,
+                entity.familyPlanningCount,
+                R.drawable.ic_family_planning,
+            ),
+        )
+    }
+
+    private fun ncdCards(entity: NCDUserDashboardResponse): List<DashboardCardItem> {
+        if (!shouldShowNcdKpis()) return emptyList()
+        return listOf(
+            dashboardCard(
+                DashboardConstants.CARD_NCD_SCREENING,
+                R.string.dashboard_ncd_screening,
+                entity.ncdScreeningFirstServiceCount,
+                R.drawable.ic_ncd_tool,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_NCD_REFERRED_FOLLOWUP,
+                R.string.dashboard_ncd_referred_followup,
+                entity.ncdFollowUpReferralCount,
+                R.drawable.ic_referred,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_NCD_FOLLOW_UP_ASSESSMENT,
+                R.string.dashboard_ncd_follow_up_assessment,
+                entity.ncdFollowUpAssessmentCount,
+                R.drawable.ic_ncd_tool,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_TOTAL_NCD_SERVICES,
+                R.string.dashboard_total_ncd_services,
+                entity.totalNcdServicesCount,
+                R.drawable.ic_ncd_tool,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_LINKED_TO_CARE,
+                R.string.linked_to_care,
+                entity.linkedToCareCount,
+                R.drawable.ic_referred,
+            ),
+        )
+    }
+
+    private fun eyeCards(entity: NCDUserDashboardResponse): List<DashboardCardItem> =
+        buildList {
             if (shouldShowEyeCareKpis()) {
-                userDashboardList.add(
-                    DashboardCardItem(
+                add(
+                    dashboardCard(
                         DashboardConstants.CARD_TOTAL_EYE_SCREENING,
-                        getString(R.string.dashboard_total_eye_screening),
-                        it.eyeCareCount,
+                        R.string.dashboard_total_eye_screening,
+                        entity.eyeCareCount,
                         R.drawable.ic_eye_care,
                     ),
                 )
-                userDashboardList.add(
-                    DashboardCardItem(
+                add(
+                    dashboardCard(
                         DashboardConstants.CARD_GLASSES_SOLD,
-                        getString(R.string.dashboard_glasses_sold),
-                        it.glassesSoldCustomStatusCount,
+                        R.string.dashboard_glasses_sold,
+                        entity.glassesSoldCustomStatusCount,
                         R.drawable.ic_eye_care,
                     ),
                 )
             }
             if (shouldShowCataractKpis()) {
-                userDashboardList.add(
-                    DashboardCardItem(
+                add(
+                    dashboardCard(
                         DashboardConstants.CARD_CATARACT_SCREENING,
-                        getString(R.string.dashboard_cataract_screening),
-                        it.cataractCount,
+                        R.string.dashboard_cataract_screening,
+                        entity.cataractCount,
                         R.drawable.ic_eye_care,
                     ),
                 )
-                userDashboardList.add(
-                    DashboardCardItem(
+                add(
+                    dashboardCard(
                         DashboardConstants.CARD_NCD_IN_CATARACT_CAMP,
-                        getString(R.string.dashboard_ncd_in_cataract_camp),
-                        it.ncdServicesInCataractCampCount,
+                        R.string.dashboard_ncd_in_cataract_camp,
+                        entity.ncdServicesInCataractCampCount,
                         R.drawable.ic_ncd_tool,
                     ),
                 )
-                userDashboardList.add(
-                    DashboardCardItem(
+                add(
+                    dashboardCard(
                         DashboardConstants.CARD_REFERRED_FOR_OPERATION,
-                        getString(R.string.dashboard_referred_for_operation),
-                        it.patientsReferredForOperationCount,
+                        R.string.dashboard_referred_for_operation,
+                        entity.patientsReferredForOperationCount,
                         R.drawable.ic_referred,
                     ),
                 )
             }
         }
-        displayDashboardCards(customize, userDashboardList)
+
+    private fun cdCards(entity: NCDUserDashboardResponse): List<DashboardCardItem> {
+        if (!shouldShowSkRmnchKpis()) return emptyList()
+        return listOf(
+            dashboardCard(
+                DashboardConstants.CARD_OTHER_SERVICES,
+                R.string.dashboard_cd_services,
+                entity.otherServicesCount,
+                R.drawable.ic_general_screener_tool,
+            ),
+        )
     }
+
+    private fun dashboardCard(
+        key: String,
+        titleRes: Int,
+        count: Int,
+        iconRes: Int,
+    ): DashboardCardItem = DashboardCardItem(key, getString(titleRes), count, iconRes)
 
     private fun displayDashboardCards(
         customize: Boolean,
-        dashboardCards: ArrayList<DashboardCardItem>,
+        rows: List<DashboardRow>,
     ) {
-        binding.rvActivitiesList.apply {
-            layoutManager = LinearLayoutManager(requireContext())
-            adapter = UserDashboardAdapter(customize, dashboardCards) {
-                // Navigation from dashboard cards is intentionally disabled.
+        binding.dashboardCards.apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                dashboardCardList(
+                    rows = rows,
+                    showPlaceholderCount = customize,
+                )
             }
         }
     }

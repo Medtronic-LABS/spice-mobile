@@ -1722,6 +1722,11 @@
     <string name="referred_for_nfurther_assessment_Upazila">Refer to the nearest Upazila Health complex for further assessment</string>
     <string name="services">Services</string>
     <string name="demographic">Demographic</string>
+    <string name="dashboard_programme_all">All</string>
+    <string name="dashboard_programme_rmnch">RMNCH</string>
+    <string name="dashboard_programme_ncds">NCDs</string>
+    <string name="dashboard_programme_eye">EYE</string>
+    <string name="dashboard_programme_cd">CD</string>
     <string name="total_household">Total Household</string>
     <string name="total_member">Total Member</string>
     <string name="total_pregnant_women">Total Pregnant Women</string>

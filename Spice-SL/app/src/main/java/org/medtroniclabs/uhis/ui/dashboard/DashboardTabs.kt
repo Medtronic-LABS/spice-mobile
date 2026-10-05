@@ -32,7 +32,27 @@ internal fun dashboardTabs(
     selectedTab: DashboardTab,
     onTabSelected: (DashboardTab) -> Unit,
 ) {
-    val tabs = DashboardTab.entries
+    dashboardChoiceRow(
+        items = DashboardTab.entries,
+        selectedItem = selectedTab,
+        labelRes = { tab ->
+            if (tab == DashboardTab.SERVICES) R.string.services else R.string.demographic
+        },
+        onItemSelected = onTabSelected,
+    )
+}
+
+/**
+ * Joined tab bar used by Services / Demographic and the programme groups.
+ * The first segment is rounded on the left, the last on the right, and the selected segment is filled.
+ */
+@Composable
+internal fun <T> dashboardChoiceRow(
+    items: List<T>,
+    selectedItem: T,
+    labelRes: (T) -> Int,
+    onItemSelected: (T) -> Unit,
+) {
     val cornerRadius = dimensionResource(R.dimen.single_selection_radius)
     Row(
         modifier = Modifier
@@ -44,13 +64,11 @@ internal fun dashboardTabs(
                 end = dimensionResource(R.dimen._10sdp),
             ),
     ) {
-        tabs.forEachIndexed { index, tab ->
-            val isSelected = tab == selectedTab
-            val shape = dashboardTabShape(index, tabs.lastIndex, cornerRadius)
+        items.forEachIndexed { index, item ->
+            val isSelected = item == selectedItem
+            val shape = dashboardTabShape(index, items.lastIndex, cornerRadius)
             Text(
-                text = stringResource(
-                    if (tab == DashboardTab.SERVICES) R.string.services else R.string.demographic,
-                ),
+                text = stringResource(labelRes(item)),
                 color = colorResource(if (isSelected) R.color.white else R.color.secondary_black),
                 fontSize = 14.sp,
                 modifier = Modifier
@@ -69,7 +87,7 @@ internal fun dashboardTabs(
                         },
                     ).selectable(
                         selected = isSelected,
-                        onClick = { onTabSelected(tab) },
+                        onClick = { onItemSelected(item) },
                         role = Role.Tab,
                     ).padding(dimensionResource(R.dimen._12sdp)),
                 maxLines = 1,

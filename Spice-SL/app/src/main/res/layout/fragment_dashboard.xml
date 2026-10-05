@@ -28,6 +28,15 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/programmeGroups"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/dashboardTabs" />
+
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/tvFrom"
         android:layout_width="@dimen/_0dp"
@@ -39,7 +48,7 @@
         android:textSize="@dimen/_14ssp"
         app:layout_constraintEnd_toStartOf="@+id/centerGuideline"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/dashboardTabs" />
+        app:layout_constraintTop_toBottomOf="@id/programmeGroups" />
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/etFromDate"
@@ -74,7 +83,7 @@
         android:textSize="@dimen/_14ssp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/centerGuideline"
-        app:layout_constraintTop_toBottomOf="@id/dashboardTabs" />
+        app:layout_constraintTop_toBottomOf="@id/programmeGroups" />
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/etToDate"
@@ -141,8 +150,8 @@
                 android:textSize="@dimen/_16ssp"
                 android:visibility="gone" />
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvActivitiesList"
+            <androidx.compose.ui.platform.ComposeView
+                android:id="@+id/dashboardCards"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
 
@@ -151,9 +160,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:paddingVertical="@dimen/_12sdp"
-                android:textColor="@color/grey_black"
-                android:textSize="@dimen/_12ssp"
+                android:paddingTop="@dimen/_16sdp"
+                android:paddingBottom="@dimen/_8sdp"
+                android:textColor="@color/secondary_black"
+                android:textSize="@dimen/_16ssp"
                 android:visibility="gone" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
