@@ -1636,11 +1636,11 @@
     <string name="not_taken">গৃহীত হয়নি</string>
     <string name="referred_for_nfurther_assessment_cc">আরও মূল্যায়নের জন্য নিকটস্থ কমিউনিটি ক্লিনিকে রেফার করুন</string>
     <string name="referred_for_nfurther_assessment_Upazila">আরও মূল্যায়নের জন্য নিকটস্থ উপজেলা স্বাস্থ্য কমপ্লেক্সে রেফার করুণ</string>
-    <string name="services">সেবা প্রদান করুন</string>
-    <string name="demographic">জনতাত্ত্বিক</string>
-    <string name="total_household">মোট পরিবার</string>
-    <string name="total_member">মোট সদস্য</string>
-    <string name="total_pregnant_women">মোট গর্ভবতী নারী</string>
+    <string name="services">সেবাসমূহ</string>
+    <string name="demographic">ডেমোগ্রাফিক</string>
+    <string name="total_household">সর্বমোট খানা</string>
+    <string name="total_member">সর্বমোট সদস্য</string>
+    <string name="total_pregnant_women">সর্বমোট গর্ভবতী মা</string>
 
     <string name="eye_care">চক্ষু পরীক্ষা</string>
     <string name="cataract">ক্যাটারাক্ট</string>
