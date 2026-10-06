@@ -8,16 +8,30 @@ import com.google.gson.annotations.SerializedName
 import org.medtroniclabs.uhis.db.entity.EntitiesName.MEMBER_ASSESSMENT_HISTORY_ENTITY
 
 /**
- * Member assessment history entity to store history of assessments
+ * Member assessment history entity to store history of assessments.
+ *
+ * Bulk upserts of this entity go through
+ * [org.medtroniclabs.uhis.db.local.MemberAssessmentHistoryBulkInsertSql] instead of Room's
+ * generated per-row `@Insert` adapter. That object hardcodes a `columnsSql` string, a
+ * `COLUMN_COUNT`, and a positional `args.add(...)` sequence that must all stay in the same column
+ * order as this entity, plus a `CHUNK_SIZE` sized so `CHUNK_SIZE * COLUMN_COUNT` stays under
+ * SQLite's ~999 bound-parameter limit - adding, removing, reordering, or renaming a column here
+ * must be mirrored in all three places there, or the chunked insert silently mis-binds columns or
+ * breaks.
  */
 @Entity(
     tableName = MEMBER_ASSESSMENT_HISTORY_ENTITY,
     indices = [
-        Index(value = ["visitDate"], name = "idx_member_assessment_history_visit_date"),
-        Index(value = ["memberId"], name = "idx_member_assessment_history_member_id"),
+        // memberId-alone (idx_member_assessment_history_member_id), visitDate-alone
+        // (idx_member_assessment_history_visit_date), and serviceProvided-alone
+        // (idx_member_assessment_history_service_provided) were dropped in UHIS-2678: a codebase
+        // audit found no query that could use them - every real memberId-only lookup is served by
+        // the leftmost prefix of idx_mah_member_visit/idx_mah_member_service_visit below, and every
+        // visitDate/serviceProvided filter wraps the column in LOWER(...)/date(datetime(...)),
+        // which a plain B-tree index can't be seeked through anyway. Each dropped index is one
+        // fewer B-tree write per row on every insert.
         Index(value = ["memberId", "visitDate"], name = INDEX_MAH_MEMBER_VISIT),
         Index(value = ["memberFhirId"], name = "idx_member_assessment_history_member_fhir_id"),
-        Index(value = ["serviceProvided"], name = "idx_member_assessment_history_service_provided"),
         Index(value = [MAH_COLUMN_PRACTITIONER_ID], name = INDEX_MAH_PRACTITIONER_ID),
         Index(value = ["memberId", "serviceProvided", "visitDate"], name = INDEX_MAH_MEMBER_SERVICE_VISIT),
         // Every sync (first and incremental) resolves incoming rows by encounterId - without this,

@@ -6,6 +6,17 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import org.medtroniclabs.uhis.db.entity.EntitiesName.HOUSEHOLD_MEMBER
 
+/**
+ * Household member entity.
+ *
+ * Bulk upserts of this entity go through
+ * [org.medtroniclabs.uhis.db.local.HouseholdMemberBulkInsertSql] instead of Room's generated
+ * per-row `@Insert` adapter. That object hardcodes a `columnsSql` string, a `COLUMN_COUNT`, and a
+ * positional `args.add(...)` sequence that must all stay in the same column order as this entity,
+ * plus a `CHUNK_SIZE` sized so `CHUNK_SIZE * COLUMN_COUNT` stays under SQLite's ~999
+ * bound-parameter limit - adding, removing, reordering, or renaming a column here must be
+ * mirrored in all three places there, or the chunked insert silently mis-binds columns or breaks.
+ */
 @Entity(
     tableName = HOUSEHOLD_MEMBER,
     indices = [

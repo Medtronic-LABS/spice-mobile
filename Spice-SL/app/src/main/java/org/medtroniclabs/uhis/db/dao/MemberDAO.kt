@@ -11,6 +11,7 @@ import androidx.room.Query
 import androidx.room.RawQuery
 import androidx.room.Transaction
 import androidx.sqlite.db.SimpleSQLiteQuery
+import androidx.sqlite.db.SupportSQLiteQuery
 import org.medtroniclabs.uhis.data.offlinesync.model.HHSignatureDetail
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseHoldMember
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseholdMemberStatus
@@ -20,6 +21,7 @@ import org.medtroniclabs.uhis.db.entity.HouseholdEntity
 import org.medtroniclabs.uhis.db.entity.HouseholdMemberEntity
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
 import org.medtroniclabs.uhis.db.entity.MemberServiceIconRow
+import org.medtroniclabs.uhis.db.local.HouseholdMemberBulkInsertSql
 import org.medtroniclabs.uhis.model.MemberDobGenderModel
 import org.medtroniclabs.uhis.model.assessment.AssessmentMemberDetails
 import org.medtroniclabs.uhis.model.services.ServiceStaticFilter
@@ -218,6 +220,42 @@ interface MemberDAO {
 
         return results.map { it!! }
     }
+
+    /**
+     * Bulk counterpart of [insertOrUpdateFromBE] for the one caller (first-time sync's
+     * `insertHouseholdMembers`) that never reads the returned ids - same resolve logic, but writes
+     * via chunked multi-row `INSERT OR REPLACE` ([HouseholdMemberBulkInsertSql]) instead of Room's
+     * per-row `@Insert` adapter, which measured 2054ms for 4642 rows (UHIS-2678 investigation, the
+     * same per-row-statement cost already fixed for MemberAssessmentHistory).
+     */
+    @Transaction
+    suspend fun insertOrUpdateFromBEBulk(entities: List<HouseholdMemberEntity>) {
+        if (entities.isEmpty()) return
+
+        val fhirIds = entities.mapNotNull { it.fhirId }
+        val existingByFhirId = if (fhirIds.isEmpty()) emptyMap() else getByUniqueFields(fhirIds).associateBy { it.fhirId }
+
+        val toInsert = entities.mapNotNull { entity ->
+            val existingEntity = entity.fhirId?.let { existingByFhirId[it] }
+            if (existingEntity?.sync_status != OfflineSyncStatus.NotSynced) {
+                val entityToInsert = existingEntity?.let { entity.copy(id = it.id) } ?: entity
+                entityToInsert.sync_status = existingEntity?.sync_status ?: OfflineSyncStatus.Success
+                entityToInsert.fhirId = entity.fhirId
+                entityToInsert.createdAt = entity.createdAt
+                entityToInsert.updatedAt = entity.updatedAt
+                entityToInsert
+            } else {
+                // Local unsynced edit exists - keep it, matching insertOrUpdateFromBE's behavior.
+                null
+            }
+        }
+        if (toInsert.isEmpty()) return
+
+        HouseholdMemberBulkInsertSql.buildChunkedQueries(toInsert).forEach { query -> executeHouseholdMemberBulkInsert(query) }
+    }
+
+    @RawQuery
+    suspend fun executeHouseholdMemberBulkInsert(query: SupportSQLiteQuery): Int
 
     @Query("UPDATE HouseholdMember SET sync_status =:syncStatus WHERE id IN (:memberIds)")
     suspend fun updateInProgress(

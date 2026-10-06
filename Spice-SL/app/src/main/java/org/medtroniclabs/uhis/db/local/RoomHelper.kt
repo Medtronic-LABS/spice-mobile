@@ -1,6 +1,7 @@
 package org.medtroniclabs.uhis.db.local
 
 import androidx.lifecycle.LiveData
+import androidx.sqlite.db.SupportSQLiteQuery
 import org.medtroniclabs.uhis.data.FollowUpPatientModel
 import org.medtroniclabs.uhis.data.offlinesync.model.AssessmentDetails
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseHold
@@ -373,6 +374,12 @@ interface RoomHelper {
 
     suspend fun insertOrUpdateHHMFromBE(entities: List<HouseholdMemberEntity>): List<Long>
 
+    /**
+     * Bulk counterpart of [insertOrUpdateHHMFromBE] for first-time sync, which never reads the
+     * returned ids - see [org.medtroniclabs.uhis.db.dao.MemberDAO.insertOrUpdateFromBEBulk].
+     */
+    suspend fun insertOrUpdateHHMFromBEBulk(entities: List<HouseholdMemberEntity>)
+
     suspend fun getHouseholdIdsByFhirIds(fhirIds: List<String>): Map<String, Long>
 
     suspend fun getPregnancyDetailByPatientId(hhmLocalId: Long): PregnancyDetail?
@@ -543,6 +550,36 @@ interface RoomHelper {
     suspend fun getMemberAssessmentHistoryByEncounterId(encounterId: String): MemberAssessmentHistoryEntity?
 
     suspend fun insertMemberAssessmentHistory(historyList: List<MemberAssessmentHistoryEntity>)
+
+    /**
+     * PROTOTYPE for UHIS-2678 - executes a pre-built list of chunked multi-row
+     * `INSERT OR REPLACE ... VALUES (...), (...), ...` statements (see
+     * [org.medtroniclabs.uhis.db.local.MemberAssessmentHistoryBulkInsertSql]), one execution per
+     * chunk instead of one per row. Pure DB execution only - callers run the Gson-serialize/build-
+     * SQL step and [rebuildPregnancyAndChildDetailForHistory] separately so each can be timed on
+     * its own to find which sub-step actually dominates (UHIS-2678 follow-up investigation).
+     */
+    suspend fun executeMemberAssessmentHistoryBulkInsert(queries: List<SupportSQLiteQuery>)
+
+    /**
+     * Rebuilds [PregnancyDetail]/[ChildVisitDetail] rows for any mother/child-service rows in
+     * [historyList]. Public (rather than folded into the insert call as before) so it can be timed
+     * separately from the raw insert (UHIS-2678 follow-up investigation).
+     *
+     * [isFirstTimeSync] must be `true` only when [historyList] is guaranteed to be a member's
+     * *entire* known assessment history, not merely a batch - only true on a genuine first-time
+     * sync (this table wiped immediately beforehand), never on an incremental sync. When true, the
+     * rebuild folds directly from [historyList] already held in memory - skipping
+     * [rebuildPregnancyDetailForMembers]/[rebuildChildVisitDetailForMembers]'s DB read of this same
+     * table, which would otherwise re-deserialize `observations` JSON we just finished serializing
+     * moments earlier for the insert. When false (incremental sync, or the on-demand single-member
+     * fetch path), a member's existing mother/child rows from earlier syncs are not in [historyList]
+     * at all, so the DB read is required to fold a complete episode rather than a partial one.
+     */
+    suspend fun rebuildPregnancyAndChildDetailForHistory(
+        historyList: List<MemberAssessmentHistoryEntity>,
+        isFirstTimeSync: Boolean,
+    )
 
     suspend fun deleteAllMemberAssessmentHistory()
 

@@ -39,6 +39,7 @@ import org.medtroniclabs.uhis.db.entity.FollowUp
 import org.medtroniclabs.uhis.db.entity.FollowUpCall
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
 import org.medtroniclabs.uhis.db.local.AssessmentHistoryResolver
+import org.medtroniclabs.uhis.db.local.MemberAssessmentHistoryBulkInsertSql
 import org.medtroniclabs.uhis.db.local.RoomHelper
 import org.medtroniclabs.uhis.network.ApiHelper
 import org.medtroniclabs.uhis.network.resource.Resource
@@ -270,7 +271,7 @@ class OfflineSyncRepository @Inject constructor(
 
             val villageIds = roomHelper.getAllSubVillageIds()
             // Fetch Synced Data
-            val isInitialDataSuccess = measureTimedValue { fetchSyncedData(villageIds, null, onProgress) }
+            val isInitialDataSuccess = measureTimedValue { fetchSyncedData(villageIds, null, onProgress, isFirstTimeSync = true) }
             Timber.tag("bug_n_bug").d("Total time taken for response + data storage : ${isInitialDataSuccess.duration.inWholeSeconds}")
 
             if (isInitialDataSuccess.value) {
@@ -299,6 +300,7 @@ class OfflineSyncRepository @Inject constructor(
         villageIds: List<Long> = listOf(),
         serverLastSyncedAt: String? = null,
         onProgress: ((Int) -> Unit)? = null,
+        isFirstTimeSync: Boolean = false,
     ): Boolean {
         val syncedResponse = measureTimedValue { getSyncedEntities(villageIds) }
         Timber.tag("bug_n_bug").d("Time taken for fetch synced API : ${syncedResponse.duration.inWholeSeconds}")
@@ -360,7 +362,7 @@ class OfflineSyncRepository @Inject constructor(
         Timber.tag("bug_n_bug").d("Time taken for assessment history API : ${assessmentHistory.duration.inWholeSeconds}")
         onProgress?.invoke(ResourceLoadingSyncProgress.ASSESSMENT_HISTORY_RECEIVED)
 
-        val downloadTime = measureTime { saveRequestInitialDownload(responseInitialDownload, assessmentHistory.value) }
+        val downloadTime = measureTime { saveRequestInitialDownload(responseInitialDownload, assessmentHistory.value, isFirstTimeSync) }
         Timber.tag("bug_n_bug").d("Time taken for data storage : ${downloadTime.inWholeSeconds}")
         persistEntityLastSyncTimes(syncedEntities)
         onProgress?.invoke(ResourceLoadingSyncProgress.LOCAL_PERSIST_COMPLETE)
@@ -417,8 +419,17 @@ class OfflineSyncRepository @Inject constructor(
      * sync for ~4000 rows on a device, against ~3s for the same rows on an emulator, because each
      * of those ~8000 individual SQLCipher-encrypted reads pays real per-call overhead that a fast
      * host CPU mostly hides (UHIS-2496 investigation).
+     *
+     * The insert itself is a chunked multi-row `INSERT OR REPLACE` ([MemberAssessmentHistoryBulkInsertSql])
+     * rather than Room's per-row adapter, and on first-time sync [rebuildPregnancyAndChildDetailForHistory]
+     * folds directly from the in-memory resolved list instead of re-reading this table - together
+     * with sharing one `Gson` instance in [org.medtroniclabs.uhis.db.converters.OfflineStatusTypeConverter],
+     * these took this phase from ~9.4s to ~2s for ~6000 rows on real hardware (UHIS-2678 investigation).
      */
-    private suspend fun saveAssessmentHistory(assessmentHistory: List<MemberAssessmentHistoryEntity>) {
+    private suspend fun saveAssessmentHistory(
+        assessmentHistory: List<MemberAssessmentHistoryEntity>,
+        isFirstTimeSync: Boolean = false,
+    ) {
         val filteredHistory = assessmentHistory
             .filterNot { AssessmentUtil.isMedicalReviewVisitService(it.serviceProvided) }
             .distinctBy(::assessmentHistoryDedupKey)
@@ -430,14 +441,10 @@ class OfflineSyncRepository @Inject constructor(
         val encounterIds = filteredHistory.mapNotNull { it.encounterId?.takeIf { id -> id.isNotBlank() } }.distinct()
         val existingByEncounterId = roomHelper.getAssessmentHistoriesByEncounterIds(encounterIds)
 
-        // A row needs the fallback candidate fetch unless its own encounterId already has a
-        // confirmed direct hit in existingByEncounterId - having an encounterId at all is not
-        // enough, since a locally-created placeholder row (no encounterId of its own) can only be
-        // found via this fallback, even when the incoming server row does carry one (UHIS-2676
-        // regression: the original filter skipped fallback fetch for any row with an encounterId,
-        // which missed exactly that case and produced duplicate rows).
+        // See AssessmentHistoryResolver.needsFallbackCandidate's KDoc for why this can't simply key
+        // off "row has an encounterId" (UHIS-2676 regression, fixed in UHIS-2701).
         val fallbackMemberFhirIds = filteredHistory
-            .filter { row -> row.encounterId?.takeIf { it.isNotBlank() }?.let(existingByEncounterId::containsKey) != true }
+            .filter { row -> AssessmentHistoryResolver.needsFallbackCandidate(row, existingByEncounterId) }
             .mapNotNull { it.memberFhirId }
             .distinct()
         val fallbackMemberIds = fallbackMemberFhirIds.mapNotNull { memberIdByFhirId[it] }.distinct()
@@ -447,13 +454,18 @@ class OfflineSyncRepository @Inject constructor(
             roomHelper.getAssessmentHistoriesByMemberFhirIdsOrMemberIds(fallbackMemberFhirIds, fallbackMemberIds)
         }
 
-        val updatedHistoryList = AssessmentHistoryResolver.resolve(
+        val resolved = AssessmentHistoryResolver.resolve(
             history = filteredHistory,
             memberIdByFhirId = memberIdByFhirId,
             existingByEncounterId = existingByEncounterId,
             existingCandidatesForFallback = existingCandidatesForFallback,
         )
-        roomHelper.insertMemberAssessmentHistory(updatedHistoryList)
+
+        val serializedJsonColumns = MemberAssessmentHistoryBulkInsertSql.serializeJsonColumns(resolved)
+        val queries = MemberAssessmentHistoryBulkInsertSql.buildChunkedQueries(resolved, serializedJsonColumns)
+        roomHelper.executeMemberAssessmentHistoryBulkInsert(queries)
+
+        roomHelper.rebuildPregnancyAndChildDetailForHistory(resolved, isFirstTimeSync)
     }
 
     private fun assessmentHistoryDedupKey(history: MemberAssessmentHistoryEntity): String =
@@ -475,6 +487,7 @@ class OfflineSyncRepository @Inject constructor(
     private suspend fun saveRequestInitialDownload(
         requestInitialDownload: ResponseInitialDownload,
         assessmentHistory: List<MemberAssessmentHistoryEntity>,
+        isFirstTimeSync: Boolean = false,
     ) = roomHelper.runInTransaction {
         val hhMappingTimed = measureTimedValue { insertHouseholds(requestInitialDownload.households) }
         Timber
@@ -517,7 +530,7 @@ class OfflineSyncRepository @Inject constructor(
             val followUpCriteria = FollowUpCriteria(3, 5, 3, 7, 7, 5)
             SecuredPreference.putFollowUpCriteria(followUpCriteria)
         }
-        val assessmentHistoryTimed = measureTime { saveAssessmentHistory(assessmentHistory) }
+        val assessmentHistoryTimed = measureTime { saveAssessmentHistory(assessmentHistory, isFirstTimeSync) }
         Timber.tag("bug_n_bug").d("Time taken for assessment history sync : ${assessmentHistoryTimed.inWholeSeconds} for count : ${assessmentHistory.size}")
     }
 
@@ -549,6 +562,12 @@ class OfflineSyncRepository @Inject constructor(
         return householdsWithFhirId.mapIndexed { index, household -> household.id!! to localIds[index] }.toMap()
     }
 
+    /**
+     * Resolves each member's household in a handful of batch queries, then persists via
+     * [RoomHelper.insertOrUpdateHHMFromBEBulk]'s chunked multi-row insert rather than Room's
+     * per-row `@Insert` adapter - together with the `createdBy` cache in [SecuredPreference], this
+     * took "members sync" from ~4s to ~1s for 4642 rows on real hardware (UHIS-2678 investigation).
+     */
     private suspend fun insertHouseholdMembers(
         householdMembers: List<HouseHoldMember>?,
         hhIdMap: Map<String, Long>,
@@ -579,7 +598,7 @@ class OfflineSyncRepository @Inject constructor(
             }
         }
 
-        roomHelper.insertOrUpdateHHMFromBE(entities)
+        roomHelper.insertOrUpdateHHMFromBEBulk(entities)
     }
 
     /**

@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 13,
-    "identityHash": "66d164d4b8f3b002e3bd8bb13cc8cc78",
+    "identityHash": "2bbc38f69d452501d82c6d1224a3585a",
     "entities": [
       {
         "tableName": "Household",
@@ -2124,24 +2124,6 @@
         },
         "indices": [
           {
-            "name": "idx_member_assessment_history_visit_date",
-            "unique": false,
-            "columnNames": [
-              "visitDate"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `idx_member_assessment_history_visit_date` ON `${TABLE_NAME}` (`visitDate`)"
-          },
-          {
-            "name": "idx_member_assessment_history_member_id",
-            "unique": false,
-            "columnNames": [
-              "memberId"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `idx_member_assessment_history_member_id` ON `${TABLE_NAME}` (`memberId`)"
-          },
-          {
             "name": "idx_mah_member_visit",
             "unique": false,
             "columnNames": [
@@ -2159,15 +2141,6 @@
             ],
             "orders": [],
             "createSql": "CREATE INDEX IF NOT EXISTS `idx_member_assessment_history_member_fhir_id` ON `${TABLE_NAME}` (`memberFhirId`)"
-          },
-          {
-            "name": "idx_member_assessment_history_service_provided",
-            "unique": false,
-            "columnNames": [
-              "serviceProvided"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `idx_member_assessment_history_service_provided` ON `${TABLE_NAME}` (`serviceProvided`)"
           },
           {
             "name": "idx_mah_practitioner_id",
@@ -2514,7 +2487,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '66d164d4b8f3b002e3bd8bb13cc8cc78')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '2bbc38f69d452501d82c6d1224a3585a')"
     ]
   }
 }

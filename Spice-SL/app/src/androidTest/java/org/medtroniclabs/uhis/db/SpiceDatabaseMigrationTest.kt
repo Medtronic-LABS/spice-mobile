@@ -22,6 +22,9 @@ import org.medtroniclabs.uhis.db.entity.EntitiesName.MEMBER_ASSESSMENT_HISTORY_E
 import org.medtroniclabs.uhis.db.entity.EntitiesName.PREGNANCY_DETAIL
 import org.medtroniclabs.uhis.db.entity.EntitiesName.RX_BUDDY_DETAILS
 import org.medtroniclabs.uhis.db.entity.EntitiesName.RX_BUDDY_FOLLOW_UP_ENTITY
+import org.medtroniclabs.uhis.db.entity.INDEX_MAH_MEMBER_SERVICE_VISIT
+import org.medtroniclabs.uhis.db.entity.INDEX_MAH_MEMBER_VISIT
+import org.medtroniclabs.uhis.db.entity.INDEX_MAH_PRACTITIONER_ID
 import java.io.IOException
 
 /**
@@ -181,6 +184,15 @@ class SpiceDatabaseMigrationTest {
         }
     }
 
+    private fun hasIndex(
+        db: androidx.sqlite.db.SupportSQLiteDatabase,
+        indexName: String,
+    ): Boolean {
+        db.query("SELECT name FROM sqlite_master WHERE type = 'index' AND name = ?", arrayOf(indexName)).use { cursor ->
+            return cursor.moveToFirst()
+        }
+    }
+
     private fun assertTxnIdBackfilled(
         db: androidx.sqlite.db.SupportSQLiteDatabase,
         table: String,
@@ -310,7 +322,7 @@ class SpiceDatabaseMigrationTest {
 
     @Test
     @Throws(IOException::class)
-    fun migrate12To13_dropsTablesForEntitiesWithNoRemainingDaoUsage() {
+    fun migrate12To13_dropsUnusedIndicesAndTablesForEntitiesWithNoRemainingDaoUsage() {
         helper.createDatabase(TEST_DB, 12).apply {
             // A representative sample of the dropped tables, populated so the test proves a real
             // DROP TABLE happened rather than merely asserting against an empty v12 schema.
@@ -351,6 +363,20 @@ class SpiceDatabaseMigrationTest {
                 true,
                 SpiceDatabaseMigration.MIGRATION_12_13,
             )
+
+        DROPPED_MEMBER_ASSESSMENT_HISTORY_INDICES.forEach { indexName ->
+            assertFalse(
+                "$MEMBER_ASSESSMENT_HISTORY_ENTITY should not have index $indexName",
+                hasIndex(db, indexName),
+            )
+        }
+
+        KEPT_MEMBER_ASSESSMENT_HISTORY_INDICES.forEach { indexName ->
+            assertTrue(
+                "$MEMBER_ASSESSMENT_HISTORY_ENTITY should still have index $indexName",
+                hasIndex(db, indexName),
+            )
+        }
 
         DROPPED_TABLES_12_13.forEach { table ->
             assertFalse("$table should have been dropped", tableExists(db, table))
@@ -399,6 +425,22 @@ class SpiceDatabaseMigrationTest {
                 "neonateHouseholdMemberLocalId",
                 "childVisitNo",
                 "childCongenitalDefect",
+            )
+
+        private val DROPPED_MEMBER_ASSESSMENT_HISTORY_INDICES =
+            listOf(
+                "idx_member_assessment_history_member_id",
+                "idx_member_assessment_history_visit_date",
+                "idx_member_assessment_history_service_provided",
+            )
+
+        private val KEPT_MEMBER_ASSESSMENT_HISTORY_INDICES =
+            listOf(
+                INDEX_MAH_MEMBER_VISIT,
+                "idx_member_assessment_history_member_fhir_id",
+                INDEX_MAH_PRACTITIONER_ID,
+                INDEX_MAH_MEMBER_SERVICE_VISIT,
+                "idx_member_assessment_history_encounter_id",
             )
 
         private val DROPPED_TABLES_12_13 =

@@ -4,8 +4,10 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.RawQuery
 import androidx.room.Transaction
 import androidx.room.Update
+import androidx.sqlite.db.SupportSQLiteQuery
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.db.entity.EntitiesName.MEMBER_ASSESSMENT_HISTORY_ENTITY
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
@@ -19,6 +21,16 @@ interface MemberAssessmentHistoryDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMemberAssessmentHistory(history: MemberAssessmentHistoryEntity): Long
+
+    /**
+     * PROTOTYPE for UHIS-2678 - executes a hand-built multi-row `INSERT OR REPLACE ... VALUES
+     * (...), (...), ...` statement (one query covers a whole chunk of rows), as built by
+     * [org.medtroniclabs.uhis.db.local.MemberAssessmentHistoryBulkInsertSql]. This bypasses the
+     * per-row bind/execute/reset loop the generated adapter above uses for the list overload, to
+     * measure whether that loop (rather than index maintenance) is the dominant cost.
+     */
+    @RawQuery
+    suspend fun insertOrReplaceBulk(query: SupportSQLiteQuery): Int
 
     @Update(onConflict = OnConflictStrategy.REPLACE)
     suspend fun updateAssessmentHistory(assessmentHistory: MemberAssessmentHistoryEntity)

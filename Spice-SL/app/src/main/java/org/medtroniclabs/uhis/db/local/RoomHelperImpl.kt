@@ -5,6 +5,7 @@ import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.map
 import androidx.room.withTransaction
 import androidx.sqlite.db.SimpleSQLiteQuery
+import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.medtroniclabs.uhis.common.SecuredPreference
@@ -473,11 +474,13 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun rebuildPregnancyDetailForMembers(memberLocalIds: List<Long>) {
         val ids = memberLocalIds.distinct()
         if (ids.isEmpty()) return
+
         val history = memberAssessmentHistoryDao.getMemberAssessmentHistoryByMemberLocalIdsAndTypes(
             ids,
             PregnancyDetailRebuilder.MOTHER_SERVICE_TYPES.map { it.lowercase() },
         )
         if (history.isEmpty()) return
+
         val memberFhirIds = memberDAO.getMemberFhirIdsByLocalIds(ids)
         val details = history
             .groupBy { it.memberId }
@@ -495,12 +498,42 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun rebuildChildVisitDetailForMembers(memberLocalIds: List<Long>) {
         val ids = memberLocalIds.distinct()
         if (ids.isEmpty()) return
+
         val history = memberAssessmentHistoryDao.getMemberAssessmentHistoryByMemberLocalIdsAndTypes(
             ids,
             PregnancyDetailRebuilder.CHILD_SERVICE_TYPES.map { it.lowercase() },
         )
         if (history.isEmpty()) return
+
         val details = history
+            .groupBy { it.memberId }
+            .flatMap { (memberId, rows) -> if (memberId == null) emptyList() else PregnancyDetailRebuilder.rebuildChildEpisodes(memberId, rows) }
+        childVisitDetailDao.upsertAllByEpisodeId(details)
+    }
+
+    /**
+     * First-time-sync-only counterpart to [rebuildPregnancyDetailForMembers] - folds directly from
+     * [motherRows] (already in memory, already deserialized) instead of re-reading and
+     * re-deserializing this same data back out of [memberAssessmentHistoryDao]. Only correct when
+     * [motherRows] is a member's entire mother-side history, which the caller
+     * ([rebuildPregnancyAndChildDetailForHistory]) guarantees for `isFirstTimeSync = true`.
+     */
+    private suspend fun rebuildPregnancyDetailFromRows(motherRows: List<MemberAssessmentHistoryEntity>) {
+        if (motherRows.isEmpty()) return
+        val ids = motherRows.mapNotNull { it.memberId }.distinct()
+        val memberFhirIds = memberDAO.getMemberFhirIdsByLocalIds(ids)
+        val details = motherRows
+            .groupBy { it.memberId }
+            .flatMap { (memberId, rows) ->
+                if (memberId == null) emptyList() else PregnancyDetailRebuilder.rebuildMotherEpisodes(memberId, memberFhirIds[memberId], rows)
+            }
+        pregnancyDetailDao.upsertAllByEpisodeId(details)
+    }
+
+    /** First-time-sync-only counterpart to [rebuildChildVisitDetailForMembers]; see [rebuildPregnancyDetailFromRows]. */
+    private suspend fun rebuildChildVisitDetailFromRows(childRows: List<MemberAssessmentHistoryEntity>) {
+        if (childRows.isEmpty()) return
+        val details = childRows
             .groupBy { it.memberId }
             .flatMap { (memberId, rows) -> if (memberId == null) emptyList() else PregnancyDetailRebuilder.rebuildChildEpisodes(memberId, rows) }
         childVisitDetailDao.upsertAllByEpisodeId(details)
@@ -533,6 +566,8 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun insertOrUpdateHHMFromBE(entity: HouseholdMemberEntity): Long = memberDAO.insertOrUpdateFromBE(entity)
 
     override suspend fun insertOrUpdateHHMFromBE(entities: List<HouseholdMemberEntity>): List<Long> = memberDAO.insertOrUpdateFromBE(entities)
+
+    override suspend fun insertOrUpdateHHMFromBEBulk(entities: List<HouseholdMemberEntity>) = memberDAO.insertOrUpdateFromBEBulk(entities)
 
     override suspend fun getHouseholdIdsByFhirIds(fhirIds: List<String>): Map<String, Long> =
         if (fhirIds.isEmpty()) emptyMap() else householdDAO.getHouseholdIdsByFhirIds(fhirIds).associate { it.fhirId to it.id }
@@ -823,7 +858,11 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun insertMemberAssessmentHistory(historyList: List<MemberAssessmentHistoryEntity>) {
         memberAssessmentHistoryDao.insertMemberAssessmentHistory(historyList)
-        rebuildPregnancyAndChildDetailForHistory(historyList)
+        rebuildPregnancyAndChildDetailForHistory(historyList, isFirstTimeSync = false)
+    }
+
+    override suspend fun executeMemberAssessmentHistoryBulkInsert(queries: List<SupportSQLiteQuery>) {
+        queries.forEach { query -> memberAssessmentHistoryDao.insertOrReplaceBulk(query) }
     }
 
     override suspend fun deleteAllMemberAssessmentHistory() = memberAssessmentHistoryDao.deleteMemberAssessmentHistory()
@@ -971,20 +1010,39 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun insertMemberAssessmentHistory(assessmentHistory: MemberAssessmentHistoryEntity): Long {
         val id = memberAssessmentHistoryDao.insertMemberAssessmentHistory(assessmentHistory)
-        rebuildPregnancyAndChildDetailForHistory(listOf(assessmentHistory))
+        rebuildPregnancyAndChildDetailForHistory(listOf(assessmentHistory), isFirstTimeSync = false)
         return id
     }
 
     override suspend fun updateMemberAssessmentHistory(assessmentHistory: MemberAssessmentHistoryEntity) {
         memberAssessmentHistoryDao.updateAssessmentHistory(assessmentHistory)
-        rebuildPregnancyAndChildDetailForHistory(listOf(assessmentHistory))
+        rebuildPregnancyAndChildDetailForHistory(listOf(assessmentHistory), isFirstTimeSync = false)
     }
 
     /**
      * Rebuilds [PregnancyDetail]/[ChildVisitDetail] only for the members whose just-written history
      * rows are actually mother-side or Child Visit rows, routing each to the matching rebuild.
+     *
+     * On first-time sync, folds directly from [historyList] (see [rebuildPregnancyAndChildDetailForHistory]'s
+     * KDoc on [RoomHelper] for why that's only safe there) via [rebuildPregnancyDetailFromRows]/
+     * [rebuildChildVisitDetailFromRows] - skipping a DB read of the table we just wrote. Otherwise,
+     * routes through [rebuildPregnancyDetailForMembers]/[rebuildChildVisitDetailForMembers], which
+     * re-read this table by memberId to fold in any pre-existing episode history too.
      */
-    private suspend fun rebuildPregnancyAndChildDetailForHistory(historyList: List<MemberAssessmentHistoryEntity>) {
+    override suspend fun rebuildPregnancyAndChildDetailForHistory(
+        historyList: List<MemberAssessmentHistoryEntity>,
+        isFirstTimeSync: Boolean,
+    ) {
+        if (isFirstTimeSync) {
+            rebuildPregnancyDetailFromRows(
+                historyList.filter { entity -> PregnancyDetailRebuilder.MOTHER_SERVICE_TYPES.any { it.equals(entity.serviceProvided, ignoreCase = true) } },
+            )
+            rebuildChildVisitDetailFromRows(
+                historyList.filter { entity -> PregnancyDetailRebuilder.CHILD_SERVICE_TYPES.any { it.equals(entity.serviceProvided, ignoreCase = true) } },
+            )
+            return
+        }
+
         val motherMemberIds = historyList
             .filter { entity -> PregnancyDetailRebuilder.MOTHER_SERVICE_TYPES.any { it.equals(entity.serviceProvided, ignoreCase = true) } }
             .mapNotNull { it.memberId }

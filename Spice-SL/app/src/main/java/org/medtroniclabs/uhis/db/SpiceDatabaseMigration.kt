@@ -296,6 +296,20 @@ object SpiceDatabaseMigration {
      * `DosageDurationEntity` is dropped too: its only DAO methods (`insertDosageDurations`,
      * `getDosageDurationsList`, `deleteDosageDurations` in `MetaDataDAO`) were never wired into
      * `RoomHelper`/`RoomHelperImpl` and had no caller anywhere in the app.
+     *
+     * [MEMBER_ASSESSMENT_HISTORY_ENTITY]: drop three indices found unused by a codebase-wide audit
+     * (UHIS-2678) of every query touching this table, including the dashboard aggregate queries:
+     * - `idx_member_assessment_history_member_id` (memberId alone) - a strict leftmost prefix of
+     *   `idx_mah_member_visit`/`idx_mah_member_service_visit` below, so every memberId-only lookup
+     *   is already served by one of those.
+     * - `idx_member_assessment_history_visit_date` (visitDate alone) - every real visitDate filter
+     *   wraps the column in `date(datetime(visitDate, 'localtime'))`, which a plain B-tree index on
+     *   the raw column cannot be seeked through.
+     * - `idx_member_assessment_history_service_provided` (serviceProvided alone) - every real
+     *   filter wraps the column in `LOWER(serviceProvided)`, same reasoning.
+     *
+     * Each of the three costs one B-tree write per row on every insert into this table for no
+     * query benefit; dropping them cuts that from 9 B-tree writes per row down to 6.
      */
     val MIGRATION_12_13 = object : Migration(12, 13) {
         override fun migrate(db: SupportSQLiteDatabase) {
@@ -329,6 +343,9 @@ object SpiceDatabaseMigration {
             db.execSQL("DROP TABLE IF EXISTS ProgramEntity;")
             db.execSQL("DROP TABLE IF EXISTS DiagnosisEntity;")
             db.execSQL("DROP TABLE IF EXISTS DosageDurationEntity;")
+            db.execSQL("DROP INDEX IF EXISTS `idx_member_assessment_history_member_id`;")
+            db.execSQL("DROP INDEX IF EXISTS `idx_member_assessment_history_visit_date`;")
+            db.execSQL("DROP INDEX IF EXISTS `idx_member_assessment_history_service_provided`;")
         }
     }
 }

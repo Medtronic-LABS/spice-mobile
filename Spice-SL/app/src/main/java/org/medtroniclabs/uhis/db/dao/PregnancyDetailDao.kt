@@ -5,9 +5,12 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.RawQuery
 import androidx.room.Transaction
+import androidx.sqlite.db.SupportSQLiteQuery
 import org.medtroniclabs.uhis.db.entity.MemberClinicalEntity
 import org.medtroniclabs.uhis.db.entity.PregnancyDetail
+import org.medtroniclabs.uhis.db.local.PregnancyDetailBulkInsertSql
 
 @Dao
 interface PregnancyDetailDao {
@@ -16,6 +19,16 @@ interface PregnancyDetailDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPregnancyDetails(list: List<PregnancyDetail>)
+
+    /**
+     * Executes a hand-built multi-row `INSERT OR REPLACE ... VALUES (...), (...), ...` statement
+     * (one query covers a whole chunk of rows), as built by
+     * [org.medtroniclabs.uhis.db.local.PregnancyDetailBulkInsertSql]. Called from
+     * [upsertAllByEpisodeId] instead of [insertPregnancyDetails] to avoid Room's generated
+     * adapter's per-row bind/execute/reset loop for the list overload.
+     */
+    @RawQuery
+    suspend fun insertOrReplaceBulk(query: SupportSQLiteQuery): Int
 
     @Query("DELETE FROM PregnancyDetail WHERE householdMemberLocalId = :hhmLocalId")
     suspend fun updatePregnancyAnc(hhmLocalId: Long)
@@ -56,7 +69,7 @@ interface PregnancyDetailDao {
         details.forEach { detail ->
             existingByEpisodeId[detail.pregnancyEpisodeId]?.let { detail.id = it.id }
         }
-        insertPregnancyDetails(details)
+        PregnancyDetailBulkInsertSql.buildChunkedQueries(details).forEach { insertOrReplaceBulk(it) }
     }
 
     @Query("DELETE from PregnancyDetail")

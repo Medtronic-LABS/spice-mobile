@@ -11,6 +11,14 @@ import org.medtroniclabs.uhis.ui.assessment.referrallogic.utils.ReferralStatus
 import java.lang.reflect.Type
 
 class OfflineStatusTypeConverter {
+    // Gson instances are documented as thread-safe and are meant to be built once and reused - every
+    // method below used to construct a fresh Gson() per call instead, paying its full type-adapter
+    // factory setup and (for MemberAssessmentObservations especially) a cold reflection-discovery
+    // pass on every single row. That was measured costing ~3.9s of a ~5s phase for 6058 rows during
+    // first-time sync (UHIS-2678 investigation) - sharing one instance fixes it for every entity
+    // that uses this converter, not just that one path.
+    private val gson = Gson()
+
     @TypeConverter
     fun fromOfflineSyncStatus(syncStatus: OfflineSyncStatus): String = syncStatus.name
 
@@ -26,38 +34,29 @@ class OfflineStatusTypeConverter {
     @TypeConverter
     fun fromString(value: String?): ArrayList<String>? {
         val listType: Type = object : TypeToken<ArrayList<String>?>() {}.type
-        return value?.let { Gson().fromJson(value, listType) }
+        return value?.let { gson.fromJson(value, listType) }
     }
 
     @TypeConverter
-    fun fromArrayList(list: ArrayList<String>?): String? {
-        val gson = Gson()
-        return list?.let { gson.toJson(list) }
-    }
+    fun fromArrayList(list: ArrayList<String>?): String? = list?.let { gson.toJson(list) }
 
     @TypeConverter
     fun fromStringNullableItems(value: String?): ArrayList<String?>? {
         val listType: Type = object : TypeToken<ArrayList<String?>?>() {}.type
-        return value?.let { Gson().fromJson(value, listType) }
+        return value?.let { gson.fromJson(value, listType) }
     }
 
     @TypeConverter
-    fun fromNullableItemsArrayList(list: ArrayList<String?>?): String? {
-        val gson = Gson()
-        return list?.let { gson.toJson(list) }
-    }
+    fun fromNullableItemsArrayList(list: ArrayList<String?>?): String? = list?.let { gson.toJson(list) }
 
     @TypeConverter
     fun fromDiseaseConditionString(value: String?): ArrayList<DiseaseConditionItems>? {
         val listType: Type = object : TypeToken<ArrayList<DiseaseConditionItems?>?>() {}.type
-        return value?.let { Gson().fromJson(value, listType) }
+        return value?.let { gson.fromJson(value, listType) }
     }
 
     @TypeConverter
-    fun fromDiseaseConditionArrayList(list: ArrayList<DiseaseConditionItems>?): String? {
-        val gson = Gson()
-        return list?.let { gson.toJson(list) }
-    }
+    fun fromDiseaseConditionArrayList(list: ArrayList<DiseaseConditionItems>?): String? = list?.let { gson.toJson(list) }
 
     @TypeConverter
     fun fromFollowUpCallStatus(callStatus: FollowUpCallStatus): String = callStatus.name
@@ -69,19 +68,19 @@ class OfflineStatusTypeConverter {
     fun toLongList(value: String?): ArrayList<Long>? {
         if (value.isNullOrBlank()) return null
         val listType: Type = object : TypeToken<ArrayList<Long>>() {}.type
-        return Gson().fromJson(value, listType)
+        return gson.fromJson(value, listType)
     }
 
     @TypeConverter
     fun fromLongList(list: ArrayList<Long>?): String? {
         if (list == null) return null
-        return Gson().toJson(list)
+        return gson.toJson(list)
     }
 
     @TypeConverter
-    fun fromMemberAssessmentObservations(observations: MemberAssessmentObservations?): String? = observations?.let { Gson().toJson(it) }
+    fun fromMemberAssessmentObservations(observations: MemberAssessmentObservations?): String? = observations?.let { gson.toJson(it) }
 
     @TypeConverter
     fun toMemberAssessmentObservations(value: String?): MemberAssessmentObservations? =
-        value?.let { Gson().fromJson(it, MemberAssessmentObservations::class.java) }
+        value?.let { gson.fromJson(it, MemberAssessmentObservations::class.java) }
 }

@@ -104,6 +104,16 @@ object SecuredPreference {
 
     private var mPrefs: SharedPreferences? = null
 
+    // getUserId() is called from every BaseEntity subclass's constructor (its createdBy property
+    // initializer), which made it a hot path during bulk entity construction: EncryptedSharedPreferences
+    // decrypts via the Android Keystore on every single get call, not just once, so 4642
+    // HouseholdMemberEntity constructions during one first-time sync measured ~1.7s just from this -
+    // the same "expensive thing redone per-row instead of once" pattern already found and fixed for
+    // Gson in OfflineStatusTypeConverter (UHIS-2678 investigation). Cached here and kept in sync by
+    // putLong, since USER_ID only ever changes via that call.
+    @Volatile
+    private var cachedUserId: Long? = null
+
     var notificationIds: List<Int>? = null
 
     fun build(
@@ -329,6 +339,9 @@ object SecuredPreference {
     ) {
         preferences.edit {
             putLong(key, value)
+        }
+        if (key == EnvironmentKey.USER_ID.name) {
+            cachedUserId = value
         }
     }
 
@@ -562,7 +575,7 @@ object SecuredPreference {
         return Gson().fromJson(followUpCriteriaString, type)
     }
 
-    fun getUserId(): Long = getLong(EnvironmentKey.USER_ID.name)
+    fun getUserId(): Long = cachedUserId ?: getLong(EnvironmentKey.USER_ID.name).also { cachedUserId = it }
 
     fun getOldUserId(): Long = getLong(EnvironmentKey.OLD_USER_ID.name)
 

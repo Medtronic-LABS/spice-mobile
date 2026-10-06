@@ -17,6 +17,14 @@ import androidx.room.PrimaryKey
  * @param parity : Parity stored from pregnant women registration
  * @param numberOfLivingChildren : Number of living children stored from pregnant women registration
  * @param ageOfLastChild : Age of last child stored from pregnant women registration
+ *
+ * Bulk upserts of this entity go through
+ * [org.medtroniclabs.uhis.db.local.PregnancyDetailBulkInsertSql] instead of Room's generated
+ * per-row `@Insert` adapter. That object hardcodes a `columnsSql` string, a `COLUMN_COUNT`, and a
+ * positional `args.add(...)` sequence that must all stay in the same column order as this entity,
+ * plus a `CHUNK_SIZE` sized so `CHUNK_SIZE * COLUMN_COUNT` stays under SQLite's ~999
+ * bound-parameter limit - adding, removing, reordering, or renaming a column here must be
+ * mirrored in all three places there, or the chunked insert silently mis-binds columns or breaks.
  */
 @Entity(
     tableName = EntitiesName.PREGNANCY_DETAIL,

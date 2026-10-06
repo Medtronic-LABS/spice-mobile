@@ -1,7 +1,9 @@
 package org.medtroniclabs.uhis.db.local
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
 
@@ -122,5 +124,65 @@ class AssessmentHistoryResolverTest {
         )
         assertEquals(0L, result.single().id)
         assertNull(result.single().memberId)
+    }
+
+    // needsFallbackCandidate - UHIS-2701 regression coverage.
+
+    @Test
+    fun needsFallbackCandidate_rowWithNoEncounterId_returnsTrue() {
+        val row = row(encounterId = null)
+        assertTrue(AssessmentHistoryResolver.needsFallbackCandidate(row, existingByEncounterId = emptyMap()))
+    }
+
+    @Test
+    fun needsFallbackCandidate_rowWithBlankEncounterId_returnsTrue() {
+        val row = row(encounterId = "")
+        assertTrue(AssessmentHistoryResolver.needsFallbackCandidate(row, existingByEncounterId = emptyMap()))
+    }
+
+    @Test
+    fun needsFallbackCandidate_encounterIdFoundLocally_returnsFalse() {
+        val row = row(encounterId = "enc-1")
+        val existingByEncounterId = mapOf("enc-1" to row(id = 5, encounterId = "enc-1"))
+        assertFalse(AssessmentHistoryResolver.needsFallbackCandidate(row, existingByEncounterId))
+    }
+
+    @Test
+    fun needsFallbackCandidate_encounterIdNotFoundLocally_returnsTrue() {
+        // The exact UHIS-2701 regression shape: the incoming (server) row carries an encounterId,
+        // but nothing locally has that encounterId yet - e.g. an offline-created placeholder row
+        // that has no encounterId of its own. This row must still be included in the fallback
+        // candidate fetch, or it can never be matched and ends up duplicated instead of updated.
+        val row = row(encounterId = "enc-new")
+        val existingByEncounterId = mapOf("enc-other" to row(id = 5, encounterId = "enc-other"))
+        assertTrue(AssessmentHistoryResolver.needsFallbackCandidate(row, existingByEncounterId))
+    }
+
+    @Test
+    fun offlinePlaceholderWithEncounterIdFromServer_updatesInPlace_insteadOfDuplicating() {
+        // End-to-end reproduction of the UHIS-2701 bug: an assessment was created offline (local
+        // placeholder row, no encounterId), then the server's sync response for that same
+        // assessment now carries a real encounterId. Simulates exactly what saveAssessmentHistory
+        // does: use needsFallbackCandidate to decide who needs fallback candidates, then resolve.
+        val placeholder = row(memberFhirId = "fhir-1", visitDate = "2026-02-01T00:00:00+00:00", serviceProvided = "ANC", encounterId = null, id = 7)
+        val incoming = row(memberFhirId = "fhir-1", visitDate = "2026-02-01T00:00:00+00:00", serviceProvided = "ANC", encounterId = "enc-new")
+
+        // No local row has "enc-new" yet - only the placeholder, which has no encounterId at all.
+        val existingByEncounterId = emptyMap<String, MemberAssessmentHistoryEntity>()
+
+        val needsFallback = AssessmentHistoryResolver.needsFallbackCandidate(incoming, existingByEncounterId)
+        assertTrue("incoming row must be included in the fallback candidate fetch", needsFallback)
+
+        val existingCandidatesForFallback = if (needsFallback) listOf(placeholder) else emptyList()
+        val result = AssessmentHistoryResolver.resolve(
+            history = listOf(incoming),
+            memberIdByFhirId = mapOf("fhir-1" to 42L),
+            existingByEncounterId = existingByEncounterId,
+            existingCandidatesForFallback = existingCandidatesForFallback,
+        )
+
+        // Must reuse the placeholder's id (update in place), not 0 (which would insert a duplicate).
+        assertEquals(7L, result.single().id)
+        assertEquals("enc-new", result.single().encounterId)
     }
 }

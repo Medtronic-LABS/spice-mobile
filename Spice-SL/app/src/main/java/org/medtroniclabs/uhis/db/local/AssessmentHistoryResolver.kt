@@ -17,6 +17,22 @@ import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
  */
 object AssessmentHistoryResolver {
     /**
+     * Whether [row] needs to be in the batched fallback-candidate fetch (see [resolve]'s
+     * `existingCandidatesForFallback` param) - true unless its own `encounterId` already has a
+     * confirmed direct hit in [existingByEncounterId]. Having an `encounterId` at all is not
+     * enough: a locally-created placeholder row (no `encounterId` of its own, made while offline)
+     * can only ever be matched via the fallback, even when the incoming server row - the one being
+     * checked here - does carry one (UHIS-2676 regression, fixed in UHIS-2701: the original filter
+     * excluded any row with an `encounterId` from the fallback fetch, which silently produced a
+     * duplicate row instead of updating the placeholder whenever that encounterId didn't match
+     * anything existing locally).
+     */
+    fun needsFallbackCandidate(
+        row: MemberAssessmentHistoryEntity,
+        existingByEncounterId: Map<String, MemberAssessmentHistoryEntity>,
+    ): Boolean = row.encounterId?.takeIf { it.isNotBlank() }?.let(existingByEncounterId::containsKey) != true
+
+    /**
      * @param history the incoming rows, one call's worth of a sync/download batch.
      * @param memberIdByFhirId every incoming row's `memberFhirId` resolved to its local member id,
      *   fetched once via a single `IN (...)` query.
