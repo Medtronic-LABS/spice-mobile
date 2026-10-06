@@ -382,6 +382,18 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                 R.drawable.ic_rmnch_tool,
             ),
             dashboardCard(
+                DashboardConstants.CARD_PNC_WITHIN_72_HOURS,
+                R.string.pnc_within_72_hours,
+                entity.pncWithin72HoursCount,
+                R.drawable.ic_rmnch_tool,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_PNC_AFTER_72_HOURS,
+                R.string.pnc_after_72_hours,
+                entity.pncAfter72HoursCount,
+                R.drawable.ic_rmnch_tool,
+            ),
+            dashboardCard(
                 DashboardConstants.CARD_HIGH_RISK_PREGNANT_WOMEN,
                 R.string.highrisk_pregnant_women,
                 entity.highRiskPregnantWomenCount,

@@ -974,6 +974,8 @@ class RoomHelperImpl @Inject constructor(
             pwIdentifiedFirst4MonthsWithAncCount = maternal?.pwIdentifiedFirst4MonthsWithAncCount ?: 0,
             anc3PlusCount = maternal?.anc3PlusCount ?: 0,
             memberRegisteredCount = memberRegisteredCount,
+            pncWithin72HoursCount = maternal?.pncWithin72HoursCount ?: 0,
+            pncAfter72HoursCount = maternal?.pncAfter72HoursCount ?: 0,
         ) ?: DashboardCountsRow(
             screened = 0,
             referred = 0,
@@ -997,6 +999,8 @@ class RoomHelperImpl @Inject constructor(
             pwIdentifiedFirst4MonthsWithAncCount = maternal?.pwIdentifiedFirst4MonthsWithAncCount ?: 0,
             anc3PlusCount = maternal?.anc3PlusCount ?: 0,
             highRiskPregnantWomenCount = 0,
+            pncWithin72HoursCount = maternal?.pncWithin72HoursCount ?: 0,
+            pncAfter72HoursCount = maternal?.pncAfter72HoursCount ?: 0,
             totalNcdServicesCount = 0,
             ncdScreeningFirstServiceCount = 0,
             ncdFollowUpAssessmentCount = 0,

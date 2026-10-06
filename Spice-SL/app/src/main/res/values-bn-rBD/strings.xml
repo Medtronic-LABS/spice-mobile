@@ -233,8 +233,10 @@
     <string name="pnc">পিএনসি সেবা</string>
     <string name="anc_dashboard">গর্ভবতী সেবা (এএনসি)</string>
     <string name="pnc_dashboard">PNC সেবা (ডেলিভারির পর যেকোনো সময়)</string>
+    <string name="pnc_within_72_hours">পিএনসি সেবা (৭২ ঘন্টার মধ্যে)</string>
+    <string name="pnc_after_72_hours">পিএনসি সেবা (৭২ ঘন্টা পরে)</string>
     <string name="pregnant_women_registration">গর্ভবতী রেজিস্ট্রেশন</string>
-    <string name="pw_registered_within_3_months_received_anc">৩ মাসের মধ্যে রেজিস্ট্রেশনকৃত গর্ভবতী এবং এএনসি সেবাপ্রাপ্ত</string>
+    <string name="pw_registered_within_3_months_received_anc">প্রথম ৩ মাসে চিহ্নিত এবং প্রথম এএনসি</string>
     <string name="user_info">ব্যবহারকারীর তথ্য: %1$s</string>
     <string name="anc_3_plus_services">গর্ভকালীন সময়ে একই মাকে ৩ অথবা ৩+ ANC সেবা</string>
     <string name="highrisk_pregnant_women">উচ্চ ঝুঁকিপূর্ণ গর্ভবতী মা</string>

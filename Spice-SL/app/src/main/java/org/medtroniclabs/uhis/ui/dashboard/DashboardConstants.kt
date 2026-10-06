@@ -9,6 +9,8 @@ object DashboardConstants {
     const val CARD_OTHER_SERVICES = "other_services"
     const val CARD_PREGNANT_WOMEN_REGISTRATION = "pregnant_women_registration"
     const val CARD_PREGNANCY_OUTCOME = "pregnancy_outcome"
+    const val CARD_PNC_WITHIN_72_HOURS = "pnc_within_72_hours"
+    const val CARD_PNC_AFTER_72_HOURS = "pnc_after_72_hours"
     const val CARD_ANC = "anc"
     const val CARD_PW_REGISTERED_WITHIN_3_MONTHS_ANC = "pw_registered_within_3_months_anc"
     const val CARD_ANC_3_PLUS = "anc_3_plus"

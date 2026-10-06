@@ -238,6 +238,8 @@
     <string name="pnc">PNC</string>
     <string name="anc_dashboard">ANC services</string>
     <string name="pnc_dashboard">PNC services</string>
+    <string name="pnc_within_72_hours">PNC within 72 Hours</string>
+    <string name="pnc_after_72_hours">PNC After 72 Hours</string>
     <string name="pregnant_women_registration">Pregnancy registration</string>
     <string name="pw_registered_within_3_months_received_anc">PW Registered within 3 Months and Received ANC</string>
     <string name="user_info">User Info: %1$s</string>

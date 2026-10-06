@@ -394,7 +394,9 @@ interface MemberAssessmentHistoryDao {
                         )
                   )
             ) AS linkedToCareCount,
-            0 AS memberRegisteredCount
+            0 AS memberRegisteredCount,
+            0 AS pncWithin72HoursCount,
+            0 AS pncAfter72HoursCount
         FROM memberassessmenthistory AS h
         LEFT JOIN householdmember AS hm ON hm.id = h.memberId
         LEFT JOIN household AS hh ON hh.id = hm.household_id
@@ -456,21 +458,28 @@ interface MemberAssessmentHistoryDao {
      * at least one ANC visit. SS, sub-village, period, and practitioner filters still
      * apply to that ANC visit. Village-based SS filtering is kept; encounter-SS mode
      * is not applied here.
+     *
+     * PNC within 72 hours and PNC after 72 hours each count individual PNC visits,
+     * not unique beneficiaries. Together they equal every PNC visit that passes the
+     * period, practitioner, and village filters.
+     *
+     * Elapsed time is whole seconds from delivery to the visit, using the UTC clock
+     * prefix (first 19 characters) so a `+00:00` suffix does not drop the row. Delivery
+     * is the `dateOfDelivery` on the latest pregnancy-outcome visit for the PNC visit's
+     * own episode, when that date is on or before the visit. Otherwise it is the latest
+     * such outcome date for the member on or before the visit.
+     * A visit at exactly 72 hours counts as within. Every other visit, including one
+     * with no usable delivery time, counts as after 72 hours.
+     *
+     * The pregnancy behind the first-trimester count is the member's latest mother-side
+     * episode, the one with the latest visit. Its last menstrual period and estimated
+     * delivery date come from that episode's first pregnant-women profile visit, and
+     * its delivery date from its latest pregnancy-outcome visit. Episodes are the
+     * `pregnancyEpisodeId` stamped on those assessment rows.
      */
     @Query(
         """
-        WITH latest_pregnancy AS (
-            SELECT pd.*
-            FROM PregnancyDetail AS pd
-            INNER JOIN (
-                SELECT householdMemberLocalId, MAX(id) AS maxId
-                FROM PregnancyDetail
-                GROUP BY householdMemberLocalId
-            ) AS latest
-                ON latest.householdMemberLocalId = pd.householdMemberLocalId
-               AND latest.maxId = pd.id
-        ),
-        filtered_members AS (
+        WITH filtered_members AS (
             SELECT
                 hm.id AS memberId,
                 hm.fhir_id AS memberFhirId,
@@ -478,6 +487,155 @@ interface MemberAssessmentHistoryDao {
                 COALESCE(hm.sub_village_id, hh.sub_village_id) AS subVillageId
             FROM HouseholdMember AS hm
             LEFT JOIN Household AS hh ON hh.id = hm.household_id
+        ),
+        episode_visits AS (
+            SELECT
+                COALESCE(h.memberId, fm.memberId) AS memberId,
+                json_extract(h.observations, '$.pregnancyEpisodeId') AS pregnancyEpisodeId,
+                h.visitDate AS visitDate,
+                h.id AS historyId,
+                LOWER(h.serviceProvided) AS serviceProvided,
+                json_extract(h.observations, '$.lastMenstrualPeriod') AS lastMenstrualPeriod,
+                json_extract(h.observations, '$.estimatedDeliveryDate') AS estimatedDeliveryDate,
+                json_extract(h.observations, '$.dateOfDelivery') AS dateOfDelivery
+            FROM MemberAssessmentHistory AS h
+            INNER JOIN filtered_members AS fm
+                ON fm.memberId = h.memberId
+                OR (
+                    h.memberId IS NULL
+                    AND NULLIF(TRIM(h.memberFhirId), '') IS NOT NULL
+                    AND fm.memberFhirId = h.memberFhirId
+                )
+            WHERE NULLIF(TRIM(json_extract(h.observations, '$.pregnancyEpisodeId')), '') IS NOT NULL
+              AND LOWER(h.serviceProvided) IN ('pwprofile', 'anc', 'pnc_mother', 'pncmother', 'pregnancyoutcome')
+        ),
+        episode_profile AS (
+            SELECT memberId, pregnancyEpisodeId, lastMenstrualPeriod, estimatedDeliveryDate
+            FROM (
+                SELECT
+                    memberId,
+                    pregnancyEpisodeId,
+                    lastMenstrualPeriod,
+                    estimatedDeliveryDate,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY memberId, pregnancyEpisodeId
+                        ORDER BY visitDate ASC, historyId ASC
+                    ) AS rn
+                FROM episode_visits
+                WHERE serviceProvided = 'pwprofile'
+            ) AS ranked_profile
+            WHERE rn = 1
+        ),
+        episode_outcome AS (
+            SELECT memberId, pregnancyEpisodeId, dateOfDelivery
+            FROM (
+                SELECT
+                    memberId,
+                    pregnancyEpisodeId,
+                    dateOfDelivery,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY memberId, pregnancyEpisodeId
+                        ORDER BY visitDate DESC, historyId DESC
+                    ) AS rn
+                FROM episode_visits
+                WHERE serviceProvided = 'pregnancyoutcome'
+            ) AS ranked_outcome
+            WHERE rn = 1
+        ),
+        latest_pregnancy AS (
+            SELECT
+                episode.memberId AS householdMemberLocalId,
+                episode.pregnancyEpisodeId AS pregnancyEpisodeId,
+                profile.lastMenstrualPeriod AS lastMenstrualPeriod,
+                profile.estimatedDeliveryDate AS estimatedDeliveryDate,
+                outcome.dateOfDelivery AS dateOfDelivery
+            FROM (
+                SELECT memberId, pregnancyEpisodeId
+                FROM (
+                    SELECT
+                        memberId,
+                        pregnancyEpisodeId,
+                        ROW_NUMBER() OVER (
+                            PARTITION BY memberId
+                            ORDER BY endAt DESC, latestHistoryId DESC
+                        ) AS rn
+                    FROM (
+                        SELECT
+                            memberId,
+                            pregnancyEpisodeId,
+                            MAX(visitDate) AS endAt,
+                            MAX(historyId) AS latestHistoryId
+                        FROM episode_visits
+                        GROUP BY memberId, pregnancyEpisodeId
+                    ) AS episode_end
+                ) AS ranked_episode
+                WHERE rn = 1
+            ) AS episode
+            LEFT JOIN episode_profile AS profile
+                ON profile.memberId = episode.memberId
+               AND profile.pregnancyEpisodeId = episode.pregnancyEpisodeId
+            LEFT JOIN episode_outcome AS outcome
+                ON outcome.memberId = episode.memberId
+               AND outcome.pregnancyEpisodeId = episode.pregnancyEpisodeId
+        ),
+        pnc_visit_base AS (
+            SELECT
+                h.visitDate AS visitDate,
+                COALESCE(h.memberId, fm.memberId) AS memberId,
+                json_extract(h.observations, '$.pregnancyEpisodeId') AS pregnancyEpisodeId
+            FROM MemberAssessmentHistory AS h
+            INNER JOIN filtered_members AS fm
+                ON fm.memberId = h.memberId
+                OR (
+                    h.memberId IS NULL
+                    AND NULLIF(TRIM(h.memberFhirId), '') IS NOT NULL
+                    AND fm.memberFhirId = h.memberFhirId
+                )
+            WHERE LOWER(h.serviceProvided) IN ('pnc_mother', 'pncmother')
+              AND NULLIF(TRIM(h.visitDate), '') IS NOT NULL
+              AND (h.practitionerId IS NULL OR h.practitionerId IS :userId)
+              AND (:startDate IS NULL OR date(datetime(substr(h.visitDate, 1, 19), 'localtime')) >= :startDate)
+              AND (:endDate IS NULL OR date(datetime(substr(h.visitDate, 1, 19), 'localtime')) <= :endDate)
+              AND (
+                  CASE
+                      WHEN :subVillageIdsSize > 0
+                          THEN fm.subVillageId IN (:subVillageIds)
+                      WHEN :ssIdsSize > 0
+                          THEN fm.subVillageId IN (
+                              SELECT DISTINCT sslv.subVillageId
+                              FROM ShasthyaShebikaLinkedVillageEntity AS sslv
+                              WHERE sslv.shasthyaShebikaId IN (:ssIds)
+                          )
+                      ELSE 1
+                  END
+              )
+        ),
+        pnc_visits AS (
+            SELECT
+                (
+                    SELECT CAST(strftime('%s', substr(pnc.visitDate, 1, 19)) AS INTEGER)
+                        - CAST(strftime('%s', substr(COALESCE(
+                            (
+                                SELECT outcome.dateOfDelivery
+                                FROM episode_outcome AS outcome
+                                WHERE outcome.memberId = pnc.memberId
+                                  AND outcome.pregnancyEpisodeId = pnc.pregnancyEpisodeId
+                                  AND NULLIF(TRIM(outcome.dateOfDelivery), '') IS NOT NULL
+                                  AND substr(outcome.dateOfDelivery, 1, 19) <= substr(pnc.visitDate, 1, 19)
+                                LIMIT 1
+                            ),
+                            (
+                                SELECT outcome.dateOfDelivery
+                                FROM episode_outcome AS outcome
+                                WHERE outcome.memberId = pnc.memberId
+                                  AND NULLIF(TRIM(outcome.dateOfDelivery), '') IS NOT NULL
+                                  AND substr(outcome.dateOfDelivery, 1, 19) <= substr(pnc.visitDate, 1, 19)
+                                ORDER BY outcome.dateOfDelivery DESC
+                                LIMIT 1
+                            )
+                        ), 1, 19)) AS INTEGER)
+                ) AS elapsedSeconds
+            FROM pnc_visit_base AS pnc
         )
         SELECT
             COALESCE(
@@ -498,11 +656,7 @@ interface MemberAssessmentHistoryDao {
                                 FROM MemberAssessmentHistory AS reg
                                 WHERE reg.memberId = lp.householdMemberLocalId
                                   AND LOWER(reg.serviceProvided) = 'pwprofile'
-                                  AND (
-                                      lp.pregnancyEpisodeId IS NULL
-                                      OR TRIM(lp.pregnancyEpisodeId) = ''
-                                      OR json_extract(reg.observations, '$.pregnancyEpisodeId') = lp.pregnancyEpisodeId
-                                  )
+                                  AND json_extract(reg.observations, '$.pregnancyEpisodeId') = lp.pregnancyEpisodeId
                                   AND date(datetime(reg.visitDate, 'localtime')) >= substr(lp.lastMenstrualPeriod, 1, 10)
                                   AND date(datetime(reg.visitDate, 'localtime')) <= date(substr(lp.lastMenstrualPeriod, 1, 10), '+90 days')
                             )
@@ -560,7 +714,33 @@ interface MemberAssessmentHistoryDao {
                 ),
                 0
             ) AS anc3PlusCount,
-            0 AS highRiskPregnantWomenCount
+            0 AS highRiskPregnantWomenCount,
+            COALESCE(
+                (
+                    SELECT SUM(
+                        CASE
+                            WHEN elapsedSeconds >= 0 AND elapsedSeconds <= (72 * 60 * 60) THEN 1
+                            ELSE 0
+                        END
+                    )
+                    FROM pnc_visits
+                ),
+                0
+            ) AS pncWithin72HoursCount,
+            COALESCE(
+                (
+                    SELECT SUM(
+                        CASE
+                            WHEN elapsedSeconds IS NULL
+                                OR elapsedSeconds < 0
+                                OR elapsedSeconds > (72 * 60 * 60) THEN 1
+                            ELSE 0
+                        END
+                    )
+                    FROM pnc_visits
+                ),
+                0
+            ) AS pncAfter72HoursCount
         """,
     )
     suspend fun getMaternalDashboardCounts(

@@ -52,6 +52,8 @@ class DashboardLocalRepository @Inject constructor(
             patientsReferredForOperationCount = row.patientsReferredForOperationCount ?: 0,
             linkedToCareCount = row.linkedToCareCount ?: 0,
             memberRegisteredCount = row.memberRegisteredCount ?: 0,
+            pncWithin72HoursCount = row.pncWithin72HoursCount ?: 0,
+            pncAfter72HoursCount = row.pncAfter72HoursCount ?: 0,
         )
     }
 

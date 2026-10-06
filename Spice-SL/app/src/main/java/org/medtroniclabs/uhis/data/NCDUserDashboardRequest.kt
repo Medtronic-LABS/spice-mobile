@@ -48,4 +48,6 @@ data class NCDUserDashboardResponse(
     val patientsReferredForOperationCount: Int = 0,
     val otherServicesCount: Int = 0,
     val memberRegisteredCount: Int = 0,
+    val pncWithin72HoursCount: Int = 0,
+    val pncAfter72HoursCount: Int = 0,
 )
