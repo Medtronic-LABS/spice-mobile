@@ -122,6 +122,7 @@ class AssessmentViewModel @Inject constructor(
     var symptomListResponse = MutableLiveData<List<SignsAndSymptomsEntity>>()
     var otherAssessmentDetails = HashMap<String, Any>()
     val formLayoutsLiveData = MutableLiveData<Resource<FormResponse>>()
+    val summaryFormLayoutsLiveData = MutableLiveData<Resource<FormResponse>>()
     val nearestFacilityLiveData = MutableLiveData<Resource<ArrayList<Map<String, Any>>>>()
     var referralStatus: String? = null
     var isFollowupVisit: Boolean = false
@@ -772,6 +773,15 @@ class AssessmentViewModel @Inject constructor(
             val formData = assessmentRepository.getFormData(formType, tbType)
             applyBdCampFieldVisibility(formData, formType)
             formLayoutsLiveData.postValue(formData)
+        }
+    }
+
+    /**
+     * Loads summary counselling rules for the open assessment.
+     */
+    fun getSummaryFormData(formType: String) {
+        viewModelScope.launch(dispatcherIO) {
+            summaryFormLayoutsLiveData.postValue(assessmentRepository.getSummaryFormData(formType))
         }
     }
 

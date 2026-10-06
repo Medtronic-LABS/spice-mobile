@@ -24,6 +24,7 @@ object ViewType {
 
     const val VIEW_TYPE_FORM_MULTI_SELECT_SPINNER = "MultiSelectSpinner"
     const val VIEW_TYPE_INSTRUCTION = "Instruction"
+    const val VIEW_TYPE_EXPANDABLE_INSTRUCTION = "ExpandableInstruction"
     const val VIEW_TYPE_HEIGHT = "Height"
     const val VIEW_TYPE_SCALE_INDICATOR = "ScaleIndicator"
     const val VIEW_INFORMATION_LABEL = "InformationLabel"

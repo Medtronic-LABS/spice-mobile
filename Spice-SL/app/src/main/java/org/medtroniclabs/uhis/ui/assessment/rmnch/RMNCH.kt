@@ -218,11 +218,6 @@ object RMNCH {
     const val ID_CALCIUM_TABLETS_CONSUMED = "calciumTabletsConsumed"
 
     /**
-     * TextLabel : Care of the Mother
-     */
-    const val ID_COUNSELLING_MOTHER_CARE = "counsellingMotherCare"
-
-    /**
      * Value : Mother Risks
      */
     const val ID_MOTHER_RISKS = "motherRisks"

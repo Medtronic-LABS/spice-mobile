@@ -39,6 +39,7 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.toColorInt
+import androidx.core.text.HtmlCompat
 import androidx.core.view.children
 import androidx.core.view.forEach
 import androidx.core.view.isVisible
@@ -80,6 +81,7 @@ import org.medtroniclabs.uhis.databinding.EdittextAreaLayoutBinding
 import org.medtroniclabs.uhis.databinding.EdittextLayoutBinding
 import org.medtroniclabs.uhis.databinding.FormQrScanViewBinding
 import org.medtroniclabs.uhis.databinding.InstructionLayoutBinding
+import org.medtroniclabs.uhis.databinding.ItemExpandableCounsellingRowBinding
 import org.medtroniclabs.uhis.databinding.LayoutInformationLabelBinding
 import org.medtroniclabs.uhis.databinding.LayoutSingleSelectionBinding
 import org.medtroniclabs.uhis.databinding.MentalHealthLayoutBinding
@@ -105,6 +107,7 @@ import org.medtroniclabs.uhis.formgeneration.config.DefinedParams.YEAR_KEY
 import org.medtroniclabs.uhis.formgeneration.config.EditTextOptionType
 import org.medtroniclabs.uhis.formgeneration.config.ViewType.VIEW_INFORMATION_LABEL
 import org.medtroniclabs.uhis.formgeneration.config.ViewType.VIEW_TYPE_DIALOG_CHECKBOX
+import org.medtroniclabs.uhis.formgeneration.config.ViewType.VIEW_TYPE_EXPANDABLE_INSTRUCTION
 import org.medtroniclabs.uhis.formgeneration.config.ViewType.VIEW_TYPE_FORM_AGE
 import org.medtroniclabs.uhis.formgeneration.config.ViewType.VIEW_TYPE_FORM_AGE_OR_DOB
 import org.medtroniclabs.uhis.formgeneration.config.ViewType.VIEW_TYPE_FORM_AGE_YMD
@@ -257,6 +260,7 @@ class FormGenerator(
                 VIEW_TYPE_DIALOG_CHECKBOX -> createCheckboxDialogView(formLayout)
                 VIEW_INFORMATION_LABEL -> createInformationLabel(formLayout)
                 VIEW_TYPE_INSTRUCTION -> createInstructionView(formLayout)
+                VIEW_TYPE_EXPANDABLE_INSTRUCTION -> createExpandableInstructionView(formLayout)
                 VIEW_TYPE_FORM_TEXTLABEL -> createTextLabel(formLayout)
                 VIEW_TYPE_MENTAL_HEALTH -> createMentalHealthView(formLayout)
                 VIEW_TYPE_FORM_AGE -> createAgeView(formLayout)
@@ -1875,6 +1879,62 @@ class FormGenerator(
         }
     }
 
+    /**
+     * Draws a counselling row that opens and closes on the arrow.
+     *
+     * The row starts open. Visibility from the form still hides the whole row.
+     */
+    private fun createExpandableInstructionView(formLayout: FormLayout) {
+        val row = createExpandableInstructionRow(formLayout)
+        val params = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+        )
+        params.bottomMargin = resources.getDimensionPixelSize(R.dimen._10sdp)
+        getFamilyView(formLayout.family)?.addView(row, params) ?: parentLayout.addView(row, params)
+        setViewVisibility(formLayout.visibility, row)
+        setViewEnableDisable(formLayout.isEnabled, row)
+    }
+
+    /**
+     * Builds one expandable counseling row.
+     *
+     * The message is HTML from the form and is set on the text view in the layout.
+     * The row starts open. Only the arrow opens and closes it.
+     */
+    private fun createExpandableInstructionRow(formLayout: FormLayout): View {
+        val lines = if (translate && !formLayout.instructionsCulture.isNullOrEmpty()) {
+            formLayout.instructionsCulture
+        } else {
+            formLayout.instructions
+        }
+        val binding = ItemExpandableCounsellingRowBinding.inflate(LayoutInflater.from(context))
+        binding.root.tag = formLayout.id + AssessmentDefinedParams.rootSuffix
+        binding.tvTitle.tag = formLayout.id
+        binding.tvTitle.text = translateTitle(formLayout.titleCulture, formLayout.title, translate)
+        binding.tvMessage.text = HtmlCompat.fromHtml(
+            lines.orEmpty().joinToString(separator = ""),
+            HtmlCompat.FROM_HTML_MODE_LEGACY,
+        )
+        (binding.tvMessage.layoutParams as? ViewGroup.MarginLayoutParams)?.topMargin =
+            -context.resources.getDimensionPixelSize(R.dimen._1sdp)
+        binding.ivToggle.setOnClickListener {
+            val showLines = binding.tvMessage.visibility != View.VISIBLE
+            binding.tvMessage.visibility = if (showLines) View.VISIBLE else View.GONE
+            binding.clHeader.setBackgroundResource(
+                if (showLines) {
+                    R.drawable.bg_counselling_header_open
+                } else {
+                    R.drawable.bg_expandable_counselling_row
+                },
+            )
+            binding.ivToggle.setImageResource(
+                if (showLines) R.drawable.ic_counselling_arrow_up else R.drawable.ic_counselling_arrow_right,
+            )
+        }
+        return binding.root
+    }
+
     private fun createTextLabel(formLayout: FormLayout) {
         val binding = TextLabelLayoutBinding.inflate(LayoutInflater.from(context))
         formLayout.apply {
@@ -3026,8 +3086,7 @@ class FormGenerator(
                     // For DialogCheckbox: Check if ANY selected value matches eq (OR logic)
                     selectedValues.any { it == eq }
                 } else {
-                    // For single-value fields: Check if actualValue matches eq
-                    eq == actualValue
+                    matches(actualValue)
                 }
 
                 if (conditionMatches) {
@@ -3069,8 +3128,7 @@ class FormGenerator(
                     // For DialogCheckbox: Check if ANY selected value is in eqList (OR logic)
                     selectedValues.any { selectedValue -> eqList!!.contains(selectedValue) }
                 } else {
-                    // For single-value fields: Check if actualValue is in eqList
-                    eqList!!.contains(actualValue)
+                    matches(actualValue)
                 }
 
                 if (conditionMatches) {
@@ -3115,8 +3173,7 @@ class FormGenerator(
                     selectedValue.toDoubleOrNull()?.let { it >= greaterThanOrEqual!! } ?: false
                 }
             } else {
-                // For single-value fields: Check if actualValue is >= threshold
-                actualValue?.toDoubleOrNull()?.let { it >= greaterThanOrEqual!! } ?: false
+                matches(actualValue)
             }
 
             if (conditionMatches) {
@@ -3143,8 +3200,7 @@ class FormGenerator(
                     selectedValue.toDoubleOrNull()?.let { it <= lessThanOrEqual!! } ?: false
                 }
             } else {
-                // For single-value fields: Check if actualValue is <= threshold
-                actualValue?.toDoubleOrNull()?.let { it <= lessThanOrEqual!! } ?: false
+                matches(actualValue)
             }
 
             if (conditionMatches) {
@@ -4821,6 +4877,7 @@ class FormGenerator(
                 VIEW_TYPE_DIALOG_CHECKBOX -> createCheckboxDialogView(formLayout)
                 VIEW_INFORMATION_LABEL -> createInformationLabel(formLayout)
                 VIEW_TYPE_INSTRUCTION -> createInstructionView(formLayout)
+                VIEW_TYPE_EXPANDABLE_INSTRUCTION -> createExpandableInstructionView(formLayout)
                 VIEW_TYPE_FORM_TEXTLABEL -> createTextLabel(formLayout)
                 VIEW_TYPE_MENTAL_HEALTH -> createMentalHealthView(formLayout)
                 VIEW_TYPE_FORM_AGE -> createAgeView(formLayout)

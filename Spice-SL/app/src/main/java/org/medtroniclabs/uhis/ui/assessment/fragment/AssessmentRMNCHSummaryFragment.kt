@@ -20,7 +20,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.gone
-import org.medtroniclabs.uhis.appextensions.startBackgroundOfflineSync
 import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
@@ -31,15 +30,17 @@ import org.medtroniclabs.uhis.common.ViewUtils
 import org.medtroniclabs.uhis.databinding.CardLayoutBinding
 import org.medtroniclabs.uhis.databinding.FragmentRmnchSummaryBinding
 import org.medtroniclabs.uhis.databinding.InstructionLayoutBinding
+import org.medtroniclabs.uhis.formgeneration.FormGenerator
 import org.medtroniclabs.uhis.formgeneration.FormSupport.translateTitle
 import org.medtroniclabs.uhis.formgeneration.config.ViewType
 import org.medtroniclabs.uhis.formgeneration.extension.px
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
+import org.medtroniclabs.uhis.formgeneration.listener.EmptyFormEventListener
 import org.medtroniclabs.uhis.formgeneration.model.FormLayout
+import org.medtroniclabs.uhis.formgeneration.resolveSummaryLayouts
 import org.medtroniclabs.uhis.formgeneration.utility.CustomSpinnerAdapterCustomLayout
 import org.medtroniclabs.uhis.formgeneration.utility.InformationLayoutFragment
 import org.medtroniclabs.uhis.ui.BaseFragment
-import org.medtroniclabs.uhis.ui.assessment.AssessmentActivity
 import org.medtroniclabs.uhis.ui.assessment.AssessmentCommonUtils
 import org.medtroniclabs.uhis.ui.assessment.AssessmentCommonUtils.addViewSummaryLayout
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
@@ -54,6 +55,8 @@ import kotlin.collections.get
 @AndroidEntryPoint
 class AssessmentRMNCHSummaryFragment : BaseFragment<FragmentRmnchSummaryBinding>(), View.OnClickListener {
     private val viewModel: AssessmentViewModel by activityViewModels()
+
+    private lateinit var formGenerator: FormGenerator
 
     private var datePickerDialog: DatePickerDialog? = null
 
@@ -75,7 +78,17 @@ class AssessmentRMNCHSummaryFragment : BaseFragment<FragmentRmnchSummaryBinding>
     ) {
         super.onViewCreated(view, savedInstanceState)
         setListener()
-        initSummaryViewByWorkFlowName()
+        formGenerator = FormGenerator(
+            requireContext(),
+            binding.llForm,
+            EmptyFormEventListener(),
+            binding.scrollView,
+            translate = isTranslationEnabled,
+        )
+        viewModel.summaryFormLayoutsLiveData.observe(viewLifecycleOwner) {
+            initSummaryViewByWorkFlowName()
+        }
+        viewModel.getSummaryFormData(viewModel.workflowName.orEmpty())
         binding.etNextFollowUpDate.background = ContextCompat.getDrawable(requireContext(), R.drawable.edittext_background)
         val background = binding.etNextFollowUpDate.background as? GradientDrawable
         background?.setStroke(resources.getDimensionPixelSize(R.dimen._1sdp), ContextCompat.getColor(requireContext(), R.color.edittext_stroke))
@@ -518,9 +531,9 @@ class AssessmentRMNCHSummaryFragment : BaseFragment<FragmentRmnchSummaryBinding>
      * Binds summary for PNC
      */
     private fun bindPNCSummary(map: HashMap<String, Any>) {
-        // Find the index right after resultCardView to insert gaps card & counselling card
+        // Find the index right after the result card to insert the gaps card
         val resultCardIndex = binding.scrollViewLL.indexOfChild(binding.resultCardView)
-        var insertIndex = if (resultCardIndex >= 0) resultCardIndex + 1 else -1
+        val insertIndex = if (resultCardIndex >= 0) resultCardIndex + 1 else -1
 
         updateStatusBar()
         binding.tvTitle.setText(R.string.assessment_result)
@@ -635,74 +648,26 @@ class AssessmentRMNCHSummaryFragment : BaseFragment<FragmentRmnchSummaryBinding>
                 // Fallback: add to end
                 binding.scrollViewLL.addView(gapsCardBinding.root, layoutParams)
             }
-            insertIndex += 1
         }
         if (riskText.isNotBlank()) {
             binding.riskResultLayout.text = riskText
         }
-        bindPNCInstructions(insertIndex)
+        bindPNCInstructions(pncMap)
     }
 
     /**
-     * Binds instructions card for PNC
+     * Draws the counselling form into [R.id.llForm].
      */
-    private fun bindPNCInstructions(insertIndex: Int) {
-        val formLayouts = viewModel.formLayoutsLiveData.value
+    private fun bindPNCInstructions(pncMap: Map<String, Any>?) {
+        val summaryLayouts = viewModel.summaryFormLayoutsLiveData.value
             ?.data
-            ?.formLayout ?: return
-        val isTranslationEnabled = SecuredPreference
-            .getIsTranslationEnabled()
-
-        // Get counseling card layout info for title
-        val counselingCardLayout =
-            formLayouts.firstOrNull { it.id == AssessmentDefinedParams.GROUP_COUNSELLING && it.viewType == ViewType.VIEW_TYPE_FORM_CARD_FAMILY }
-
-        // Get counseling title
-        val instructionsTitle = formLayouts.firstOrNull { it.id == RMNCH.ID_COUNSELLING_MOTHER_CARE && it.viewType == ViewType.VIEW_TYPE_FORM_TEXTLABEL }
-
-        // Get counseling items
-        val counselingItems = formLayouts.filter {
-            it.family == AssessmentDefinedParams.GROUP_COUNSELLING &&
-                it.viewType == ViewType.VIEW_TYPE_INSTRUCTION &&
-                it.isSummary == true
-        }
-
-        // Only create counseling card if there are items to display
-        if (counselingItems.isNotEmpty()) {
-            // Create Counselling CardView using CardLayoutBinding
-            val counsellingCardBinding = getCounsellingCardBinding()
-
-            // Set card title
-            counselingCardLayout?.let { cardLayout ->
-                counsellingCardBinding.cardTitle.text = translateTitle(cardLayout.titleCulture, cardLayout.title, isTranslationEnabled)
-            } ?: run {
-                // Fallback title if cardLayout not found
-                counsellingCardBinding.cardTitle.text = getString(R.string.counseling_education)
-            }
-
-            // Add instructions title
-            instructionsTitle?.let {
-                with(AssessmentCommonUtils.getTextSummaryLabelLayoutBinding(context)) {
-                    tvTitle.text = translateTitle(instructionsTitle.titleCulture, instructionsTitle.title, isTranslationEnabled)
-                    counsellingCardBinding.llFamilyRoot.addView(root)
-                }
-            }
-
-            // Add counseling items to the card's content layout
-            counselingItems.forEach { data ->
-                addInstructionsCard(data, counsellingCardBinding.llFamilyRoot)
-            }
-
-            val layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-            layoutParams.updateMarginsRelative(start = 6.px, end = 6.px)
-            // Insert counseling card
-            if (insertIndex >= 0) {
-                binding.scrollViewLL.addView(counsellingCardBinding.root, insertIndex, layoutParams)
-            } else {
-                // Fallback: add to end
-                binding.scrollViewLL.addView(counsellingCardBinding.root, layoutParams)
-            }
-        }
+            ?.formLayout
+            .orEmpty()
+        val answerLayouts = viewModel.formLayoutsLiveData.value
+            ?.data
+            ?.formLayout
+            .orEmpty()
+        formGenerator.populateViews(resolveSummaryLayouts(summaryLayouts, pncMap, answerLayouts))
     }
 
     /**

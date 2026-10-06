@@ -286,6 +286,40 @@ class AssessmentRepository @Inject constructor(
             Resource(state = ResourceState.ERROR)
         }
 
+    /**
+     * Loads the summary-only counselling rules for this assessment.
+     *
+     * Same [FormResponse] shape as [getFormData]. Types with no summary file
+     * return an empty form so the summary screen can always call this.
+     */
+    suspend fun getSummaryFormData(formType: String): Resource<FormResponse> =
+        try {
+            val response =
+                when (formType) {
+                    RMNCH.PNC -> {
+                        CommonUtils.getStringFromAssets(
+                            AssessmentDefinedParams.RMNCH_PNC_SUMMARY + ".json",
+                            context.assets,
+                        )
+                    }
+
+                    else -> {
+                        null
+                    }
+                }
+            if (response == null) {
+                Resource(
+                    state = ResourceState.SUCCESS,
+                    data = FormResponse(formLayout = emptyList(), time = System.currentTimeMillis()),
+                )
+            } else {
+                val type = object : TypeToken<FormResponse>() {}.type
+                Resource(state = ResourceState.SUCCESS, data = Gson().fromJson(response, type))
+            }
+        } catch (_: Exception) {
+            Resource(state = ResourceState.ERROR)
+        }
+
     suspend fun getNearestHealthFacility(): Resource<ArrayList<Map<String, Any>>> {
         val healthFacilityList = roomHelper.getNearestHealthFacility()
         val dropDownList = ArrayList<Map<String, Any>>()

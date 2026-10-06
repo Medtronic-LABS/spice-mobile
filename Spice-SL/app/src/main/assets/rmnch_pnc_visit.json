@@ -740,61 +740,6 @@
             "visibility": "visible"
         },
         {
-            "familyOrder": 4,
-            "id": "counselling",
-            "isSummary": true,
-            "title": "COUNSELING & EDUCATION",
-            "titleCulture": "পরামর্শ",
-            "viewType": "CardView",
-            "visibility": "gone"
-        },
-        {
-            "family": "counselling",
-            "id": "counsellingMotherCare",
-            "isSummary": true,
-            "orderId": 1,
-            "title": "Care of the Mother",
-            "titleCulture": "মায়ের যত্ন",
-            "viewType": "TextLabel",
-            "visibility": "gone"
-        },
-        {
-            "family": "counselling",
-            "id": "motherCare",
-            "instructions":
-            [
-                "Using the health worker job aid, provide counseling to the mother on postnatal care, danger signs, and family planning"
-            ],
-            "instructionsCulture":
-            [
-                "স্বাস্থ্যকর্মী কর্মসহায়িকা ব্যবহার করে প্রসব পরবর্তী  মায়ের যত্ন, বিপদচিহ্ন, ও পরিবার পরিকল্পনা নিয়ে পরামর্শ দিন।"
-            ],
-            "isSummary": true,
-            "orderId": 2,
-            "title": "Postnatal Care of the Mother",
-            "titleCulture": "প্রসব পরবর্তী মায়ের পরিচর্যা",
-            "viewType": "Instruction",
-            "visibility": "gone"
-        },
-        {
-            "family": "counselling",
-            "id": "newbornCare",
-            "instructions":
-            [
-                "Using the health worker job aid, provide counseling on essential newborn care, exclusive breastfeeding for the first 6 months, and how to recognize newborn danger signs."
-            ],
-            "instructionsCulture":
-            [
-                "স্বাস্থ্যকর্মী কর্মসহায়িকা ব্যবহার করে নবজাতকের প্রাথমিক যত্ন, ৬ মাস পর্যন্ত শুধুমাত্র মায়ের বুকের দুধ খাওয়ানো এবং নবজাতকের বিপদসংকেত চিনতে পরামর্শ দিন।"
-            ],
-            "isSummary": true,
-            "orderId": 3,
-            "title": "Newborn Care",
-            "titleCulture": "নবজাতকের যত্ন",
-            "viewType": "Instruction",
-            "visibility": "gone"
-        },
-        {
             "errorMessage": "Please select a valid option",
             "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
             "family": "summary",

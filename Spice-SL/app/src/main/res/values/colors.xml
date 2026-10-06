@@ -10,6 +10,9 @@
     // Form Related Color
     <color name="text_input_color">@color/navy_blue</color>
     <color name="navy_blue">#001E46</color>
+    <color name="counselling_row_title">#1B1B6B</color>
+    <color name="counselling_row_border">#F0A868</color>
+    <color name="counselling_toggle">#D85A30</color>
     <color name="text_label_color">@color/charcoal_grey</color>
     <color name="charcoal_grey">#53565A</color>
     <color name="edittext_stroke">#B1B3B3</color>
