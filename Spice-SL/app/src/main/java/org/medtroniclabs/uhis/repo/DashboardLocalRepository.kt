@@ -19,6 +19,7 @@ class DashboardLocalRepository @Inject constructor(
             ssIds,
             subVillageIds,
             request.useEncounterSsFilter,
+            request.includeNcd360Kpis,
         )
         return NCDUserDashboardResponse(
             screened = row.screened ?: 0,

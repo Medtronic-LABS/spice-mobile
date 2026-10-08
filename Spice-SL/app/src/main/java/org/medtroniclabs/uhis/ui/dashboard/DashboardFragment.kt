@@ -421,7 +421,7 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
 
     private fun ncdCards(entity: NCDUserDashboardResponse): List<DashboardCardItem> {
         if (!shouldShowNcdKpis()) return emptyList()
-        return listOf(
+        val cards = listOf(
             dashboardCard(
                 DashboardConstants.CARD_NCD_SCREENING,
                 R.string.dashboard_ncd_screening,
@@ -453,6 +453,8 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                 R.drawable.ic_referred,
             ),
         )
+        // Non-NCD 360 facility: only Total NCD Services and NCD Referred apply (SK, PO/FO).
+        return DashboardNcdKpiPolicy.filterNcdCards(cards, viewModel.isNCD360Facility())
     }
 
     private fun eyeCards(entity: NCDUserDashboardResponse): List<DashboardCardItem> =

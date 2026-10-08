@@ -12,6 +12,12 @@ data class NCDUserDashboardRequest(
      * Set by the dashboard ViewModel.
      */
     val useEncounterSsFilter: Int = 0,
+    /**
+     * `1` = compute NCD-360-only KPIs (NCD Screening, NCD Follow-up Assessment, Linked to Care).
+     * `0` = skip those queries for a Non-NCD 360 facility, where the KPIs are hidden.
+     * Set by the dashboard ViewModel.
+     */
+    val includeNcd360Kpis: Int = 1,
 )
 
 data class CustomDateModel(val startDate: String? = null, val endDate: String? = null)

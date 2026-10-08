@@ -198,7 +198,9 @@ interface MemberAssessmentHistoryDao {
             ) AS totalNcdServicesCount,
             SUM(
                 CASE
-                    WHEN LOWER(h.serviceProvided) = 'ncd'
+                    -- NCD-360 only: skipped (and its EXISTS not run) for Non-NCD 360 facilities
+                    WHEN :includeNcd360Kpis = 1
+                    AND LOWER(h.serviceProvided) = 'ncd'
                     AND NOT EXISTS (
                         SELECT 1 FROM memberassessmenthistory p
                         WHERE p.memberId = h.memberId
@@ -217,7 +219,9 @@ interface MemberAssessmentHistoryDao {
             ) AS ncdScreeningFirstServiceCount,
             SUM(
                 CASE
-                    WHEN LOWER(h.serviceProvided) = 'ncd'
+                    -- NCD-360 only: skipped (and its EXISTS not run) for Non-NCD 360 facilities
+                    WHEN :includeNcd360Kpis = 1
+                    AND LOWER(h.serviceProvided) = 'ncd'
                     AND EXISTS (
                         SELECT 1 FROM memberassessmenthistory p
                         WHERE p.memberId = h.memberId
@@ -305,7 +309,8 @@ interface MemberAssessmentHistoryDao {
                     ELSE 0
                 END
             ) AS patientsReferredForOperationCount,
-            (
+            -- NCD-360 only: sub-select is not run for Non-NCD 360 facilities
+            CASE WHEN :includeNcd360Kpis = 1 THEN (
                 SELECT COUNT(DISTINCT COALESCE(CAST(e.memberId AS TEXT), e.memberFhirId))
                 FROM memberassessmenthistory AS e
                 LEFT JOIN householdmember AS ehm ON ehm.id = e.memberId
@@ -393,7 +398,7 @@ interface MemberAssessmentHistoryDao {
                               )
                         )
                   )
-            ) AS linkedToCareCount,
+            ) ELSE 0 END AS linkedToCareCount,
             0 AS memberRegisteredCount,
             0 AS pncWithin72HoursCount,
             0 AS pncAfter72HoursCount
@@ -447,6 +452,7 @@ interface MemberAssessmentHistoryDao {
         subVillageIds: List<Long>,
         subVillageIdsSize: Int,
         useEncounterSsFilter: Int,
+        includeNcd360Kpis: Int = 1,
         userId: String = SecuredPreference.getUserFhirId(),
     ): DashboardCountsRow?
 

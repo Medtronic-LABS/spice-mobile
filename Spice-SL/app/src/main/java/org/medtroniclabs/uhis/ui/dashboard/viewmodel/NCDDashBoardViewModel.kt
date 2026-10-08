@@ -41,6 +41,9 @@ class NCDDashBoardViewModel @Inject constructor(
 
     val isFoPo = CommonUtils.isFoOrPo()
 
+    /** True when the user's health facility is NCD-360; false for a Non-NCD 360 facility. */
+    fun isNCD360Facility(): Boolean = metaRepository.isNCD360Enabled()
+
     fun getUserDashboardDetails(request: NCDUserDashboardRequest) {
         viewModelScope.launch(dispatcherIO) {
             userDashboardDetails.postLoading()
@@ -65,6 +68,7 @@ class NCDDashBoardViewModel @Inject constructor(
                     filterBySs = ssIds.ifEmpty { null },
                     filterBySubVillages = subVillageIds.ifEmpty { null },
                     useEncounterSsFilter = if (isFoPo) 1 else 0,
+                    includeNcd360Kpis = if (isNCD360Facility()) 1 else 0,
                 ),
             )
         }

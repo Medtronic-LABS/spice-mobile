@@ -594,6 +594,7 @@ interface RoomHelper {
         ssIds: List<Long>,
         subVillageIds: List<Long>,
         useEncounterSsFilter: Int = 0,
+        includeNcd360Kpis: Int = 1,
     ): DashboardCountsRow
 
     suspend fun insertMemberAssessmentHistory(assessmentHistory: MemberAssessmentHistoryEntity): Long
