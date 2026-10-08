@@ -15,6 +15,7 @@ import org.medtroniclabs.uhis.formgeneration.model.FormLayout
  *
  * Saved answers are grouped by family, the same way [org.medtroniclabs.uhis.formgeneration.ui.FormResultComposer]
  * stores them. [answerLayouts] is the form that was filled, so each condition can read its field from that family.
+ * A value written into a family after the form is filled, such as an average blood pressure, is still read.
  */
 fun resolveSummaryLayouts(
     layouts: List<FormLayout>,
@@ -63,6 +64,8 @@ private fun rowsForCard(
 
 /**
  * Reads one saved answer from the family group the form used for that field.
+ *
+ * When the field is not on the form, the value is taken from whichever family group holds it.
  */
 private fun answerValue(
     targetId: String?,
@@ -74,5 +77,11 @@ private fun answerValue(
     }
     val family = answerLayouts.find { it.id == targetId }?.family
     val group = if (family.isNullOrBlank()) answers else answers[family] as? Map<*, *>
-    return (group?.get(targetId) ?: answers[targetId])?.toString()
+    val direct = group?.get(targetId) ?: answers[targetId]
+    if (direct != null) {
+        return direct.toString()
+    }
+    return answers.values
+        .filterIsInstance<Map<*, *>>()
+        .firstNotNullOfOrNull { nested -> nested[targetId]?.toString() }
 }

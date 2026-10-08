@@ -81,6 +81,15 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <LinearLayout
+                android:id="@+id/llForm"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/resultCardView" />
+
             <TextView
                 android:id="@+id/tvNextFollowupDateTitle"
                 style="@style/Form_Label_Style"
@@ -93,7 +102,7 @@
                 android:visibility="gone"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/resultCardView"
+                app:layout_constraintTop_toBottomOf="@id/llForm"
                 tools:ignore="RtlSymmetry" />
 
             <androidx.appcompat.widget.AppCompatTextView
@@ -127,7 +136,7 @@
                 android:textSize="@dimen/_14ssp"
                 android:visibility="gone"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/resultCardView" />
+                app:layout_constraintTop_toBottomOf="@id/llForm" />
 
             <androidx.appcompat.widget.AppCompatSpinner
                 android:id="@+id/etPhuChange"

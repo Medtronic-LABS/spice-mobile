@@ -22,14 +22,19 @@ import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.DefinedParams.CVD_RISK_SCORE_DISPLAY
 import org.medtroniclabs.uhis.common.DefinedParams.DEFAULT_ID
 import org.medtroniclabs.uhis.common.EntityMapper.getResultSpinnerMapList
+import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.data.LocalSpinnerResponse
 import org.medtroniclabs.uhis.databinding.FragmentBdNcdSummaryBinding
+import org.medtroniclabs.uhis.formgeneration.FormGenerator
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
+import org.medtroniclabs.uhis.formgeneration.listener.EmptyFormEventListener
+import org.medtroniclabs.uhis.formgeneration.resolveSummaryLayouts
 import org.medtroniclabs.uhis.formgeneration.utility.CustomSpinnerAdapter
 import org.medtroniclabs.uhis.mappingkey.HouseHoldRegistration.SHASTHYA_KORMI_ID
 import org.medtroniclabs.uhis.mappingkey.HouseHoldRegistration.SHASTHYA_SHEBIKA_ID
 import org.medtroniclabs.uhis.model.AssessmentSummaryModel
 import org.medtroniclabs.uhis.ui.BaseFragment
+import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.assessment.AssessmentCommonUtils
 import org.medtroniclabs.uhis.ui.assessment.AssessmentCommonUtils.findValueByKey
 import org.medtroniclabs.uhis.ui.assessment.AssessmentCommonUtils.getSpinnerDisplayValue
@@ -64,6 +69,7 @@ import org.medtroniclabs.uhis.ui.household.viewmodel.HouseRegistrationViewModel
 class NCDAssessmentSummaryFragment : BaseFragment<FragmentBdNcdSummaryBinding>() {
     private val viewModel: AssessmentViewModel by activityViewModels()
     private val householdRegistrationViewModel: HouseRegistrationViewModel by activityViewModels()
+    private lateinit var formGenerator: FormGenerator
 
     companion object {
         const val TAG = "NCDAssessmentSummaryFragment"
@@ -81,6 +87,17 @@ class NCDAssessmentSummaryFragment : BaseFragment<FragmentBdNcdSummaryBinding>()
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
+        formGenerator = FormGenerator(
+            requireContext(),
+            binding.llForm,
+            EmptyFormEventListener(),
+            binding.scrollView,
+            translate = isTranslationEnabled,
+        )
+        viewModel.summaryFormLayoutsLiveData.observe(viewLifecycleOwner) {
+            bindImportantCounselling()
+        }
+        viewModel.getSummaryFormData(MenuConstants.NCD_MENU_ID)
         initView()
         attachObservers()
     }
@@ -116,7 +133,30 @@ class NCDAssessmentSummaryFragment : BaseFragment<FragmentBdNcdSummaryBinding>()
             }
             val items = createNCDSummaryData(json)
             createSummaryView(items, json)
+            bindImportantCounselling()
         }
+    }
+
+    /**
+     * Draws Important counselling under the result card.
+     *
+     * The result card is left as it is. A counselling row is drawn only when its rule matches.
+     */
+    private fun bindImportantCounselling() {
+        val assessmentString = viewModel.assessmentStringLiveData.value
+        if (assessmentString.isNullOrBlank()) {
+            return
+        }
+        val summaryLayouts = viewModel.summaryFormLayoutsLiveData.value
+            ?.data
+            ?.formLayout
+            ?: return
+        val answers = StringConverter.stringToMap(assessmentString)[AssessmentDefinedParams.ncd] as? Map<*, *>
+        val answerLayouts = viewModel.formLayoutsLiveData.value
+            ?.data
+            ?.formLayout
+            .orEmpty()
+        formGenerator.populateViews(resolveSummaryLayouts(summaryLayouts, answers, answerLayouts))
     }
 
     private fun applyRiskColor(json: JSONObject) {

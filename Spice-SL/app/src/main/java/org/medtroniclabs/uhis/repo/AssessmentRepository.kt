@@ -303,6 +303,13 @@ class AssessmentRepository @Inject constructor(
                         )
                     }
 
+                    MenuConstants.NCD_MENU_ID -> {
+                        CommonUtils.getStringFromAssets(
+                            AssessmentDefinedParams.NCD_SUMMARY + ".json",
+                            context.assets,
+                        )
+                    }
+
                     else -> {
                         null
                     }

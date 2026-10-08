@@ -1,0 +1,108 @@
+{
+    "formLayout": [
+        {
+            "id": "importantCounseling",
+            "viewType": "CardView",
+            "isSummary": true,
+            "title": "Important counselling",
+            "titleCulture": "জরুরী পরামর্শ",
+            "visibility": "gone"
+        },
+        {
+            "id": "ncdHighBpSystolic",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 1,
+            "visibility": "gone",
+            "title": "Blood pressure",
+            "titleCulture": "রক্তচাপ",
+            "instructions": [
+                "<p>Your blood pressure has been found to be higher than normal. Please visit the nearest Upazila Health Complex (UHC) / NCD Corner as soon as possible so that a doctor can examine you properly and start treatment promptly.</p><p>Take your medicines regularly every day as advised by your doctor, and monitor your blood pressure regularly.</p><p>Maintain a healthy weight according to your age and height.</p><p>Walk for at least 30 minutes every day or do enough physical activity to make you sweat.</p><p>Avoid smoking and alcohol consumption.</p><p>Limit foods high in oil and fat, such as beef and mutton.</p><p>Avoid adding extra salt to your meals.</p><p>(Reassurance): If you take your medicines regularly and follow a healthy lifestyle, your condition can remain under control. So, there is no need to worry excessively. Walk for some time every day or do something that makes you feel good, and get enough sleep. These can help reduce stress.</p>"
+            ],
+            "instructionsCulture": [
+                "<p>আপনার রক্তচাপ স্বাভাবিকের চেয়ে বেশি পাওয়া গিয়েছে। আপনি দ্রুত নিকটস্থ উপজেলা স্বাস্থ্য কমপ্লেক্সে (UHC)/ NCD কর্নার যান, যাতে আপনাকে ডাক্তার ভালোভাবে পরীক্ষা করে দ্রুত চিকিৎসা শুরু করতে পারেন।</p><p>চিকিৎসকের পরামর্শ অনুযায়ী প্রতিদিন নিয়মিত ঔষধ খেতে হবে এবং নিয়মিত রক্তচাপ পরিমাপ করতে হবে</p><p>বয়স ও উচ্চতা অনুযায়ী ওজন নিয়ন্ত্রণে রাখতে হবে।</p><p>প্রতিদিন কমপক্ষে ৩০ মিনিট হাটা বা ঘাম ঝরানো ব্যায়াম করতে হবে।</p><p>ধুমপান, মদ্যপান পরিহার করতে হবে।</p><p>তেল /চর্বি জাতীয় খাবার যেমন-গরু/খাসির মাংস ইত্যাদি খাওয়া নিয়ন্ত্রণ করতে হবে।</p><p>পাতে আলগা লবণ খাওয়া বাদ দিতে হবে।</p><p>(দুশ্চি) নিয়মিত ওষুধ খেলে এবং জীবনযাত্রায় নিয়ম মেনে চললে আপনার রোগ নিয়ন্ত্রণে থাকবে, তাই এই নিয়ে বাড়তি দুশ্চিন্তা করার দরকার নেই। প্রতিদিন কিছুক্ষণ হাঁটাহাঁটি করুন, অথবা যা করলে মন ভালো লাগে এমন কিছু করুন, এবং পর্যাপ্ত ঘুমান। এতে মানসিক চাপ কমবে।</p>"
+            ],
+            "condition": [
+                {
+                    "targetId": "avgSystolic",
+                    "greaterThanOrEqual": 140
+                }
+            ]
+        },
+        {
+            "id": "ncdHighBpDiastolic",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 1,
+            "visibility": "gone",
+            "title": "Blood pressure",
+            "titleCulture": "রক্তচাপ",
+            "instructions": [
+                "<p>Your blood pressure has been found to be higher than normal. Please visit the nearest Upazila Health Complex (UHC) / NCD Corner as soon as possible so that a doctor can examine you properly and start treatment promptly.</p><p>Take your medicines regularly every day as advised by your doctor, and monitor your blood pressure regularly.</p><p>Maintain a healthy weight according to your age and height.</p><p>Walk for at least 30 minutes every day or do enough physical activity to make you sweat.</p><p>Avoid smoking and alcohol consumption.</p><p>Limit foods high in oil and fat, such as beef and mutton.</p><p>Avoid adding extra salt to your meals.</p><p>(Reassurance): If you take your medicines regularly and follow a healthy lifestyle, your condition can remain under control. So, there is no need to worry excessively. Walk for some time every day or do something that makes you feel good, and get enough sleep. These can help reduce stress.</p>"
+            ],
+            "instructionsCulture": [
+                "<p>আপনার রক্তচাপ স্বাভাবিকের চেয়ে বেশি পাওয়া গিয়েছে। আপনি দ্রুত নিকটস্থ উপজেলা স্বাস্থ্য কমপ্লেক্সে (UHC)/ NCD কর্নার যান, যাতে আপনাকে ডাক্তার ভালোভাবে পরীক্ষা করে দ্রুত চিকিৎসা শুরু করতে পারেন।</p><p>চিকিৎসকের পরামর্শ অনুযায়ী প্রতিদিন নিয়মিত ঔষধ খেতে হবে এবং নিয়মিত রক্তচাপ পরিমাপ করতে হবে</p><p>বয়স ও উচ্চতা অনুযায়ী ওজন নিয়ন্ত্রণে রাখতে হবে।</p><p>প্রতিদিন কমপক্ষে ৩০ মিনিট হাটা বা ঘাম ঝরানো ব্যায়াম করতে হবে।</p><p>ধুমপান, মদ্যপান পরিহার করতে হবে।</p><p>তেল /চর্বি জাতীয় খাবার যেমন-গরু/খাসির মাংস ইত্যাদি খাওয়া নিয়ন্ত্রণ করতে হবে।</p><p>পাতে আলগা লবণ খাওয়া বাদ দিতে হবে।</p><p>(দুশ্চি) নিয়মিত ওষুধ খেলে এবং জীবনযাত্রায় নিয়ম মেনে চললে আপনার রোগ নিয়ন্ত্রণে থাকবে, তাই এই নিয়ে বাড়তি দুশ্চিন্তা করার দরকার নেই। প্রতিদিন কিছুক্ষণ হাঁটাহাঁটি করুন, অথবা যা করলে মন ভালো লাগে এমন কিছু করুন, এবং পর্যাপ্ত ঘুমান। এতে মানসিক চাপ কমবে।</p>"
+            ],
+            "condition": [
+                {
+                    "targetId": "avgDiastolic",
+                    "greaterThanOrEqual": 90
+                }
+            ]
+        },
+        {
+            "id": "ncdHighSugarFasting",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 2,
+            "visibility": "gone",
+            "title": "Blood glucose",
+            "titleCulture": "রক্তের গ্লুকোজ",
+            "instructions": [
+                "<ul><li>Your blood glucose/sugar level is higher than normal. Therefore, visit the nearest Upazila Health Complex (UHC) or NCD Corner as soon as possible so that a doctor can examine you thoroughly and initiate treatment promptly. Take your medications regularly as prescribed by the doctor.</li><li>Check your blood glucose/sugar level regularly and ensure it remains under control.</li><li>Limit the consumption of 5 white foods, particularly sugar or any sweets, salt, rice, white flour bread, and potatoes.</li><li>Consume plenty of green vegetables to feel full and curb hunger.</li><li>Maintain a healthy body weight according to your height.</li><li>Exercise or walk briskly for at least 30 minutes every day to break a sweat.</li><li>Avoid all forms of tobacco- such as cigarettes, bidi, chewing tobacco and alcohol consumption.</li><li>Avoid adding extra salt to your meals and stay away from fatty foods.</li></ul>"
+            ],
+            "instructionsCulture": [
+                "<ul><li>আপনার রক্তে গ্লুকোজ/ শর্করার মাত্রা স্বাভাবিকের তুলনায় বেশি। তাই দ্রুত নিকটস্থ উপজেলা স্বাস্থ্য কমপ্লেক্সে (UHC)/ NCD কর্নারে যান, যাতে আপনাকে ডাক্তার ভালোভাবে পরীক্ষা করতে পারে এবং দ্রুত চিকিৎসা শুরু করতে পারে।</li><li>ডাক্তারের পরামর্শ মত নিয়মিত ঔষধ খেতে হবে</li><li>আপনার রক্তে গ্লুকোজ/শর্করার মাত্রা নিয়মিত পরীক্ষা করে দেখতে হবে এবং তা নিয়ন্ত্রণে আছে কিনা নিশ্চিত করতে হবে।</li><li>৫টি সাদা খাবার বিশেষ করে চিনি বা যেকোন মিষ্টি জাতীয় খাবার, লবণ, ভাত, সাদা আটার রুটি এবং আলু খাওয়ার পরিমাণ সীমিত করতে হবে।</li><li>সবুজ শাক-সবজি বেশী করে খাওয়া যাবে, যাতে পেট ভরে যায় এবং ক্ষুধা না থাকে।</li><li>শরীরের উচ্চতা অনুযায়ী ওজন নিয়ন্ত্রণে রাখতে হবে।</li><li>প্রতিদিন কমপক্ষে ৩০ মিনিট হাটা বা ঘাম ঝরানো ব্যায়াম করতে হবে।</li><li>সব ধরণের তামাক যেমন -সিগারেট, বিড়ি, জর্দা, গুল ও মদ্যপান পরিহার করতে হবে।</li><li>পাতে আলগা লবন এবং চর্বি জাতীয় খাবার পরিহার করতে হবে।</li></ul>"
+            ],
+            "condition": [
+                {
+                    "targetId": "glucoseType",
+                    "eq": "fbs"
+                },
+                {
+                    "targetId": "glucose",
+                    "greaterThanOrEqual": 7
+                }
+            ]
+        },
+        {
+            "id": "ncdHighSugarRandom",
+            "family": "importantCounseling",
+            "viewType": "ExpandableInstruction",
+            "isSummary": true,
+            "orderId": 2,
+            "visibility": "gone",
+            "title": "Blood glucose",
+            "titleCulture": "রক্তের গ্লুকোজ",
+            "instructions": [
+                "<ul><li>Your blood glucose/sugar level is higher than normal. Therefore, visit the nearest Upazila Health Complex (UHC) or NCD Corner as soon as possible so that a doctor can examine you thoroughly and initiate treatment promptly. Take your medications regularly as prescribed by the doctor.</li><li>Check your blood glucose/sugar level regularly and ensure it remains under control.</li><li>Limit the consumption of 5 white foods, particularly sugar or any sweets, salt, rice, white flour bread, and potatoes.</li><li>Consume plenty of green vegetables to feel full and curb hunger.</li><li>Maintain a healthy body weight according to your height.</li><li>Exercise or walk briskly for at least 30 minutes every day to break a sweat.</li><li>Avoid all forms of tobacco- such as cigarettes, bidi, chewing tobacco and alcohol consumption.</li><li>Avoid adding extra salt to your meals and stay away from fatty foods.</li></ul>"
+            ],
+            "instructionsCulture": [
+                "<ul><li>আপনার রক্তে গ্লুকোজ/ শর্করার মাত্রা স্বাভাবিকের তুলনায় বেশি। তাই দ্রুত নিকটস্থ উপজেলা স্বাস্থ্য কমপ্লেক্সে (UHC)/ NCD কর্নারে যান, যাতে আপনাকে ডাক্তার ভালোভাবে পরীক্ষা করতে পারে এবং দ্রুত চিকিৎসা শুরু করতে পারে।</li><li>ডাক্তারের পরামর্শ মত নিয়মিত ঔষধ খেতে হবে</li><li>আপনার রক্তে গ্লুকোজ/শর্করার মাত্রা নিয়মিত পরীক্ষা করে দেখতে হবে এবং তা নিয়ন্ত্রণে আছে কিনা নিশ্চিত করতে হবে।</li><li>৫টি সাদা খাবার বিশেষ করে চিনি বা যেকোন মিষ্টি জাতীয় খাবার, লবণ, ভাত, সাদা আটার রুটি এবং আলু খাওয়ার পরিমাণ সীমিত করতে হবে।</li><li>সবুজ শাক-সবজি বেশী করে খাওয়া যাবে, যাতে পেট ভরে যায় এবং ক্ষুধা না থাকে।</li><li>শরীরের উচ্চতা অনুযায়ী ওজন নিয়ন্ত্রণে রাখতে হবে।</li><li>প্রতিদিন কমপক্ষে ৩০ মিনিট হাটা বা ঘাম ঝরানো ব্যায়াম করতে হবে।</li><li>সব ধরণের তামাক যেমন -সিগারেট, বিড়ি, জর্দা, গুল ও মদ্যপান পরিহার করতে হবে।</li><li>পাতে আলগা লবন এবং চর্বি জাতীয় খাবার পরিহার করতে হবে।</li></ul>"
+            ],
+            "condition": [
+                {
+                    "targetId": "glucoseType",
+                    "eq": "rbs"
+                },
+                {
+                    "targetId": "glucose",
+                    "greaterThanOrEqual": 11.1
+                }
+            ]
+        }
+    ]
+}

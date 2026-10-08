@@ -648,6 +648,7 @@ object AssessmentDefinedParams {
     const val OTHER_SERVICES_FORM = "other_services_workflow_form"
     const val RMNCH_PNC_FORM = "rmnch_pnc_visit"
     const val RMNCH_PNC_SUMMARY = "rmnch_pnc_summary"
+    const val NCD_SUMMARY = "ncd_summary"
     const val RMNCH_CHILD_VISIT_FORM = "rmnch_childhood_visit"
 
     const val EYE_CARE = "eyeCare"
