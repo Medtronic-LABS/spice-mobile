@@ -1,6 +1,7 @@
 package org.medtroniclabs.uhis.repo
 
 import org.medtroniclabs.uhis.data.ClinicalWorkflow
+import org.medtroniclabs.uhis.data.Menu
 import org.medtroniclabs.uhis.ui.MenuConstants
 
 /**
@@ -30,10 +31,23 @@ internal object WorkflowMenuPolicy {
             // RMNCH and Other Services are available only to Shasthya Kormi users.
             (clinicalWorkflow.isRmnch() || clinicalWorkflow.matches(MenuConstants.OTHER_SERVICES)) && !isSk -> false
 
+            // NCD_360 is never a selectable menu entry - it's a marker workflow associated with
+            // a health facility (see isNCD360's KDoc), so it's always excluded here regardless of
+            // role. Callers that need to know whether it was present use [isNCD360Enabled].
+            clinicalWorkflow.isNCD360() -> false
+
             else -> true
         }
 
     private fun ClinicalWorkflow.isRmnch(): Boolean = RMNCH_MENU_IDS.any { matches(it) }
+
+    /**
+     * True when [MenuConstants.NCD_360] marks this workflow. NCD_360 is not a selectable
+     * assessment workflow but a workflow entry associated with a health facility to mark it as
+     * NCD-360 (facility-linked referral care available), as opposed to a Non-NCD 360 facility
+     * (community-level NCD service only, no facility linkage).
+     */
+    fun ClinicalWorkflow.isNCD360() = matches(MenuConstants.NCD_360)
 
     // A workflow may be represented by its top-level name or by a nested condition category.
     private fun ClinicalWorkflow.matches(menuId: String): Boolean =

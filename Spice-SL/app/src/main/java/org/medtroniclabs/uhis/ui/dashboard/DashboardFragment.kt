@@ -84,7 +84,6 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
         clickListeners()
         applyTodayDefaultDatesToFields()
         attachObservers()
-        viewModel.getMenus()
         viewModel.loadDashboardClinicalWorkflowGate()
         viewModel.loadLoggedInUserIdentity()
         if (CommonUtils.isCHCP()) {

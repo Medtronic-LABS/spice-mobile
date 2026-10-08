@@ -242,6 +242,9 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun getSubVillagesByShasthyaShebikaIds(shasthyaShebikaIds: List<Long>): List<SubVillageEntity> =
         metaDataDAO.getSubVillagesByShasthyaShebikaIds(shasthyaShebikaIds)
 
+    /**
+     * Delegates to [MetaDataDAO.getClinicalWorkflowId]
+     */
     override suspend fun getClinicalWorkflowId(
         gender: String,
         age: Int,

@@ -109,6 +109,12 @@ interface MetaDataDAO {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertClinicalWorkflowConditions(clinicalWorkflowConditions: List<ClinicalWorkflowConditionEntity>)
 
+    /**
+     * Fetches clinical workflows applicable for the given gender, age, and module type.
+     * Left-joins against workflow conditions so a workflow with no matching condition row still
+     * comes through, then filters by gender match ('both' or an exact match), age range (null
+     * bounds treated as unbounded), and module type, ordered by display order.
+     */
     @Query("SELECT DISTINCT wf.*, wfc.subModule FROM ClinicalWorkflowEntity AS wf LEFT JOIN ClinicalWorkflowConditionEntity AS wfc ON wf.id = wfc.clinicalWorkflowId WHERE (LOWER(wfc.gender) = 'both' OR LOWER(wfc.gender) = LOWER(:gender)) AND (wfc.maxAge IS NULL OR wfc.maxAge > :age) AND (wfc.minAge IS NULL OR wfc.minAge <= :age) AND (wfc.moduleType = :moduleType ) ORDER BY wf.displayOrder")
     suspend fun getClinicalWorkflowId(
         gender: String,

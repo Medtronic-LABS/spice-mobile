@@ -60,4 +60,11 @@ object MenuConstants {
     const val PNC_MOTHER: String = RMNCH.PNC_MOTHER_MENU
     const val CHILDHOOD_VISIT: String = RMNCH.CHILD_MENU
     const val ANC: String = RMNCH.ANC
+
+    /**
+     * NCD_360 is not a selectable assessment workflow but a workflow entry associated with a
+     * health facility to mark it as NCD-360 (facility-linked referral care available), as
+     * opposed to a Non-NCD 360 facility (community-level NCD service only, no facility linkage).
+     */
+    const val NCD_360 = "ncd_360"
 }

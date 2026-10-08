@@ -94,6 +94,7 @@ class OfflineSyncRepository @Inject constructor(
     private var apiHelper: ApiHelper,
     private var roomHelper: RoomHelper,
     private var analyticsRepository: AnalyticsRepository,
+    private val metaRepository: MetaRepository,
 ) {
     private val mutex = Mutex()
 
@@ -421,9 +422,9 @@ class OfflineSyncRepository @Inject constructor(
      * host CPU mostly hides (UHIS-2496 investigation).
      *
      * The insert itself is a chunked multi-row `INSERT OR REPLACE` ([MemberAssessmentHistoryBulkInsertSql])
-     * rather than Room's per-row adapter, and on first-time sync [rebuildPregnancyAndChildDetailForHistory]
+     * rather than Room's per-row adapter, and on first-time sync [RoomHelper.rebuildPregnancyAndChildDetailForHistory]
      * folds directly from the in-memory resolved list instead of re-reading this table - together
-     * with sharing one `Gson` instance in [org.medtroniclabs.uhis.db.converters.OfflineStatusTypeConverter],
+     * with sharing one `Gson` instance in [OfflineStatusTypeConverter][org.medtroniclabs.uhis.db.converters.OfflineStatusTypeConverter],
      * these took this phase from ~9.4s to ~2s for ~6000 rows on real hardware (UHIS-2678 investigation).
      */
     private suspend fun saveAssessmentHistory(
@@ -604,10 +605,17 @@ class OfflineSyncRepository @Inject constructor(
     /**
      * Fires the three entity download APIs at once. Returns null if any call fails or throws.
      * Each request's lastSyncTime is [resolveEntityLastSyncTime] for that API.
+     *
+     * Skips [ApiHelper.fetchSyncedFollowUps] entirely for an SK user whose health facility is
+     * not NCD-360: follow-ups are facility-linked referral work, which doesn't apply in a
+     * Non-NCD 360 (community-level-only) facility. In that case [followUpsBody] stays null
+     * without failing the overall download, and household/member sync proceeds as usual.
      */
     private suspend fun getSyncedEntities(villageList: List<Long>): SyncedEntityDownload? =
         try {
             coroutineScope {
+                val skipFollowUps = CommonUtils.isSk() && !metaRepository.isNCD360Enabled()
+
                 val householdsDeferred = async {
                     apiHelper.fetchSyncedHouseholds(
                         RequestAllEntities(villageList, resolveEntityLastSyncTime(SecuredPreference.EnvironmentKey.HOUSEHOLDS_LAST_SYNCED)),
@@ -618,20 +626,24 @@ class OfflineSyncRepository @Inject constructor(
                         RequestAllEntities(villageList, resolveEntityLastSyncTime(SecuredPreference.EnvironmentKey.MEMBERS_LAST_SYNCED)),
                     )
                 }
-                val followUpsDeferred = async {
-                    apiHelper.fetchSyncedFollowUps(
-                        RequestAllEntities(villageList, resolveEntityLastSyncTime(SecuredPreference.EnvironmentKey.FOLLOW_UPS_LAST_SYNCED)),
-                    )
+                val followUpsDeferred = if (skipFollowUps) {
+                    null
+                } else {
+                    async {
+                        apiHelper.fetchSyncedFollowUps(
+                            RequestAllEntities(villageList, resolveEntityLastSyncTime(SecuredPreference.EnvironmentKey.FOLLOW_UPS_LAST_SYNCED)),
+                        )
+                    }
                 }
 
                 val householdsResponse = householdsDeferred.await()
                 val membersResponse = membersDeferred.await()
-                val followUpsResponse = followUpsDeferred.await()
+                val followUpsResponse = followUpsDeferred?.await()
 
                 val householdsBody = householdsResponse.takeIf { it.isSuccessful }?.body()
                 val membersBody = membersResponse.takeIf { it.isSuccessful }?.body()
-                val followUpsBody = followUpsResponse.takeIf { it.isSuccessful }?.body()
-                if (householdsBody == null || membersBody == null || followUpsBody == null) {
+                val followUpsBody = followUpsResponse?.takeIf { it.isSuccessful }?.body()
+                if (householdsBody == null || membersBody == null || (followUpsBody == null && !skipFollowUps)) {
                     return@coroutineScope null
                 }
 
@@ -639,12 +651,12 @@ class OfflineSyncRepository @Inject constructor(
                     download = ResponseInitialDownload(
                         households = householdsBody.households,
                         members = membersBody.members,
-                        followUps = followUpsBody.followUps,
-                        followUpCriteria = followUpsBody.followUpCriteria,
+                        followUps = followUpsBody?.followUps,
+                        followUpCriteria = followUpsBody?.followUpCriteria,
                     ),
                     householdsLastSynced = householdsBody.lastSyncTime,
                     membersLastSynced = membersBody.lastSyncTime,
-                    followUpsLastSynced = followUpsBody.lastSyncTime,
+                    followUpsLastSynced = followUpsBody?.lastSyncTime,
                 )
             }
         } catch (e: Exception) {

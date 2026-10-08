@@ -50,7 +50,6 @@ import org.medtroniclabs.uhis.db.entity.UserProfileEntity
 import org.medtroniclabs.uhis.db.entity.VillageEntity
 import org.medtroniclabs.uhis.db.local.RoomHelper
 import org.medtroniclabs.uhis.mappingkey.PregnantWomen
-import org.medtroniclabs.uhis.mappingkey.Screening
 import org.medtroniclabs.uhis.model.CultureLocaleModel
 import org.medtroniclabs.uhis.network.ApiHelper
 import org.medtroniclabs.uhis.network.resource.Resource
@@ -185,7 +184,6 @@ class MetaRepository @Inject constructor(
                             roomHelper.deleteAllMenus()
                             handleMeta(menu, meta)
                             workflowNames.addAll(workflowIds.orEmpty())
-                            savePregnancyAncStatus(userHealthFacilities?.find { it.id == SecuredPreference.getOrganizationId() })
                             identityTypes?.let { types ->
                                 SecuredPreference.putIdentityTypes(types)
                             }
@@ -201,12 +199,6 @@ class MetaRepository @Inject constructor(
                                 roomHelper.deleteCultures()
                                 roomHelper.saveCultures(cultureList)
                                 updateCulturesMeta(cultureList)
-                            }
-                            remainingAttemptsCount?.let { remAttempts ->
-                                SecuredPreference.putInt(
-                                    SecuredPreference.EnvironmentKey.REMAINING_ATTEMPTS_COUNT.name,
-                                    remAttempts,
-                                )
                             }
                         }
                         onProgress?.invoke(ResourceLoadingSyncProgress.USER_DATA_COMPLETE)
@@ -369,20 +361,6 @@ class MetaRepository @Inject constructor(
         }
     }
 
-    private fun savePregnancyAncStatus(currentHealthFacility: HealthFacility?) {
-        currentHealthFacility?.let { facility ->
-            SecuredPreference.putBoolean(
-                SecuredPreference.EnvironmentKey.PREGNANCY_ANC_ENABLED_SITE.name,
-                facility.clinicalWorkflows.find {
-                    it.workflowName.equals(
-                        DefinedParams.PregnancyANC,
-                        true,
-                    )
-                } != null,
-            )
-        }
-    }
-
     private fun modifiedVillages(
         allVillages: List<VillageEntity>?,
         userVillages: List<VillageEntity>?,
@@ -394,10 +372,7 @@ class MetaRepository @Inject constructor(
             val storedVillages = SecuredPreference.getLongList(SecuredPreference.EnvironmentKey.LINKED_VILLAGE_IDS.name)
             val newVillages = allVillages.filter { it.isUserVillage }.map { it.id }
             val hasChanges = storedVillages.isEmpty() || storedVillages.toSet() != newVillages.toSet()
-            SecuredPreference.putBoolean(SecuredPreference.EnvironmentKey.LINKED_VILLAGE_IDS_ALTER.name, hasChanges)
             if (hasChanges) {
-                // Update the stored list only if there are changes
-                SecuredPreference.remove(SecuredPreference.EnvironmentKey.NCD_FOLLOW_UP_LAST_SYNCED.name)
                 SecuredPreference.saveLongList(SecuredPreference.EnvironmentKey.LINKED_VILLAGE_IDS.name, newVillages)
             }
         }
@@ -525,12 +500,6 @@ class MetaRepository @Inject constructor(
         isUserSite: Boolean,
     ): HealthFacilityEntity {
         val isDefault = healthFacility.id == defaultId
-        if (isDefault) {
-            SecuredPreference.putString(
-                SecuredPreference.EnvironmentKey.IS_DEFAULT_SITE_ID.name,
-                healthFacility.fhirId,
-            )
-        }
         return HealthFacilityEntity(
             id = healthFacility.id,
             name = healthFacility.name,
@@ -591,16 +560,24 @@ class MetaRepository @Inject constructor(
     private suspend fun saveClinicalWorkflowsInDb(clinicalTools: List<ClinicalWorkflow>) {
         val clinicalWorkFlowList = mutableListOf<ClinicalWorkflowEntity>()
         val clinicalWorkFlowConditions = mutableListOf<ClinicalWorkflowConditionEntity>()
+        var isNcd360Enabled = false
         clinicalTools.forEach { clinicalWorkflow ->
-            if (
-                !WorkflowMenuPolicy.shouldSave(
-                    clinicalWorkflow = clinicalWorkflow,
-                    isSk = CommonUtils.isSk(),
-                    isFoOrPo = CommonUtils.isFoOrPo(),
-                    isChcp = CommonUtils.isCHCP(),
-                )
-            ) {
-                return@forEach
+            // Checked up front, before shouldSave's filtering: WorkflowMenuPolicy always excludes
+            // NCD_360 from clinicalWorkFlowList (it isn't a real menu item), so facility capability
+            // is captured here instead.
+            with(WorkflowMenuPolicy) {
+                if (clinicalWorkflow.isNCD360()) {
+                    isNcd360Enabled = true
+                }
+                if (!shouldSave(
+                        clinicalWorkflow = clinicalWorkflow,
+                        isSk = CommonUtils.isSk(),
+                        isFoOrPo = CommonUtils.isFoOrPo(),
+                        isChcp = CommonUtils.isCHCP(),
+                    )
+                ) {
+                    return@forEach
+                }
             }
             clinicalWorkFlowList.add(
                 ClinicalWorkflowEntity(
@@ -634,15 +611,10 @@ class MetaRepository @Inject constructor(
         roomHelper.deleteClinicalWorkflowConditions()
         roomHelper.saveClinicalWorkflows(clinicalWorkFlowList)
         roomHelper.insertClinicalWorkflowConditions(clinicalWorkFlowConditions)
-        val psychologicalFlow = clinicalWorkFlowList.firstOrNull {
-            it.workflowName?.contains(Screening.PHQ4) == true ||
-                it.workflowName?.contains(Screening.suicideScreener) == true ||
-                it.workflowName?.contains(Screening.substanceAbuse) == true
-        }
-        SecuredPreference.putBoolean(
-            SecuredPreference.EnvironmentKey.IS_PSYCHOLOGICAL_FLOW_ENABLED.name,
-            psychologicalFlow != null,
-        )
+
+        // Persisted for callers that gate behavior on facility capability
+        // (e.g. MetaRepository.getMenu, OfflineSyncRepository.getSyncedEntities).
+        SecuredPreference.putBoolean(SecuredPreference.EnvironmentKey.IS_NCD_360_ENABLED.name, isNcd360Enabled)
     }
 
     private suspend fun saveUserProfileDetailsInDb(userProfile: UserProfile) {
@@ -1039,10 +1011,22 @@ class MetaRepository @Inject constructor(
         }
     }
 
+    /**
+     * Fetches the saved menus, excluding [MenuConstants.MY_PATIENTS_MENU_ID] for SK users whose
+     * health facility is not NCD-360. My Patients exists to help an SK follow up with patients
+     * linked to facility care; in a Non-NCD 360 facility there's no facility linkage, so this
+     * tile is irrelevant and could mislead the SK into thinking follow-up calls are expected of
+     * them.
+     */
     suspend fun getMenu(): Resource<List<MenuEntity>> =
         try {
             val data = roomHelper.getMenus()
-            Resource(state = ResourceState.SUCCESS, data = data)
+            val filteredData = if (CommonUtils.isSk() && !isNCD360Enabled()) {
+                data.filterNot { it.menuId == MenuConstants.MY_PATIENTS_MENU_ID }
+            } else {
+                data
+            }
+            Resource(state = ResourceState.SUCCESS, data = filteredData)
         } catch (_: Exception) {
             Resource(state = ResourceState.ERROR)
         }
@@ -1082,6 +1066,11 @@ class MetaRepository @Inject constructor(
         }
 
     suspend fun getAllSubVillageIds(): List<Long> = roomHelper.getAllSubVillageIds()
+
+    /**
+     * See [SecuredPreference.EnvironmentKey.IS_NCD_360_ENABLED], set in [saveClinicalWorkflowsInDb].
+     */
+    fun isNCD360Enabled(): Boolean = SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.IS_NCD_360_ENABLED, true)
 
     /**
      * True when [memberLocalId]'s most recent [serviceTypeFor] service is still within

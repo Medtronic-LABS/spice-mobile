@@ -33,7 +33,6 @@ class NCDDashBoardViewModel @Inject constructor(
     @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
 ) : BaseFilterViewModel(dispatcherIO, metaRepository) {
     var userDashboardDetails = MutableLiveData<Resource<NCDUserDashboardResponse>>()
-    val menuListLiveData = MutableLiveData<List<String>?>()
     val clinicalWorkflowNamesLowerLiveData = MutableLiveData<Set<String>>()
     val filterUiData = MutableLiveData<Resource<HouseHoldFilterUiData>>()
     private val filterLiveData = MutableLiveData(DashboardSearchFilter())
@@ -92,14 +91,6 @@ class NCDDashBoardViewModel @Inject constructor(
                 .orEmpty()
         }
         return emptyList()
-    }
-
-    fun getMenus() {
-        viewModelScope.launch(dispatcherIO) {
-            val response = metaRepository.getMenu()
-            val menus = response.data?.map { it.menuId }
-            menuListLiveData.postValue(menus)
-        }
     }
 
     fun loadDashboardClinicalWorkflowGate() {

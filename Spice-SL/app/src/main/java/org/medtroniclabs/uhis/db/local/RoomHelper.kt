@@ -214,6 +214,9 @@ interface RoomHelper {
 
     suspend fun getVillageByID(villageId: Long): VillageEntity?
 
+    /**
+     * See [MetaDataDAO.getClinicalWorkflowId][org.medtroniclabs.uhis.db.dao.MetaDataDAO.getClinicalWorkflowId]
+     */
     suspend fun getClinicalWorkflowId(
         gender: String,
         age: Int,

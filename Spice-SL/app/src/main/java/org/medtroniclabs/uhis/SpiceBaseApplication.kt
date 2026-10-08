@@ -21,7 +21,6 @@ import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
 import org.medtroniclabs.uhis.appextensions.isDebug
 import org.medtroniclabs.uhis.common.AnalyticsInputDataFactory
 import org.medtroniclabs.uhis.common.DeviceSystemInfoUtils
-import org.medtroniclabs.uhis.common.SPICE
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.log.CrashReportingTree
 import timber.log.Timber
@@ -50,7 +49,6 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
         super.onCreate()
         initTimber()
         initPreference()
-        saveApplicationType()
         startUserJourneySession()
         logAppLaunchEvent()
         handleAppForeground()
@@ -190,21 +188,6 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
         activity ?: return
         val listener = fragmentCallbacks[activity] ?: return
         activity.supportFragmentManager.unregisterFragmentLifecycleCallbacks(listener)
-    }
-
-    private fun saveApplicationType() {
-        SecuredPreference.putString(
-            SecuredPreference.EnvironmentKey.APPLICATION.name,
-            getApplicationName(),
-        )
-    }
-
-    private fun getApplicationName(): String {
-        val packageName = applicationContext.packageName
-        return when {
-            packageName.contains(".sl") -> SPICE.SIERRA_LEONE.name
-            else -> SPICE.AFRICA.name
-        }
     }
 
     /**

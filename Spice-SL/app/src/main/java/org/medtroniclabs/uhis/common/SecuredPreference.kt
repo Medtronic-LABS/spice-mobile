@@ -10,7 +10,6 @@ import com.google.gson.reflect.TypeToken
 import org.medtroniclabs.uhis.data.IdentityType
 import org.medtroniclabs.uhis.data.LoginResponse
 import org.medtroniclabs.uhis.data.offlinesync.model.FollowUpCriteria
-import org.medtroniclabs.uhis.mappingkey.Screening
 import org.medtroniclabs.uhis.model.CulturePreference
 import java.lang.reflect.Type
 
@@ -24,20 +23,15 @@ object SecuredPreference {
         ISOFFLINELOGIN,
         ISMETALOADED,
         USER_RESPONSE,
-        IS_ABOVE_FIVE_YEARS_LOADED,
         USER_ID,
         DEVICE_ID,
         USER_FHIR_ID,
         ORGANIZATION_ID,
         ORGANIZATION_FHIR_ID,
-        IS_MOTHER_NEONATE_LOADEDANC,
-        IS_UNDER_TWO_MONTHS_LOADED,
-        IS_LABOUR_DELIVERY_LOADED,
         OFFLINE_SYNC_REQUEST_ID,
         PENDING_OFFLINE_SYNC_BATCH,
         FOLLOW_UP_CRITERIA,
         DEFAULT_SITE_ID,
-        IS_UNDER_FIVE_YEARS_LOADED,
         VILLAGE_IDS,
 
         /**
@@ -54,43 +48,28 @@ object SecuredPreference {
 
         /** Per-API last sync watermark for POST /offline-sync/follow-ups. */
         FOLLOW_UPS_LAST_SYNCED,
-        IS_MOTHER_LOADED_PNC,
-        IS_NEONATE_LOADED_PNC,
         TENANT_ID,
         DISTRICT_ID,
         CHIEFDOM_ID,
         IDENTITY_TYPES,
-        IS_NON_NCD_WORKFLOW_ENABLED,
-        REMAINING_ATTEMPTS_COUNT,
         CURRENT_LATITUDE,
         CURRENT_LONGITUDE,
-        MEASUREMENT_TYPE_KEY,
-        IS_NCD_MEDICAL_REVIEW_LOADED,
-        IS_PSYCHOLOGICAL_FLOW_ENABLED,
         IS_NON_COMMUNITY,
         IS_COMMUNITY,
-        IS_TRANSLATION_ENABLED,
-        APPLICATION,
-        PREGNANCY_ANC_ENABLED_SITE,
+
+        /**
+         * Whether the user's current health facility is NCD-360 (facility-linked referral care
+         * available), as opposed to Non-NCD 360 (community-level NCD service only, no facility
+         * linkage). Set from the synced clinical workflow list on each forms sync - see
+         * `saveClinicalWorkflowsInDb` in `MetaRepository`.
+         */
+        IS_NCD_360_ENABLED,
         IS_TERMS_AND_CONDITIONS_APPROVED,
-        IS_DEFAULT_SITE_ID,
         LINKED_VILLAGE_IDS,
-        LINKED_VILLAGE_IDS_ALTER,
-        NCD_FOLLOW_UP_LAST_SYNCED,
-        NCD_FOLLOW_UP_ATTEMPTS,
-        NCD_FOLLOW_UP_SCREENING_REMAINING_DAYS,
-        NCD_FOLLOW_UP_ASSESSMENT_REMAINING_DAYS,
-        NCD_FOLLOW_UP_MEDICAL_REVIEW_REMAINING_DAYS,
-        NCD_FOLLOW_UP_LOST_REMAINING_DAYS,
-        INITIAL_CALL,
-        OFFLINE_FOLLOW_UP_SYNC_REQUEST_ID,
         USER_CULTURE,
         OLD_USER_ID,
         PEER_SUPERVISOR_ID,
         BACKGROUNDTIMESTAMP,
-        PEER_SUPERVISOR_NOTIFICATION_TOKEN,
-        IS_FAMILY_PLANNING_LOADED,
-        IS_HIV_DATA_LOADED,
 
         /**
          * Flag to store whether duplicate assessment history are deleted
@@ -213,9 +192,14 @@ object SecuredPreference {
      * @throws ClassCastException if there is a preference with this name that is not a boolean.
      * @see android.content.SharedPreferences.getBoolean
      */
-    fun getBoolean(key: String): Boolean = preferences.getBoolean(key, false)
+    fun getBoolean(key: String): Boolean = getBoolean(key, false)
 
     fun getBoolean(key: EnvironmentKey): Boolean = getBoolean(key.name)
+
+    fun getBoolean(
+        key: EnvironmentKey,
+        defValue: Boolean,
+    ): Boolean = getBoolean(key.name, defValue)
 
     /**
      * Retrieves a stored long value.
@@ -612,15 +596,6 @@ object SecuredPreference {
         remove(EnvironmentKey.ISLOGGEDIN.name)
         remove(EnvironmentKey.TOKEN.name)
         remove(EnvironmentKey.ISOFFLINELOGIN.name)
-//        remove(EnvironmentKey.USER_RESPONSE.name)
-        remove(EnvironmentKey.IS_ABOVE_FIVE_YEARS_LOADED.name)
-        remove(EnvironmentKey.IS_MOTHER_NEONATE_LOADEDANC.name)
-        remove(EnvironmentKey.IS_HIV_DATA_LOADED.name)
-        remove(EnvironmentKey.IS_UNDER_TWO_MONTHS_LOADED.name)
-        remove(EnvironmentKey.IS_LABOUR_DELIVERY_LOADED.name)
-        remove(EnvironmentKey.IS_UNDER_FIVE_YEARS_LOADED.name)
-        remove(EnvironmentKey.IS_NCD_MEDICAL_REVIEW_LOADED.name)
-        remove(EnvironmentKey.IS_FAMILY_PLANNING_LOADED.name)
         return true
     }
 
@@ -636,17 +611,6 @@ object SecuredPreference {
 
     fun getChiefdomId(): Long = getLong(EnvironmentKey.CHIEFDOM_ID.name)
 
-    fun getUnitMeasurementType(): String {
-        getString(
-            EnvironmentKey.MEASUREMENT_TYPE_KEY.name,
-            Screening.Unit_Measurement_Metric_Type,
-        )?.let {
-            return it
-        } ?: kotlin.run {
-            return Screening.Unit_Measurement_Metric_Type
-        }
-    }
-
     fun getTimeZoneId(): String? {
         getString(EnvironmentKey.USER_RESPONSE.name)?.let { userResponseString ->
             val type: Type = object : TypeToken<LoginResponse>() {}.type
@@ -659,8 +623,6 @@ object SecuredPreference {
     fun getDeviceID(): Long? = getUserDetails()?.deviceInfoId
 
     fun getCountryId(): Long? = getUserDetails()?.country?.id
-
-    fun isAncEnabled(): Boolean = getBoolean(EnvironmentKey.PREGNANCY_ANC_ENABLED_SITE.name)
 
     fun setUserPreference(
         locale: Long,
@@ -716,10 +678,6 @@ object SecuredPreference {
     }
 
     fun getCultureId() = getCulturePreference()?.cultureId ?: 0
-
-    fun removePeerSupervisorToken() {
-        remove(EnvironmentKey.PEER_SUPERVISOR_NOTIFICATION_TOKEN.name)
-    }
 
     fun canDoRegistration(): Boolean = true
 }
