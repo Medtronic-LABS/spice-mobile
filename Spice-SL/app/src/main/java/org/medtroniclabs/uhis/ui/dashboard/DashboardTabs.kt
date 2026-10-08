@@ -2,9 +2,13 @@ package org.medtroniclabs.uhis.ui.dashboard
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -45,6 +49,8 @@ internal fun dashboardTabs(
 /**
  * Joined tab bar used by Services / Demographic and the programme groups.
  * The first segment is rounded on the left, the last on the right, and the selected segment is filled.
+ * Segments share the row equally while their labels fit. Longer translations keep their full text
+ * and the row scrolls horizontally.
  */
 @Composable
 internal fun <T> dashboardChoiceRow(
@@ -54,7 +60,7 @@ internal fun <T> dashboardChoiceRow(
     onItemSelected: (T) -> Unit,
 ) {
     val cornerRadius = dimensionResource(R.dimen.single_selection_radius)
-    Row(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
             .background(colorResource(R.color.primary_medium_blue_bg))
@@ -64,35 +70,41 @@ internal fun <T> dashboardChoiceRow(
                 end = dimensionResource(R.dimen._10sdp),
             ),
     ) {
-        items.forEachIndexed { index, item ->
-            val isSelected = item == selectedItem
-            val shape = dashboardTabShape(index, items.lastIndex, cornerRadius)
-            Text(
-                text = stringResource(labelRes(item)),
-                color = colorResource(if (isSelected) R.color.white else R.color.secondary_black),
-                fontSize = 14.sp,
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(shape)
-                    .background(colorResource(if (isSelected) R.color.purple else R.color.white))
-                    .then(
-                        if (isSelected) {
-                            Modifier
-                        } else {
-                            Modifier.border(
-                                width = dimensionResource(R.dimen._1sdp),
-                                color = colorResource(R.color.edittext_stroke),
-                                shape = shape,
-                            )
-                        },
-                    ).selectable(
-                        selected = isSelected,
-                        onClick = { onItemSelected(item) },
-                        role = Role.Tab,
-                    ).padding(dimensionResource(R.dimen._12sdp)),
-                maxLines = 1,
-                textAlign = TextAlign.Center,
-            )
+        val minTabWidth = if (items.isEmpty()) maxWidth else maxWidth / items.size
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+        ) {
+            items.forEachIndexed { index, item ->
+                val isSelected = item == selectedItem
+                val shape = dashboardTabShape(index, items.lastIndex, cornerRadius)
+                Text(
+                    text = stringResource(labelRes(item)),
+                    color = colorResource(if (isSelected) R.color.white else R.color.secondary_black),
+                    fontSize = 14.sp,
+                    modifier = Modifier
+                        .widthIn(min = minTabWidth)
+                        .clip(shape)
+                        .background(colorResource(if (isSelected) R.color.purple else R.color.white))
+                        .then(
+                            if (isSelected) {
+                                Modifier
+                            } else {
+                                Modifier.border(
+                                    width = dimensionResource(R.dimen._1sdp),
+                                    color = colorResource(R.color.edittext_stroke),
+                                    shape = shape,
+                                )
+                            },
+                        ).selectable(
+                            selected = isSelected,
+                            onClick = { onItemSelected(item) },
+                            role = Role.Tab,
+                        ).padding(dimensionResource(R.dimen._12sdp)),
+                    maxLines = 1,
+                    softWrap = false,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
     }
 }
