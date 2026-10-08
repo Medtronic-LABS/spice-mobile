@@ -1886,12 +1886,7 @@ class FormGenerator(
      */
     private fun createExpandableInstructionView(formLayout: FormLayout) {
         val row = createExpandableInstructionRow(formLayout)
-        val params = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT,
-        )
-        params.bottomMargin = resources.getDimensionPixelSize(R.dimen._10sdp)
-        getFamilyView(formLayout.family)?.addView(row, params) ?: parentLayout.addView(row, params)
+        getFamilyView(formLayout.family)?.addView(row) ?: parentLayout.addView(row)
         setViewVisibility(formLayout.visibility, row)
         setViewEnableDisable(formLayout.isEnabled, row)
     }
