@@ -95,7 +95,10 @@ class NCDAssessmentSummaryFragment : BaseFragment<FragmentBdNcdSummaryBinding>()
             translate = isTranslationEnabled,
         )
         viewModel.summaryFormLayoutsLiveData.observe(viewLifecycleOwner) {
-            bindImportantCounselling()
+            // Display this only for SK
+            if (CommonUtils.isSk()) {
+                bindImportantCounselling()
+            }
         }
         viewModel.getSummaryFormData(MenuConstants.NCD_MENU_ID)
         initView()
@@ -133,7 +136,10 @@ class NCDAssessmentSummaryFragment : BaseFragment<FragmentBdNcdSummaryBinding>()
             }
             val items = createNCDSummaryData(json)
             createSummaryView(items, json)
-            bindImportantCounselling()
+            // Display this only for SK
+            if (CommonUtils.isSk()) {
+                bindImportantCounselling()
+            }
         }
     }
 
