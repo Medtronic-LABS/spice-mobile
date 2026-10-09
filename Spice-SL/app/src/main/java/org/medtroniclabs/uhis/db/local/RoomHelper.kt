@@ -64,6 +64,8 @@ interface RoomHelper {
 
     suspend fun getHouseHoldDetailsById(houseHoldId: Long): HouseholdEntity
 
+    suspend fun getHouseHoldDetailsByIdWithActiveSs(houseHoldId: Long): HouseholdEntity
+
     suspend fun registerMember(householdMemberEntity: HouseholdMemberEntity): Long
 
     /**
@@ -77,6 +79,8 @@ interface RoomHelper {
     suspend fun getAllHouseHoldMemberList(houseHoldId: Long): ArrayList<HouseholdMemberEntity>
 
     suspend fun getMemberDetailsByID(memberId: Long): HouseholdMemberEntity
+
+    suspend fun getMemberDetailsByIdWithActiveSs(memberId: Long): HouseholdMemberEntity
 
     suspend fun saveAssessment(assessmentEntity: AssessmentEntity): Long
 

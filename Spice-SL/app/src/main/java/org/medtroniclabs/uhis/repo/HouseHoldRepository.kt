@@ -29,6 +29,8 @@ class HouseHoldRepository @Inject constructor(
 ) {
     suspend fun getHouseHoldDetailsById(houseHoldId: Long) = roomHelper.getHouseHoldDetailsById(houseHoldId)
 
+    suspend fun getHouseHoldDetailsByIdWithActiveSs(houseHoldId: Long) = roomHelper.getHouseHoldDetailsByIdWithActiveSs(houseHoldId)
+
     suspend fun getAllHouseHoldMemberList(houseHoldId: Long): ArrayList<HouseholdMemberEntity> = roomHelper.getAllHouseHoldMemberList(houseHoldId)
 
     fun getFilteredHouseholdsLiveData(

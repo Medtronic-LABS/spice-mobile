@@ -166,6 +166,11 @@ class HouseRegistrationViewModel @Inject constructor(
                     houseHoldUpdateLiveData.postError()
                     return@launch
                 }
+                // Intentionally the raw stamped SS (not getHouseHoldDetailsByIdWithActiveSs), since
+                // "detail" (and therefore the form) was loaded with the sub-village's current active
+                // SS. Diffing against the raw value here means a reassigned SS alone is detected as a
+                // meaningful change, so pressing update still persists the current SS even if the user
+                // changes nothing else on the form.
                 val before = houseHoldRepository.getHouseHoldDetailsById(detail.id)
                 val householdEntity =
                     houseHoldRepository.createOrUpdateHouseHoldEntity(map, detail)
@@ -185,7 +190,7 @@ class HouseRegistrationViewModel @Inject constructor(
         try {
             viewModelScope.launch(dispatcherIO) {
                 houseHoldDetailLiveData.postLoading()
-                householdEntityDetail = houseHoldRepository.getHouseHoldDetailsById(houseHoldId)
+                householdEntityDetail = houseHoldRepository.getHouseHoldDetailsByIdWithActiveSs(houseHoldId)
                 houseHoldDetailLiveData.postSuccess(householdEntityDetail)
             }
         } catch (_: Exception) {

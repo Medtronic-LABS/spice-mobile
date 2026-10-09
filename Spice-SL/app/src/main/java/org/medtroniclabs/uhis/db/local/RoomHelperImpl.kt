@@ -109,12 +109,16 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun getHouseHoldDetailsById(houseHoldId: Long): HouseholdEntity = householdDAO.getHouseHoldDetailsById(houseHoldId)
 
+    override suspend fun getHouseHoldDetailsByIdWithActiveSs(houseHoldId: Long): HouseholdEntity = householdDAO.getHouseHoldDetailsByIdWithActiveSs(houseHoldId)
+
     override suspend fun registerMember(householdMemberEntity: HouseholdMemberEntity): Long = memberDAO.insertMember(householdMemberEntity)
 
     override suspend fun getAllHouseHoldMemberList(houseHoldId: Long): ArrayList<HouseholdMemberEntity> =
         ArrayList(memberDAO.getAllHouseHoldMemberList(houseHoldId))
 
     override suspend fun getMemberDetailsByID(memberId: Long): HouseholdMemberEntity = memberDAO.getMemberDetailsById(memberId)
+
+    override suspend fun getMemberDetailsByIdWithActiveSs(memberId: Long): HouseholdMemberEntity = memberDAO.getMemberDetailsByIdWithActiveSs(memberId)
 
     override suspend fun getMemberCountPerHouseHold(householdId: Long): Int = memberDAO.getMemberCountPerHouseHold(householdId)
 

@@ -12,9 +12,7 @@ import androidx.room.RawQuery
 import androidx.room.Transaction
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
-import org.medtroniclabs.uhis.data.offlinesync.model.HHSignatureDetail
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseHoldMember
-import org.medtroniclabs.uhis.data.offlinesync.model.HouseholdMemberStatus
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseholdMemberWithTb
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
 import org.medtroniclabs.uhis.db.entity.HouseholdEntity
@@ -67,20 +65,34 @@ interface MemberDAO {
     @Query("SELECT * FROM HouseHoldMember WHERE id = :memberId")
     suspend fun getMemberDetailsById(memberId: Long): HouseholdMemberEntity
 
-    @Query("SELECT * FROM HouseHoldMember WHERE patient_id = :patientId")
-    suspend fun getMemberDetailsByPatientId(patientId: String): HouseholdMemberEntity?
-
-    @Query("SELECT * FROM HouseHoldMember WHERE motherReferenceId = :memberId ORDER BY fhir_id IS NULL, fhir_id ASC")
-    suspend fun getMemberDetailsByParentId(memberId: String): List<HouseholdMemberEntity>
-
-    @Query("SELECT id, fhir_id AS fhirId, '' AS signatureName FROM HouseHoldMember WHERE fhir_id IS NOT NULL")
-    suspend fun getHHSignatureDetails(): List<HHSignatureDetail>
+    /**
+     * Resolves [HouseholdMemberEntity.shasthyaShebikaId] to the currently active Shasthya Shebika
+     * for the member's sub-village — basis subVillageId, via ShasthyaShebikaLinkedVillageEntity —
+     * instead of returning the raw stamped column, so a member always reports its "current" SS even
+     * when the originally stamped one was reassigned (UHIS-2436). Resolves to null if no active SS
+     * is linked to the sub-village.
+     */
+    @Query(
+        """
+        SELECT
+            (
+                SELECT sslv.shasthyaShebikaId
+                FROM ShasthyaShebikaLinkedVillageEntity AS sslv
+                INNER JOIN ShasthyaShebikaEntity AS active_ss
+                    ON active_ss.id = sslv.shasthyaShebikaId
+                WHERE sslv.subVillageId = hhm.sub_village_id
+                    AND active_ss.isActive = true
+                LIMIT 1
+            ) AS shasthya_shebika_id,
+            hhm.*
+        FROM HouseHoldMember AS hhm
+        WHERE hhm.id = :memberId
+        """,
+    )
+    suspend fun getMemberDetailsByIdWithActiveSs(memberId: Long): HouseholdMemberEntity
 
     @Query("SELECT COUNT(household_id) FROM HouseHoldMember WHERE household_id = :householdId")
     suspend fun getMemberCountPerHouseHold(householdId: Long): Int
-
-    @Query("SELECT patient_id FROM HouseholdMember WHERE patient_id LIKE :patientIdStarts ORDER BY patient_id DESC LIMIT 1")
-    suspend fun getLastPatientId(patientIdStarts: String): String?
 
     @Query("SELECT date_of_birth,gender FROM HouseHoldMember WHERE id = :memberId")
     suspend fun getDobAndGenderById(memberId: Long): MemberDobGenderModel
@@ -346,12 +358,6 @@ interface MemberDAO {
         patientId: Long,
     ): List<HouseholdMemberEntity>
 
-    @Query("SELECT hhm.*, hh.fhir_id as household_fhir_id, hh.village_id as village_id, ve.name as village_name FROM HouseHoldMember AS hhm INNER JOIN Household as hh ON hh.id = hhm.household_id INNER JOIN VillageEntity AS ve ON hh.village_id = ve.id Where hhm.id = :hhmId")
-    suspend fun getHouseholdMemberForRxBuddy(hhmId: Long): HouseHoldMember
-
-    @Query("SELECT id, isActive FROM HouseholdMember WHERE fhir_id =:fhirId")
-    suspend fun getHouseholdMemberIdAndStatusByFhirId(fhirId: String): HouseholdMemberStatus?
-
     @Query("SELECT fhir_id FROM HouseholdMember WHERE id =:hhmId")
     suspend fun getMemberFhirIdByLocalId(hhmId: Long): String?
 
@@ -361,21 +367,6 @@ interface MemberDAO {
      */
     @Query("SELECT id, fhir_id FROM HouseholdMember WHERE id IN (:hhmIds)")
     suspend fun getMemberFhirIdsByLocalIds(hhmIds: List<Long>): Map<@MapColumn("id") Long, @MapColumn("fhir_id") String?>
-
-    @Query("UPDATE HouseholdMember SET sync_status =:syncStatus, updated_at =:updatedAt, txnId =:txnId WHERE id = :memberId AND (:status IS NULL OR :status IS NOT NULL)")
-    suspend fun updateContactTracingStatus(
-        memberId: Long,
-        status: Int?,
-        syncStatus: String = OfflineSyncStatus.NotSynced.name,
-        updatedAt: Long = System.currentTimeMillis(),
-        txnId: String,
-    )
-
-    @Query("SELECT id FROM HouseholdMember WHERE household_id = :householdId AND id != :tbHHMId")
-    suspend fun getOtherMemberIdsInHousehold(
-        tbHHMId: Long,
-        householdId: Long,
-    ): List<Long>
 
     @Query("UPDATE HouseholdMember SET txnId = :txnId WHERE id = :id")
     suspend fun updateTxnId(

@@ -101,6 +101,32 @@ interface HouseholdDAO {
     @Query("SELECT * FROM HouseHold WHERE id= :houseHoldId")
     suspend fun getHouseHoldDetailsById(houseHoldId: Long): HouseholdEntity
 
+    /**
+     * Same as [getHouseHoldDetailsById], but resolves [HouseholdEntity.shasthyaShebikaId] to the
+     * currently active Shasthya Shebika for the household's sub-village — basis subVillageId, via
+     * ShasthyaShebikaLinkedVillageEntity — instead of returning the raw stamped column, so callers
+     * that only need the "current" SS get it even when the household's original SS was reassigned
+     * (UHIS-2436). Resolves to null if no active SS is linked to the sub-village.
+     */
+    @Query(
+        """
+        SELECT
+            (
+                SELECT sslv.shasthyaShebikaId
+                FROM ShasthyaShebikaLinkedVillageEntity AS sslv
+                INNER JOIN ShasthyaShebikaEntity AS active_ss
+                    ON active_ss.id = sslv.shasthyaShebikaId
+                WHERE sslv.subVillageId = hh.sub_village_id
+                    AND active_ss.isActive = true
+                LIMIT 1
+            ) AS shasthya_shebika_id,
+            hh.*
+        FROM HouseHold AS hh
+        WHERE hh.id = :houseHoldId
+        """,
+    )
+    suspend fun getHouseHoldDetailsByIdWithActiveSs(houseHoldId: Long): HouseholdEntity
+
     @Query("SELECT hh.no_of_people as noOfPeople, count(hhm.id) AS memberCount FROM HouseHold AS hh INNER JOIN HouseHoldMember AS hhm ON hhm.household_id = hh.id WHERE household_id =:householdId")
     fun getHouseholdMemberCountLiveData(householdId: Long): LiveData<HouseholdMemberCount>
 
@@ -379,19 +405,19 @@ interface HouseholdDAO {
                     hh.household_no,
                     hh.updated_at,
                     COALESCE(ve.name, '') AS village_name,
-                    COALESCE(ss.name, ss_fallback.name, '') AS shasthya_shebika_name,
-                    COALESCE(ss.ssId, ss_fallback.ssId, '') AS shasthya_shebika_ssId,
+                    COALESCE(ss_fallback.name, '') AS shasthya_shebika_name,
+                    COALESCE(ss_fallback.ssId, '') AS shasthya_shebika_ssId,
                     COALESCE(sv.name, '') AS sub_village_name
                 FROM Household AS hh
                 -- ve/ss/sv supply display names only; scope is enforced by the WHERE clause. A
                 -- reassigned household keeps its original SS (and possibly village) which may not be
                 -- in this device's tables — INNER joins here wrongly hide those households, so a
-                -- newly-assigned village's households never appear (UHIS-1173). Use LEFT joins.
-                -- Display new ss name based on village where the old ss is not there in the DB.
+                -- newly-assigned village's households never appear. Use LEFT joins.
+                -- Always display the currently active SS for the household's sub-village (via
+                -- ss_fallback) instead of the household's originally stamped SS, even when that
+                -- stamped SS record still exists locally (UHIS-2436).
                 LEFT JOIN VillageEntity AS ve
                     ON ve.id = hh.village_id
-                LEFT JOIN ShasthyaShebikaEntity AS ss
-                    ON ss.id = hh.shasthya_shebika_id
                 LEFT JOIN SubVillageEntity AS sv
                     ON sv.id = hh.sub_village_id
                 LEFT JOIN ShasthyaShebikaLinkedVillageEntity AS sslv

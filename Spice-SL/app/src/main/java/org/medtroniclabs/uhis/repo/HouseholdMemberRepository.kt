@@ -33,6 +33,10 @@ class HouseholdMemberRepository @Inject constructor(
         parentReferenceId: Long? = null,
         location: Location?,
     ): Long {
+        // Intentionally the raw stamped SS (not getMemberDetailsByIdWithActiveSs), since the form was
+        // loaded with the sub-village's current active SS. Diffing against the raw value here means a
+        // reassigned SS alone is detected as a meaningful change, so saving still persists the current
+        // SS even if the user changes nothing else on the form.
         val beforeMember = if (entity != null) roomHelper.getMemberDetailsByID(entity.id) else null
 
         val memberEntity = createOrUpdateHouseHoldMemberEntity(map, householdId, entity, parentReferenceId, location)
@@ -64,7 +68,7 @@ class HouseholdMemberRepository @Inject constructor(
 
             // If updating a member who is household head, update household name with member's name
             if (entity != null && memberEntity.isHouseholdHead && memberEntity.name.isNotEmpty()) {
-                val householdEntity = roomHelper.getHouseHoldDetailsById(householdId)
+                val householdEntity = roomHelper.getHouseHoldDetailsByIdWithActiveSs(householdId)
                 householdEntity.name = memberEntity.name
                 householdEntity.updatedAt = System.currentTimeMillis()
                 householdEntity.sync_status = OfflineSyncStatus.NotSynced
@@ -167,7 +171,7 @@ class HouseholdMemberRepository @Inject constructor(
         // Ensure the member carries its household's FHIR id so it can be linked on the
         // backend when uploaded standalone (i.e. added to an already-synced household).
         if (householdMemberEntity.householdFhirId.isNullOrEmpty() && householdId != null) {
-            val householdFhir = runCatching { roomHelper.getHouseHoldDetailsById(householdId) }.getOrNull()?.fhirId
+            val householdFhir = runCatching { roomHelper.getHouseHoldDetailsByIdWithActiveSs(householdId) }.getOrNull()?.fhirId
             if (!householdFhir.isNullOrEmpty()) {
                 householdMemberEntity.householdFhirId = householdFhir
             }
@@ -220,7 +224,7 @@ class HouseholdMemberRepository @Inject constructor(
                 // For regular members, derive full location hierarchy from household.
                 val householdDetails =
                     try {
-                        roomHelper.getHouseHoldDetailsById(householdId)
+                        roomHelper.getHouseHoldDetailsByIdWithActiveSs(householdId)
                     } catch (_: Exception) {
                         null
                     }
@@ -319,13 +323,13 @@ class HouseholdMemberRepository @Inject constructor(
 
     suspend fun getMemberDetailsByID(memberId: Long): Resource<HouseholdMemberEntity> =
         try {
-            val memberEntity = roomHelper.getMemberDetailsByID(memberId)
+            val memberEntity = roomHelper.getMemberDetailsByIdWithActiveSs(memberId)
             Resource(state = ResourceState.SUCCESS, data = memberEntity)
         } catch (_: Exception) {
             Resource(state = ResourceState.SUCCESS)
         }
 
-    suspend fun getMemberDetails(memberId: Long): HouseholdMemberEntity = roomHelper.getMemberDetailsByID(memberId)
+    suspend fun getMemberDetails(memberId: Long): HouseholdMemberEntity = roomHelper.getMemberDetailsByIdWithActiveSs(memberId)
 
     suspend fun getAssessmentMemberDetails(id: Long): Resource<AssessmentMemberDetails> =
         try {
