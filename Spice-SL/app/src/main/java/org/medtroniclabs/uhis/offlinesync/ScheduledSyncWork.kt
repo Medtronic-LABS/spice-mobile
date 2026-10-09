@@ -81,7 +81,7 @@ class ScheduledSyncWork @AssistedInject constructor(
 
         repeat(4) {
             if (offlineSyncRepository.getSyncStatusForOffline(uuid)) {
-                SecuredPreference.remove(SecuredPreference.EnvironmentKey.OFFLINE_SYNC_REQUEST_ID.name)
+                SecuredPreference.remove(SecuredPreference.EnvironmentKey.OFFLINE_SYNC_REQUEST_ID.name, commit = true)
                 return true
             }
             delay(syncDelay.milliseconds)
@@ -107,7 +107,7 @@ class ScheduledSyncWork @AssistedInject constructor(
     }
 
     private suspend fun fetchSyncedData(): Boolean {
-        SecuredPreference.remove(SecuredPreference.EnvironmentKey.OFFLINE_SYNC_REQUEST_ID.name)
+        SecuredPreference.remove(SecuredPreference.EnvironmentKey.OFFLINE_SYNC_REQUEST_ID.name, commit = true)
         val villageIds = metaRepository.getAllSubVillageIds()
         val lastSyncedAt = SecuredPreference.getString(SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED.name)
         return offlineSyncRepository.fetchSyncedData(villageIds, lastSyncedAt)

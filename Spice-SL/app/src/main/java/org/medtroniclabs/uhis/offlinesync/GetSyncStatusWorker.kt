@@ -55,7 +55,7 @@ class GetSyncStatusWorker @AssistedInject constructor(
             }
 
             if (isAllEntitiesSynced) {
-                SecuredPreference.remove(SecuredPreference.EnvironmentKey.OFFLINE_SYNC_REQUEST_ID.name)
+                SecuredPreference.remove(SecuredPreference.EnvironmentKey.OFFLINE_SYNC_REQUEST_ID.name, commit = true)
 
                 val villageIds = metaRepository.getAllSubVillageIds()
                 val lastSyncedAt =

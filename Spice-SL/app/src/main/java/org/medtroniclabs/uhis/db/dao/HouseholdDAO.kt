@@ -251,6 +251,12 @@ interface HouseholdDAO {
         syncStatus: String,
     )
 
+    @Query("UPDATE HouseHold SET sync_status = :toStatus WHERE sync_status = :fromStatus")
+    suspend fun updateSyncStatusForAll(
+        fromStatus: String,
+        toStatus: String,
+    )
+
     @Query("SELECT hh.*, ve.name as villageName FROM HouseHold as hh INNER JOIN VillageEntity AS ve ON hh.village_id = ve.id INNER JOIN HouseholdMember as hhm ON hh.id = hhm.household_id WHERE hh.fhir_id IS NULL AND hhm.id = :hhmId AND hh.sync_status IN (:status)")
     suspend fun getUnSyncedHouseHoldByMemberId(
         hhmId: Long,

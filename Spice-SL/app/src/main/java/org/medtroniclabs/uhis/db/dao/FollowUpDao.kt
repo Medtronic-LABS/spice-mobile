@@ -181,6 +181,12 @@ interface FollowUpDao {
         syncStatus: String,
     )
 
+    @Query("UPDATE FollowUp SET syncStatus = :toStatus WHERE syncStatus = :fromStatus")
+    suspend fun updateSyncStatusForAll(
+        fromStatus: String,
+        toStatus: String,
+    )
+
     @Transaction
     suspend fun insertOrUpdateFromBE(entity: FollowUp) {
         val existingEntity = entity.id?.let { getFollowUpDetailsById(it) }

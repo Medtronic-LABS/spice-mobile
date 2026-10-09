@@ -263,6 +263,12 @@ interface MemberDAO {
         syncStatus: String,
     )
 
+    @Query("UPDATE HouseholdMember SET sync_status = :toStatus WHERE sync_status = :fromStatus")
+    suspend fun updateSyncStatusForAll(
+        fromStatus: String,
+        toStatus: String,
+    )
+
     @Query("UPDATE HouseholdMember SET sync_status =:syncStatus, txnId =:txnId WHERE id = :id")
     suspend fun changeMemberDetailsToNotSynced(
         id: Long,

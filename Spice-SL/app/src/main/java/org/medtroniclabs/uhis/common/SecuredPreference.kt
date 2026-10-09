@@ -29,7 +29,6 @@ object SecuredPreference {
         ORGANIZATION_ID,
         ORGANIZATION_FHIR_ID,
         OFFLINE_SYNC_REQUEST_ID,
-        PENDING_OFFLINE_SYNC_BATCH,
         FOLLOW_UP_CRITERIA,
         DEFAULT_SITE_ID,
         VILLAGE_IDS,
@@ -422,9 +421,12 @@ object SecuredPreference {
      * @param key The name of the preference to remove.
      * @see android.content.SharedPreferences.Editor.remove
      */
-    fun remove(key: String) {
+    fun remove(
+        key: String,
+        commit: Boolean = false,
+    ) {
         val prefs = preferences
-        prefs.edit {
+        prefs.edit(commit = commit) {
             remove(key)
         }
     }
@@ -435,8 +437,11 @@ object SecuredPreference {
      * @param key The name of the preference to remove.
      * @see android.content.SharedPreferences.Editor.remove
      */
-    fun remove(key: EnvironmentKey) {
-        remove(key.name)
+    fun remove(
+        key: EnvironmentKey,
+        commit: Boolean = false,
+    ) {
+        remove(key.name, commit)
     }
 
     /**
@@ -451,8 +456,9 @@ object SecuredPreference {
     fun saveStringArray(
         key: String,
         array: Array<String>,
+        commit: Boolean = false,
     ) {
-        preferences.edit {
+        preferences.edit(commit = commit) {
             val set = HashSet<String>()
             set.addAll(array)
             putStringSet(key, set)
@@ -490,7 +496,6 @@ object SecuredPreference {
         val password = getString(EnvironmentKey.PASSWORD.name)
         val requestIds =
             getStringArray(EnvironmentKey.OFFLINE_SYNC_REQUEST_ID.name)
-        val pendingOfflineSyncBatch = getString(EnvironmentKey.PENDING_OFFLINE_SYNC_BATCH.name)
         val followUpCriteria = getString(EnvironmentKey.FOLLOW_UP_CRITERIA.name)
         val villageIds = getString(EnvironmentKey.VILLAGE_IDS.name)
         val serverLastSyncedTime = getString(EnvironmentKey.SERVER_LAST_SYNCED.name)
@@ -518,8 +523,9 @@ object SecuredPreference {
             putString(EnvironmentKey.ORGANIZATION_FHIR_ID.name, organizationFhirId)
             putLong(EnvironmentKey.USER_ID.name, spiceUserId)
             putString(EnvironmentKey.FOLLOW_UP_CRITERIA.name, followUpCriteria)
-            requestIds?.let { saveStringArray(EnvironmentKey.OFFLINE_SYNC_REQUEST_ID.name, it) }
-            putString(EnvironmentKey.PENDING_OFFLINE_SYNC_BATCH.name, pendingOfflineSyncBatch)
+            // Committed synchronously, same reasoning as every other write to this key - it's the
+            // only durable record that a sync batch is outstanding.
+            requestIds?.let { saveStringArray(EnvironmentKey.OFFLINE_SYNC_REQUEST_ID.name, it, commit = true) }
             putString(EnvironmentKey.VILLAGE_IDS.name, villageIds)
             putString(EnvironmentKey.SERVER_LAST_SYNCED.name, serverLastSyncedTime)
             putString(EnvironmentKey.HOUSEHOLDS_LAST_SYNCED.name, householdsLastSynced)

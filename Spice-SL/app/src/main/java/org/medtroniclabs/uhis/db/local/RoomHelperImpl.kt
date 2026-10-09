@@ -633,6 +633,13 @@ class RoomHelperImpl @Inject constructor(
         followUpCallsDao.updateSyncSuccess(idList, isSynced)
     }
 
+    override suspend fun revertAllInProgressToNetworkError() {
+        householdDAO.updateSyncStatusForAll(OfflineSyncStatus.InProgress.name, OfflineSyncStatus.NetworkError.name)
+        memberDAO.updateSyncStatusForAll(OfflineSyncStatus.InProgress.name, OfflineSyncStatus.NetworkError.name)
+        assessmentDAO.updateSyncStatusForAll(OfflineSyncStatus.InProgress.name, OfflineSyncStatus.NetworkError.name)
+        followUpDao.updateSyncStatusForAll(OfflineSyncStatus.InProgress.name, OfflineSyncStatus.NetworkError.name)
+    }
+
     override suspend fun insertConsentForm(form: ConsentForm): Long = consentFormDao.insert(form)
 
     override suspend fun getConsentFormByType(type: String): ConsentForm? = consentFormDao.getConsentFormByType(type)

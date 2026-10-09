@@ -371,6 +371,16 @@ interface RoomHelper {
         isSynced: Int = 1,
     )
 
+    /**
+     * Reverts every currently-`InProgress` household, household member, assessment, and
+     * follow-up to `NetworkError` so they're retryable on the next sync pass. Used when a
+     * status-check response gives no evidence either way about an outstanding batch - see
+     * `OfflineSyncRepository.getSyncStatusForOffline()`. `FollowUpCall` is intentionally excluded:
+     * its `isSynced` flag is driven solely by confirmed downloaded data in
+     * `saveFollowUpCallDetails()`, not by this upload/status machinery.
+     */
+    suspend fun revertAllInProgressToNetworkError()
+
     suspend fun insertOrUpdateHHFromBE(entities: List<HouseholdEntity>): List<Long>
 
     suspend fun insertOrUpdateHHMFromBE(entity: HouseholdMemberEntity): Long
