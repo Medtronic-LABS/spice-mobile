@@ -17,6 +17,21 @@ import java.io.File
 import java.util.Locale
 
 object DeviceSystemInfoUtils {
+    private const val REQUIRED_FREE_STORAGE_BYTES = 200L * 1024L * 1024L
+
+    /**
+     * True when free space is under the 200 MB this app needs to keep saving data.
+     * Returns false if storage cannot be read, so login is not blocked.
+     */
+    fun isFreeStorageBelowRequired(): Boolean =
+        try {
+            val statFs = StatFs(Environment.getDataDirectory().path)
+            statFs.availableBytes < REQUIRED_FREE_STORAGE_BYTES
+        } catch (e: Exception) {
+            Timber.tag("UhisApp").w(e, "Unable to read free storage")
+            false
+        }
+
     /**
      * Reads device storage, RAM, and identity fields for the device_system_info event.
      * Missing values are omitted instead of failing the whole event.

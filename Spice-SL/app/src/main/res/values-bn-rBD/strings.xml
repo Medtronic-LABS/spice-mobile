@@ -10,6 +10,10 @@
     <string name="remember_me">লগইন তথ্য মনে রাখুন</string>
     <string name="forgot_password">পাসওয়ার্ড ভুলে গেছেন?</string>
     <string name="login">লগইন</string>
+    <string name="low_storage_title">ডিভাইসে স্টোরেজ কম</string>
+    <string name="low_storage_message">আপনার ডিভাইসে খালি জায়গা কম থাকায় অ্যাপে নতুন তথ্য সংরক্ষণে সমস্যা হতে পারে। জায়গা খালি করতে অপ্রয়োজনীয় ফাইল মুছে ফেলুন।</string>
+    <string name="manage_storage">স্টোরেজ দেখুন</string>
+    <string name="later">পরে</string>
     <string name="hide">গোপন করুন</string>
     <string name="email_cannot_be_empty">অনুগ্রহ করে ইউজারনেম / ইমেইল / ফোন নম্বর লিখুন।</string>
     <string name="password_cannot_be_empty">অনুগ্রহ করে পাসওয়ার্ড লিখুন।</string>

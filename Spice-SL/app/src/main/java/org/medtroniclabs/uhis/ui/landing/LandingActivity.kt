@@ -1,6 +1,7 @@
 package org.medtroniclabs.uhis.ui.landing
 
 import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -8,6 +9,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.util.TypedValue
 import android.view.Menu
 import android.view.MenuItem
@@ -53,6 +55,7 @@ import org.medtroniclabs.uhis.common.ApiManager
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.DefinedParams.REFRESH_FRAGMENT
+import org.medtroniclabs.uhis.common.DeviceSystemInfoUtils
 import org.medtroniclabs.uhis.common.GeneralErrorDialog
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.ncd.NCDSupportRequest
@@ -701,7 +704,50 @@ class LandingActivity :
             keepSplashOnScreen = false
             if (result?.state == ResourceState.SUCCESS && result.optionalData == true) {
                 showAppUpdateRequiredDialog(result.data)
+            } else {
+                showLowStorageWarningIfNeeded()
             }
+        }
+    }
+
+    /**
+     * Shows the low-storage warning once after login, and again after the app is killed and opened.
+     * Moving around the app and coming back to home does not show it again.
+     * Later closes it. Manage storage opens the device storage screen. The user can keep using the app either way.
+     */
+    private fun showLowStorageWarningIfNeeded() {
+        if (lowStorageWarningShownThisProcess) return
+        lowStorageWarningShownThisProcess = true
+        showLowStorageDialog()
+    }
+
+    /**
+     * Shows the warning when free space is under 200 MB and this dialog is not already open.
+     */
+    private fun showLowStorageDialog() {
+        if (!DeviceSystemInfoUtils.isFreeStorageBelowRequired()) return
+        if (supportFragmentManager.findFragmentByTag(GeneralErrorDialog.TAG) != null) return
+        showErrorDialogue(
+            title = getString(R.string.low_storage_title),
+            message = getString(R.string.low_storage_message),
+            isNegativeButtonNeed = true,
+            positiveButtonName = getString(R.string.manage_storage),
+            cancelBtnName = getString(R.string.later),
+        ) { openStorage ->
+            if (openStorage) {
+                openDeviceStorageSettings()
+            }
+        }
+    }
+
+    /**
+     * Opens the device storage screen so the user can free space. Falls back to the main settings screen.
+     */
+    private fun openDeviceStorageSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS))
+        } catch (_: ActivityNotFoundException) {
+            startActivity(Intent(Settings.ACTION_SETTINGS))
         }
     }
 
@@ -835,5 +881,11 @@ class LandingActivity :
     companion object {
         /** Max time we hold the splash for the version check before failing open. */
         private const val APP_VERSION_CHECK_TIMEOUT_MS = 5_000L
+
+        /**
+         * Stays in memory only while the app process is alive.
+         * Killing the app clears it, so the next home open can show the warning again.
+         */
+        private var lowStorageWarningShownThisProcess = false
     }
 }

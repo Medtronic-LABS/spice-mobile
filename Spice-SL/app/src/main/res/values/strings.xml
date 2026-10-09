@@ -10,6 +10,10 @@
     <string name="remember_me">Remember me</string>
     <string name="forgot_password">Forgot password?</string>
     <string name="login">Login</string>
+    <string name="low_storage_title">Low Storage</string>
+    <string name="low_storage_message">Your device has limited storage available. This may prevent the app from saving new data. Please remove unnecessary files to free up space.</string>
+    <string name="manage_storage">Manage storage</string>
+    <string name="later">Later</string>
     <string name="hide">Hide</string>
     <string name="email_cannot_be_empty">Please enter username / email / phone number.</string>
     <string name="password_cannot_be_empty">Please enter password.</string>
