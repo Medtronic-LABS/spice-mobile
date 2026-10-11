@@ -671,6 +671,8 @@
             "isEnabled": true,
             "title": "How many calcium tablets taken last month?",
             "titleCulture": "গত মাসে কয়টি ক্যালসিয়াম বড়ি খেয়েছেন?",
+            "hint": "Total Consumed last month",
+            "hintCulture": "গতমাসে মোট খাওয়া হয়েছে",
             "errorMessage": "Please enter a valid number",
             "cultureErrorMessage": "অনুগ্রহ করে একটি বৈধ মান লিখুন",
             "visibility": "visible",
@@ -1067,149 +1069,6 @@
             "isEnabled": true,
             "title": "Gaps in ANC",
             "titleCulture": "গর্ভকালীন পরিচর্যায় (ANC) অসম্পূর্ণতা",
-            "visibility": "visible"
-        },
-        {
-            "familyOrder": 3,
-            "id": "counselling",
-            "title": "Counselling",
-            "titleCulture": "পরামর্শ",
-            "viewType": "CardView",
-            "isSummary": true
-        },
-        {
-            "family": "counselling",
-            "id": "nutritionCounselling",
-            "orderId": 1,
-            "isSummary": true,
-            "viewType": "Instruction",
-            "isMandatory": false,
-            "isEnabled": true,
-            "optionsList":
-            [
-                {
-                    "id": "underWeight",
-                    "name": "Your current weight is well below normal. According to your BMI, you should gain 12.5–18 kg throughout pregnancy. Weight usually starts increasing regularly from the 4th month. Therefore, maintaining a balanced diet, adequate rest, and regular weight monitoring from this stage is essential. Gaining too much or too little weight can be risky for both mother and baby.",
-                    "cultureValue": "আপনার বর্তমান ওজন স্বাভাবিকের তুলনায় অনেক কম। BMI অনুযায়ী পুরো গর্ভকালীন সময়ে ১২.৫–১৮ কেজি ওজন বৃদ্ধি প্রয়োজন। সাধারণত ৪র্থ মাস থেকে নিয়মিত ওজন বাড়া শুরু হয়। তাই এই সময় থেকে সুষম খাবার, পর্যাপ্ত বিশ্রাম এবং নিয়মিত ওজন পর্যবেক্ষণ জরুরি। খুব বেশি বা খুব কম ওজন বৃদ্ধি উভয়ই মা ও শিশুর জন্য ঝুঁকিপূর্ণ।"
-                },
-                {
-                    "id": "normalWeight",
-                    "name": "Your weight is within the normal range. According to your BMI, you should gain 11.5–16 kg throughout pregnancy. Weight usually starts increasing regularly from the 4th month. Maintaining a balanced diet and monitoring your weight regularly is essential. Gaining too much or too little weight can be risky for both mother and baby.",
-                    "cultureValue": "আপনার ওজন স্বাভাবিক সীমার মধ্যে আছে। BMI অনুযায়ী পুরো গর্ভকালীন সময়ে ১১.৫–১৬ কেজি ওজন বৃদ্ধি প্রয়োজন। সাধারণত ৪র্থ মাস থেকে নিয়মিত ওজন বাড়তে শুরু করে। তাই সুষম খাবার গ্রহণ ও নিয়মিত ওজন পর্যালোচনা জরুরি। খুব বেশি বা খুব কম ওজন বৃদ্ধি উভয়ই মা ও শিশুর জন্য ঝুঁকিপূর্ণ।"
-                },
-                {
-                    "id": "overWeight",
-                    "name": "Your current weight is above the normal range. According to your BMI, you should aim to gain a total of 7–11.5 kg throughout your pregnancy. Gaining more than the recommended range can pose risks for both the mother and the baby, so it is important to monitor your weight regularly.",
-                    "cultureValue": "আপনার বর্তমান ওজন স্বাভাবিকের তুলনায় বেশি। BMI অনুযায়ী পুরো গর্ভকালীন সময়ে আপনার মোট ৭–১১.৫ কেজি ওজন বৃদ্ধি হওয়া উচিত। নির্ধারিত সীমার চেয়ে বেশি ওজন বৃদ্ধি মা ও শিশুর জন্য ঝুঁকির কারণ হতে পারে, তাই নিয়মিত ওজন পর্যবেক্ষণ করা গুরুত্বপূর্ণ।"
-                },
-                {
-                    "id": "obsess",
-                    "name": "Your current weight is significantly above the normal range. According to your BMI, you should aim to gain a total of 5–9 kg throughout your pregnancy. Gaining more than the recommended range can be risky for both you and your baby. Therefore, it is very important to monitor your weight regularly during pregnancy.",
-                    "cultureValue": "আপনার বর্তমান ওজন স্বাভাবিকের তুলনায় অনেক বেশি। BMI অনুযায়ী পুরো গর্ভকালীন সময়ে আপনার মোট ৫–৯ কেজি ওজন বৃদ্ধি হওয়া উচিত। নির্ধারিত সীমার চেয়ে বেশি ওজন বৃদ্ধি মা ও শিশুর জন্য ঝুঁকিপূর্ণ হতে পারে। তাই গর্ভকালীন সময়ে নিয়মিতভাবে ওজন পর্যবেক্ষণ করা খুবই গুরুত্বপূর্ণ।"
-                },
-                {
-                    "id": "mildAnemia",
-                    "name": "You have mild anemia, which is common during pregnancy. Continue eating nutritious, iron-rich foods. Keep taking your iron tablets daily as advised.",
-                    "cultureValue": "আপনার হালকা রক্তস্বল্পতা আছে, যা গর্ভাবস্থায় খুবই সাধারণ। পুষ্টিকর ও আয়রনসমৃদ্ধ খাবার খেতে থাকুন। লেবু বা আমলকির মতো ভিটামিন C যুক্ত খাবার খান, এতে আয়রন ভালো কাজ করে। প্রতিদিন নিয়মিত আয়রন ট্যাবলেট গ্রহণ করুন।"
-                },
-                {
-                    "id": "moderateAnemia",
-                    "name": "In moderate anemia, eat more iron-rich foods such as meat, liver, eggs, green leafy vegetables, lentils, green plantain, and jaggery. Do not discard the water used for cooking rice or vegetables. Take vitamin C–rich foods (like lemon or amla) to improve iron absorption. Consult a doctor to adjust your iron tablet dose.",
-                    "cultureValue": "আপনার মাঝারি রক্তস্বল্পতা রয়েছে মাংস, কলিজা, ডিম, সবুজ শাকসবজি, ডাল, কাঁচাকলা জাতীয় খাবার বেশি করে খাবেন।  ভাত বা সবজি রান্নার পানি ফেলে দেবেন না। লেবু বা আমলকির মতো ভিটামিন C যুক্ত খাবার খান, এতে আয়রন ভালো কাজ করে। আয়রন ট্যাবলেটের মাত্রা ঠিক করতে ডাক্তারের পরামর্শ নিন।"
-                },
-                {
-                    "id": "severeAnemia",
-                    "name": "You have severe anemia. Kindly visit a hospital or doctor as soon as possible for further management. Only Iron-rich diet and iron tablets won’t be sufficient for you.",
-                    "cultureValue": "আপনার মারাত্মক রক্তস্বল্পতা রয়েছে। দ্রুত হাসপাতালে বা চিকিৎসকের কাছে যান। এবং ডাক্তারের পরামর্শ অনুযায়ী চিকিৎসা গ্রহণ করুন। শুধুমাত্র আয়রনসমৃদ্ধ খাবার ও ট্যাবলেট আপনার জন্য যথেষ্ট নয়।"
-                },
-                {
-                    "id": "lowSugar",
-                    "name": "Your blood sugar level is low. Take a sweet drink or something sugary, such as sugar, immediately and consult a doctor.",
-                    "cultureValue": "আপনার রক্তে চিনির পরিমান কমে গেছে। সঙ্গে সঙ্গে মিষ্টি পানীয় বা কোনো মিষ্টি খাবার যেমন চিনি বা চিনি দিয়ে সরবত খান এবং ডাক্তারের পরামর্শ নিন।"
-                }
-            ],
-            "title": "Nutrition Counselling",
-            "titleCulture": "পুষ্টি পরামর্শ",
-            "visibility": "visible"
-        },
-        {
-            "family": "counselling",
-            "id": "careDuringAntenatalPeriod",
-            "orderId": 2,
-            "isSummary": true,
-            "viewType": "Instruction",
-            "isMandatory": false,
-            "isEnabled": true,
-            "title": "Care during Antenatal period",
-            "titleCulture": "গর্ভকালীন সময়ে যত্ন",
-            "instructions":
-            [
-                "Provide counseling and guidance to pregnant women during antenatal visits using the SK job aid."
-            ],
-            "instructionsCulture":
-            [
-                "স্বাস্থ্যকর্মী কর্মসহায়িকা ব্যবহার করে গর্ভবতী মহিলাদের ANC ভিজিটের সময় পরামর্শ ও নির্দেশনা দিন।"
-            ],
-            "visibility": "visible"
-        },
-        {
-            "family": "counselling",
-            "id": "dangerSignsDuringPregnancy",
-            "orderId": 2,
-            "isSummary": true,
-            "viewType": "Instruction",
-            "isMandatory": false,
-            "isEnabled": true,
-            "title": "Danger Signs During Pregnancy",
-            "titleCulture": "গর্ভকালীন সময়ে বিপদচিহ্ন",
-            "instructions":
-            [
-                "Provide counseling and guidance to pregnant women during antenatal visits using the SK job aid."
-            ],
-            "instructionsCulture":
-            [
-                "স্বাস্থ্যকর্মী কর্মসহায়িকা ব্যবহার করে গর্ভবতী মহিলাদের ANC ভিজিটের সময় পরামর্শ ও নির্দেশনা দিন।"
-            ],
-            "visibility": "visible"
-        },
-        {
-            "family": "counselling",
-            "id": "birthPreparedness",
-            "orderId": 3,
-            "isSummary": true,
-            "viewType": "Instruction",
-            "isMandatory": false,
-            "isEnabled": true,
-            "title": "Birth preparedness and Institutional Delivery",
-            "titleCulture": "প্রসব পরিকল্পনা ও প্রাতিষ্ঠানিক প্রসব",
-            "instructions":
-            [
-                "Provide counseling on the importance of birth preparedness from the beginning of pregnancy and  delivering in a health facility for the safety of both mother and baby using SK job aid."
-            ],
-            "instructionsCulture":
-            [
-                "স্বাস্থ্যকর্মী কর্মসহায়িকা ব্যবহার করে মা ও শিশুর সুরক্ষার জন্য গর্ভবস্থার শুরু থেকে প্রসব পরিকল্পনা ও স্বাস্থ্যকেন্দ্রে প্রসবের গুরুত্ব সম্পর্কে পরামর্শ দিন।।"
-            ],
-            "visibility": "visible"
-        },
-        {
-            "family": "counselling",
-            "id": "newbornCareEducation",
-            "orderId": 4,
-            "isSummary": true,
-            "viewType": "Instruction",
-            "isMandatory": false,
-            "isEnabled": true,
-            "title": "New born Care",
-            "titleCulture": "নবজাতকের যত্ন",
-            "instructions":
-            [
-                "Counsel on essential newborn care, exclusive breastfeeding, and recognizing danger signs in newborns."
-            ],
-            "instructionsCulture":
-            [
-                "স্বাস্থ্যকর্মী কর্মসহায়িকা ব্যবহার করে নবজাতকের প্রাথমিক যত্ন, ৬ মাস পর্যন্ত শুধুমাত্র মায়ের বুকের দুধ খাওয়ানো এবং নবজাতকের বিপদসংকেত চিনতে পরামর্শ দিন।"
-            ],
             "visibility": "visible"
         },
         {

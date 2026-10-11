@@ -310,6 +310,13 @@ class AssessmentRepository @Inject constructor(
                         )
                     }
 
+                    RMNCH.ANC -> {
+                        CommonUtils.getStringFromAssets(
+                            AssessmentDefinedParams.RMNCH_ANC_SUMMARY + ".json",
+                            context.assets,
+                        )
+                    }
+
                     else -> {
                         null
                     }

@@ -20,6 +20,7 @@
             android:id="@+id/tvTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/_8sdp"
             android:fontFamily="@font/inter_bold"
             android:textColor="@color/counselling_row_title"
             android:textSize="@dimen/_13ssp"

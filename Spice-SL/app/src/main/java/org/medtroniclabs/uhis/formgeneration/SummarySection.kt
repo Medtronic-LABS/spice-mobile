@@ -22,12 +22,12 @@ fun resolveSummaryLayouts(
     answers: Map<*, *>?,
     answerLayouts: List<FormLayout>,
 ): List<FormLayout> {
-    val rows = layouts.filter { it.viewType == ViewType.VIEW_TYPE_EXPANDABLE_INSTRUCTION }
+    val rows = layouts.filter {
+        it.viewType != ViewType.VIEW_TYPE_FORM_CARD_FAMILY
+    }
+    val cards = layouts.filter { it.viewType == ViewType.VIEW_TYPE_FORM_CARD_FAMILY }
     return buildList {
-        layouts.forEach { card ->
-            if (card.viewType != ViewType.VIEW_TYPE_FORM_CARD_FAMILY) {
-                return@forEach
-            }
+        cards.forEach { card ->
             val items = rowsForCard(rows.filter { it.family == card.id }, answers, answerLayouts)
             if (items.isEmpty()) {
                 return@forEach
@@ -53,13 +53,11 @@ private fun rowsForCard(
     val matched = rows
         .filter { item ->
             val conditions = item.condition
-            !conditions.isNullOrEmpty() &&
+            conditions.isNullOrEmpty() ||
                 conditions.all { it.matches(answerValue(it.targetId, answers, answerLayouts)) }
         }.distinctBy { it.title }
-    val alwaysShown = rows
-        .filter { it.condition.isNullOrEmpty() }
         .sortedBy { it.orderId ?: Int.MAX_VALUE }
-    return matched + alwaysShown
+    return matched
 }
 
 /**

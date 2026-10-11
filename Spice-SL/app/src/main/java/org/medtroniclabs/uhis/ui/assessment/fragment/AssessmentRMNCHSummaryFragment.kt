@@ -1,7 +1,6 @@
 package org.medtroniclabs.uhis.ui.assessment.fragment
 
 import android.app.DatePickerDialog
-import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -24,22 +23,17 @@ import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DefinedParams
-import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.common.ViewUtils
 import org.medtroniclabs.uhis.databinding.CardLayoutBinding
 import org.medtroniclabs.uhis.databinding.FragmentRmnchSummaryBinding
-import org.medtroniclabs.uhis.databinding.InstructionLayoutBinding
 import org.medtroniclabs.uhis.formgeneration.FormGenerator
-import org.medtroniclabs.uhis.formgeneration.FormSupport.translateTitle
 import org.medtroniclabs.uhis.formgeneration.config.ViewType
 import org.medtroniclabs.uhis.formgeneration.extension.px
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.formgeneration.listener.EmptyFormEventListener
-import org.medtroniclabs.uhis.formgeneration.model.FormLayout
 import org.medtroniclabs.uhis.formgeneration.resolveSummaryLayouts
 import org.medtroniclabs.uhis.formgeneration.utility.CustomSpinnerAdapterCustomLayout
-import org.medtroniclabs.uhis.formgeneration.utility.InformationLayoutFragment
 import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.assessment.AssessmentCommonUtils
 import org.medtroniclabs.uhis.ui.assessment.AssessmentCommonUtils.addViewSummaryLayout
@@ -174,9 +168,9 @@ class AssessmentRMNCHSummaryFragment : BaseFragment<FragmentRmnchSummaryBinding>
      * Binds summary for ANC
      */
     private fun bindAncSummary(map: HashMap<String, Any>) {
-        // Find the index right after resultCardView to insert gaps card & counselling card
+        // Find the index right after the result card to insert the gaps card
         val resultCardIndex = binding.scrollViewLL.indexOfChild(binding.resultCardView)
-        var insertIndex = if (resultCardIndex >= 0) resultCardIndex + 1 else -1
+        val insertIndex = if (resultCardIndex >= 0) resultCardIndex + 1 else -1
 
         updateStatusBar()
         binding.tvTitle.setText(R.string.assessment_result)
@@ -275,256 +269,51 @@ class AssessmentRMNCHSummaryFragment : BaseFragment<FragmentRmnchSummaryBinding>
                 // Fallback: add to end
                 binding.scrollViewLL.addView(gapsCardBinding.root, layoutParams)
             }
-            insertIndex += 1
         }
         if (riskText.isNotBlank()) {
             binding.riskResultLayout.text = riskText
         }
-        bindAncInstructions(ancMap, insertIndex)
+        bindAncInstructions(ancMap)
     }
 
     /**
-     * Binds instructions card for ANC
+     * Draws ANC counselling into [R.id.llForm] from the summary form.
+     *
+     * Nutrition counselling is one card in that form. Matching rows are drawn with the other sections.
      */
-    private fun bindAncInstructions(
-        ancMap: Map<*, *>?,
-        insertIndex: Int,
-    ) {
-        var currentInsertIndex = insertIndex
+    private fun bindAncInstructions(ancMap: Map<*, *>?) {
+        val summaryLayouts = viewModel.summaryFormLayoutsLiveData.value
+            ?.data
+            ?.formLayout
+            .orEmpty()
+        val answerLayouts = viewModel.formLayoutsLiveData.value
+            ?.data
+            ?.formLayout
+            .orEmpty()
+        formGenerator.populateViews(
+            resolveSummaryLayouts(summaryLayouts, ancSummaryAnswers(ancMap), answerLayouts),
+        )
+    }
 
-        resolveNutritionCounselling(ancMap)?.let { nutritionLayout ->
-            val nutritionCardBinding = getCounsellingCardBinding()
-            nutritionCardBinding.cardTitle.text = translateTitle(
-                nutritionLayout.titleCulture,
-                nutritionLayout.title,
-                isTranslationEnabled,
-            )
-            addInlineInstructionMessages(nutritionLayout, nutritionCardBinding.llFamilyRoot)
-            insertSummaryCard(nutritionCardBinding.root, currentInsertIndex)
-            if (currentInsertIndex >= 0) {
-                currentInsertIndex += 1
+    /**
+     * Adds the saved screening answers plus the gestational age in weeks.
+     *
+     * Weeks are not a visit field. The summary conditions read them by id.
+     */
+    private fun ancSummaryAnswers(ancMap: Map<*, *>?): Map<String, Any> {
+        val answers = HashMap<String, Any>()
+        ancMap?.forEach { (key, value) ->
+            if (key is String && value != null) {
+                answers[key] = value
             }
         }
-
-        // Get counselling card layout info for title
-        val counsellingCardLayout = viewModel.formLayoutsLiveData.value
-            ?.data
-            ?.formLayout
-            ?.firstOrNull { it.id == AssessmentDefinedParams.GROUP_COUNSELLING && it.viewType == ViewType.VIEW_TYPE_FORM_CARD_FAMILY }
-
-        // Get counselling items (nutrition is rendered in its own card above)
-        val counsellingItems = viewModel.formLayoutsLiveData.value
-            ?.data
-            ?.formLayout
-            ?.filter {
-                it.id != AssessmentDefinedParams.NUTRITION_COUNSELLING &&
-                    (
-                        it.id == AssessmentDefinedParams.CARE_DURING_ANTENATAL_PERIOD ||
-                            it.id == AssessmentDefinedParams.BIRTH_PREPAREDNESS ||
-                            it.id == AssessmentDefinedParams.NEW_BORN_CARE_EDUCATION ||
-                            (
-                                it.viewType == ViewType.VIEW_TYPE_INSTRUCTION &&
-                                    it.isSummary == true &&
-                                    it.family == AssessmentDefinedParams.GROUP_COUNSELLING
-                            )
-                    )
-            }?.sortedBy { it.orderId ?: Int.MAX_VALUE }
-            ?.toMutableList()
-
         viewModel.pregnancyDetailLiveData.value?.lastMenstrualPeriod?.let { lmp ->
-            val lmpCalendar = DateUtils.getLastMenstrualDate(lmp)
-            val gestationalAge = DateUtils.calculateGestationalAge(lmpCalendar)
-            // Newborn care : Shown only during 3rd trimester
-            if (gestationalAge.first < AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_27) {
-                counsellingItems?.removeIf { it.id == AssessmentDefinedParams.NEW_BORN_CARE_EDUCATION }
+            val weeks = DateUtils.calculateGestationalAge(DateUtils.getLastMenstrualDate(lmp)).first
+            if (weeks >= 0) {
+                answers[GESTATIONAL_AGE_WEEKS] = weeks
             }
         }
-
-        // Only create counselling card if there are items to display
-        if (!counsellingItems.isNullOrEmpty()) {
-            // Create Counselling CardView using CardLayoutBinding
-            val counsellingCardBinding = getCounsellingCardBinding()
-
-            // Set card title
-            counsellingCardLayout?.let { cardLayout ->
-                val isTranslationEnabled = SecuredPreference
-                    .getIsTranslationEnabled()
-                val cardTitle = if (isTranslationEnabled && !cardLayout.titleCulture.isNullOrBlank()) {
-                    cardLayout.titleCulture ?: cardLayout.title
-                } else {
-                    cardLayout.title
-                }
-                counsellingCardBinding.cardTitle.text = cardTitle
-            } ?: run {
-                // Fallback title if cardLayout not found
-                counsellingCardBinding.cardTitle.text = "Counselling"
-            }
-
-            // Add counselling items to the card's content layout
-            counsellingItems.forEach { data ->
-                addInstructionsCard(data, counsellingCardBinding.llFamilyRoot)
-            }
-
-            insertSummaryCard(counsellingCardBinding.root, currentInsertIndex)
-        }
-    }
-
-    private fun addInlineInstructionMessages(
-        data: FormLayout,
-        llLayout: LinearLayout,
-    ) {
-        val instructionsList =
-            if (isTranslationEnabled && !data.instructionsCulture.isNullOrEmpty()) {
-                data.instructionsCulture
-            } else {
-                data.instructions
-            } ?: return
-
-        instructionsList.filter { it.isNotBlank() }.forEach { message ->
-            with(AssessmentCommonUtils.getTextSummaryLabelLayoutBinding(context)) {
-                root.setPadding(0)
-                with(tvTitle) {
-                    setPadding(8.px)
-                    text = message
-                    setTextColor(ContextCompat.getColor(requireContext(), R.color.black))
-                    setBackgroundResource(R.drawable.bg_red_risk_orange)
-                }
-                llLayout.addView(root)
-            }
-        }
-    }
-
-    private fun resolveNutritionCounselling(ancMap: Map<*, *>?): FormLayout? {
-        val nutritionCounselling = viewModel.formLayoutsLiveData.value
-            ?.data
-            ?.formLayout
-            ?.firstOrNull { it.id == AssessmentDefinedParams.NUTRITION_COUNSELLING }
-            ?: return null
-
-        val options = nutritionCounselling.optionsList
-        val instructions = arrayListOf<String>()
-        val instructionsCulture = arrayListOf<String>()
-        if (!options.isNullOrEmpty()) {
-            val medicalHistoryPhysicalExaminationMap =
-                ancMap?.get(AssessmentDefinedParams.GROUP_MEDICAL_HISTORY_PHYSICAL_EXAMINATION) as? Map<*, *>
-            val bmi = CommonUtils.getDouble(medicalHistoryPhysicalExaminationMap?.get(AssessmentDefinedParams.BMI)).takeIf { it > 0 }
-            bmi?.let {
-                if (bmi < AssessmentDefinedParams.BMI_NORMAL_WEIGHT_THRESHOLD) {
-                    val option = options.firstOrNull { it[DefinedParams.ID] == "underWeight" }
-                    option?.let {
-                        instructions.add(option[DefinedParams.NAME] as? String ?: "")
-                        instructionsCulture.add(option[DefinedParams.CULTURE_VALUE] as? String ?: "")
-                    }
-                } else if (bmi < AssessmentDefinedParams.BMI_OVER_WEIGHT_THRESHOLD) {
-                    val option = options.firstOrNull { it[DefinedParams.ID] == "normalWeight" }
-                    option?.let {
-                        instructions.add(option[DefinedParams.NAME] as? String ?: "")
-                        instructionsCulture.add(option[DefinedParams.CULTURE_VALUE] as? String ?: "")
-                    }
-                } else if (bmi < AssessmentDefinedParams.BMI_OBSESS_WEIGHT_THRESHOLD) {
-                    val option = options.firstOrNull { it[DefinedParams.ID] == "overWeight" }
-                    option?.let {
-                        instructions.add(option[DefinedParams.NAME] as? String ?: "")
-                        instructionsCulture.add(option[DefinedParams.CULTURE_VALUE] as? String ?: "")
-                    }
-                } else {
-                    val option = options.firstOrNull { it[DefinedParams.ID] == "obsess" }
-                    option?.let {
-                        instructions.add(option[DefinedParams.NAME] as? String ?: "")
-                        instructionsCulture.add(option[DefinedParams.CULTURE_VALUE] as? String ?: "")
-                    }
-                }
-            }
-            val pointOfCareInvestigationMap =
-                ancMap?.get(AssessmentDefinedParams.GROUP_POINT_OF_CARE_INVESTIGATIONS) as? Map<*, *>
-            val hb = CommonUtils.getDouble(pointOfCareInvestigationMap?.get(AssessmentDefinedParams.HEMOGLOBIN)).takeIf { it > 0 }
-            hb?.let {
-                if (hb < AssessmentDefinedParams.HEMOGLOBIN_SEVERE_ANEMIA_THRESHOLD) {
-                    val option = options.firstOrNull { it[DefinedParams.ID] == "severeAnemia" }
-                    option?.let {
-                        instructions.add(option[DefinedParams.NAME] as? String ?: "")
-                        instructionsCulture.add(option[DefinedParams.CULTURE_VALUE] as? String ?: "")
-                    }
-                } else if (hb < AssessmentDefinedParams.HEMOGLOBIN_MODERATE_ANEMIA_THRESHOLD) {
-                    val option = options.firstOrNull { it[DefinedParams.ID] == "moderateAnemia" }
-                    option?.let {
-                        instructions.add(option[DefinedParams.NAME] as? String ?: "")
-                        instructionsCulture.add(option[DefinedParams.CULTURE_VALUE] as? String ?: "")
-                    }
-                } else if (hb < AssessmentDefinedParams.HEMOGLOBIN_MILD_ANEMIA_THRESHOLD) {
-                    val option = options.firstOrNull { it[DefinedParams.ID] == "mildAnemia" }
-                    option?.let {
-                        instructions.add(option[DefinedParams.NAME] as? String ?: "")
-                        instructionsCulture.add(option[DefinedParams.CULTURE_VALUE] as? String ?: "")
-                    }
-                }
-            }
-            val fastingSugar =
-                CommonUtils.getDouble(pointOfCareInvestigationMap?.get(AssessmentDefinedParams.BLOOD_SUGAR_FASTING)).takeIf { it > 0 }
-            val randomSugar =
-                CommonUtils.getDouble(pointOfCareInvestigationMap?.get(AssessmentDefinedParams.BLOOD_SUGAR_RANDOM)).takeIf { it > 0 }
-            if ((fastingSugar != null && fastingSugar < AssessmentDefinedParams.LOW_SUGAR_THRESHOLD) ||
-                (randomSugar != null && randomSugar < AssessmentDefinedParams.LOW_SUGAR_THRESHOLD)
-            ) {
-                val option = options.firstOrNull { it[DefinedParams.ID] == "lowSugar" }
-                option?.let {
-                    instructions.add(option[DefinedParams.NAME] as? String ?: "")
-                    instructionsCulture.add(option[DefinedParams.CULTURE_VALUE] as? String ?: "")
-                }
-            }
-        }
-        if (instructions.isEmpty() || instructionsCulture.isEmpty()) {
-            return null
-        }
-
-        nutritionCounselling.instructions = instructions
-        nutritionCounselling.instructionsCulture = instructionsCulture
-        return nutritionCounselling
-    }
-
-    private fun insertSummaryCard(
-        cardRoot: View,
-        insertIndex: Int,
-    ) {
-        val layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-        layoutParams.updateMarginsRelative(start = 6.px, end = 6.px)
-        if (insertIndex >= 0) {
-            binding.scrollViewLL.addView(cardRoot, insertIndex, layoutParams)
-        } else {
-            binding.scrollViewLL.addView(cardRoot, layoutParams)
-        }
-    }
-
-    /**
-     * Creates instruction layout and adds to the parent [llLayout]]
-     */
-    private fun addInstructionsCard(
-        data: FormLayout,
-        llLayout: LinearLayout,
-    ) {
-        with(data) {
-            val instructionBinding = InstructionLayoutBinding.inflate(LayoutInflater.from(requireContext()))
-            instructionBinding.root.setBackgroundResource(R.drawable.bg_red_risk_orange)
-            instructionBinding.tvTitle.text = translateTitle(titleCulture, title, isTranslationEnabled)
-            instructionBinding.tvTitle.visibility = View.VISIBLE
-            instructionBinding.tvTitle.setTextColor(Color.BLACK)
-
-            instructionBinding.clInstructionRoot.safeClickListener {
-                // Use instructionsCulture if translation is enabled and available, otherwise use instructions
-                val instructionsList = if (isTranslationEnabled && !instructionsCulture.isNullOrEmpty()) {
-                    instructionsCulture
-                } else {
-                    instructions
-                }
-                if (!instructionsList.isNullOrEmpty()) {
-                    InformationLayoutFragment
-                        .newInstance(id, translateTitle(titleCulture, title, isTranslationEnabled), customInformationList = instructionsList)
-                        .show(childFragmentManager, InformationLayoutFragment.TAG)
-                }
-            }
-            // Add to counselling card's content layout
-            llLayout.addView(instructionBinding.root)
-        }
+        return answers
     }
 
     /**
@@ -842,6 +631,8 @@ class AssessmentRMNCHSummaryFragment : BaseFragment<FragmentRmnchSummaryBinding>
 
     companion object {
         const val TAG: String = "AssessmentRMNCHSummaryFragment"
+
+        private const val GESTATIONAL_AGE_WEEKS = "gestationalAgeWeeks"
     }
 
     private fun handleDoneButtonClick() {

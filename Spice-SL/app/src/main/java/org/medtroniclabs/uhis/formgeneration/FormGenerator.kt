@@ -1911,21 +1911,28 @@ class FormGenerator(
             lines.orEmpty().joinToString(separator = ""),
             HtmlCompat.FROM_HTML_MODE_LEGACY,
         )
-        (binding.tvMessage.layoutParams as? ViewGroup.MarginLayoutParams)?.topMargin =
-            -context.resources.getDimensionPixelSize(R.dimen._1sdp)
-        binding.ivToggle.setOnClickListener {
-            val showLines = binding.tvMessage.visibility != View.VISIBLE
-            binding.tvMessage.visibility = if (showLines) View.VISIBLE else View.GONE
-            binding.clHeader.setBackgroundResource(
-                if (showLines) {
-                    R.drawable.bg_counselling_header_open
-                } else {
-                    R.drawable.bg_expandable_counselling_row
-                },
-            )
-            binding.ivToggle.setImageResource(
-                if (showLines) R.drawable.ic_counselling_arrow_up else R.drawable.ic_counselling_arrow_right,
-            )
+        // If title is null or empty, directly show message without any header
+        if (binding.tvTitle.text.isNullOrBlank()) {
+            binding.clHeader.visibility = View.GONE
+            binding.tvMessage.visibility = View.VISIBLE
+            binding.tvMessage.setBackgroundResource(R.drawable.bg_expandable_counselling_row)
+        } else {
+            (binding.tvMessage.layoutParams as? ViewGroup.MarginLayoutParams)?.topMargin =
+                -context.resources.getDimensionPixelSize(R.dimen._1sdp)
+            binding.ivToggle.setOnClickListener {
+                val showLines = binding.tvMessage.visibility != View.VISIBLE
+                binding.tvMessage.visibility = if (showLines) View.VISIBLE else View.GONE
+                binding.clHeader.setBackgroundResource(
+                    if (showLines) {
+                        R.drawable.bg_counselling_header_open
+                    } else {
+                        R.drawable.bg_expandable_counselling_row
+                    },
+                )
+                binding.ivToggle.setImageResource(
+                    if (showLines) R.drawable.ic_counselling_arrow_up else R.drawable.ic_counselling_arrow_right,
+                )
+            }
         }
         return binding.root
     }
