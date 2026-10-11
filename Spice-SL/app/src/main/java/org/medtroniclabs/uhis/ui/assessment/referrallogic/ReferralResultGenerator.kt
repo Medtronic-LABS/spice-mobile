@@ -224,7 +224,7 @@ class ReferralResultGenerator {
         val hasCough = map[hasCough] is Boolean && map[hasCough] == true
         val hasCoughLastLonger = map.containsKey(HasCoughLastedLonger) && map[HasCoughLastedLonger] is Boolean && map[HasCoughLastedLonger] == true
         val isContactTracing = map.containsKey(RelationshipToIC) && map[RelationshipToIC] is String && map[RelationshipToIC] != ""
-        if (hasCough && hasCoughLastLonger || isContactTracing) {
+        if ((hasCough && hasCoughLastLonger) || isContactTracing) {
             if ((map[HasNightSweatsTB] is Boolean && map[HasNightSweatsTB] == true) ||
                 (map[HasFever] is Boolean && map[HasFever] == true) ||
                 (map[HasWeightLoss] is Boolean && map[HasWeightLoss] == true) ||
@@ -255,7 +255,9 @@ class ReferralResultGenerator {
         val generalDangerSignsList =
             listOf(isUnusualSleepy, isConvulsionPastFewDays, isVomiting, isBreastfeed)
         for (key in generalDangerSignsList) {
-            if (map.containsKey(key) && ((map[key] is Boolean && map[key] == true) || map[key] is String && map[key] == Yes)) {
+            if (map.containsKey(key) &&
+                ((map[key] is Boolean && map[key] == true) || (map[key] is String && map[key] == Yes))
+            ) {
                 addResultMap(
                     ReferralReasons.GeneralDangerSigns.name.lowercase(),
                     ReferralStatus.Referred.name,
@@ -633,6 +635,7 @@ class ReferralResultGenerator {
         symptomList: List<String>,
         isFollowUpVisit: Boolean = false,
         useNcdRiskAlgorithm: Boolean = false,
+        isNcd360Facility: Boolean,
     ): Pair<String, ArrayList<String>>? {
         if (isFollowUpVisit && useNcdRiskAlgorithm) {
             return computeNcdFollowUpReferralResult(map, bpResult, bgResult, symptomList)
@@ -660,6 +663,7 @@ class ReferralResultGenerator {
                 bpResult = bpResult,
                 bgResult = bgResult,
                 isFollowUpVisit = isFollowUpVisit,
+                isNcd360Facility = isNcd360Facility,
             )
         }
 
@@ -704,18 +708,17 @@ class ReferralResultGenerator {
         bpResult: Pair<Int, Int>,
         bgResult: Triple<String?, String?, Double?>,
         isFollowUpVisit: Boolean,
+        isNcd360Facility: Boolean,
     ): String {
-        if (isFollowUpVisit || CommonUtils.isFoPoOrChcp()) {
+        if (!isNcd360Facility || isFollowUpVisit || CommonUtils.isFoPoOrChcp()) {
             return FACILITY_TYPE_UPAZILA
         }
+
         val hasBpOrBgReason = ReferredReason.bloodPressure in referredReasonList ||
             ReferredReason.bloodGlucose in referredReasonList
-        val shouldReferUpazila = hasBpOrBgReason &&
-            (
-                isBPReferredForUpazila(bpResult.first, bpResult.second) ||
-                    isBGReferredForUpazila(bgResult.third)
-            )
-        return if (shouldReferUpazila) {
+        val isUpazilaBpOrBgRange = isBPReferredForUpazila(bpResult.first, bpResult.second) ||
+            isBGReferredForUpazila(bgResult.third)
+        return if (hasBpOrBgReason && isUpazilaBpOrBgRange) {
             FACILITY_TYPE_UPAZILA
         } else {
             FACILITY_TYPE_COMMUNITY_CLINIC

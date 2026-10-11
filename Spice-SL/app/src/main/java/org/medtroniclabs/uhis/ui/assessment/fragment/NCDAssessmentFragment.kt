@@ -244,6 +244,7 @@ class NCDAssessmentFragment : BaseFragment<FragmentAssessmentBinding>(), FormEve
                                 symptomList,
                                 viewModel.isFollowupVisit,
                                 useNcdRiskAlgorithm = viewModel.isFollowupVisit,
+                                isNcd360Facility = viewModel.isNCD360Facility(),
                             )
 
                         val riskModels = viewModel.loadRiskClassificationModels()

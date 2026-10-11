@@ -13,7 +13,6 @@ import org.json.JSONObject
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.gone
-import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DefinedParams
@@ -212,17 +211,10 @@ class CataractAssessmentSummaryFragment : BaseFragment<FragmentBdNcdSummaryBindi
             ReferralStatus.Referred.name -> {
                 val referralTypeSite = findValueByKey(json, REFERRAL_FACILITY_TYPE) as String
                 viewModel.otherAssessmentDetails[REFERRAL_FACILITY_TYPE] = referralTypeSite
+                viewModel.otherAssessmentDetails.remove(ReferredPHUSiteID)
 
-                if (CommonUtils.isFoOrPo()) {
-                    binding.labelPhuReferred.gone()
-                    binding.etPhuChange.gone()
-                } else {
-                    viewModel.nearestFacilityLiveData.value?.data?.let { siteList ->
-                        loadPhuSitesList(siteList)
-                    }
-                    binding.labelPhuReferred.visible()
-                    binding.etPhuChange.visible()
-                }
+                binding.labelPhuReferred.gone()
+                binding.etPhuChange.gone()
                 binding.riskResultLayout.backgroundTintList =
                     ContextCompat.getColorStateList(requireContext(), R.color.attention_color)
 

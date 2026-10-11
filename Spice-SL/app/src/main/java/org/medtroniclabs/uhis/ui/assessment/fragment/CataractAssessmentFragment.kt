@@ -202,6 +202,7 @@ class CataractAssessmentFragment() : BaseFragment<FragmentAssessmentBinding>(), 
                                 bgResult,
                                 AssessmentUtil.getSymptomsList(ncdMap),
                                 viewModel.isFollowupVisit,
+                                isNcd360Facility = viewModel.isNCD360Facility(),
                             )
 
                         val riskModels = viewModel.loadRiskClassificationModels()

@@ -1155,6 +1155,8 @@ class AssessmentViewModel @Inject constructor(
         ) ?: arrayListOf()
     }
 
+    fun isNCD360Facility(): Boolean = metaRepository.isNCD360Enabled()
+
     private suspend fun getServiceProviderInfo(): Pair<String?, String?> {
         val providerName = AssessmentUtil.getLocalServiceProvidedByName()
         val providerRole = metaRepository

@@ -12,8 +12,6 @@ import org.json.JSONObject
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.gone
-import org.medtroniclabs.uhis.appextensions.visible
-import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.DefinedParams.DEFAULT_ID
 import org.medtroniclabs.uhis.common.DefinedParams.ID
@@ -33,9 +31,7 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentCommonUtils.findValueByKey
 import org.medtroniclabs.uhis.ui.assessment.AssessmentCommonUtils.getSpinnerDisplayValue
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.CULTURE_VALUE
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.EYE_TEST_OUTCOME
-import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.FACILITY_TYPE_UPAZILA
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.NAME
-import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.REFERRAL_FACILITY_TYPE
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.REFERRED_SITE
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.ReferredPHUSiteID
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.TYPE_OF_GLASS
@@ -85,7 +81,7 @@ class EyeCareAssessmentSummaryFragment : BaseFragment<FragmentBdNcdSummaryBindin
     private fun attachObservers() {
         viewModel.assessmentStringLiveData.value?.let {
             val json = JSONObject(it)
-            updateStatusBar(json)
+            updateStatusBar()
             val items = createNCDSummaryData(json, isTranslationEnabled)
             createSummaryView(items, isTranslationEnabled)
         }
@@ -157,39 +153,12 @@ class EyeCareAssessmentSummaryFragment : BaseFragment<FragmentBdNcdSummaryBindin
             }
         }
 
-    private fun updateStatusBar(json: JSONObject) {
-        when (viewModel.referralStatus) {
-            ReferralStatus.Referred.name -> {
-                val referralTypeSite = findValueByKey(json, REFERRAL_FACILITY_TYPE) as String
-
-                if (CommonUtils.isFoOrPo()) {
-                    binding.labelPhuReferred.gone()
-                    binding.etPhuChange.gone()
-                } else {
-                    viewModel.nearestFacilityLiveData.value?.data?.let { siteList ->
-                        loadPhuSitesList(siteList)
-                    }
-                    binding.labelPhuReferred.visible()
-                    binding.etPhuChange.visible()
-                }
-                binding.riskResultLayout.backgroundTintList =
-                    ContextCompat.getColorStateList(requireContext(), R.color.attention_color)
-
-                if (referralTypeSite == FACILITY_TYPE_UPAZILA) {
-                    binding.riskResultLayout.text = getString(R.string.referred_for_nfurther_assessment_Upazila)
-                } else {
-                    binding.riskResultLayout.text = getString(R.string.referred_for_nfurther_assessment_cc)
-                }
-            }
-
-            else -> {
-                binding.labelPhuReferred.gone()
-                binding.etPhuChange.gone()
-                binding.riskResultLayout.backgroundTintList =
-                    ContextCompat.getColorStateList(requireContext(), R.color.green_attention_color)
-                binding.riskResultLayout.text = getString(R.string.no_refferral_treatment_required)
-            }
-        }
+    private fun updateStatusBar() {
+        binding.labelPhuReferred.gone()
+        binding.etPhuChange.gone()
+        binding.riskResultLayout.backgroundTintList =
+            ContextCompat.getColorStateList(requireContext(), R.color.green_attention_color)
+        binding.riskResultLayout.text = getString(R.string.no_refferral_treatment_required)
     }
 
     private fun createNCDSummaryData(
