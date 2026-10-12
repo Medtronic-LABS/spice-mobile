@@ -26,7 +26,7 @@ android {
 
     defaultConfig {
         applicationId = "org.medtroniclabs.uhis"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 37
         versionCode = 43
         versionName = "1.8.0"

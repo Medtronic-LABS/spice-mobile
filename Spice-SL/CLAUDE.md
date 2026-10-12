@@ -36,7 +36,7 @@ Use the Gradle wrapper from `Spice-SL/` (`./gradlew`, not a bare `gradle`).
 
 `productFlavors` (dimension `version`, defined in `app/build.gradle.kts`): `dev` (default), `qa`, `staging`, `bracStaging`, `production`. Each flavor injects its own `API_BASE_URL`, `ADMIN_BASE_URL`, `SALT`, and `ROOM_DB_ENCRYPTION_KEY` via `BuildConfig`, sourced from `environment.properties` (not committed with real secrets — keys are read at configure time, e.g. `UHIS_DEV_API_BASE_URL`). Debug builds are disabled for the `production` flavor. Signing configs (`production`/`staging`/`nonProd`) load key aliases/passwords from the same `environment.properties` file and point at the `.jks` files under `app/`.
 
-`compileSdk`/`targetSdk` 37, `minSdk` 23, Java/Kotlin target 17, AGP 9.2.1 with Kotlin's compiler built into AGP (no separate `kotlin-android` plugin — do not re-add it). Hilt is pinned to 2.60.1 and KSP to 2.3.11 specifically for AGP 9/Kotlin 2.4 compatibility; see the comments in the root and `:app`/`:analytics` `build.gradle.kts` before touching these versions.
+`compileSdk`/`targetSdk` 37, `minSdk` 24, Java/Kotlin target 17, AGP 9.2.1 with Kotlin's compiler built into AGP (no separate `kotlin-android` plugin — do not re-add it). Hilt is pinned to 2.60.1 and KSP to 2.3.11 specifically for AGP 9/Kotlin 2.4 compatibility; see the comments in the root and `:app`/`:analytics` `build.gradle.kts` before touching these versions.
 
 ## Architecture
 
