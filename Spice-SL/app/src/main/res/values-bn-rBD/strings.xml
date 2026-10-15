@@ -661,7 +661,7 @@
     <string name="chief_complaints">প্রধান অভিযোগ</string>
     <string name="successful_calls">সফল কল</string>
     <string name="unsuccessful_calls">ব্যর্থ কল</string>
-    <string name="called_at">কোলের সময়</string>
+    <string name="called_at">কলের সময়</string>
     <string name="referred_at">রেফারের সময়</string>
     <string name="no_new_medicines_prescribed">কোন নতুন ওষুধ প্রেসক্রাইব করা হয়নি</string>
     <string name="ancSigns">গর্ভবতী অবস্থায় লক্ষণ</string>

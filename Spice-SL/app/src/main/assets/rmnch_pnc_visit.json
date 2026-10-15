@@ -628,7 +628,7 @@
             "id": "ifaTablets",
             "isEnabled": false,
             "orderId": 21,
-            "title": "IFA tables",
+            "title": "IFA tablets",
             "titleCulture": "আয়রন বড়ির তথ্য",
             "viewType": "TextLabel",
             "visibility": "visible"
@@ -646,7 +646,7 @@
             "maxLength": 2,
             "orderId": 22,
             "title": "Total Consumed till now",
-            "titleCulture": "এখন পর্যন্ত কতটি আয়রন বড়ি খেয়েছেন?",
+            "titleCulture": "গত মাসে কয়টি আয়রন বড়ি খেয়েছেন?",
             "viewType": "EditText",
             "visibility": "visible"
         },
@@ -673,7 +673,7 @@
             "maxLength": 2,
             "orderId": 25,
             "title": "Total Consumed till now",
-            "titleCulture": "এখন পর্যন্ত কতটি ক্যালসিয়াম বড়ি খেয়েছেন?",
+            "titleCulture": "গত মাসে কয়টি ক্যালসিয়াম বড়ি খেয়েছেন?",
             "viewType": "EditText",
             "visibility": "visible"
         },
