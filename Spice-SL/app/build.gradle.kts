@@ -35,17 +35,6 @@ android {
         resValue("color", "toolbar_color", "#2514BE")
     }
 
-    // Make exported Room schemas available to tests
-    sourceSets {
-        getByName("androidTest") {
-            // AGP 9 / Kotlin 2.4 compatibility: replaced deprecated 'assets.srcDir' with 'assets.directories.add()'
-            assets.directories.add("$projectDir/schemas")
-        }
-        maybeCreate("bracStaging").apply {
-            res.directories.add("src/staging/res")
-        }
-    }
-
     lint {
         disable += setOf("NullSafeMutableLiveData")
         // abortOnError = false // <- enable if you need CI to pass while stabilizing
@@ -144,6 +133,20 @@ android {
             buildConfigField("String", "ADMIN_BASE_URL", "\"${envProperties["UHIS_PROD_ADMIN_BASE_URL"]}\"")
             buildConfigField("String", "SALT", "\"${envProperties["UHIS_PROD_SALT_KEY"]}\"")
             buildConfigField("String", "ROOM_DB_ENCRYPTION_KEY", "\"${envProperties["UHIS_PROD_DB_ENCRYPTION_KEY"]}\"")
+        }
+    }
+
+    // One block after productFlavors so flavor names (qa, bracStaging, …) already exist.
+    sourceSets {
+        getByName("androidTest") {
+            // AGP 9 / Kotlin 2.4 compatibility: replaced deprecated 'assets.srcDir' with 'assets.directories.add()'
+            assets.directories.add("$projectDir/schemas")
+        }
+        maybeCreate("bracStaging").apply {
+            res.directories.add("src/staging/res")
+        }
+        listOf("qa", "staging", "bracStaging", "production").forEach { flavor ->
+            getByName(flavor).kotlin.directories.add("src/nonDev/kotlin")
         }
     }
 

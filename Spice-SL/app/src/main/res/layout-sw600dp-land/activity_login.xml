@@ -36,6 +36,7 @@
                 android:text="@string/welcome" />
 
             <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/tvLoginTitle"
                 style="@style/TextStyle_Medium_20"
                 android:gravity="center"
                 android:textColor="@color/navy_blue"

@@ -10,7 +10,6 @@ import androidx.activity.viewModels
 import androidx.core.net.toUri
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
-import org.medtroniclabs.uhis.BuildConfig
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.model.AppAnalyticDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.LOGIN_SCREEN
@@ -25,17 +24,23 @@ import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.databinding.ActivityLoginBinding
 import org.medtroniclabs.uhis.formgeneration.extension.markMandatory
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
+import org.medtroniclabs.uhis.network.ApiBaseUrlProvider
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.boarding.viewmodel.LoginViewModel
 import org.medtroniclabs.uhis.ui.landing.LandingActivity
 import java.util.Locale
 import java.util.UUID
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class LoginActivity : BaseActivity(), View.OnClickListener {
     private lateinit var binding: ActivityLoginBinding
     private val viewModel: LoginViewModel by viewModels()
+
+    @Inject
+    lateinit var apiBaseUrlProvider: ApiBaseUrlProvider
+
     private var unSyncedDataCount = 0
     private val snackBarDuration = 10000
     private var isDifferentUseLogin = false
@@ -159,11 +164,12 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
         binding.tvForgotPassword.safeClickListener(this)
         if (viewModel.isNonProdEnv()) {
             binding.ivPrevious.setOnLongClickListener {
-                val uri = BuildConfig.API_BASE_URL.toUri()
+                val uri = apiBaseUrlProvider.current().toUri()
                 showToast(uri.host?.substringBefore('.') ?: "")
                 true
             }
         }
+        apiBaseUrlProvider.attach(this, binding.tvLoginTitle)
     }
 
     private fun initView() {

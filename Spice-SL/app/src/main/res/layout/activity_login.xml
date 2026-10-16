@@ -36,6 +36,7 @@
                 android:visibility="gone" />
 
             <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/tvLoginTitle"
                 style="@style/TextStyle_Medium_20"
                 android:gravity="center"
                 android:text="@string/login_to_your_account"

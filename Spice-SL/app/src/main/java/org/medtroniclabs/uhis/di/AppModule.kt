@@ -40,6 +40,7 @@ import org.medtroniclabs.uhis.db.dao.RiskFactorDAO
 import org.medtroniclabs.uhis.db.dao.ShortageReasonDao
 import org.medtroniclabs.uhis.db.local.RoomHelper
 import org.medtroniclabs.uhis.db.local.RoomHelperImpl
+import org.medtroniclabs.uhis.network.ApiBaseUrlProvider
 import org.medtroniclabs.uhis.network.ApiHelper
 import org.medtroniclabs.uhis.network.ApiHelperImpl
 import org.medtroniclabs.uhis.network.ApiService
@@ -126,19 +127,18 @@ object AppModule {
         LocalBroadcastManager.getInstance(context).sendBroadcast(intent)
     }
 
-    @Provides
-    fun provideBaseUrl(): String = BuildConfig.API_BASE_URL
-
     @Singleton
     @Provides
     fun providesRetrofit(
         okHttpClient: OkHttpClient,
-        baseUrl: String,
+        apiBaseUrlProvider: ApiBaseUrlProvider,
     ): Retrofit =
         Retrofit
             .Builder()
             .addConverterFactory(GsonConverterFactory.create())
-            .baseUrl(baseUrl)
+            // Resolved once, here. Outside the Dev build this is just BuildConfig.API_BASE_URL;
+            // the Dev override restarts the app, so this runs again on the next launch.
+            .baseUrl(apiBaseUrlProvider.current())
             .client(okHttpClient)
             .build()
 

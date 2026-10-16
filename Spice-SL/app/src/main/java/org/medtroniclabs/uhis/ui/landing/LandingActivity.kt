@@ -34,6 +34,7 @@ import com.google.android.play.core.appupdate.AppUpdateOptions
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.UpdateAvailability
 import com.google.android.play.core.ktx.requestAppUpdateInfo
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.medtroniclabs.uhis.BuildConfig
@@ -78,6 +79,7 @@ import javax.inject.Inject
 import kotlin.system.exitProcess
 import kotlin.time.Duration.Companion.milliseconds
 
+@AndroidEntryPoint
 class LandingActivity :
     BaseActivity(),
     NavigationView.OnNavigationItemSelectedListener,
@@ -92,6 +94,9 @@ class LandingActivity :
 
     @Inject
     lateinit var appUpdateManager: AppUpdateManager
+
+    @Inject
+    lateinit var analyticsInputDataFactory: AnalyticsInputDataFactory
 
     /**
      * Held true while the app-version check is in flight so the splash blocks navigation
@@ -337,7 +342,7 @@ class LandingActivity :
     private fun onClickUploadLog() {
         if (viewModel.isNonProdEnv()) {
             binding.uploadLog.setOnClickListener {
-                AnalyticsUtils.enqueueOneTimeUploadWork(this, AnalyticsInputDataFactory.build())
+                AnalyticsUtils.enqueueOneTimeUploadWork(this, analyticsInputDataFactory.build())
             }
         } else {
             binding.uploadLog.gone()
@@ -669,7 +674,7 @@ class LandingActivity :
     }
 
     private fun schedulePeriodicUploadWork(context: Context) {
-        AnalyticsUtils.schedulePeriodicUploadWork(context, AnalyticsInputDataFactory.build())
+        AnalyticsUtils.schedulePeriodicUploadWork(context, analyticsInputDataFactory.build())
     }
 
     override fun onResume() {

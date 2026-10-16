@@ -404,13 +404,17 @@ object SecuredPreference {
      *
      * @param key   The name of the preference to modify.
      * @param value The new value for the preference.
+     * @param commit Writes synchronously when true. Needed only by callers that cannot rely on
+     * the usual lifecycle flush - the default apply() can lose the write if the process is
+     * killed before it reaches disk.
      * @see android.content.SharedPreferences.Editor.putString
      */
     fun putString(
         key: String,
         value: String?,
+        commit: Boolean = false,
     ) {
-        preferences.edit {
+        preferences.edit(commit = commit) {
             putString(key, value)
         }
     }

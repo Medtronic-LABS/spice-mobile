@@ -38,6 +38,9 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
     @Inject
     lateinit var analyticsRepository: AnalyticsRepository
 
+    @Inject
+    lateinit var analyticsInputDataFactory: AnalyticsInputDataFactory
+
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private var activityCount = 0
@@ -156,7 +159,7 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
     // KEEP policy, which no-ops if a flush is already pending/running).
     private fun flushAnalyticsIfLoggedIn() {
         if (SecuredPreference.getString(SecuredPreference.EnvironmentKey.TOKEN.toString()).isNullOrEmpty()) return
-        AnalyticsUtils.enqueueOneTimeUploadWork(applicationContext, AnalyticsInputDataFactory.build())
+        AnalyticsUtils.enqueueOneTimeUploadWork(applicationContext, analyticsInputDataFactory.build())
     }
 
     private fun registerFragmentLifecycleCallbacks(activity: AppCompatActivity?) {
