@@ -200,7 +200,7 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
                 }
 
                 else -> {
-                    resourceState.message?.let { message ->
+                    resourceState.message?.let {
                         formGenerator.showErrorQRScanned(FormDefinedParams.QR_CODE, getString(R.string.invalid_qr_message))
                     } ?: kotlin.run {
                         formGenerator.showErrorQRScanned(FormDefinedParams.QR_CODE)
@@ -235,15 +235,6 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
                 },
             ).show(childFragmentManager, GeneralSuccessDialog.TAG)
     }
-
-    private var resultLauncher =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode == Activity.RESULT_OK) {
-                val data: Intent? = result.data
-                data?.let { resultIntent ->
-                }
-            }
-        }
 
     override fun onRenderingComplete() {
     }
@@ -284,7 +275,7 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
             } else {
                 startScanning()
             }
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             // Ignore: scanner could not be launched
         }
     }
@@ -460,7 +451,6 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
         val identityValue = model.identityValue?.takeIf { it.isNotBlank() }
         val hasNidOrBrn = identityType == FormDefinedParams.IDENTITY_TYPE_NID ||
             identityType == FormDefinedParams.IDENTITY_TYPE_BRN
-        val isIdentityLocked = hasNidOrBrn && !identityValue.isNullOrBlank()
 
         identityType?.let { selectIdentityType(it) }
 
@@ -474,10 +464,7 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
             )
             applyIdentityValueInputType(identityType)
             identityValue?.let { setEditTextValue(IDENTITY_VALUE_FIELD, it) }
-            setIdentityFieldEnabled(IDENTITY_VALUE_FIELD, !isIdentityLocked)
         }
-
-        setIdentityFieldEnabled(IDENTITY_TYPE_FIELD, !isIdentityLocked)
     }
 
     private fun selectIdentityType(identityType: String) {
@@ -519,20 +506,6 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
             nationalIdView.filters = nationalIdView.filters
                 .filterNot { it is InputFilter.LengthFilter }
                 .toTypedArray()
-        }
-    }
-
-    private fun setIdentityFieldEnabled(
-        fieldId: String,
-        enabled: Boolean,
-    ) {
-        formGenerator.getViewByTag(fieldId)?.let { input ->
-            input.isEnabled = enabled
-            if (enabled) {
-                input.setBackgroundResource(R.drawable.edittext_background)
-            } else {
-                formGenerator.disableView(input)
-            }
         }
     }
 

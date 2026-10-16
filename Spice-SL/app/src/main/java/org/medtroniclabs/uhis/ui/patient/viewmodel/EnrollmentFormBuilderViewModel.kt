@@ -19,8 +19,6 @@ import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.appextensions.postSuccess
 import org.medtroniclabs.uhis.common.AppConstants
 import org.medtroniclabs.uhis.common.CommonUtils
-import org.medtroniclabs.uhis.common.RoleConstant
-import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.data.ErrorResponse
 import org.medtroniclabs.uhis.data.LocalSpinnerResponse
@@ -74,8 +72,6 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
     var screeningId: Long? = null
     var qrCodeValidationResult = MutableLiveData<Resource<QRCodeResponse>>()
     val patientVisitIDResponse = MutableLiveData<Resource<PatientDetails>>()
-    var isNationalIdGenerated: Boolean = false
-    var nationalId: String = "-1"
     val nationalIdsSet = HashSet<String>()
 
     fun prefetchNationalIds() {
@@ -125,8 +121,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
         villageId: Long? = null,
         patientTrackerId: Long? = null,
     ) {
-        val request = CommonUtils.addValuesInJSON(requestJson, DefinedParams.IS_GENERATED_NATIONAL_ID, isNationalIdGenerated, DefinedParams.BIO_DATA)
-        val rootJson: JsonObject = StringConverter.getJsonObject(request)
+        val rootJson: JsonObject = StringConverter.getJsonObject(requestJson)
         ensurePhoneNumberCategoryIfMissing(rootJson)
 
         rootJson.let {
@@ -136,7 +131,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                         enrollPatientLiveData.postLoading()
                         if ((patientTrackerId ?: 0) > 0) {
                             var enrollmentReq = it
-                            StringConverter.convertStringToMap(request)?.let { map ->
+                            StringConverter.convertStringToMap(requestJson)?.let { map ->
                                 val reqMap = HashMap(map)
                                 reqMap[DefinedParams.PATIENT_TRACK_ID] = patientTrackerId
                                 StringConverter
@@ -160,7 +155,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                                 val patientId = map[DefinedParams.PATIENT_REFERENCE] as String
 
                                 var enrollmentReq = it
-                                StringConverter.convertStringToMap(request)?.let { map ->
+                                StringConverter.convertStringToMap(requestJson)?.let { map ->
                                     val reqMap = HashMap(map)
                                     reqMap[DefinedParams.ID] = id
                                     reqMap[DefinedParams.PATIENT_ID] = patientId

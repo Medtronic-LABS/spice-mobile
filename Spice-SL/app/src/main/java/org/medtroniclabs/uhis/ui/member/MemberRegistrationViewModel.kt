@@ -100,8 +100,7 @@ class MemberRegistrationViewModel @Inject constructor(
 
                 val houseHoldId = houseHoldRepository.insertHouseHoldEntity(householdEntity)
 
-                /*
-                 * Update Relation Household Head* */
+                // Update Relation Household Head
                 memberResultMap[HOUSEHOLD_HEAD_RELATIONSHIP] = HouseholdHead
 
                 registerMember(

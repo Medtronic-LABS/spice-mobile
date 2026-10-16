@@ -427,17 +427,6 @@ class EnrollmentFormFragment : BaseFragment<FragmentEnrollmentFormBinding>(), Fo
                 }
             }
 
-            val isGeneratedNationalId = map.get(DefinedParams.NATIONAL_ID) as? String
-
-            (map).let { bioData ->
-                viewModel.isNationalIdGenerated =
-                    if (viewModel.nationalId == isGeneratedNationalId || viewModel.nationalId == (-1).toString()) {
-                        viewModel.isNationalIdGenerated
-                    } else {
-                        false
-                    }
-            }
-
             if (viewModel.patientInitial.isNotEmpty()) {
                 map[DefinedParams.INITIAL] = viewModel.patientInitial
             }
