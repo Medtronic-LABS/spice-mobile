@@ -13,6 +13,7 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.AVG_DIASTOLI
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.AVG_SYSTOLIC
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.BIOMETRIC_FAMILY
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.BIO_METRICS
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.BMI
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.BP_LOG
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.CATARACT
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.DATE_OF_DELIVERY
@@ -329,6 +330,7 @@ object AssessmentObservationUtils {
         val visitNumber = formatNumericValue(ancMap[RMNCH.visitNo])
         val weight = formatNumericValue(medicalExamination?.get(WEIGHT))
         val fundalHeight = formatNumericValue(medicalExamination?.get(FUNDAL_HEIGHT))
+        val bmi = formatNumericValue(medicalExamination?.get(BMI))
         val hemoglobin = formatNumericValue(pointOfCare?.get(HEMOGLOBIN))
         val existingIllness = StringConverter.convertListToString(medicalExamination?.get(PREGNANT_WOMAN_EXISTING_ILLNESS))
         val highRiskPregnantWoman = (summary?.get(HIGH_RISK_PREGNANT_WOMAN) as? HashMap<*, *>)
@@ -357,6 +359,7 @@ object AssessmentObservationUtils {
             highRiskPregnantWoman = highRiskPregnantWoman,
             gapsInAnc = gapsInAnc,
             pregnancyEpisodeId = episodeId,
+            bmi = bmi,
         )
     }
 

@@ -33,6 +33,7 @@ data class MemberAssessmentObservations(
     val pregnantWomanExistingIllness: String? = null, // JSON string of list
     val highRiskPregnantWoman: String? = null, // JSON string of map
     val gapsInAnc: String? = null, // JSON string of list
+    val bmi: String? = null,
     // Pnc
     val pncIllness: String? = null, // JSON string of map
     val highRiskMother: String? = null, // JSON string of map

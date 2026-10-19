@@ -77,7 +77,7 @@ import org.medtroniclabs.uhis.db.entity.VillageEntity
         SymptomEntity::class, ShasthyaKormiEntity::class, ShasthyaKormiLinkedVillageEntity::class, DivisionEntity::class,
         ChildVisitDetail::class, MentalHealthEntity::class,
     ],
-    version = 13,
+    version = 14,
     autoMigrations = [
         AutoMigration(1, 2),
         AutoMigration(2, 3),
@@ -138,6 +138,7 @@ abstract class SpiceDataBase : RoomDatabase() {
                 .addMigrations(SpiceDatabaseMigration.MIGRATION_10_11)
                 .addMigrations(SpiceDatabaseMigration.MIGRATION_11_12)
                 .addMigrations(SpiceDatabaseMigration.MIGRATION_12_13)
+                .addMigrations(SpiceDatabaseMigration.MIGRATION_13_14)
             if (!BuildConfig.DEBUG) {
                 db.openHelperFactory(factory)
             }

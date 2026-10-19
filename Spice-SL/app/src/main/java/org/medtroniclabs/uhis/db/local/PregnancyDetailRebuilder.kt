@@ -118,6 +118,10 @@ object PregnancyDetailRebuilder {
             highRiskPregnantWoman = latestAncObservations?.highRiskPregnantWoman,
             gapsInAnc = latestAncObservations?.gapsInAnc,
             ancWeight = latestAncObservations?.weight?.toDoubleOrNull(),
+            // BMI is only derivable when that visit captured both height and weight, so the latest
+            // ANC visit can legitimately have none. Carry the most recent ANC visit that did record
+            // one forward instead of blanking the episode's BMI.
+            ancBmi = ancRows.asReversed().firstNotNullOfOrNull { it.observations?.bmi?.toDoubleOrNull() },
             ancVisitDate = latestAncRow?.visitDate,
             pncVisitNo = pncRows.size.toLong().takeIf { it > 0 },
             pncIllness = latestPncObservations?.pncIllness,

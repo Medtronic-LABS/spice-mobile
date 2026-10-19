@@ -348,4 +348,18 @@ object SpiceDatabaseMigration {
             db.execSQL("DROP INDEX IF EXISTS `idx_member_assessment_history_service_provided`;")
         }
     }
+
+    /**
+     * Database migration from version 13 to 14.
+     *
+     * Adds `ancBmi` to [PREGNANCY_DETAIL], carrying the BMI recorded on an ANC visit
+     * alongside the existing `ancWeight`. Existing rows start out NULL and are backfilled the next
+     * time the member's episodes are rebuilt from assessment history, since this table is a
+     * locally-owned materialized view over that history rather than a synced table.
+     */
+    val MIGRATION_13_14 = object : Migration(13, 14) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE $PREGNANCY_DETAIL ADD COLUMN ancBmi REAL;")
+        }
+    }
 }

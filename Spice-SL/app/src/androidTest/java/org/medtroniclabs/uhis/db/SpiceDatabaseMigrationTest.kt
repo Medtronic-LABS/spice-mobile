@@ -34,8 +34,9 @@ import java.io.IOException
  * dropping patientId from FollowUp in [SpiceDatabaseMigration.MIGRATION_10_11], dropping the
  * unused PregnancyDetail columns, splitting childhood-visit tracking into its own table, and adding
  * the shasthyaShebikaId column to MemberAssessmentHistoryEntity and AssessmentEntity in
- * [SpiceDatabaseMigration.MIGRATION_11_12], and dropping the tables for entities with no remaining
- * DAO usage in [SpiceDatabaseMigration.MIGRATION_12_13].
+ * [SpiceDatabaseMigration.MIGRATION_11_12], dropping the tables for entities with no remaining
+ * DAO usage in [SpiceDatabaseMigration.MIGRATION_12_13], and adding the ancBmi column to
+ * PregnancyDetail in [SpiceDatabaseMigration.MIGRATION_13_14].
  */
 @RunWith(AndroidJUnit4::class)
 class SpiceDatabaseMigrationTest {
@@ -392,6 +393,55 @@ class SpiceDatabaseMigrationTest {
             "$MENTAL_HEALTH_ENTITY should survive the migration (restored to the entity list)",
             tableExists(db, MENTAL_HEALTH_ENTITY),
         )
+
+        db.close()
+    }
+
+    @Test
+    @Throws(IOException::class)
+    fun migrate13To14_addsAncBmiColumnAndKeepsExistingPregnancyDetailRows() {
+        helper.createDatabase(TEST_DB, 13).apply {
+            execSQL(
+                """
+                INSERT INTO $PREGNANCY_DETAIL (
+                    id, householdMemberLocalId, householdMemberId, pregnancyEpisodeId,
+                    lastMenstrualPeriod, estimatedDeliveryDate, gravida, parity,
+                    numberOfLivingChildren, ageOfLastChild, ancVisitNo,
+                    pregnantWomanExistingIllness, highRiskPregnantWoman, gapsInAnc,
+                    ancWeight, ancVisitDate, pncVisitNo, pncIllness, highRiskMother, gapsInPnc,
+                    dateOfDelivery, complicationsDuringDelivery, typeOfAbortion, startAt, endAt
+                ) VALUES (
+                    1, 1, 'hhm-1', 'episode-1',
+                    '2024-01-01', '2024-10-08', 2, 1,
+                    1, '2022-01-01', 3,
+                    '["HTN"]', '{}', '[]',
+                    55.0, '2024-02-01', 0, '{}', '{}', '[]',
+                    NULL, NULL, NULL, '2024-01-10', '2024-02-01'
+                )
+                """.trimIndent(),
+            )
+            close()
+        }
+
+        val db =
+            helper.runMigrationsAndValidate(
+                TEST_DB,
+                14,
+                true,
+                SpiceDatabaseMigration.MIGRATION_13_14,
+            )
+
+        assertTrue("$PREGNANCY_DETAIL should have ancBmi", hasColumn(db, PREGNANCY_DETAIL, "ancBmi"))
+
+        db.query("SELECT pregnancyEpisodeId, ancWeight, ancVisitNo, ancBmi FROM $PREGNANCY_DETAIL WHERE id = 1").use { cursor ->
+            assertTrue("$PREGNANCY_DETAIL row 1 should survive the migration", cursor.moveToFirst())
+            assertEquals("episode-1", cursor.getString(0))
+            assertEquals(55.0, cursor.getDouble(1), 0.0001)
+            assertEquals(3, cursor.getInt(2))
+            // Pre-existing rows start out NULL - PregnancyDetail is a materialized view over
+            // assessment history, so ancBmi is filled in the next time that member is rebuilt.
+            assertTrue("ancBmi should be NULL for rows that existed before the migration", cursor.isNull(3))
+        }
 
         db.close()
     }

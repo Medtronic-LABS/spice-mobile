@@ -52,6 +52,7 @@ data class PregnancyDetail(
     var highRiskPregnantWoman: String? = null, // JSON string of map
     var gapsInAnc: String? = null, // JSON string of list
     var ancWeight: Double? = null,
+    var ancBmi: Double? = null,
     var ancVisitDate: String? = null,
     // Pnc Detail
     var pncVisitNo: Long? = null,

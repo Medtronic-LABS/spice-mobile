@@ -21,13 +21,13 @@ import org.medtroniclabs.uhis.db.entity.PregnancyDetail
  */
 object PregnancyDetailBulkInsertSql {
     /**
-     * Conservative chunk size for this entity's 25 columns: SQLite's default bound-parameter
-     * limit is 999, so 35 rows x 25 columns = 875 stays safely under that with margin for
+     * Conservative chunk size for this entity's 26 columns: SQLite's default bound-parameter
+     * limit is 999, so 35 rows x 26 columns = 910 stays safely under that with margin for
      * older/smaller configured limits.
      */
     const val CHUNK_SIZE = 35
 
-    private const val COLUMN_COUNT = 25
+    private const val COLUMN_COUNT = 26
 
     /** Splits [rows] into [CHUNK_SIZE]-sized groups and builds one query per group. */
     fun buildChunkedQueries(rows: List<PregnancyDetail>): List<SupportSQLiteQuery> = rows.chunked(CHUNK_SIZE).map { chunk -> buildQuery(chunk) }
@@ -46,7 +46,7 @@ object PregnancyDetailBulkInsertSql {
         val columnsSql = "id, householdMemberLocalId, householdMemberId, pregnancyEpisodeId, " +
             "lastMenstrualPeriod, estimatedDeliveryDate, gravida, parity, numberOfLivingChildren, " +
             "ageOfLastChild, ancVisitNo, pregnantWomanExistingIllness, highRiskPregnantWoman, " +
-            "gapsInAnc, ancWeight, ancVisitDate, pncVisitNo, pncIllness, highRiskMother, gapsInPnc, " +
+            "gapsInAnc, ancWeight, ancBmi, ancVisitDate, pncVisitNo, pncIllness, highRiskMother, gapsInPnc, " +
             "dateOfDelivery, complicationsDuringDelivery, typeOfAbortion, startAt, endAt"
         val oneRowPlaceholders = "(${List(COLUMN_COUNT) { "?" }.joinToString(", ")})"
         val allRowsPlaceholders = List(chunk.size) { oneRowPlaceholders }.joinToString(", ")
@@ -69,6 +69,7 @@ object PregnancyDetailBulkInsertSql {
             args.add(row.highRiskPregnantWoman)
             args.add(row.gapsInAnc)
             args.add(row.ancWeight)
+            args.add(row.ancBmi)
             args.add(row.ancVisitDate)
             args.add(row.pncVisitNo)
             args.add(row.pncIllness)

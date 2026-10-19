@@ -38,6 +38,7 @@ import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.assessment.AssessmentCommonUtils
 import org.medtroniclabs.uhis.ui.assessment.AssessmentCommonUtils.addViewSummaryLayout
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.BMI
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.utils.ReferralStatus
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.ChildHoodVisit
@@ -307,10 +308,17 @@ class AssessmentRMNCHSummaryFragment : BaseFragment<FragmentRmnchSummaryBinding>
                 answers[key] = value
             }
         }
-        viewModel.pregnancyDetailLiveData.value?.lastMenstrualPeriod?.let { lmp ->
-            val weeks = DateUtils.calculateGestationalAge(DateUtils.getLastMenstrualDate(lmp)).first
-            if (weeks >= 0) {
-                answers[GESTATIONAL_AGE_WEEKS] = weeks
+        viewModel.pregnancyDetailLiveData.value?.let {
+            it.lastMenstrualPeriod?.let { lmp ->
+                val weeks = DateUtils.calculateGestationalAge(DateUtils.getLastMenstrualDate(lmp)).first
+                if (weeks >= 0) {
+                    answers[GESTATIONAL_AGE_WEEKS] = weeks
+                }
+            }
+            it.ancBmi?.let { ancBmi ->
+                if (ancBmi >= 0) {
+                    answers[BMI] = ancBmi
+                }
             }
         }
         return answers

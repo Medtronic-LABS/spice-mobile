@@ -243,6 +243,73 @@ class PregnancyDetailRebuilderTest {
     }
 
     @Test
+    fun rebuild_ancWeightAndBmi_comeFromLatestAncVisit() {
+        val episodeId = "episode-bmi-1"
+        val history = listOf(
+            history(
+                RMNCH.ANC,
+                "2026-02-01T00:00:00+00:00",
+                1,
+                MemberAssessmentObservations(pregnancyEpisodeId = episodeId, weight = "55.0", bmi = "21.5"),
+            ),
+            history(
+                RMNCH.ANC,
+                "2026-03-01T00:00:00+00:00",
+                2,
+                MemberAssessmentObservations(pregnancyEpisodeId = episodeId, weight = "58.4", bmi = "22.8"),
+            ),
+        )
+
+        val detail = PregnancyDetailRebuilder.rebuildMotherEpisodes(80L, "fhir-80", history).single()
+
+        assertEquals(58.4, detail.ancWeight!!, 0.0001)
+        assertEquals(22.8, detail.ancBmi!!, 0.0001)
+    }
+
+    @Test
+    fun rebuild_ancBmi_carriesForwardLastRecordedValue_whenLatestAncVisitHasNone() {
+        val episodeId = "episode-bmi-2"
+        val history = listOf(
+            history(
+                RMNCH.ANC,
+                "2026-02-01T00:00:00+00:00",
+                1,
+                MemberAssessmentObservations(pregnancyEpisodeId = episodeId, weight = "55.0", bmi = "21.5"),
+            ),
+            // BMI needs both height and weight, so a later visit can legitimately record none.
+            history(
+                RMNCH.ANC,
+                "2026-03-01T00:00:00+00:00",
+                2,
+                MemberAssessmentObservations(pregnancyEpisodeId = episodeId, weight = "58.4", bmi = null),
+            ),
+        )
+
+        val detail = PregnancyDetailRebuilder.rebuildMotherEpisodes(90L, "fhir-90", history).single()
+
+        // Weight still tracks the latest visit; BMI keeps the most recent visit that recorded one.
+        assertEquals(58.4, detail.ancWeight!!, 0.0001)
+        assertEquals(21.5, detail.ancBmi!!, 0.0001)
+    }
+
+    @Test
+    fun rebuild_ancBmi_isNull_whenNoAncVisitEverRecordedOne() {
+        val episodeId = "episode-bmi-3"
+        val history = listOf(
+            history(
+                RMNCH.ANC,
+                "2026-02-01T00:00:00+00:00",
+                1,
+                MemberAssessmentObservations(pregnancyEpisodeId = episodeId, weight = "55.0", bmi = null),
+            ),
+        )
+
+        val detail = PregnancyDetailRebuilder.rebuildMotherEpisodes(100L, "fhir-100", history).single()
+
+        assertNull(detail.ancBmi)
+    }
+
+    @Test
     fun rebuild_returnsEmptyResult_whenNoPregnancyRelatedHistory() {
         assertTrue(PregnancyDetailRebuilder.rebuildMotherEpisodes(70L, "fhir-70", emptyList()).isEmpty())
         assertTrue(PregnancyDetailRebuilder.rebuildChildEpisodes(70L, emptyList()).isEmpty())
