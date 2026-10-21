@@ -162,6 +162,20 @@ class ConsentFormActivity : BaseActivity(), View.OnClickListener {
         }
     }
 
+    /**
+     * Stops the WebView and drops the activity-capturing client before teardown, so
+     * callbacks already queued on the main Looper land on a no-op client instead of
+     * calling back into a destroyed Activity, and the client stops holding this
+     * Activity alive.
+     */
+    override fun onDestroy() {
+        binding.wvTermAndCondition.apply {
+            stopLoading()
+            webViewClient = WebViewClient()
+        }
+        super.onDestroy()
+    }
+
     override fun onClick(view: View?) {
         when (view) {
             binding.btnAccept -> {

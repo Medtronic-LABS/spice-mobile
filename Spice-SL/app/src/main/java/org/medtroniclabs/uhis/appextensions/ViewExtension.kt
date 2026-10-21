@@ -4,6 +4,7 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.res.Configuration
 import android.content.res.Resources
@@ -229,7 +230,30 @@ fun ViewGroup.hideView() {
     }
 }
 
+/**
+ * Unwraps this Context's wrapper chain to find the hosting Activity, or null when
+ * there is none (for example an application or service Context).
+ */
+fun Context.findActivity(): Activity? {
+    var current: Context? = this
+    while (current is ContextWrapper) {
+        if (current is Activity) return current
+        current = current.baseContext
+    }
+    return null
+}
+
+/**
+ * Loads [drawable] as an animated GIF into this ImageView.
+ *
+ * No-ops when the hosting Activity is already finishing or destroyed: Glide refuses
+ * a load for a destroyed host and throws, and this can be reached from callbacks that
+ * outlive their screen (for example WebViewClient callbacks, which are delivered as
+ * posted main-Looper messages).
+ */
 fun ImageView.loadAsGif(drawable: Int) {
+    val activity = context.findActivity()
+    if (activity != null && (activity.isFinishing || activity.isDestroyed)) return
     Glide
         .with(this)
         .asGif()

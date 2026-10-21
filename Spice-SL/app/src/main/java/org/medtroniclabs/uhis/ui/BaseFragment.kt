@@ -62,8 +62,14 @@ abstract class BaseFragment<VB : ViewBinding> : Fragment() {
         return binding.root
     }
 
+    /**
+     * Shows the host Activity's loader, if this fragment is still attached.
+     *
+     * Uses a safe cast rather than [requireActivity] because this is called from
+     * callbacks that can outlive the fragment's attachment, matching [hideLoading].
+     */
     open fun showLoading() {
-        (requireActivity() as BaseActivity).showLoading()
+        (activity as? BaseActivity)?.showLoading()
     }
 
     open fun hideLoading() {

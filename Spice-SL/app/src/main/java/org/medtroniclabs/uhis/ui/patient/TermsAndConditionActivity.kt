@@ -215,6 +215,20 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
         }
     }
 
+    /**
+     * Stops the WebView and drops the activity-capturing client before teardown, so
+     * callbacks already queued on the main Looper land on a no-op client instead of
+     * calling back into a destroyed Activity, and the client stops holding this
+     * Activity alive.
+     */
+    override fun onDestroy() {
+        binding.termsConditionWebView.apply {
+            stopLoading()
+            webViewClient = WebViewClient()
+        }
+        super.onDestroy()
+    }
+
     override fun getUserJourney(): String = TERMS_AND_CONDITIONS
 
     private val onBackPressedCallback: OnBackPressedCallback = object : OnBackPressedCallback(true) {

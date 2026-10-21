@@ -207,14 +207,26 @@ abstract class BaseActivity : SpiceRootActivity(), ImeInset {
         binding.ivBack.visibility = View.VISIBLE
     }
 
+    /**
+     * Shows the full-screen loader.
+     *
+     * No-ops once the Activity is finishing or destroyed, because this is routinely
+     * called from callbacks that can outlive the screen (network/Room results,
+     * WebViewClient callbacks delivered as posted main-Looper messages).
+     */
     fun showLoading() {
+        if (isFinishing || isDestroyed) return
         binding.loadingProgress.visibility = View.VISIBLE
         binding.loaderImage.apply {
             loadAsGif(R.drawable.ic_rotating_uhis_logo)
         }
     }
 
+    /**
+     * Hides the full-screen loader, with the same post-destroy guard as [showLoading].
+     */
     fun hideLoading() {
+        if (isFinishing || isDestroyed) return
         binding.loadingProgress.visibility = View.GONE
         binding.loaderImage.apply {
             resetImageView()
