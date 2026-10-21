@@ -102,6 +102,11 @@ class UploadWorker @AssistedInject constructor(
         userId: String,
         role: String,
     ): Boolean {
+        // A failed drain is not a recoverable "no new data this time" - the rows stay in the DB
+        // and the next run re-uploads everything this one just sent. It has to fail the run so
+        // WorkManager retries and the problem is visible instead of silent (UHIS-3045).
+        var drained = true
+
         getAllAnalyticsData(userId, role)?.let { (analyticsData, ids) ->
             try {
                 val fileName = AnalyticsUtils.getAnalyticsFileName(analyticsData.userAnalytics.userId)
@@ -117,15 +122,18 @@ class UploadWorker @AssistedInject constructor(
                 // any events logged concurrently after the read above stay for the next run.
                 repository.deleteAnalyticsByIds(ids)
             } catch (e: Exception) {
-                Timber.tag("Analytics").e(e, "Failed to generate analytics report")
+                drained = false
+                Timber.tag("Analytics").e(e, "Failed to generate analytics report for %s events", ids.size)
             }
         }
 
         // Upload the file just written above along with any files left over from failed
         // previous runs, even if there was no new data this time.
-        return baseUrl?.let {
+        val allUploaded = baseUrl?.let {
             uploadFileFilter(initializeApiService(it, authorizationToken, buildType))
         } ?: true
+
+        return allUploaded && drained
     }
 
     // While extracting file from local Directory filtering based on userid

@@ -18,6 +18,7 @@ import org.medtroniclabs.uhis.app.analytics.db.AnalyticsRepository
 import org.medtroniclabs.uhis.app.analytics.model.AppAnalyticDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils.setAppVersion
 import org.medtroniclabs.uhis.appextensions.isDebug
 import org.medtroniclabs.uhis.common.AnalyticsInputDataFactory
 import org.medtroniclabs.uhis.common.DeviceSystemInfoUtils
@@ -52,6 +53,11 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
         super.onCreate()
         initTimber()
         initPreference()
+        // Set here rather than only from an Activity: WorkManager starts this process in the
+        // background with no UI, and UploadWorker serializes AppAnalyticDetail.appVersion into
+        // every report. onCreate runs on every process start, so the field is never empty by the
+        // time a report is written (UHIS-3045).
+        AppAnalyticDetail.setAppVersion(BuildConfig.VERSION_NAME)
         startUserJourneySession()
         logAppLaunchEvent()
         handleAppForeground()

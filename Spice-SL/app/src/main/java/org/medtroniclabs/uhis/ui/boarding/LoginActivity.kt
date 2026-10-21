@@ -11,7 +11,6 @@ import androidx.core.net.toUri
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
-import org.medtroniclabs.uhis.app.analytics.model.AppAnalyticDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.LOGIN_SCREEN
 import org.medtroniclabs.uhis.appextensions.getStringForLocale
 import org.medtroniclabs.uhis.appextensions.hideKeyboard
@@ -54,10 +53,6 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
         attachObservers()
         createAndSaveDeviceId()
         checkNotificationPermission()
-
-        // 3. Set app version name
-        val packageInfo = applicationContext.packageManager.getPackageInfo(packageName, 0)
-        AppAnalyticDetail.appVersion = packageInfo.versionName ?: ""
     }
 
     override fun consumeImeInsets(): Boolean = true

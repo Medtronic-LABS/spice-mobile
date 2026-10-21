@@ -50,7 +50,7 @@ class AnalyticsRepository(private val ctx: Context) {
         return logEvent(eventName, parameter)
     }
 
-    suspend fun getAllAnalytics(): List<Analytics> = dao.getAllAnalytics()
+    suspend fun getAllAnalytics(limit: Int = AnalyticsDefinedParams.MAX_EVENTS_PER_UPLOAD): List<Analytics> = dao.getAllAnalytics(limit)
 
     suspend fun insertUserJourney(userJourney: String): Long =
         insertAnalyticsSafely(
@@ -67,5 +67,7 @@ class AnalyticsRepository(private val ctx: Context) {
             ),
         )
 
-    suspend fun deleteAnalyticsByIds(ids: List<Long>) = dao.deleteAnalyticsByIds(ids)
+    // No try/catch here, unlike the insert path: a failed drain means the next run re-uploads
+    // everything it just sent, so the caller has to see the failure and retry the run.
+    suspend fun deleteAnalyticsByIds(ids: List<Long>) = dao.deleteAnalyticsByIdsInBatches(ids)
 }

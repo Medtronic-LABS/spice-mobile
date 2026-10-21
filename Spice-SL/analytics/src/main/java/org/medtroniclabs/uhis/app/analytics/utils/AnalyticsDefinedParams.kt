@@ -224,4 +224,13 @@ object AnalyticsDefinedParams {
     const val DEVICE_MODEL = "deviceModel"
     const val OS_VERSION = "osVersion"
     const val SCREEN_INFO = "screenInfo"
+
+    // Upload drain limits (UHIS-3045). Module-internal - they describe how the local store is
+    // emptied, which is not part of the API :app consumes.
+    //
+    // MAX_EVENTS_PER_UPLOAD caps how many events one upload carries; with 15-minute runs this is
+    // far more headroom than a normal device needs, and it only bites on a long-offline backlog.
+    // DELETE_BATCH_SIZE stays comfortably under SQLite's 999 bind-variable limit on API <= 30.
+    internal const val MAX_EVENTS_PER_UPLOAD = 5000
+    internal const val DELETE_BATCH_SIZE = 500
 }

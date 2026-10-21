@@ -42,7 +42,6 @@ import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.model.AppAnalyticDetail
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils.getAppVersion
 import org.medtroniclabs.uhis.appextensions.WORKER_UNIQUE_NAME
 import org.medtroniclabs.uhis.appextensions.cancelAllWorker
 import org.medtroniclabs.uhis.appextensions.gone
@@ -164,7 +163,6 @@ class LandingActivity :
         updateSideBarFooter()
         schedulePeriodicUploadWork(this)
         onClickUploadLog()
-        AppAnalyticDetail.getAppVersion(BuildConfig.VERSION_NAME)
         attachObserver()
         runAppVersionCheck()
         // Deeplink for directly goes to Search patient

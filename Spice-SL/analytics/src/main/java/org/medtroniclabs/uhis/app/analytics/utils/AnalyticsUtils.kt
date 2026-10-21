@@ -131,7 +131,7 @@ object AnalyticsUtils {
         return dateFormat.format(currentTime)
     }
 
-    fun AppAnalyticDetail.getAppVersion(versionName: String): String =
+    fun AppAnalyticDetail.setAppVersion(versionName: String): String =
         this.appVersion.ifEmpty {
             this.appVersion = versionName
             versionName
