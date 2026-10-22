@@ -56,6 +56,27 @@ Key packages under `app/src/main/java/org/medtroniclabs/uhis/`:
 
 The `:analytics` module is intentionally decoupled: it has its own Room database/schema and its own Retrofit client, and is consumed by `:app` purely through `AnalyticsRepository` (injected via Hilt) — don't reach into its internals from `:app` beyond that repository API.
 
+## Assessment form conditional rendering
+
+Assessment forms are rendered by `FormGenerator` from a server-supplied layout, but each fragment under `ui/assessment/fragment/` layers its own runtime conditions on top: fields shown or hidden by tag, status suffixes appended to titles, dialog options filtered, fields marked mandatory or read-only, and sections built dynamically. None of this is visible in the form config.
+
+`docs/assessment_form_conditions/` documents these per screen, one `*_form_conditional_rendering_min.md` per form, each opening with a quick-reference table of what is shown when and what status is calculated on which condition:
+
+| Doc | Screen |
+| --- | --- |
+| `rmnch_anc_form_conditional_rendering_min.md` | ANC (visit number × gestational age visibility, status suffixes) |
+| `rmnch_pnc_form_conditional_rendering_min.md` | PNC (visit number branches, mandatory markers, high-risk highlights) |
+| `rmnch_child_form_conditional_rendering_min.md` | Childhood Visit (age bands, weight ranges, illness option filtering) |
+| `pregnancyoutcome_form_conditional_rendering_min.md` | Pregnancy Outcome (dynamic baby cards, preterm suffix, cause-of-death filtering) |
+| `pregnantwomenregistration_form_conditional_rendering_min.md` | Pregnant Women Registration (LMP threshold branch) |
+| `ncd_form_conditional_rendering_min.md` | NCD |
+| `cataract_form_conditional_rendering_min.md` | Cataract |
+| `eyecare_form_conditional_rendering_min.md` | Eye Care |
+| `familyplanning_form_conditional_rendering_min.md` | Family Planning (no conditional rendering) |
+| `otherservices_form_conditional_rendering_min.md` | Other Services (no conditional rendering) |
+
+ANC, PNC and Childhood Visit are three workflows of the single `AssessmentRMNCHFragment`, selected by `viewModel.workflowName` — hence three docs for one file. Read the relevant doc before changing a form's visibility, status or mandatory logic, and update it when that logic changes. The docs cover rendering conditions only: submit-time gating (location checks, validation that blocks submission) and instruction dialogs are deliberately out of scope.
+
 ## Working conventions
 
 - When adding fields to nested multi-level request DTOs, check with the user whether a new field belongs nested or top-level rather than assuming.
