@@ -41,6 +41,7 @@
             app:itemBackground="@drawable/divider_nav_menu"
             app:itemIconTint="@color/navigation_selection_color"
             app:itemRippleColor="@color/transparent"
+            app:itemTextAppearance="@style/NavMenuTextAppearance"
             app:itemTextColor="@color/navigation_selection_text_color"
             app:menu="@menu/activity_landing_menu">
 

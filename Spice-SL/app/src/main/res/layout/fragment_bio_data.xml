@@ -28,7 +28,7 @@
                     android:paddingHorizontal="@dimen/_16sdp"
                     android:paddingVertical="@dimen/_10sdp"
                     android:text="@string/bio_data"
-                    android:textSize="@dimen/_16ssp"
+                    android:textSize="@dimen/_18ssp"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />

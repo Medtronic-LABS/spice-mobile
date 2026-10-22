@@ -20,7 +20,7 @@
         android:layout_height="wrap_content"
         android:fontFamily="@font/inter_bold"
         android:text="@string/register"
-        android:layout_marginTop="@dimen/_8sdp"
+        android:layout_marginTop="@dimen/_4sdp"
         android:textColor="@color/grey_black"
-        android:textSize="@dimen/_14ssp"/>
+        android:textSize="@dimen/_18ssp"/>
 </LinearLayout>

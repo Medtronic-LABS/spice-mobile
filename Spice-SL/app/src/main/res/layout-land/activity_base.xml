@@ -47,7 +47,7 @@
             android:paddingStart="@dimen/_30sdp"
             android:paddingEnd="@dimen/_0dp"
             android:textColor="@color/white"
-            android:textSize="@dimen/_16ssp"
+            android:textSize="@dimen/_18ssp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/ivRedAlert"
             app:layout_constraintHorizontal_chainStyle="packed"

@@ -13,9 +13,9 @@
         android:fontFamily="@font/inter_regular"
         android:text=""
         android:textColor="@color/charcoal_grey"
-        android:textSize="@dimen/_14ssp"
+        android:textSize="@dimen/_16ssp"
         app:layout_constraintEnd_toStartOf="@+id/tvRowSeparator"
-        app:layout_constraintHorizontal_weight="1"
+        app:layout_constraintHorizontal_weight="0.4"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
     <TextView
@@ -26,9 +26,9 @@
         android:gravity="center"
         android:text="@string/separator_colon"
         android:textColor="@color/charcoal_grey"
-        android:textSize="@dimen/_14ssp"
+        android:textSize="@dimen/_16ssp"
         app:layout_constraintEnd_toStartOf="@+id/tvValue"
-        app:layout_constraintHorizontal_weight="0.3"
+        app:layout_constraintHorizontal_weight="0.05"
         app:layout_constraintStart_toEndOf="@id/tvKey"
         app:layout_constraintTop_toTopOf="@id/tvKey"/>
     <TextView
@@ -38,9 +38,9 @@
         android:fontFamily="@font/inter_regular"
         android:text=""
         android:textColor="@color/navy_blue"
-        android:textSize="@dimen/_16ssp"
+        android:textSize="@dimen/_18ssp"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_weight="1"
+        app:layout_constraintHorizontal_weight="0.6"
         app:layout_constraintStart_toEndOf="@+id/tvRowSeparator"
         app:layout_constraintTop_toTopOf="@id/tvKey" />
 

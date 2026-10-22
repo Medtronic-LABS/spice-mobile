@@ -39,7 +39,7 @@
                 android:gravity="center"
                 android:paddingHorizontal="@dimen/_10sdp"
                 android:paddingVertical="@dimen/_10sdp"
-                android:textSize="@dimen/_16ssp"
+                android:textSize="@dimen/_18ssp"
                 app:layout_constraintEnd_toEndOf="@id/viewCardBG"
                 app:layout_constraintStart_toStartOf="@id/viewCardBG"
                 app:layout_constraintTop_toTopOf="@id/viewCardBG" />
@@ -50,7 +50,7 @@
                 android:layout_height="wrap_content"
                 android:animateLayoutChanges="true"
                 android:orientation="vertical"
-                android:paddingVertical="@dimen/_12sdp"
+                android:paddingVertical="@dimen/_6sdp"
                 app:layout_constraintTop_toBottomOf="@+id/viewCardBG">
 
             </LinearLayout>

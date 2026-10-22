@@ -21,6 +21,7 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
@@ -80,7 +81,8 @@ internal fun <T> dashboardChoiceRow(
                 Text(
                     text = stringResource(labelRes(item)),
                     color = colorResource(if (isSelected) R.color.white else R.color.secondary_black),
-                    fontSize = 14.sp,
+                    fontSize = 18.sp,
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                     modifier = Modifier
                         .widthIn(min = minTabWidth)
                         .clip(shape)

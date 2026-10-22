@@ -60,14 +60,13 @@
 
                     <TextView
                         android:id="@+id/tvTitle"
-                        style="@style/Form_Header_Style"
+                        style="@style/Form_Header_Style_18"
                         android:layout_width="match_parent"
                         android:layout_weight="1"
                         android:background="@color/grey_bg"
                         android:gravity="center"
                         android:padding="@dimen/_10sdp"
-                        android:text="@string/counselling"
-                        android:textSize="@dimen/_16ssp" />
+                        android:text="@string/counselling" />
 
                     <TextView
                         android:id="@+id/emptyErrorMessage"

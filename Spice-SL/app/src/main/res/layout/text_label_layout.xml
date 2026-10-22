@@ -5,11 +5,11 @@
     android:layout_height="wrap_content"
     android:animateLayoutChanges="true"
     android:paddingHorizontal="@dimen/_16sdp"
-    android:paddingVertical="@dimen/_12sdp">
+    android:paddingVertical="@dimen/_8sdp">
 
     <TextView
         android:id="@+id/tvTitle"
-        style="@style/TextStyle_Medium_14_NoBG"
+        style="@style/TextStyle_Medium_16_NoBG"
         android:paddingEnd="@dimen/_10sdp"
         tools:ignore="RtlSymmetry" />
 

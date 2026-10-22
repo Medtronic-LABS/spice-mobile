@@ -77,7 +77,7 @@ private fun dashboardSectionHeading(title: String) {
     Text(
         text = title,
         color = colorResource(R.color.navy_blue),
-        fontSize = 14.sp,
+        fontSize = 18.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(
             start = dimensionResource(R.dimen._4sdp),
@@ -116,7 +116,7 @@ private fun dashboardKpiCard(
         Text(
             text = title,
             color = colorResource(R.color.house_hold_title),
-            fontSize = 14.sp,
+            fontSize = 18.sp,
             modifier = Modifier
                 .weight(1f)
                 .padding(dimensionResource(R.dimen._12sdp)),
@@ -135,7 +135,7 @@ private fun dashboardKpiCard(
             Text(
                 text = count,
                 color = colorResource(R.color.white),
-                fontSize = 20.sp,
+                fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
             )
