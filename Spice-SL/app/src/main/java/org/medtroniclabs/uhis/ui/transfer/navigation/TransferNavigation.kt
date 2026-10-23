@@ -20,3 +20,14 @@ fun NavController.navigateToMemberSearchFilters() {
         launchSingleTop = true
     }
 }
+
+/**
+ * Opens the member details screen after a valid member search.
+ *
+ * The destination is a type-safe `@Serializable` object, so no route string is built by hand.
+ */
+fun NavController.navigateToMemberDetails() {
+    navigate(MemberDetails) {
+        launchSingleTop = true
+    }
+}

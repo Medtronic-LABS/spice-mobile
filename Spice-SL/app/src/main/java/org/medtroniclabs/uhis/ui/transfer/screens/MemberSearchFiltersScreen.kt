@@ -33,6 +33,7 @@ import org.medtroniclabs.uhis.ui.transfer.viewmodel.TransferViewModel
 @Composable
 fun MemberSearchFiltersScreen(
     onBack: () -> Unit,
+    onSearchSuccess: () -> Unit,
     viewModel: TransferViewModel = hiltViewModel(),
 ) {
     MemberSearchFiltersContent(
@@ -41,7 +42,12 @@ fun MemberSearchFiltersScreen(
         onGenderChange = viewModel::updateGenderFilter,
         ageRange = viewModel.ageRangeFilter,
         onAgeRangeChange = viewModel::updateAgeRangeFilter,
-        onSearch = viewModel::validateMemberSearch,
+        onSearch = {
+            viewModel.validateMemberSearch()
+            if (viewModel.memberGeo.isComplete) {
+                onSearchSuccess()
+            }
+        },
         onBack = onBack,
     )
 }

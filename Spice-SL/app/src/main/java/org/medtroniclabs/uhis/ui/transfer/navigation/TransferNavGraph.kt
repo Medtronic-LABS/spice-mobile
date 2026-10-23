@@ -4,6 +4,8 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
+import org.medtroniclabs.uhis.ui.transfer.model.TransferMemberSample
+import org.medtroniclabs.uhis.ui.transfer.screens.MemberDetailsScreen
 import org.medtroniclabs.uhis.ui.transfer.screens.MemberSearchFiltersScreen
 import org.medtroniclabs.uhis.ui.transfer.screens.TransferLandingScreen
 
@@ -28,7 +30,18 @@ fun NavGraphBuilder.transferGraph(
         }
 
         composable<MemberSearchFilters> {
-            MemberSearchFiltersScreen(onBack = navController::popBackStack)
+            MemberSearchFiltersScreen(
+                onBack = navController::popBackStack,
+                onSearchSuccess = navController::navigateToMemberDetails,
+            )
+        }
+
+        composable<MemberDetails> {
+            MemberDetailsScreen(
+                member = TransferMemberSample.shirinAktar,
+                onTransfer = { },
+                onBack = navController::popBackStack,
+            )
         }
     }
 }

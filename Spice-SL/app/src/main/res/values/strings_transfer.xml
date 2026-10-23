@@ -20,4 +20,17 @@
     <string name="transfer_age_19_35">19-35</string>
     <string name="transfer_age_36_60">36-60</string>
     <string name="transfer_age_60_plus">60+</string>
+    <string name="transfer_member_details">Member Details</string>
+    <string name="transfer_member_subtitle">%1$s, %2$d yrs · %3$s</string>
+    <string name="transfer_external_member_badge">EXTERNAL MEMBER</string>
+    <string name="transfer_household_head_badge">HOUSEHOLD HEAD</string>
+    <string name="transfer_mobile_number">Mobile Number</string>
+    <string name="transfer_nid">NID / Birth Reg. No.</string>
+    <string name="transfer_household_head">Household Head</string>
+    <string name="transfer_registration_date">Registration Date</string>
+    <string name="transfer_current_village">Current Village</string>
+    <string name="transfer_current_sk">Current SK</string>
+    <string name="transfer_current_ss">Current SS</string>
+    <string name="transfer_total_in_household">Total in Household</string>
+    <string name="transfer_services_summary">Services Summary</string>
 </resources>

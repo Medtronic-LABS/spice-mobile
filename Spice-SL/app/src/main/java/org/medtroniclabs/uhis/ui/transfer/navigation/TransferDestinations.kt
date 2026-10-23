@@ -15,3 +15,6 @@ data object TransferLanding
 
 @Serializable
 data object MemberSearchFilters
+
+@Serializable
+data object MemberDetails
