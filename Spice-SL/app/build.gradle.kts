@@ -11,6 +11,7 @@ plugins {
     // kotlin-android removed: AGP 9 built-in Kotlin — re-adding it fails configure.
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.parcelize")
+    id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.dagger.hilt.android")
     id("com.google.gms.google-services")
     id("com.google.firebase.crashlytics")
@@ -223,6 +224,7 @@ dependencies {
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
 
     implementation("androidx.hilt:hilt-common:1.2.0")
+    implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
     implementation("androidx.hilt:hilt-work:1.2.0")
 
     // Use only the KTX artifact and align to latest you used elsewhere
@@ -326,6 +328,11 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose")
     implementation("androidx.compose.runtime:runtime-livedata")
+
+    // Type-safe Navigation Compose (navigation<T>/composable<T>/navigate(T) need Navigation 2.8+,
+    // a plain hilt-navigation-compose does not guarantee that) + serialization for the routes.
+    implementation("androidx.navigation:navigation-compose:2.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
 
     implementation("io.github.g00fy2.quickie:quickie-bundled:1.11.0")
 

@@ -25,6 +25,11 @@
             android:title="@string/external_member" />
 
         <item
+            android:id="@+id/transfer"
+            android:icon="@drawable/ic_patient_transfer"
+            android:title="@string/transfer" />
+
+        <item
             android:id="@+id/offline_sync"
             android:icon="@drawable/ic_offline_sync_image"
             android:title="@string/offline_sync"

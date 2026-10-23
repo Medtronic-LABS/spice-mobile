@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="transfer_offline_notice">This feature requires an active internet connection from search through to confirmation. No offline mode is supported.</string>
+    <string name="transfer_choose_type">Choose transfer type</string>
+    <string name="transfer_member_title">Member Transfer</string>
+    <string name="transfer_member_desc">Move a single member to a household in your catchment</string>
+    <string name="transfer_household_title">Household Transfer</string>
+    <string name="transfer_household_desc">Move an entire household to a new village</string>
+    <string name="transfer_search_source_member">Search source member — country-wide</string>
+    <string name="transfer_village_locality">Village / Locality</string>
+    <string name="transfer_select_division">Select Division</string>
+    <string name="transfer_select_district">Select District</string>
+    <string name="transfer_select_upazila">Select Upazila</string>
+    <string name="transfer_select_union_ward">Select Union/Ward</string>
+    <string name="transfer_select_village">Select Village/Locality</string>
+    <string name="transfer_optional_filters">Optional filters</string>
+    <string name="transfer_age_range">Age Range</string>
+    <string name="transfer_any">Any</string>
+    <string name="transfer_age_0_18">0-18</string>
+    <string name="transfer_age_19_35">19-35</string>
+    <string name="transfer_age_36_60">36-60</string>
+    <string name="transfer_age_60_plus">60+</string>
+</resources>
