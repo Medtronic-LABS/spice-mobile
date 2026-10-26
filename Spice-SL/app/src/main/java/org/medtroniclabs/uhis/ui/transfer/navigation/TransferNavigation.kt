@@ -22,12 +22,39 @@ fun NavController.navigateToMemberSearchFilters() {
 }
 
 /**
- * Opens the member details screen after a valid member search.
+ * Opens the members already returned for the selected village.
+ */
+fun NavController.navigateToMemberResults() {
+    navigate(MemberResults) {
+        launchSingleTop = true
+    }
+}
+
+/**
+ * Opens the member details screen for the member chosen from the results.
  *
  * The destination is a type-safe `@Serializable` object, so no route string is built by hand.
  */
 fun NavController.navigateToMemberDetails() {
     navigate(MemberDetails) {
+        launchSingleTop = true
+    }
+}
+
+/**
+ * Opens catchment households the selected member can move into.
+ */
+fun NavController.navigateToDestinationHouseholds() {
+    navigate(DestinationHouseholdList) {
+        launchSingleTop = true
+    }
+}
+
+/**
+ * Opens the household chosen on Select Destination.
+ */
+fun NavController.navigateToDestinationHouseholdDetails() {
+    navigate(DestinationHouseholdDetails) {
         launchSingleTop = true
     }
 }

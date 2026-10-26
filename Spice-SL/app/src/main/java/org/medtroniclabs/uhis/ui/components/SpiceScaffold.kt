@@ -20,8 +20,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -36,7 +36,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -95,25 +97,25 @@ private fun SpiceTopAppBar(
             modifier =
                 Modifier
                     .windowInsetsPadding(WindowInsets.statusBars)
-                    .height(56.dp)
-                    .padding(contentPadding),
+                    .height(56.dp),
         ) {
-            Box(
+            Icon(
+                painter = painterResource(R.drawable.ic_back_arrow),
+                contentDescription = stringResource(R.string.arrow_back),
+                tint = Color.Unspecified,
                 modifier =
                     Modifier
                         .align(Alignment.CenterStart)
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .clickable(role = Role.Button, onClick = onBack),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_back_arrow),
-                    contentDescription = stringResource(R.string.back),
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(24.dp),
-                )
-            }
+                        .wrapContentSize(align = Alignment.CenterStart, unbounded = true)
+                        .clickable(role = Role.Button, onClick = onBack)
+                        .padding(
+                            horizontal = dimensionResource(R.dimen._20sdp),
+                            vertical = dimensionResource(R.dimen._20sdp),
+                        ).size(
+                            width = dimensionResource(R.dimen._14sdp),
+                            height = dimensionResource(R.dimen._18sdp),
+                        ),
+            )
             Text(
                 text = title,
                 color = MaterialTheme.colorScheme.onPrimary,
@@ -124,6 +126,7 @@ private fun SpiceTopAppBar(
                 modifier =
                     Modifier
                         .align(Alignment.Center)
+                        .padding(contentPadding)
                         .padding(titlePadding)
                         .semantics { heading() },
             )

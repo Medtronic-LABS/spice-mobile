@@ -45,6 +45,7 @@ fun MemberSearchFiltersScreen(
         onSearch = {
             viewModel.validateMemberSearch()
             if (viewModel.memberGeo.isComplete) {
+                viewModel.searchMembers()
                 onSearchSuccess()
             }
         },

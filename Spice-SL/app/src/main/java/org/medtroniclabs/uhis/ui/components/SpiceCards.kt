@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.ui.theme.SpiceTextStyles
@@ -44,6 +45,23 @@ fun SpiceClickableCard(
 @Composable
 fun SpiceInfoBanner(
     text: String,
+    @DrawableRes iconRes: Int,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+    iconModifier: Modifier = Modifier,
+) {
+    SpiceInfoBanner(
+        text = AnnotatedString(text),
+        iconRes = iconRes,
+        contentPadding = contentPadding,
+        modifier = modifier,
+        iconModifier = iconModifier,
+    )
+}
+
+@Composable
+fun SpiceInfoBanner(
+    text: AnnotatedString,
     @DrawableRes iconRes: Int,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
