@@ -1,104 +1,144 @@
 package org.medtroniclabs.uhis.ui.transfer.viewmodel
 
-import androidx.compose.runtime.Stable
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 
-@Stable
-class GeoFilterState {
-    var division by mutableStateOf<String?>(null)
-        private set
-    var district by mutableStateOf<String?>(null)
-        private set
-    var upazila by mutableStateOf<String?>(null)
-        private set
-    var union by mutableStateOf<String?>(null)
-        private set
-    var village by mutableStateOf<String?>(null)
-        private set
-    var showErrors by mutableStateOf(false)
+/**
+ * Division through village selection for transfer search.
+ * Option lists update from the level chosen above them.
+ */
+class GeoFilterState(
+    scope: CoroutineScope,
+) {
+    private val divisionState = MutableStateFlow<String?>(null)
+    private val districtState = MutableStateFlow<String?>(null)
+    private val upazilaState = MutableStateFlow<String?>(null)
+    private val unionState = MutableStateFlow<String?>(null)
+    private val villageState = MutableStateFlow<String?>(null)
+    private val showErrorsState = MutableStateFlow(false)
+
+    val division: StateFlow<String?> = divisionState
+    val district: StateFlow<String?> = districtState
+    val upazila: StateFlow<String?> = upazilaState
+    val union: StateFlow<String?> = unionState
+    val village: StateFlow<String?> = villageState
+    val showErrors: StateFlow<Boolean> = showErrorsState
 
     val divisions: List<String> = GEO.keys.toList()
 
-    val districts: List<String> by derivedStateOf {
-        division?.let { GEO[it]?.keys?.toList() }.orEmpty()
-    }
+    val districts: StateFlow<List<String>> =
+        divisionState
+            .map { selected -> selected?.let { GEO[it]?.keys?.toList() }.orEmpty() }
+            .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
-    val upazilas: List<String> by derivedStateOf {
-        division?.let { div -> district?.let { GEO[div]?.get(it)?.keys?.toList() } }.orEmpty()
-    }
+    val upazilas: StateFlow<List<String>> =
+        combine(divisionState, districtState) { selectedDivision, selectedDistrict ->
+            if (selectedDivision == null || selectedDistrict == null) {
+                emptyList()
+            } else {
+                GEO[selectedDivision]
+                    ?.get(selectedDistrict)
+                    ?.keys
+                    ?.toList()
+                    .orEmpty()
+            }
+        }.stateIn(scope, SharingStarted.Eagerly, emptyList())
 
-    val unions: List<String> by derivedStateOf {
-        division
-            ?.let { div ->
-                district?.let { dist ->
-                    upazila?.let {
-                        GEO[div]
-                            ?.get(dist)
-                            ?.get(it)
-                            ?.keys
-                            ?.toList()
-                    }
-                }
-            }.orEmpty()
-    }
+    val unions: StateFlow<List<String>> =
+        combine(divisionState, districtState, upazilaState) { selectedDivision, selectedDistrict, selectedUpazila ->
+            if (selectedDivision == null || selectedDistrict == null || selectedUpazila == null) {
+                emptyList()
+            } else {
+                GEO[selectedDivision]
+                    ?.get(selectedDistrict)
+                    ?.get(selectedUpazila)
+                    ?.keys
+                    ?.toList()
+                    .orEmpty()
+            }
+        }.stateIn(scope, SharingStarted.Eagerly, emptyList())
 
-    val villages: List<String> by derivedStateOf {
-        division
-            ?.let { div ->
-                district?.let { dist ->
-                    upazila?.let { upz -> union?.let { GEO[div]?.get(dist)?.get(upz)?.get(it) } }
-                }
-            }.orEmpty()
-    }
+    val villages: StateFlow<List<String>> =
+        combine(
+            divisionState,
+            districtState,
+            upazilaState,
+            unionState,
+        ) { selectedDivision, selectedDistrict, selectedUpazila, selectedUnion ->
+            if (selectedDivision == null || selectedDistrict == null || selectedUpazila == null || selectedUnion == null) {
+                emptyList()
+            } else {
+                GEO[selectedDivision]
+                    ?.get(selectedDistrict)
+                    ?.get(selectedUpazila)
+                    ?.get(selectedUnion)
+                    .orEmpty()
+            }
+        }.stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     val isComplete: Boolean
-        get() = village != null
+        get() = villageState.value != null
 
+    /**
+     * Stores the division and clears every level below it.
+     */
     fun selectDivision(value: String) {
-        division = value
-        district = null
-        upazila = null
-        union = null
-        village = null
-        showErrors = false
+        divisionState.value = value
+        districtState.value = null
+        upazilaState.value = null
+        unionState.value = null
+        villageState.value = null
+        showErrorsState.value = false
     }
 
+    /**
+     * Stores the district and clears every level below it.
+     */
     fun selectDistrict(value: String) {
-        district = value
-        upazila = null
-        union = null
-        village = null
-        showErrors = false
+        districtState.value = value
+        upazilaState.value = null
+        unionState.value = null
+        villageState.value = null
+        showErrorsState.value = false
     }
 
+    /**
+     * Stores the upazila and clears every level below it.
+     */
     fun selectUpazila(value: String) {
-        upazila = value
-        union = null
-        village = null
-        showErrors = false
+        upazilaState.value = value
+        unionState.value = null
+        villageState.value = null
+        showErrorsState.value = false
     }
 
+    /**
+     * Stores the union and clears the village.
+     */
     fun selectUnion(value: String) {
-        union = value
-        village = null
-        showErrors = false
+        unionState.value = value
+        villageState.value = null
+        showErrorsState.value = false
     }
 
+    /**
+     * Stores the village and clears the incomplete-search error.
+     */
     fun selectVillage(value: String) {
-        village = value
-        showErrors = false
+        villageState.value = value
+        showErrorsState.value = false
     }
 
-    fun clear() {
-        division = null
-        district = null
-        upazila = null
-        union = null
-        village = null
-        showErrors = false
+    /**
+     * Shows or hides the incomplete-search error on the location dropdowns.
+     */
+    fun updateShowErrors(show: Boolean) {
+        showErrorsState.value = show
     }
 
     private companion object {

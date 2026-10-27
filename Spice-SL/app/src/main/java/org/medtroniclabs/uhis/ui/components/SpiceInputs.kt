@@ -113,6 +113,7 @@ fun <T> SpiceDropdownField(
             DropdownMenu(
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
+                shape = FieldShape,
                 modifier =
                     Modifier
                         .width(with(LocalDensity.current) { fieldWidthPx.toDp() })

@@ -1,6 +1,7 @@
 package org.medtroniclabs.uhis.ui.transfer.navigation
 
 import androidx.navigation.NavController
+import org.medtroniclabs.uhis.ui.transfer.model.HouseholdTransferOutcome
 
 // Navigation actions of the Transfer feature. Screens never touch destinations directly: they
 // receive callbacks, and TransferNavGraph connects those callbacks to the functions below. That
@@ -35,8 +36,8 @@ fun NavController.navigateToMemberResults() {
  *
  * The destination is a type-safe `@Serializable` object, so no route string is built by hand.
  */
-fun NavController.navigateToMemberDetails() {
-    navigate(MemberDetails) {
+fun NavController.navigateToMemberTransferMemberDetails() {
+    navigate(MemberTransferMemberDetails) {
         launchSingleTop = true
     }
 }
@@ -53,8 +54,8 @@ fun NavController.navigateToDestinationHouseholds() {
 /**
  * Opens the household chosen on Select Destination.
  */
-fun NavController.navigateToDestinationHouseholdDetails(householdId: Long) {
-    navigate(DestinationHouseholdDetails(householdId)) {
+fun NavController.navigateToMemberTransferHouseholdDetails(householdId: Long) {
+    navigate(MemberTransferHouseholdDetails(householdId)) {
         launchSingleTop = true
     }
 }
@@ -73,4 +74,58 @@ fun NavController.navigateToMemberTransferSuccess() {
  */
 fun NavController.finishMemberTransfer() {
     popBackStack(TransferLanding, inclusive = false)
+}
+
+/**
+ * Opens household location filters from the Transfer landing screen.
+ */
+fun NavController.navigateToHouseholdSearchFilters() {
+    navigate(HouseholdSearchFilters) {
+        launchSingleTop = true
+    }
+}
+
+/**
+ * Opens the household list for the location chosen on the filters screen.
+ */
+fun NavController.navigateToHouseholdResults() {
+    navigate(HouseholdResults) {
+        launchSingleTop = true
+    }
+}
+
+/**
+ * Opens details for the household chosen from the results list.
+ */
+fun NavController.navigateToHouseholdTransferHouseholdDetails(householdId: Long) {
+    navigate(HouseholdTransferHouseholdDetails(householdId)) {
+        launchSingleTop = true
+    }
+}
+
+/**
+ * Opens catchment villages the household can move to.
+ */
+fun NavController.navigateToHouseholdDestinationVillage(householdId: Long) {
+    navigate(HouseholdDestinationVillage(householdId)) {
+        launchSingleTop = true
+    }
+}
+
+/**
+ * Opens the household transfer success screen and clears the search flow behind it.
+ */
+fun NavController.navigateToHouseholdTransferSuccess(result: HouseholdTransferOutcome) {
+    navigate(
+        HouseholdTransferSuccessRoute(
+            familyName = result.familyName,
+            memberCount = result.memberCount,
+            newNumber = result.newNumber,
+            villageName = result.villageName,
+            sourceNumber = result.sourceNumber,
+        ),
+    ) {
+        popUpTo<HouseholdSearchFilters> { inclusive = true }
+        launchSingleTop = true
+    }
 }

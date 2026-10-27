@@ -25,9 +25,8 @@ data class HouseHoldEntityWithLastActivity(
     val lastMemberRegisteredAt: Long,
     @ColumnInfo("total_registered_members")
     val totalRegisteredMembers: Int = 0,
-    /** Active member marked as household head, empty when none is set. */
     @ColumnInfo("household_head_name")
-    val householdHeadName: String = "",
+    val householdHeadName: String? = null,
 ) {
     @Ignore
     var assessmentHistory: List<MemberAssessmentHistoryEntity> = emptyList()

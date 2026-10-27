@@ -21,6 +21,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,6 +34,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.StateFlow
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseholdMemberWithTb
 import org.medtroniclabs.uhis.db.response.HouseHoldEntityWithLastActivity
@@ -50,7 +54,7 @@ private val householdDetailsBannerContentPadding = PaddingValues(horizontal = 14
 private val householdDetailsBannerIconModifier = Modifier.padding(top = 1.dp).size(16.dp)
 private val householdDetailsButtonContentPadding = PaddingValues(horizontal = 30.dp, vertical = 10.dp)
 private val householdDetailsButtonContainerPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp)
-private val householdDetailsCardShape = RoundedCornerShape(16.dp)
+private val householdDetailsCardShape = RoundedCornerShape(4.dp)
 private val householdDetailsButtonModifier =
     Modifier
         .fillMaxWidth()
@@ -58,16 +62,50 @@ private val householdDetailsButtonModifier =
         .heightIn(min = 48.dp)
 
 /**
- * Read-only destination household and its current members, before Confirm Transfer.
+ * Loads the household card and members, then shows the shared details layout.
+ * Leaves the screen when the load fails.
  */
 @Composable
-fun DestinationHouseholdDetailsScreen(
+internal fun HouseholdDetailsBody(
+    householdId: Long,
+    loadFailed: StateFlow<Boolean>,
+    household: StateFlow<HouseHoldEntityWithLastActivity?>,
+    members: StateFlow<List<HouseholdMemberWithTb>>,
+    onLoad: (Long) -> Unit,
+    memberName: String,
+    onConfirm: () -> Unit,
+    onBack: () -> Unit,
+    actionLabel: String,
+    showAddedMemberNote: Boolean,
+) {
+    val failed by loadFailed.collectAsStateWithLifecycle()
+    val card by household.collectAsStateWithLifecycle()
+    val memberRows by members.collectAsStateWithLifecycle()
+    LaunchedEffect(householdId) { onLoad(householdId) }
+    if (failed) {
+        LaunchedEffect(Unit) { onBack() }
+    } else {
+        HouseholdDetailsContent(
+            household = card,
+            members = memberRows,
+            memberName = memberName,
+            onConfirm = onConfirm,
+            onBack = onBack,
+            actionLabel = actionLabel,
+            showAddedMemberNote = showAddedMemberNote,
+        )
+    }
+}
+
+@Composable
+private fun HouseholdDetailsContent(
     household: HouseHoldEntityWithLastActivity?,
     members: List<HouseholdMemberWithTb>,
     memberName: String,
-    assignedSk: String,
     onConfirm: () -> Unit,
     onBack: () -> Unit,
+    actionLabel: String,
+    showAddedMemberNote: Boolean,
 ) {
     SpiceScreenScaffold(
         title = stringResource(R.string.household_details),
@@ -77,7 +115,7 @@ fun DestinationHouseholdDetailsScreen(
         bottomBar = {
             if (household != null) {
                 SpiceBottomActionBar(
-                    text = stringResource(R.string.transfer_confirm_transfer),
+                    text = actionLabel,
                     onClick = onConfirm,
                     buttonContentPadding = householdDetailsButtonContentPadding,
                     buttonModifier = householdDetailsButtonModifier,
@@ -91,8 +129,6 @@ fun DestinationHouseholdDetailsScreen(
                     HouseholdHeader(household)
                     Spacer(modifier = Modifier.height(16.dp))
                     HorizontalDivider(color = colorResource(R.color.divider_color))
-                    Spacer(modifier = Modifier.height(16.dp))
-                    HouseholdDetailGrid(household, members, assignedSk)
                 }
                 Spacer(modifier = Modifier.height(16.dp))
                 SpiceSectionHeader(text = stringResource(R.string.transfer_current_members))
@@ -104,15 +140,17 @@ fun DestinationHouseholdDetailsScreen(
                             HorizontalDivider(color = colorResource(R.color.divider_color))
                         }
                     }
-                    if (members.isNotEmpty()) {
+                    if (showAddedMemberNote && members.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(12.dp))
                     }
-                    SpiceInfoBanner(
-                        text = addedMemberBanner(memberName),
-                        iconRes = R.drawable.ic_form_info,
-                        contentPadding = householdDetailsBannerContentPadding,
-                        iconModifier = householdDetailsBannerIconModifier,
-                    )
+                    if (showAddedMemberNote) {
+                        SpiceInfoBanner(
+                            text = addedMemberBanner(memberName),
+                            iconRes = R.drawable.ic_form_info,
+                            contentPadding = householdDetailsBannerContentPadding,
+                            iconModifier = householdDetailsBannerIconModifier,
+                        )
+                    }
                 }
             }
         }
@@ -162,67 +200,6 @@ private fun HouseholdHeader(household: HouseHoldEntityWithLastActivity) {
                 style = SpiceTextStyles.CardRow,
             )
         }
-    }
-}
-
-@Composable
-private fun HouseholdDetailGrid(
-    household: HouseHoldEntityWithLastActivity,
-    members: List<HouseholdMemberWithTb>,
-    assignedSk: String,
-) {
-    val skName =
-        if (assignedSk.isBlank()) {
-            ""
-        } else {
-            stringResource(R.string.transfer_sk_you, assignedSk)
-        }
-    val headName = members.firstOrNull { member -> member.isHouseholdHead }?.name.orEmpty()
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        DetailRow(
-            leftLabel = stringResource(R.string.household_head),
-            leftValue = headName,
-            rightLabel = stringResource(R.string.transfer_assigned_sk),
-            rightValue = skName,
-        )
-        DetailRow(
-            leftLabel = stringResource(R.string.transfer_assigned_ss),
-            leftValue = household.shasthyaShebikaName,
-            rightLabel = stringResource(R.string.transfer_total_members),
-            rightValue = members.size.toString(),
-        )
-    }
-}
-
-@Composable
-private fun DetailRow(
-    leftLabel: String,
-    leftValue: String,
-    rightLabel: String,
-    rightValue: String,
-) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        DetailCell(label = leftLabel, value = leftValue, modifier = Modifier.weight(1f))
-        DetailCell(label = rightLabel, value = rightValue, modifier = Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun DetailCell(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier = modifier) {
-        Text(
-            text = label,
-            style = SpiceTextStyles.CardRow.copy(fontWeight = FontWeight.Medium),
-        )
-        Spacer(modifier = Modifier.height(3.dp))
-        Text(
-            text = value,
-            style = SpiceTextStyles.CardTitle.copy(fontSize = 12.5.sp),
-        )
     }
 }
 

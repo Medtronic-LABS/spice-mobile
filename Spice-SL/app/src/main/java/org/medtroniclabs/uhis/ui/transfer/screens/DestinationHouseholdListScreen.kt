@@ -1,9 +1,7 @@
 package org.medtroniclabs.uhis.ui.transfer.screens
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,8 +35,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.data.model.ChipViewItemModel
-import org.medtroniclabs.uhis.db.response.HouseHoldEntityWithLastActivity
-import org.medtroniclabs.uhis.ui.components.SpiceClickableCard
 import org.medtroniclabs.uhis.ui.components.SpiceDropdownField
 import org.medtroniclabs.uhis.ui.components.SpiceInfoBanner
 import org.medtroniclabs.uhis.ui.components.SpiceScreenScaffold
@@ -54,7 +49,6 @@ private val destinationScreenContentPadding = PaddingValues(start = 18.dp, top =
 private val destinationDropdownContentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
 private val destinationBannerContentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
 private val destinationBannerIconModifier = Modifier.padding(top = 1.dp).size(16.dp)
-private val destinationCardShape = RoundedCornerShape(16.dp)
 
 /**
  * Catchment households the selected member can move into.
@@ -125,28 +119,14 @@ fun DestinationHouseholdListScreen(
             } else {
                 LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     items(householdsToShow, key = { it.id }) { household ->
-                        DestinationCard(
+                        HouseholdResultCard(
+                            household = household,
                             selected = household.id == selectedId,
                             onClick = {
                                 selectedId = household.id
                                 onHouseholdSelected(household.id)
                             },
-                        ) {
-                            Text(text = household.name, style = SpiceTextStyles.CardTitle)
-                            BoldLine(
-                                label = stringResource(R.string.transfer_head_number_prefix),
-                                value = household.householdHeadName,
-                            )
-                            Text(text = household.householdNo.orEmpty(), style = SpiceTextStyles.CardRow)
-                            BoldLine(
-                                label = stringResource(R.string.transfer_village_prefix),
-                                value = household.subVillageName,
-                            )
-                            BoldLine(
-                                label = stringResource(R.string.transfer_ss_members_prefix, household.shasthyaShebikaName),
-                                value = household.totalRegisteredMembers.toString(),
-                            )
-                        }
+                        )
                         Spacer(modifier = Modifier.height(10.dp))
                     }
                 }
@@ -175,42 +155,6 @@ private fun FilterDropdown(
         contentPadding = destinationDropdownContentPadding,
         enabled = enabled,
         modifier = modifier,
-    )
-}
-
-@Composable
-private fun DestinationCard(
-    selected: Boolean,
-    onClick: () -> Unit,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val borderColor = if (selected) MaterialTheme.colorScheme.primary else colorResource(R.color.transparent)
-    SpiceClickableCard(
-        onClick = onClick,
-        modifier = Modifier.border(2.dp, borderColor, destinationCardShape),
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            content = content,
-        )
-    }
-}
-
-@Composable
-private fun BoldLine(
-    label: String,
-    value: String,
-) {
-    Text(
-        text =
-            buildAnnotatedString {
-                append(label)
-                withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)) {
-                    append(value)
-                }
-            },
-        style = SpiceTextStyles.CardRow,
     )
 }
 

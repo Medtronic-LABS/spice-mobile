@@ -1287,6 +1287,12 @@ class MetaRepository @Inject constructor(
 
     suspend fun getSubVillagesByShasthyaShebikaIds(ids: List<Long>): List<SubVillageEntity> = roomHelper.getSubVillagesByShasthyaShebikaIds(ids)
 
+    /**
+     * Sub-villages linked to one Shasthya Shebika.
+     */
+    suspend fun getSubVillagesByShasthyaShebikaId(shasthyaShebikaId: Long): List<SubVillageEntity> =
+        roomHelper.getSubVillagesByShasthyaShebikaId(shasthyaShebikaId)
+
     suspend fun getAllVillageEntity() = roomHelper.getAllVillageEntity()
 
     suspend fun getSubVillagesByVillageIds(ids: List<Long>): List<SubVillageEntity> = roomHelper.getSubVillage(ids)

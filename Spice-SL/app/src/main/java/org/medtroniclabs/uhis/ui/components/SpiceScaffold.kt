@@ -178,12 +178,14 @@ fun SpiceBottomActionBar(
     buttonContentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     buttonModifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     Surface(color = MaterialTheme.colorScheme.surface, modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars)) {
             HorizontalDivider(color = colorResource(R.color.divider_color))
             Button(
                 onClick = onClick,
+                enabled = enabled,
                 modifier = buttonModifier,
                 shape = ActionButtonShape,
                 colors =

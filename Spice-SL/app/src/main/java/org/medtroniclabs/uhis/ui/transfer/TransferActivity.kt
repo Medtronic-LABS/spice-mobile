@@ -6,7 +6,6 @@ import android.os.Bundle
 import android.view.View
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.core.view.WindowCompat
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.ui.BaseActivity
@@ -15,37 +14,36 @@ import org.medtroniclabs.uhis.ui.transfer.navigation.TransferNavHost
 
 @AndroidEntryPoint
 class TransferActivity : BaseActivity() {
+    /**
+     * Transfer is a stack of Compose screens. There is no single journey for this host.
+     */
     override fun getUserJourney(): String? = null
-
-    override fun consumeImeInsets(): Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        val composeView =
-            ComposeView(this).apply {
-                setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-                setContent {
-                    SpiceTheme {
-                        TransferNavHost(
-                            onFinish = ::finish,
-                            runWhenOnline = { action ->
-                                withNetworkCheck(
-                                    connectivityManager = connectivityManager,
-                                    onNetworkAvailable = action,
-                                )
-                            },
-                        )
-                    }
-                }
-            }
-        setMainContentView(composeView, isToolbarVisible = false, homeAndBackVisibility = Pair(false, false))
-
+        setMainContentView(transferContent())
         findViewById<View>(R.id.fake_status_bar)?.visibility = View.GONE
         findViewById<View>(R.id.fake_nav_bar)?.visibility = View.GONE
-        window.decorView.post {
-            WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
+    }
+
+    private fun transferContent(): ComposeView =
+        ComposeView(this).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                SpiceTheme {
+                    TransferNavHost(
+                        onFinish = ::finish,
+                        runWhenOnline = ::runTransferWhenOnline,
+                    )
+                }
+            }
         }
+
+    private fun runTransferWhenOnline(action: () -> Unit) {
+        withNetworkCheck(
+            connectivityManager = connectivityManager,
+            onNetworkAvailable = action,
+        )
     }
 
     companion object {

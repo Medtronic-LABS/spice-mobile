@@ -55,12 +55,12 @@ import org.medtroniclabs.uhis.ui.transfer.model.TransferMember
 import org.medtroniclabs.uhis.ui.transfer.model.TransferService
 
 /**
- * Member chosen for transfer. When the member is household head and others remain,
+ * Member chosen for a member transfer. When the member is household head and others remain,
  * Transfer opens the reassignment sheet before Select Destination.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MemberDetailsScreen(
+fun MemberTransferMemberDetailsScreen(
     member: TransferMember,
     replacementCandidates: List<String>,
     needsHeadReassignment: Boolean,
@@ -287,7 +287,7 @@ private fun MemberHeader(member: TransferMember) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (member.isExternal) {
                         DetailBadge(
-                            text = stringResource(R.string.transfer_external_member_badge),
+                            text = stringResource(R.string.external_member),
                             background = colorResource(R.color.epi_upcoming_secondary),
                             contentColor = MaterialTheme.colorScheme.secondary,
                         )
@@ -309,15 +309,15 @@ private fun MemberHeader(member: TransferMember) {
 private fun MemberDetailGrid(member: TransferMember) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         DetailRow(
-            leftLabel = stringResource(R.string.transfer_mobile_number),
+            leftLabel = stringResource(R.string.mobile_number),
             leftValue = member.mobile,
             rightLabel = stringResource(R.string.transfer_nid),
             rightValue = member.nid,
         )
         DetailRow(
-            leftLabel = stringResource(R.string.transfer_household_head),
+            leftLabel = stringResource(R.string.household_head),
             leftValue = member.householdHead,
-            rightLabel = stringResource(R.string.transfer_registration_date),
+            rightLabel = stringResource(R.string.registration_date),
             rightValue = member.registrationDate,
         )
         DetailRow(
