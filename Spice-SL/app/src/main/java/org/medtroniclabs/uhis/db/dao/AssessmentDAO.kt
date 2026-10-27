@@ -79,6 +79,35 @@ interface AssessmentDAO {
         toStatus: String,
     )
 
+    /**
+     * Stamps the backend id onto an assessment once the sync status check confirms it.
+     *
+     * Assessments are the entity this matters most for: they are never downloaded back, so
+     * this is their only route out of a pending state. A stamp that silently does nothing
+     * leaves them unsynced and re-uploaded on every later cycle.
+     *
+     * See [HouseholdDAO.updateHouseholdFhirId] for why this is a typed query rather than a
+     * raw one, and what the returned row count is for.
+     */
+    @Query(
+        """
+        UPDATE Assessment
+        SET fhir_id = COALESCE(:fhirId, fhir_id),
+            updated_at = :updatedAt,
+            sync_status = CASE
+                WHEN sync_status IN ('InProgress', 'NetworkError') THEN :status
+                ELSE sync_status
+            END
+        WHERE id = :id
+        """,
+    )
+    suspend fun updateAssessmentFhirId(
+        id: Long,
+        fhirId: String?,
+        status: String,
+        updatedAt: Long = System.currentTimeMillis(),
+    ): Int
+
     @Query("SELECT * FROM SymptomEntity WHERE LOWER(type) = LOWER(:type) ORDER BY display_order")
     fun getSymptomListByTypeForNCD(type: String): LiveData<List<SignsAndSymptomsEntity>>
 

@@ -281,6 +281,28 @@ interface MemberDAO {
         toStatus: String,
     )
 
+    /**
+     * Stamps the backend id onto a member once the sync status check confirms it.
+     * See [HouseholdDAO.updateHouseholdFhirId] for why this is a typed query rather than a
+     * raw one, and what the returned row count is for.
+     */
+    @Query(
+        """
+        UPDATE HouseholdMember
+        SET fhir_id = COALESCE(:fhirId, fhir_id),
+            sync_status = CASE
+                WHEN sync_status IN ('InProgress', 'NetworkError') THEN :status
+                ELSE sync_status
+            END
+        WHERE id = :id
+        """,
+    )
+    suspend fun updateMemberFhirId(
+        id: Long,
+        fhirId: String?,
+        status: String,
+    ): Int
+
     @Query("UPDATE HouseholdMember SET sync_status =:syncStatus, txnId =:txnId WHERE id = :id")
     suspend fun changeMemberDetailsToNotSynced(
         id: Long,

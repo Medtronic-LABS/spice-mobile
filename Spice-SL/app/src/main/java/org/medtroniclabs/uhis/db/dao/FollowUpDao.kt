@@ -181,6 +181,39 @@ interface FollowUpDao {
         syncStatus: String,
     )
 
+    /**
+     * Settles a follow-up's sync status once the status check reports a terminal result.
+     *
+     * Unlike household/member/assessment there is nothing to stamp. A follow-up is never created
+     * on the device - every row arrives through [insertOrUpdateFromBE] - so [FollowUp.id] is
+     * already the backend's id, and the status response carries `fhirId: null` because a follow-up
+     * is not a FHIR resource. All that is left to apply is the status.
+     *
+     * Which column [id] names follows from [status]. The backend seeds the status row's
+     * `referenceId` from the uploaded follow-up's device-side `referenceId` and only replaces it
+     * with its own id once the create/update succeeds: a Success result carries this table's
+     * [FollowUp.id], a Failed one still carries the local [FollowUp.referenceId]. Keying both on
+     * `id` left a failed row InProgress for good while the batch counted as resolved, or - since
+     * both are plain Longs - flipped an unrelated follow-up whose backend id happened to equal
+     * that local id.
+     */
+    @Query(
+        """
+        UPDATE FollowUp
+        SET updatedAt = :updatedAt,
+            syncStatus = CASE
+                WHEN syncStatus IN ('InProgress', 'NetworkError') THEN :status
+                ELSE syncStatus
+            END
+        WHERE CASE WHEN :status = 'Failed' THEN referenceId ELSE id END = :id
+        """,
+    )
+    suspend fun updateFollowUpSyncStatus(
+        id: Long,
+        status: String,
+        updatedAt: Long = System.currentTimeMillis(),
+    ): Int
+
     @Query("UPDATE FollowUp SET syncStatus = :toStatus WHERE syncStatus = :fromStatus")
     suspend fun updateSyncStatusForAll(
         fromStatus: String,

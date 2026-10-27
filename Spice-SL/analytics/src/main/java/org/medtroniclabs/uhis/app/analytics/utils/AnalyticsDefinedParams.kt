@@ -199,15 +199,32 @@ object AnalyticsDefinedParams {
     const val SCHEDULED_SYNC_STARTED = "Scheduled Sync Started"
     const val SCHEDULED_SYNC_SUCCESS = "Scheduled Sync Success"
     const val SCHEDULED_SYNC_FAILED = "Scheduled Sync Failed"
+    const val SCHEDULED_SYNC_SKIPPED_STATUS_ACTIVE = "Scheduled Sync Skipped - Status Worker Active"
     const val GET_SYNC_STATUS_STARTED = "Get Sync Status Started"
+    const val GET_SYNC_STATUS_GATE_WAIT_TIMEOUT = "Get Sync Status Failed - Gate Wait Timeout"
     const val GET_SYNC_STATUS_FAILED_NETWORK_UNAVAILABLE = "Get Sync Status Failed - Network Unavailable"
     const val GET_SYNC_STATUS_FAILED_RETRIES_EXHAUSTED = "Get Sync Status Failed - Retries Exhausted"
     const val GET_SYNC_STATUS_FAILED_FETCH = "Get Sync Status Failed - Fetch Synced Data"
     const val GET_SYNC_STATUS_SUCCESS = "Get Sync Status Success"
     const val POST_OFFLINE_SYNC_TRIGGERED = "Post Offline Sync Triggered"
     const val POST_OFFLINE_SYNC_API_EXCEPTION = "Post Offline Sync API Exception"
+    const val GET_SYNC_STATUS_API_EXCEPTION = "Get Sync Status API Exception"
+
+    // Three low-volume counters that make the offline-sync pipeline self-reporting. Deliberately
+    // not one event per entity: logEvent writes to the analytics DB, and the upload is capped and
+    // runs over CHW connections, so per-entity events would both cost writes inside the apply loop
+    // and bury these in volume. Detail stays on Timber.
+    const val OFFLINE_SYNC_REQUEST_ID_SUPERSEDED = "Offline Sync Request Id Superseded"
+    const val OFFLINE_SYNC_BATCH_UNKNOWN_TO_SERVER = "Offline Sync Batch Unknown To Server"
+    const val OFFLINE_SYNC_STATUS_NOT_APPLIED = "Offline Sync Status Results Not Applied"
+
     const val SYNC_STAGE = "stage"
     const val SYNC_MODE = "syncMode"
+    const val SYNC_REQUEST_ID = "requestId"
+    const val SYNC_ERROR = "error"
+    const val SYNC_ENTITY_TOTAL_COUNT = "entityCount"
+    const val SYNC_ENTITY_APPLIED_COUNT = "appliedCount"
+    const val SYNC_ENTITY_UNMATCHED_COUNT = "unmatchedCount"
     const val SYNC_REQUEST_ID_COUNT = "requestIdCount"
     const val SYNC_HOUSEHOLD_COUNT = "householdCount"
     const val SYNC_HOUSEHOLD_MEMBER_COUNT = "householdMemberCount"

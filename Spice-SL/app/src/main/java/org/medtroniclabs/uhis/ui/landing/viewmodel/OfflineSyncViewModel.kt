@@ -11,6 +11,7 @@ import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.DateUtils.DATE_TIME_DISPLAY_FORMAT
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineConstant
+import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncGate
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.model.landing.OfflineSyncEntityDetail
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
@@ -31,6 +32,7 @@ class OfflineSyncViewModel @Inject constructor(
     private val assessmentRepository: AssessmentRepository,
     private val followUpRepository: FollowUpRepository,
     private val offlineSyncRepository: OfflineSyncRepository,
+    private val syncGate: OfflineSyncGate,
     @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
 ) : BaseViewModel(dispatcherIO) {
     private val entityList = mutableListOf(
@@ -49,6 +51,9 @@ class OfflineSyncViewModel @Inject constructor(
     val progressLiveData = MutableLiveData<Int>()
     val postRequestIdsLiveData = MutableLiveData<List<String?>>()
     val statusLiveData = MutableLiveData<Pair<Boolean, String?>>()
+
+    /** Emitted when a sync worker held the gate, so the manual upload never started. */
+    val syncBlockedLiveData = MutableLiveData<Unit>()
 
     private var progressJob: Job? = null
 
@@ -103,9 +108,30 @@ class OfflineSyncViewModel @Inject constructor(
         if (isPostOfflineSyncAlreadyRunning()) return
         viewModelScope.launch(dispatcherIO) {
             startProgress(minutes)
-            // OFFLINE_SYNC_REQUEST_ID is already saved by postOfflineUnSyncedChangesWithMutex()
-            // itself, before it even attempts the post - no need to save it again here.
-            val requestIds = offlineSyncRepository.postOfflineUnSyncedChangesWithMutex(OfflineConstant.SYNC_MODE_MANUAL)
+            // Takes the same gate the two sync workers use, and in the same order (gate first,
+            // then the repository's posting mutex), so this can never deadlock against
+            // ScheduledSyncWork. The posting mutex alone was not enough: it only stops two posts
+            // overlapping, while ScheduledSyncWork releases it during its 10s delays and keeps
+            // running. A manual post landing in one of those gaps overwrote
+            // OFFLINE_SYNC_REQUEST_ID with its own batch, and the worker's batch - already marked
+            // InProgress, so excluded from every later payload - was left with nothing to poll it.
+            //
+            // tryRun, not runWhenFree: the user is waiting on this tap, so a held gate is
+            // reported as "a sync is already running" rather than silently spinning. Matches what
+            // OfflineSyncActivity.isManualTriggerBlocked() already shows for the same situation.
+            //
+            // OFFLINE_SYNC_REQUEST_ID is saved by postOfflineUnSyncedChangesWithMutex() itself,
+            // before it even attempts the post - no need to save it again here.
+            val requestIds = syncGate.tryRun {
+                offlineSyncRepository.postOfflineUnSyncedChangesWithMutex(OfflineConstant.SYNC_MODE_MANUAL)
+            }
+
+            if (requestIds == null) {
+                progressJob?.cancel()
+                syncBlockedLiveData.postValue(Unit)
+                return@launch
+            }
+
             postRequestIdsLiveData.postValue(requestIds)
         }
     }

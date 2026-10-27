@@ -13,6 +13,7 @@ import org.medtroniclabs.uhis.appextensions.hideNotification
 import org.medtroniclabs.uhis.appextensions.showNotification
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineConstant
+import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncGate
 import org.medtroniclabs.uhis.repo.MetaRepository
 import org.medtroniclabs.uhis.repo.OfflineSyncRepository
 import kotlin.time.Duration.Companion.milliseconds
@@ -24,13 +25,37 @@ class ScheduledSyncWork @AssistedInject constructor(
     private val offlineSyncRepository: OfflineSyncRepository,
     private val analyticsRepository: AnalyticsRepository,
     private val metaRepository: MetaRepository,
+    private val syncGate: OfflineSyncGate,
 ) : CoroutineWorker(context, userParameter) {
     // For automatic
     private val syncDelay = 10 * 1000L // 10 Sec
 
     private val fetchDelay = 10 * 1000L // 10 Sec
 
-    override suspend fun doWork(): Result {
+    /**
+     * Skips the run outright when GetSyncStatusWorker holds the gate, rather than waiting for
+     * it.
+     *
+     * Waiting would keep this worker RUNNING in a KEEP lane, which silently drops every
+     * startBackgroundOfflineSync() trigger for the duration and risks WorkManager's execution
+     * limit. Skipping is safe because that helper is called from eight places, so the next
+     * user action re-enqueues: a skipped run is deferred work, not lost work.
+     */
+    override suspend fun doWork(): Result = syncGate.tryRun { runSync() } ?: skipRun()
+
+    /**
+     * Reports a skipped run and completes successfully, so the unique lane reaches a terminal
+     * state immediately instead of holding it with a retry.
+     */
+    private suspend fun skipRun(): Result {
+        analyticsRepository.logEvent(
+            eventName = AnalyticsDefinedParams.SCHEDULED_SYNC_SKIPPED_STATUS_ACTIVE,
+            isCompleted = false,
+        )
+        return Result.success()
+    }
+
+    private suspend fun runSync(): Result {
         val context = applicationContext
         context.showNotification()
         analyticsRepository.logEvent(AnalyticsDefinedParams.SCHEDULED_SYNC_STARTED)
@@ -81,7 +106,9 @@ class ScheduledSyncWork @AssistedInject constructor(
 
         repeat(4) {
             if (offlineSyncRepository.getSyncStatusForOffline(uuid)) {
-                SecuredPreference.remove(SecuredPreference.EnvironmentKey.OFFLINE_SYNC_REQUEST_ID.name, commit = true)
+                // Scoped to the id this loop actually polled: a GetSyncStatusWorker may have
+                // posted and stored a newer batch while these retries were sleeping.
+                offlineSyncRepository.clearPolledRequestId(uuid)
                 return true
             }
             delay(syncDelay.milliseconds)
@@ -107,7 +134,10 @@ class ScheduledSyncWork @AssistedInject constructor(
     }
 
     private suspend fun fetchSyncedData(): Boolean {
-        SecuredPreference.remove(SecuredPreference.EnvironmentKey.OFFLINE_SYNC_REQUEST_ID.name, commit = true)
+        // Deliberately does NOT clear OFFLINE_SYNC_REQUEST_ID. Every path that reaches here has
+        // already been through getSyncStatus(), which clears the id when this run owns it, so an
+        // unconditional clear could only ever discard an id belonging to a batch posted by
+        // another worker during the fetch delay - which is the failure this change exists to fix.
         val villageIds = metaRepository.getAllSubVillageIds()
         val lastSyncedAt = SecuredPreference.getString(SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED.name)
         return offlineSyncRepository.fetchSyncedData(villageIds, lastSyncedAt)

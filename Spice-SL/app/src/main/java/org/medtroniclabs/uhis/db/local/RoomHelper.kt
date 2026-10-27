@@ -237,12 +237,20 @@ interface RoomHelper {
 
     suspend fun getOtherHouseholdMembers(memberIds: List<String>): List<HouseHoldMember>
 
+    /**
+     * Applies a confirmed backend id and sync status to one local record.
+     *
+     * @param tableName the entity type as the backend names it; types with no local table are
+     * logged and ignored rather than attempted.
+     * @return the number of rows changed - 0 means the stamp matched nothing, which callers
+     * should treat as a defect worth reporting rather than success.
+     */
     suspend fun updateFhirId(
         tableName: String,
         id: String,
         fhirId: String?,
         status: String,
-    )
+    ): Int
 
     fun getFilteredHouseholdsLiveData(
         searchInput: String,

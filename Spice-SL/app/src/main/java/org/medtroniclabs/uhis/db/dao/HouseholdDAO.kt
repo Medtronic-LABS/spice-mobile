@@ -184,8 +184,38 @@ interface HouseholdDAO {
         status: List<String> = listOf(OfflineSyncStatus.NotSynced.name, OfflineSyncStatus.NetworkError.name),
     ): List<HouseHold>
 
-    @RawQuery
-    suspend fun updateFhirId(query: SimpleSQLiteQuery): Long
+    /**
+     * Stamps the backend id onto a household once the sync status check confirms it.
+     *
+     * Replaces a `@RawQuery` that interpolated the table name into the SQL, which made
+     * "no such table"/"no such column" reachable at runtime for any entity type the backend
+     * chose to return. Returns the affected row count so the caller can detect - and log - a
+     * stamp that matched nothing instead of failing silently.
+     *
+     * `sync_status` only advances from a pending state; a row the user has edited since the
+     * upload stays `NotSynced` so its local changes are not marked as already synced.
+     *
+     * `fhir_id` is coalesced rather than assigned: a Failed result carries no id, and a failed
+     * edit of an already-synced row would otherwise have its existing `fhir_id` cleared - the
+     * next upload would then go as a create and duplicate the record on the server. A Success
+     * always carries one (the caller requires it), so this only ever guards the Failed path.
+     */
+    @Query(
+        """
+        UPDATE Household
+        SET fhir_id = COALESCE(:fhirId, fhir_id),
+            sync_status = CASE
+                WHEN sync_status IN ('InProgress', 'NetworkError') THEN :status
+                ELSE sync_status
+            END
+        WHERE id = :id
+        """,
+    )
+    suspend fun updateHouseholdFhirId(
+        id: Long,
+        fhirId: String?,
+        status: String,
+    ): Int
 
     @Query("SELECT COUNT(id) FROM Household WHERE sync_status IN (:syncStatus)")
     suspend fun getUnSyncedCount(syncStatus: List<String> = listOf(OfflineSyncStatus.NotSynced.name, OfflineSyncStatus.NetworkError.name)): Int

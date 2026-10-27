@@ -4,7 +4,6 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.map
 import androidx.room.withTransaction
-import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -14,6 +13,7 @@ import org.medtroniclabs.uhis.data.offlinesync.model.AssessmentDetails
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseHold
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseHoldMember
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseholdMemberWithTb
+import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineConstant.OFFLINE_SYNC_TAG
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
 import org.medtroniclabs.uhis.data.offlinesync.utils.TxnIds
 import org.medtroniclabs.uhis.db.SpiceDataBase
@@ -76,6 +76,7 @@ import org.medtroniclabs.uhis.model.services.ServiceStaticFilter
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
 import org.medtroniclabs.uhis.ui.boarding.MenuTypeEnums
 import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams
+import timber.log.Timber
 import javax.inject.Inject
 
 class RoomHelperImpl @Inject constructor(
@@ -323,31 +324,45 @@ class RoomHelperImpl @Inject constructor(
         id: String,
         fhirId: String?,
         status: String,
-    ) {
-        when (tableName) {
-            EntitiesName.HOUSEHOLD_MEMBER,
-            EntitiesName.HOUSEHOLD,
-            -> {
-                val query =
-                    "UPDATE $tableName SET fhir_id = ?, sync_status = CASE WHEN sync_status = 'InProgress' THEN ? WHEN sync_status = 'NetworkError' THEN ? ELSE sync_status END WHERE id = ?"
-                householdDAO.updateFhirId(
-                    SimpleSQLiteQuery(
-                        query,
-                        arrayOf(fhirId, status, status, id),
-                    ),
-                )
+    ): Int {
+        val localId = id.toLongOrNull()
+        if (localId == null) {
+            Timber.tag(OFFLINE_SYNC_TAG).w("Ignoring %s status - referenceId '%s' is not a local row id", tableName, id)
+            return 0
+        }
+
+        // Dispatch by type instead of interpolating the name into raw SQL. Every entity type the
+        // device uploads is handled here; the backend's status response also carries join and
+        // bookkeeping types (HouseholdMemberMap, MemberAssessmentFollowUpMap) that have no local
+        // table at all. Under the old raw statement those - and FollowUp, whose columns are named
+        // differently - would have thrown mid-loop and aborted every entity after them.
+        return when (tableName) {
+            EntitiesName.HOUSEHOLD -> {
+                householdDAO.updateHouseholdFhirId(localId, fhirId, status)
+            }
+
+            EntitiesName.HOUSEHOLD_MEMBER -> {
+                memberDAO.updateMemberFhirId(localId, fhirId, status)
+            }
+
+            EntitiesName.ASSESSMENT -> {
+                assessmentDAO.updateAssessmentFhirId(localId, fhirId, status)
+            }
+
+            EntitiesName.FOLLOW_UP -> {
+                // There is nothing to stamp here: a follow-up only ever reaches the device from
+                // the backend, so it already carries the backend id, and the status response's
+                // fhirId is null because a follow-up is not a FHIR resource. Only the status
+                // settles - but which column the incoming referenceId names depends on it: the
+                // backend swaps in its own id only once the create/update succeeds, so a Failed
+                // result still carries the device's local referenceId. The query keys off the
+                // status for that reason. See FollowUpDao.updateFollowUpSyncStatus.
+                followUpDao.updateFollowUpSyncStatus(localId, status)
             }
 
             else -> {
-                val updatedAt = System.currentTimeMillis()
-                val query =
-                    "UPDATE $tableName SET fhir_id = ?, updated_at = ?, sync_status = CASE WHEN sync_status = 'InProgress' THEN ? WHEN sync_status = 'NetworkError' THEN ? ELSE sync_status END WHERE id = ?"
-                householdDAO.updateFhirId(
-                    SimpleSQLiteQuery(
-                        query,
-                        arrayOf<Any?>(fhirId, updatedAt, status, status, id),
-                    ),
-                )
+                Timber.tag(OFFLINE_SYNC_TAG).d("No local table for entity type '%s' - nothing to stamp", tableName)
+                0
             }
         }
     }

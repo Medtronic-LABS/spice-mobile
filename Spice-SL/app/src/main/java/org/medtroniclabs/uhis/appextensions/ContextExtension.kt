@@ -23,7 +23,6 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import org.medtroniclabs.uhis.BuildConfig
 import org.medtroniclabs.uhis.R
-import org.medtroniclabs.uhis.offlinesync.GetSyncStatusWorker
 import org.medtroniclabs.uhis.offlinesync.ScheduledSyncWork
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.utils.ReferralStatus
 import java.io.File
@@ -37,7 +36,17 @@ const val SIGNATURE_FOLDER = "signatures"
 const val IMG_FILE_NAME_EXTENSION = "JPEG"
 
 const val WORKER_UNIQUE_NAME = "spicePostWorker"
-const val WORKER_UNIQUE_NAME_FOR_NCD = "spicePostWorkerForNCD"
+
+/**
+ * Unique-work lane for [org.medtroniclabs.uhis.offlinesync.GetSyncStatusWorker].
+ *
+ * Kept separate from [WORKER_UNIQUE_NAME] on purpose: ScheduledSyncWork is enqueued into that
+ * lane with [ExistingWorkPolicy.KEEP], so a status poller sitting there would make WorkManager
+ * silently drop the next background sync. A lane of its own bounds the number of concurrent
+ * pollers - previously unlimited, since they were enqueued with no unique name at all - without
+ * blocking the upload worker.
+ */
+const val WORKER_UNIQUE_NAME_GET_STATUS = "spiceGetSyncStatusWorker"
 
 fun Context.isGpsEnabled(): Boolean {
     val locationManager = this.getSystemService(Context.LOCATION_SERVICE) as LocationManager
@@ -81,24 +90,10 @@ fun Context.changePatientStatus(input: String): String {
     return input.replace(regex, onTreatmentString)
 }
 
-fun Context.triggerOneTimeWorker() {
-    val workManager = WorkManager.getInstance(this)
-    // Only work that is in a terminal state (SUCCEEDED, FAILED, or CANCELLED) and has no unfinished dependent work will be pruned.
-    workManager.pruneWork()
-    val constraints = Constraints
-        .Builder()
-        .setRequiresBatteryNotLow(false) // Requires battery to not be low
-        .setRequiredNetworkType(NetworkType.CONNECTED)
-        .build()
-    val workRequest = OneTimeWorkRequestBuilder<GetSyncStatusWorker>()
-        .setConstraints(constraints)
-        .build()
-    workManager.enqueueUniqueWork(WORKER_UNIQUE_NAME_FOR_NCD, ExistingWorkPolicy.KEEP, workRequest)
-}
-
 fun Context.cancelAllWorker() {
     val workManager = WorkManager.getInstance(this)
     workManager.cancelUniqueWork(WORKER_UNIQUE_NAME) // For Automatic sync worker
+    workManager.cancelUniqueWork(WORKER_UNIQUE_NAME_GET_STATUS) // Status pollers started from OfflineSyncActivity
 }
 
 fun Context.showNotification(

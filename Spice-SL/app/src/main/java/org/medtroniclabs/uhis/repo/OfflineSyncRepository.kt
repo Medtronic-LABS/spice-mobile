@@ -31,10 +31,12 @@ import org.medtroniclabs.uhis.data.offlinesync.model.SavedMemberDetails
 import org.medtroniclabs.uhis.data.offlinesync.model.SyncEntityList
 import org.medtroniclabs.uhis.data.offlinesync.model.SyncResponse
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineConstant
+import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineConstant.OFFLINE_SYNC_TAG
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineUtils
 import org.medtroniclabs.uhis.data.offlinesync.utils.OutboundTxnIdEnsurer
 import org.medtroniclabs.uhis.data.resource.RequestAllEntities
+import org.medtroniclabs.uhis.db.entity.EntitiesName
 import org.medtroniclabs.uhis.db.entity.FollowUp
 import org.medtroniclabs.uhis.db.entity.FollowUpCall
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
@@ -236,9 +238,7 @@ class OfflineSyncRepository @Inject constructor(
         id: String,
         fhirId: String?,
         status: String,
-    ) {
-        roomHelper.updateFhirId(tableName, id, fhirId, status)
-    }
+    ): Int = roomHelper.updateFhirId(tableName, id, fhirId, status)
 
     suspend fun getInsertOrUpdateLocalData(
         liveData: MutableLiveData<Resource<Boolean>>,
@@ -823,7 +823,7 @@ class OfflineSyncRepository @Inject constructor(
                 isCompleted = false,
                 additionalParams = mapOf(AnalyticsDefinedParams.SYNC_MODE to syncMode),
             )
-            Timber.tag("OfflineSync").w(e, "postOfflineSync threw for requestId=$requestId")
+            Timber.tag(OFFLINE_SYNC_TAG).w(e, "postOfflineSync threw for requestId=$requestId")
         }
 
         return listOf(requestId)
@@ -834,29 +834,53 @@ class OfflineSyncRepository @Inject constructor(
     // reached a terminal state. Shared because the creation (postOfflineSync) and status-check
     // (getSyncStatus) endpoints return the same SyncResponse/entityList shape, and the creation
     // response can already carry real results for whatever the server resolved synchronously.
-    private suspend fun applyEntityStatuses(entityList: List<SyncEntityList>?): Boolean {
+    // The entity types the device has a table for. The status response also lists the server's own
+    // join rows (MemberAssessmentFollowUpMap, HouseholdMemberMap), which the device neither
+    // uploaded nor stores; applying a result for one would match nothing and be counted as
+    // unmatched, raising a data-loss alert for a write that was never supposed to happen.
+    private val locallyStoredEntityTypes = setOf(
+        EntitiesName.HOUSEHOLD,
+        EntitiesName.HOUSEHOLD_MEMBER,
+        EntitiesName.ASSESSMENT,
+        EntitiesName.FOLLOW_UP,
+    )
+
+    private suspend fun applyEntityStatuses(
+        entityList: List<SyncEntityList>?,
+        requestId: String,
+    ): Boolean {
         var isAllEntitiesSynced = true
+        var applied = 0
+        var unmatched = 0
         entityList?.forEach { entity ->
             when (entity.status) {
                 OfflineSyncStatus.Success.name -> {
-                    if (entity.referenceId != null && (entity.type != null && entity.fhirId != null)) {
-                        updateFhirId(
-                            entity.type,
-                            entity.referenceId,
-                            entity.fhirId,
-                            OfflineSyncStatus.Success.name,
-                        )
+                    // FollowUp is exempt from the fhirId requirement: it is not a FHIR resource,
+                    // so it resolves Success with fhirId null and there is nothing to stamp - only
+                    // the status to settle. Requiring one skipped it silently, yet every entity was
+                    // terminal, so the worker declared the batch done and the row stayed InProgress
+                    // for good.
+                    val hasStampOrNeedsNone = entity.fhirId != null || entity.type == EntitiesName.FOLLOW_UP
+                    if (entity.type != null && entity.referenceId != null &&
+                        entity.type in locallyStoredEntityTypes && hasStampOrNeedsNone
+                    ) {
+                        if (applyStatus(requestId, entity.type, entity.referenceId, entity.fhirId, OfflineSyncStatus.Success.name)) {
+                            applied++
+                        } else {
+                            unmatched++
+                        }
                     }
                 }
 
                 OfflineSyncStatus.Failed.name -> {
-                    if (entity.type != null && entity.referenceId != null) {
-                        updateFhirId(
-                            entity.type,
-                            entity.referenceId,
-                            entity.fhirId,
-                            OfflineSyncStatus.Failed.name,
-                        )
+                    // No fhirId condition: a Failed result carries none for any type, since the
+                    // server has nothing to report an id for.
+                    if (entity.type != null && entity.referenceId != null && entity.type in locallyStoredEntityTypes) {
+                        if (applyStatus(requestId, entity.type, entity.referenceId, entity.fhirId, OfflineSyncStatus.Failed.name)) {
+                            applied++
+                        } else {
+                            unmatched++
+                        }
                     }
                 }
 
@@ -865,9 +889,69 @@ class OfflineSyncRepository @Inject constructor(
                 }
             }
         }
+        val total = entityList?.size ?: 0
+        Timber.tag(OFFLINE_SYNC_TAG).i(
+            "requestId=%s: applied %d of %d entity results (%d matched no local row)",
+            requestId,
+            applied,
+            total,
+            unmatched,
+        )
+
+        // Reported only when a *terminal* result failed to land. Deliberately not "applied == 0":
+        // a response whose entities are all still InProgress applies nothing and is perfectly
+        // healthy, so keying off that would fire on every normal poll of a resolving batch and
+        // bury the real signal. unmatched > 0 means the backend considers a record settled while
+        // the device has no row for it - the shape of silent data loss, and invisible to every
+        // other signal the device emits. One event per batch, not per entity: see
+        // AnalyticsDefinedParams.
+        if (unmatched > 0) {
+            analyticsRepository.logEvent(
+                eventName = AnalyticsDefinedParams.OFFLINE_SYNC_STATUS_NOT_APPLIED,
+                isCompleted = false,
+                additionalParams = mapOf(
+                    AnalyticsDefinedParams.SYNC_REQUEST_ID to requestId,
+                    AnalyticsDefinedParams.SYNC_ENTITY_TOTAL_COUNT to total.toString(),
+                    AnalyticsDefinedParams.SYNC_ENTITY_APPLIED_COUNT to applied.toString(),
+                    AnalyticsDefinedParams.SYNC_ENTITY_UNMATCHED_COUNT to unmatched.toString(),
+                ),
+            )
+        }
         return isAllEntitiesSynced
     }
 
+    /**
+     * Persists one entity result and reports whether it actually changed a row.
+     *
+     * A result that matches nothing locally is the shape of a silent data-loss bug - the
+     * backend believes the record is synced while the device still has it pending - so it is
+     * logged rather than discarded.
+     */
+    private suspend fun applyStatus(
+        requestId: String,
+        type: String,
+        referenceId: String,
+        fhirId: String?,
+        status: String,
+    ): Boolean {
+        val rowsChanged = updateFhirId(type, referenceId, fhirId, status)
+        if (rowsChanged == 0) {
+            Timber.tag(OFFLINE_SYNC_TAG).w(
+                "requestId=%s: %s/%s -> %s matched no local row",
+                requestId,
+                type,
+                referenceId,
+                status,
+            )
+        }
+        return rowsChanged > 0
+    }
+
+    /**
+     * Polls the backend for one batch's per-entity results and applies them locally.
+     *
+     * @return true when this batch needs no further polling.
+     */
     suspend fun getSyncStatusForOffline(id: String): Boolean {
         val req = RequestGetSyncStatus(requestId = id)
         try {
@@ -876,19 +960,50 @@ class OfflineSyncRepository @Inject constructor(
             if (response.isSuccessful) {
                 val entityList = response.body()?.entityList
                 if (entityList.isNullOrEmpty()) {
-                    // No evidence either way - the server has no record of this batch at all.
+                    // An empty list means the server has no record of this batch at all - it is
+                    // not "still resolving". The create endpoint persists every entity as
+                    // InProgress before it responds (confirmed against backend behaviour), so any
+                    // batch that reached the server answers a status check with a non-empty list,
+                    // whatever stage it has got to. Empty therefore means the create never landed,
+                    // and waiting longer cannot change that.
+                    //
                     // Revert every currently-InProgress record directly so it's retryable on the
                     // next pass; backend txnId dedupe makes a redundant resubmission harmless if
                     // a different, still-outstanding batch happens to get swept up too.
+                    // Reported: this means an upload never reached the server, and it triggers a
+                    // blanket revert of every InProgress row. Both are rare and serious enough
+                    // that the rate is worth watching on real installs.
+                    analyticsRepository.logEvent(
+                        eventName = AnalyticsDefinedParams.OFFLINE_SYNC_BATCH_UNKNOWN_TO_SERVER,
+                        isCompleted = false,
+                        additionalParams = mapOf(AnalyticsDefinedParams.SYNC_REQUEST_ID to id),
+                    )
+                    Timber.tag(OFFLINE_SYNC_TAG).w("requestId=%s unknown to the server - reverting InProgress records", id)
                     roomHelper.revertAllInProgressToNetworkError()
                     return true
                 }
 
-                return applyEntityStatuses(entityList)
+                return applyEntityStatuses(entityList, id)
             } else {
+                Timber.tag(OFFLINE_SYNC_TAG).w("Status check for requestId=%s failed: HTTP %d", id, response.code())
                 return false
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            // Reported rather than swallowed. A silent catch here is why the 11-Oct-2026 incident
+            // left no trace on the device and had to be reconstructed from backend access logs -
+            // and it is still one of the open candidates for that incident, because a throw partway
+            // through applyEntityStatuses would abandon every entity after it while the caller just
+            // sees "not resolved yet". Timber alone is not enough: nobody has logcat from a CHW's
+            // device weeks later, so this needs to reach analytics to be visible at all.
+            analyticsRepository.logEvent(
+                eventName = AnalyticsDefinedParams.GET_SYNC_STATUS_API_EXCEPTION,
+                isCompleted = false,
+                additionalParams = mapOf(
+                    AnalyticsDefinedParams.SYNC_REQUEST_ID to id,
+                    AnalyticsDefinedParams.SYNC_ERROR to (e.javaClass.simpleName + ": " + e.message.orEmpty()),
+                ),
+            )
+            Timber.tag(OFFLINE_SYNC_TAG).w(e, "Status check threw for requestId=%s", id)
             return false
         }
     }
@@ -900,6 +1015,29 @@ class OfflineSyncRepository @Inject constructor(
     }
 
     fun isPostOfflineSyncAlreadyRunning() = mutex.isLocked
+
+    /**
+     * Clears the stored request id once [polledRequestId] has resolved, but only while that batch
+     * still owns the preference - see [OfflineUtils.clearSyncRequestIdIfOwned] for why an
+     * unconditional clear loses a newer batch's tracking.
+     *
+     * The clear and the event reporting a declined clear live together here because both workers
+     * need the pair and had it inline, where the two copies could drift. A declined clear means a
+     * newer batch now owns the preference - the overlap behind the 11-Oct-2026 incident - and
+     * counting it answers "how often do two pollers collide in the field" from the device itself,
+     * rather than by mining backend access logs for Status(old) -> Create(new) -> Status(old).
+     */
+    suspend fun clearPolledRequestId(polledRequestId: String) {
+        if (OfflineUtils.clearSyncRequestIdIfOwned(polledRequestId)) {
+            return
+        }
+
+        analyticsRepository.logEvent(
+            eventName = AnalyticsDefinedParams.OFFLINE_SYNC_REQUEST_ID_SUPERSEDED,
+            isCompleted = false,
+            additionalParams = mapOf(AnalyticsDefinedParams.SYNC_REQUEST_ID to polledRequestId),
+        )
+    }
 
     /** True if any last-sync watermark exists, including the deprecated combined [SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED]. */
     private fun hasCompletedServerSync(): Boolean {
