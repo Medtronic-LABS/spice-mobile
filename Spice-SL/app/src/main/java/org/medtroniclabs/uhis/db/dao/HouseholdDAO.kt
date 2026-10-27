@@ -472,6 +472,7 @@ interface HouseholdDAO {
                 fh.sub_village_name,
                 memberAgg.last_member_registered_at,
                 memberAgg.total_registered_members,
+                COALESCE(headAgg.household_head_name, '') AS household_head_name,
                 MAX(
                     COALESCE(fh.updated_at, 0),
                     COALESCE(memberAgg.last_member_registered_at, 0),
@@ -488,6 +489,17 @@ interface HouseholdDAO {
                 GROUP BY household_id
             ) AS memberAgg
                 ON memberAgg.household_id = fh.id
+            LEFT JOIN (
+                SELECT
+                    household_id,
+                    name AS household_head_name
+                FROM HouseholdMember
+                WHERE is_house_hold_head = 1
+                    AND isActive = 1
+                    AND household_id IN (SELECT id FROM filtered_households)
+                GROUP BY household_id
+            ) AS headAgg
+                ON headAgg.household_id = fh.id
             LEFT JOIN (
                 SELECT
                     hm.household_id,

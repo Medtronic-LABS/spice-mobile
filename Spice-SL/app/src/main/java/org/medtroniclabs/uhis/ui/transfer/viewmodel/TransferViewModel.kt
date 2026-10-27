@@ -7,12 +7,9 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import org.medtroniclabs.uhis.ui.transfer.model.AgeRangeFilter
-import org.medtroniclabs.uhis.ui.transfer.model.DestinationHousehold
-import org.medtroniclabs.uhis.ui.transfer.model.DestinationHouseholdCatalog
 import org.medtroniclabs.uhis.ui.transfer.model.GenderFilter
 import org.medtroniclabs.uhis.ui.transfer.model.TransferMember
 import org.medtroniclabs.uhis.ui.transfer.model.TransferMemberCatalog
-import org.medtroniclabs.uhis.ui.transfer.model.matches
 import javax.inject.Inject
 
 @HiltViewModel
@@ -32,15 +29,6 @@ class TransferViewModel @Inject constructor() : ViewModel() {
         private set
 
     var selectedMember by mutableStateOf<TransferMember?>(null)
-        private set
-
-    var villageFilter by mutableStateOf<String?>(null)
-        private set
-
-    var ssFilter by mutableStateOf<String?>(null)
-        private set
-
-    var selectedDestination by mutableStateOf<DestinationHousehold?>(null)
         private set
 
     val visibleMembers by derivedStateOf {
@@ -79,45 +67,6 @@ class TransferViewModel @Inject constructor() : ViewModel() {
 
     fun selectMember(member: TransferMember) {
         selectedMember = member
-    }
-
-    val destinationVillages: List<String> =
-        DestinationHouseholdCatalog.households
-            .map { it.village }
-            .distinct()
-            .sorted()
-
-    val destinationSsNames: List<String> =
-        DestinationHouseholdCatalog.households
-            .map { it.ss }
-            .distinct()
-            .sorted()
-
-    val visibleDestinations by derivedStateOf {
-        DestinationHouseholdCatalog.households.filter { household ->
-            (villageFilter == null || household.village == villageFilter) &&
-                (ssFilter == null || household.ss == ssFilter)
-        }
-    }
-
-    fun updateVillageFilter(value: String?) {
-        villageFilter = value
-    }
-
-    fun updateSsFilter(value: String?) {
-        ssFilter = value
-    }
-
-    /**
-     * Clears the catchment filters so Select Destination opens on the full list.
-     */
-    fun clearDestinationFilters() {
-        villageFilter = null
-        ssFilter = null
-    }
-
-    fun selectDestination(id: String) {
-        selectedDestination = DestinationHouseholdCatalog.households.find { it.id == id }
     }
 
     fun validateMemberSearch() {

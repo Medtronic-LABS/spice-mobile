@@ -19,6 +19,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.colorResource
@@ -31,15 +37,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.data.model.ChipViewItemModel
+import org.medtroniclabs.uhis.db.response.HouseHoldEntityWithLastActivity
 import org.medtroniclabs.uhis.ui.components.SpiceClickableCard
 import org.medtroniclabs.uhis.ui.components.SpiceDropdownField
 import org.medtroniclabs.uhis.ui.components.SpiceInfoBanner
 import org.medtroniclabs.uhis.ui.components.SpiceScreenScaffold
 import org.medtroniclabs.uhis.ui.components.SpiceSectionHeader
 import org.medtroniclabs.uhis.ui.components.SpiceStepProgressIndicator
+import org.medtroniclabs.uhis.ui.household.viewmodel.HouseholdListViewModel
 import org.medtroniclabs.uhis.ui.theme.SpiceTextStyles
-import org.medtroniclabs.uhis.ui.transfer.model.DestinationHousehold
-import org.medtroniclabs.uhis.ui.transfer.viewmodel.TransferViewModel
 
 private val destinationTopBarContentPadding = PaddingValues(horizontal = 12.dp)
 private val destinationTopBarTitlePadding = PaddingValues(horizontal = 48.dp)
@@ -51,41 +58,25 @@ private val destinationCardShape = RoundedCornerShape(16.dp)
 
 /**
  * Catchment households the selected member can move into.
- * Village and SS narrow the list already loaded for this screen.
+ * Villages are the sub-villages of the selected SS.
  */
 @Composable
 fun DestinationHouseholdListScreen(
-    viewModel: TransferViewModel,
-    onHouseholdSelected: (String) -> Unit,
+    viewModel: HouseholdListViewModel,
+    onHouseholdSelected: (Long) -> Unit,
     onBack: () -> Unit,
 ) {
-    DestinationHouseholdListContent(
-        village = viewModel.villageFilter,
-        ssName = viewModel.ssFilter,
-        villages = viewModel.destinationVillages,
-        ssNames = viewModel.destinationSsNames,
-        households = viewModel.visibleDestinations,
-        selectedId = viewModel.selectedDestination?.id,
-        onVillageChange = viewModel::updateVillageFilter,
-        onSsChange = viewModel::updateSsFilter,
-        onHouseholdClick = onHouseholdSelected,
-        onBack = onBack,
-    )
-}
-
-@Composable
-internal fun DestinationHouseholdListContent(
-    village: String?,
-    ssName: String?,
-    villages: List<String>,
-    ssNames: List<String>,
-    households: List<DestinationHousehold>,
-    selectedId: String?,
-    onVillageChange: (String?) -> Unit,
-    onSsChange: (String?) -> Unit,
-    onHouseholdClick: (String) -> Unit,
-    onBack: () -> Unit,
-) {
+    LaunchedEffect(Unit) {
+        viewModel.getShashtyaShebikas()
+    }
+    val ssOptions by viewModel.shashthyaShebikasLiveData.observeAsState(emptyList())
+    val villageOptions by viewModel.subVillagesLiveData.observeAsState(emptyList())
+    val households by viewModel.filteredHouseholdsLiveData.observeAsState(emptyList())
+    val filter by viewModel.getFilterLiveData().observeAsState()
+    val selectedSs = filter?.filterBySs?.firstOrNull()
+    val selectedVillage = filter?.filterBySubVillages?.firstOrNull()
+    val householdsToShow = households.distinctBy { household -> household.id }
+    var selectedId by rememberSaveable { mutableLongStateOf(NO_HOUSEHOLD) }
     SpiceScreenScaffold(
         title = stringResource(R.string.transfer_select_destination),
         onBack = onBack,
@@ -111,45 +102,49 @@ internal fun DestinationHouseholdListContent(
                 FilterDropdown(
                     label = stringResource(R.string.ss_name),
                     placeholder = stringResource(R.string.transfer_all_ss),
-                    selected = ssName,
-                    options = ssNames,
-                    onSelected = onSsChange,
+                    selected = selectedSs?.name,
+                    options = ssOptions.map { ss -> ss.name },
+                    onSelected = { name -> viewModel.selectDestinationSs(ssOptions, name) },
                     modifier = Modifier.weight(1f),
                 )
                 FilterDropdown(
                     label = stringResource(R.string.village),
                     placeholder = stringResource(R.string.transfer_all_villages),
-                    selected = village,
-                    options = villages,
-                    onSelected = onVillageChange,
+                    selected = selectedVillage?.name,
+                    options = villageOptions.map { village -> village.name },
+                    onSelected = { name -> viewModel.selectDestinationVillage(villageOptions, name) },
+                    enabled = selectedSs != null,
                     modifier = Modifier.weight(1f),
                 )
             }
             Spacer(modifier = Modifier.height(18.dp))
             SpiceSectionHeader(text = stringResource(R.string.transfer_households_in_catchment))
             Spacer(modifier = Modifier.height(10.dp))
-            if (households.isEmpty()) {
+            if (householdsToShow.isEmpty()) {
                 DestinationEmptyState(message = stringResource(R.string.transfer_no_households_filters))
             } else {
                 LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                    items(households, key = { it.id }) { household ->
+                    items(householdsToShow, key = { it.id }) { household ->
                         DestinationCard(
                             selected = household.id == selectedId,
-                            onClick = { onHouseholdClick(household.id) },
+                            onClick = {
+                                selectedId = household.id
+                                onHouseholdSelected(household.id)
+                            },
                         ) {
-                            Text(text = household.familyName, style = SpiceTextStyles.CardTitle)
+                            Text(text = household.name, style = SpiceTextStyles.CardTitle)
                             BoldLine(
                                 label = stringResource(R.string.transfer_head_number_prefix),
-                                value = household.head,
+                                value = household.householdHeadName,
                             )
-                            Text(text = household.number, style = SpiceTextStyles.CardRow)
+                            Text(text = household.householdNo.orEmpty(), style = SpiceTextStyles.CardRow)
                             BoldLine(
                                 label = stringResource(R.string.transfer_village_prefix),
-                                value = household.village,
+                                value = household.subVillageName,
                             )
                             BoldLine(
-                                label = stringResource(R.string.transfer_ss_members_prefix, household.ss),
-                                value = household.total.toString(),
+                                label = stringResource(R.string.transfer_ss_members_prefix, household.shasthyaShebikaName),
+                                value = household.totalRegisteredMembers.toString(),
                             )
                         }
                         Spacer(modifier = Modifier.height(10.dp))
@@ -168,6 +163,7 @@ private fun FilterDropdown(
     options: List<String>,
     onSelected: (String?) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     val choices = listOf(placeholder) + options
     SpiceDropdownField(
@@ -177,6 +173,7 @@ private fun FilterDropdown(
         options = choices,
         onSelected = { value -> onSelected(value.takeUnless { it == placeholder }) },
         contentPadding = destinationDropdownContentPadding,
+        enabled = enabled,
         modifier = modifier,
     )
 }
@@ -245,3 +242,35 @@ private fun catchmentBanner() =
         append("\u00A0")
         append(stringResource(R.string.transfer_catchment_suffix))
     }
+
+/**
+ * Loads sub-villages for the chosen SS and clears the previous village.
+ * Clearing the SS clears both the village list and the household filter.
+ */
+private fun HouseholdListViewModel.selectDestinationSs(
+    options: List<ChipViewItemModel>,
+    name: String?,
+) {
+    val selected = options.find { ss -> ss.name == name }
+    if (selected == null) {
+        clearSubVillages()
+        setFilterLiveData(ssFilter = emptyList(), subVillagesFilter = emptyList())
+    } else {
+        clearSubVillages()
+        onShashtyaShebikaSelected(listOf(selected))
+        setFilterLiveData(ssFilter = listOf(selected), subVillagesFilter = emptyList())
+    }
+}
+
+/**
+ * Keeps households for the sub-village chosen under the current SS.
+ */
+private fun HouseholdListViewModel.selectDestinationVillage(
+    options: List<ChipViewItemModel>,
+    name: String?,
+) {
+    val selected = options.find { village -> village.name == name }
+    setFilterLiveData(subVillagesFilter = listOfNotNull(selected))
+}
+
+private const val NO_HOUSEHOLD = -1L

@@ -49,4 +49,19 @@
     <string name="transfer_current_ss">Current SS</string>
     <string name="transfer_total_in_household">Total in Household</string>
     <string name="transfer_services_summary">Services Summary</string>
+    <string name="transfer_assigned_sk">Assigned SK</string>
+    <string name="transfer_assigned_ss">Assigned SS</string>
+    <string name="transfer_total_members">Total Members</string>
+    <string name="transfer_current_members">Current Members</string>
+    <string name="transfer_confirm_transfer">Confirm Transfer</string>
+    <string name="transfer_sk_you">%1$s (You)</string>
+    <string name="transfer_member_is_head">%1$s (Head)</string>
+    <string name="transfer_member_will_be_added">will be added to this household once the transfer is confirmed.</string>
+    <string name="transfer_successful">Transfer Successful</string>
+    <string name="transfer_member_success_message">%1$s has been re-linked to %2$s in %3$s. Full service history is preserved.</string>
+    <string name="transfer_member_label">Member</string>
+    <string name="transfer_new_household">New Household</string>
+    <string name="transfer_new_sk_ss">New SK / SS</string>
+    <string name="transfer_destination_village">Destination Village</string>
+    <string name="transfer_last_member_archived">was the last registered member of the source household. The household has been automatically archived (soft delete) — it is preserved for audit but no longer appears in active search results.</string>
 </resources>

@@ -26,4 +26,9 @@ data object MemberDetails
 data object DestinationHouseholdList
 
 @Serializable
-data object DestinationHouseholdDetails
+data class DestinationHouseholdDetails(
+    val householdId: Long,
+)
+
+@Serializable
+data object MemberTransferSuccess

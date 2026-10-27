@@ -53,8 +53,24 @@ fun NavController.navigateToDestinationHouseholds() {
 /**
  * Opens the household chosen on Select Destination.
  */
-fun NavController.navigateToDestinationHouseholdDetails() {
-    navigate(DestinationHouseholdDetails) {
+fun NavController.navigateToDestinationHouseholdDetails(householdId: Long) {
+    navigate(DestinationHouseholdDetails(householdId)) {
         launchSingleTop = true
     }
+}
+
+/**
+ * Opens the success screen after Confirm Transfer.
+ */
+fun NavController.navigateToMemberTransferSuccess() {
+    navigate(MemberTransferSuccess) {
+        launchSingleTop = true
+    }
+}
+
+/**
+ * Returns to the Transfer home screen after Done on the success page.
+ */
+fun NavController.finishMemberTransfer() {
+    popBackStack(TransferLanding, inclusive = false)
 }
