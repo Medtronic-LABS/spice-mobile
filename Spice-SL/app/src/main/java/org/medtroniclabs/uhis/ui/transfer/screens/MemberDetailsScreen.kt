@@ -1,6 +1,8 @@
 package org.medtroniclabs.uhis.ui.transfer.screens
 
+import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,23 +17,36 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.ui.components.SpiceBottomActionBar
+import org.medtroniclabs.uhis.ui.components.SpiceDropdownField
 import org.medtroniclabs.uhis.ui.components.SpiceScreenScaffold
 import org.medtroniclabs.uhis.ui.components.SpiceScrollableColumn
 import org.medtroniclabs.uhis.ui.components.SpiceSectionHeader
@@ -39,12 +54,23 @@ import org.medtroniclabs.uhis.ui.theme.SpiceTextStyles
 import org.medtroniclabs.uhis.ui.transfer.model.TransferMember
 import org.medtroniclabs.uhis.ui.transfer.model.TransferService
 
+/**
+ * Member chosen for transfer. When the member is household head and others remain,
+ * Transfer opens the reassignment sheet before Select Destination.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MemberDetailsScreen(
     member: TransferMember,
+    replacementCandidates: List<String>,
+    needsHeadReassignment: Boolean,
     onTransfer: () -> Unit,
     onBack: () -> Unit,
 ) {
+    val context = LocalContext.current
+    var showReassignSheet by remember { mutableStateOf(false) }
+    var selectedNewHead by remember { mutableStateOf<String?>(null) }
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     SpiceScreenScaffold(
         title = stringResource(R.string.transfer_member_details),
         onBack = onBack,
@@ -53,7 +79,14 @@ fun MemberDetailsScreen(
         bottomBar = {
             SpiceBottomActionBar(
                 text = stringResource(R.string.transfer),
-                onClick = onTransfer,
+                onClick = {
+                    if (needsHeadReassignment) {
+                        selectedNewHead = null
+                        showReassignSheet = true
+                    } else {
+                        onTransfer()
+                    }
+                },
                 buttonContentPadding = detailsButtonContentPadding,
                 buttonModifier = detailsButtonModifier,
             )
@@ -77,6 +110,131 @@ fun MemberDetailsScreen(
                         HorizontalDivider(color = colorResource(R.color.divider_color))
                     }
                 }
+            }
+        }
+    }
+    // Bottom sheet shown only when Transfer is tapped for a household head with other members left.
+    if (showReassignSheet) {
+        ModalBottomSheet(
+            onDismissRequest = {
+                showReassignSheet = false
+                selectedNewHead = null
+            },
+            sheetState = sheetState,
+            containerColor = MaterialTheme.colorScheme.surface,
+        ) {
+            HeadReassignmentSheet(
+                memberName = member.name,
+                candidates = replacementCandidates,
+                selectedNewHead = selectedNewHead,
+                onSelected = { name -> selectedNewHead = name },
+                onCancel = {
+                    showReassignSheet = false
+                    selectedNewHead = null
+                },
+                onContinue = {
+                    val newHead = selectedNewHead ?: return@HeadReassignmentSheet
+                    Toast
+                        .makeText(
+                            context,
+                            context.getString(R.string.transfer_head_reassign_success, newHead),
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    showReassignSheet = false
+                    onTransfer()
+                },
+            )
+        }
+    }
+}
+
+/**
+ * Asks the user to pick a new household head before Select Destination.
+ * Continue stays disabled until [selectedNewHead] is set. Does not write to the database.
+ */
+@Composable
+private fun HeadReassignmentSheet(
+    memberName: String,
+    candidates: List<String>,
+    selectedNewHead: String?,
+    onSelected: (String) -> Unit,
+    onCancel: () -> Unit,
+    onContinue: () -> Unit,
+) {
+    val placeholder = stringResource(R.string.transfer_select_member)
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 8.dp)
+                .padding(bottom = 24.dp),
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_warning),
+            contentDescription = null,
+            tint = Color.Unspecified,
+            modifier = Modifier.size(36.dp),
+        )
+        Spacer(modifier = Modifier.height(14.dp))
+        Text(
+            text = stringResource(R.string.transfer_head_reassign_title),
+            style = SpiceTextStyles.CardTitle.copy(fontSize = 16.sp),
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.transfer_head_reassign_message, memberName),
+            style = SpiceTextStyles.CardRow.copy(fontSize = 13.sp),
+        )
+        Spacer(modifier = Modifier.height(18.dp))
+        SpiceDropdownField(
+            label = stringResource(R.string.transfer_new_household_head),
+            placeholder = placeholder,
+            selected = selectedNewHead,
+            options = candidates,
+            onSelected = onSelected,
+            contentPadding = detailsDropdownContentPadding,
+            required = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(modifier = Modifier.height(22.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Button(
+                onClick = onCancel,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .border(1.dp, MaterialTheme.colorScheme.primary, DetailsActionButtonShape),
+                shape = DetailsActionButtonShape,
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.primary,
+                    ),
+                contentPadding = detailsButtonContentPadding,
+            ) {
+                Text(text = stringResource(R.string.cancel), style = SpiceTextStyles.Button)
+            }
+            Button(
+                onClick = onContinue,
+                enabled = selectedNewHead != null,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp),
+                shape = DetailsActionButtonShape,
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                        disabledContainerColor = colorResource(R.color.button_disabled),
+                    ),
+                contentPadding = detailsButtonContentPadding,
+            ) {
+                Text(text = stringResource(R.string.transfer_reassign_continue), style = SpiceTextStyles.Button)
             }
         }
     }
@@ -254,7 +412,9 @@ private fun initials(name: String): String =
 
 private val DetailsCardShape = RoundedCornerShape(16.dp)
 private val DetailsBadgeShape = RoundedCornerShape(7.dp)
+private val DetailsActionButtonShape = RoundedCornerShape(4.dp)
 private val detailsCardContentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
+private val detailsDropdownContentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
 private val detailsTopBarContentPadding = PaddingValues(horizontal = 12.dp)
 private val detailsTopBarTitlePadding = PaddingValues(horizontal = 48.dp)
 private val detailsScreenContentPadding = PaddingValues(start = 18.dp, top = 18.dp, end = 18.dp, bottom = 30.dp)

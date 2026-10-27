@@ -119,6 +119,23 @@ object TransferMemberCatalog {
                 totalInHousehold = 2,
                 services = listOf(service("TB DOT Adherence Check", "20-05-2026")),
             ),
+            // Second person in Jashim Mia's household so the head-reassignment dropdown is not empty.
+            member(
+                name = "Rokeya Begum",
+                gender = "Female",
+                age = 38,
+                village = "Gaddimari",
+                isExternal = false,
+                isHouseholdHead = false,
+                mobile = "+880 1611-887700",
+                nid = "19880145632100013",
+                householdHead = "Jashim Mia",
+                registrationDate = "08-09-2020",
+                sk = "Rofiqul Islam",
+                ss = "Pervin Akter",
+                totalInHousehold = 2,
+                services = listOf(service("NCD Screening", "12-04-2026")),
+            ),
             member(
                 name = "Aminul Islam",
                 gender = "Male",
@@ -211,6 +228,19 @@ object TransferMemberCatalog {
     ): List<TransferMember> =
         members.filter { member ->
             member.village == village && gender.matches(member.gender) && ageRange.matches(member.age)
+        }
+
+    /**
+     * Builds the New Household Head dropdown on Member Details.
+     *
+     * Returns other sample members who share [member]'s village and household head,
+     * excluding [member]. Sample-only until real household members are loaded from Room.
+     */
+    fun remainingHouseholdMembers(member: TransferMember): List<TransferMember> =
+        members.filter { other ->
+            other.name != member.name &&
+                other.village == member.village &&
+                other.householdHead == member.householdHead
         }
 
     private fun service(

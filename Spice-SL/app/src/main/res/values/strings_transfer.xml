@@ -64,4 +64,10 @@
     <string name="transfer_new_sk_ss">New SK / SS</string>
     <string name="transfer_destination_village">Destination Village</string>
     <string name="transfer_last_member_archived">was the last registered member of the source household. The household has been automatically archived (soft delete) — it is preserved for audit but no longer appears in active search results.</string>
+    <string name="transfer_head_reassign_title">Household Head must be reassigned</string>
+    <string name="transfer_head_reassign_message">%1$s is currently the Household Head of this household. A member transfer cannot proceed until a new Household Head is assigned from the remaining registered members.</string>
+    <string name="transfer_new_household_head">New Household Head</string>
+    <string name="transfer_select_member">Select a member</string>
+    <string name="transfer_reassign_continue">Reassign &amp; Continue</string>
+    <string name="transfer_head_reassign_success">%1$s is now Household Head. Proceeding with transfer.</string>
 </resources>
