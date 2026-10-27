@@ -11,6 +11,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.toRoute
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseholdListViewModel
+import org.medtroniclabs.uhis.ui.transfer.model.TransferMemberCatalog
 import org.medtroniclabs.uhis.ui.transfer.screens.DestinationHouseholdDetailsScreen
 import org.medtroniclabs.uhis.ui.transfer.screens.DestinationHouseholdListScreen
 import org.medtroniclabs.uhis.ui.transfer.screens.MemberDetailsScreen
@@ -76,6 +77,11 @@ fun NavGraphBuilder.transferGraph(
             } else {
                 MemberDetailsScreen(
                     member = member,
+                    replacementCandidates =
+                        TransferMemberCatalog
+                            .remainingHouseholdMembers(member)
+                            .map { other -> other.name },
+                    needsHeadReassignment = member.isHouseholdHead && member.totalInHousehold > 1,
                     onTransfer = navController::navigateToDestinationHouseholds,
                     onBack = navController::popBackStack,
                 )
