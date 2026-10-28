@@ -1166,12 +1166,23 @@ object CommonUtils {
             }
 
             // 2. Nav Bar logic:
-            fakeNavBar?.updateLayoutParams {
-                height = if (isImeVisible && imeInset?.consumeImeInsets() == true) {
-                    0
-                } else {
-                    systemBars.bottom
+            // While the IME is up this strip stands in for the keyboard area, so it takes
+            // the IME height and a backdrop of its own. Reserving the space through this
+            // view rather than as padding on the root keeps the region inside something we
+            // paint; as root padding it fell outside every child and exposed the root's
+            // white background for as long as the IME took to render.
+            val reserveImeSpace = isImeVisible && imeInset?.consumeImeInsets() == true
+            fakeNavBar?.apply {
+                updateLayoutParams {
+                    height = if (reserveImeSpace) ime.bottom else systemBars.bottom
                 }
+                setBackgroundResource(
+                    if (reserveImeSpace) {
+                        R.color.ime_reserved_background
+                    } else {
+                        R.color.nav_bar_color
+                    },
+                )
             }
 
             // 3. Landscape Safety: Apply horizontal padding to the root container
@@ -1180,11 +1191,7 @@ object CommonUtils {
                 systemBars.left + displayCutout.left,
                 0,
                 systemBars.right + displayCutout.right,
-                if (isImeVisible && imeInset?.consumeImeInsets() == true) {
-                    ime.bottom
-                } else {
-                    0
-                },
+                0,
             )
 
             insets

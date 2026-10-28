@@ -137,4 +137,12 @@
     <color name="gray_black">#4C4C4C</color>
     <color name="cultured_color">#f5f2fa</color>
     <color name="night_rider">#2C2C2C</color>
+
+    <!--
+        Backdrop for the strip reserved for the keyboard while the IME is coming up.
+        Kept dark so the area reads as keyboard chrome rather than blank page, and so the
+        light navigation bar icons the system switches to for the IME stay legible until
+        the keyboard actually paints.
+    -->
+    <color name="ime_reserved_background">#1C1B1F</color>
 </resources>

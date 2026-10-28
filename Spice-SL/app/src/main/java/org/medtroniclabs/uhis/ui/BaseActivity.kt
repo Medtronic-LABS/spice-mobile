@@ -12,6 +12,7 @@ import android.provider.Settings
 import android.text.TextUtils
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
@@ -56,7 +57,28 @@ abstract class BaseActivity : SpiceRootActivity(), ImeInset {
 
     private val baseViewModel: BaseViewModel by viewModels()
 
+    private val touchSlop by lazy { ViewConfiguration.get(this).scaledTouchSlop }
+
     private var downX: Int = 0
+
+    private var downY: Int = 0
+
+    /**
+     * Bounds of the [EditText] that held focus when the current gesture started, sampled
+     * at [MotionEvent.ACTION_DOWN].
+     *
+     * The IME driven relayout in [CommonUtils.applyInsets] can move the focused field
+     * between DOWN and UP, so a rect read at UP no longer describes what the user
+     * actually pressed and the field ends up clearing its own focus. Sampling at DOWN
+     * keeps the hit test stable for the whole gesture.
+     */
+    private var downFocusRect: Rect? = null
+
+    /**
+     * The [EditText] focused at [MotionEvent.ACTION_DOWN], used to confirm that
+     * [downFocusRect] still describes the focused field by the time UP arrives.
+     */
+    private var downFocusView: EditText? = null
 
     /**
      * Boolean variable holding whether translation is enabled or not for the app.
@@ -275,23 +297,41 @@ abstract class BaseActivity : SpiceRootActivity(), ImeInset {
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (event.action == MotionEvent.ACTION_DOWN) {
             downX = event.rawX.toInt()
+            downY = event.rawY.toInt()
+            val focused = currentFocus as? EditText
+            downFocusView = focused
+            downFocusRect =
+                focused?.let { field ->
+                    Rect().also { rect ->
+                        field.getGlobalVisibleRect(rect)
+                        // Bounding box is too big, reduce it just a little bit
+                        rect.inset(TOUCH_RECT_INSET_PX, TOUCH_RECT_INSET_PX)
+                    }
+                }
+        }
+        if (event.action == MotionEvent.ACTION_CANCEL) {
+            downFocusView = null
+            downFocusRect = null
         }
         if (event.action == MotionEvent.ACTION_UP) {
             val v = currentFocus
-            if (v is EditText) {
+            val downRect = downFocusRect
+            if (v is EditText && v === downFocusView && downRect != null) {
                 val x = event.rawX.toInt()
                 val y = event.rawY.toInt()
                 // Was it a scroll - If skip all
-                if (abs(downX - x) > 5) {
+                if (abs(downX - x) > touchSlop || abs(downY - y) > touchSlop) {
+                    downFocusView = null
+                    downFocusRect = null
                     return super.dispatchTouchEvent(event)
                 }
-                val reducePx = 2
-                val outRect = Rect()
-                v.getGlobalVisibleRect(outRect)
-                // Bounding box is too big, reduce it just a little bit
-                outRect.inset(reducePx, reducePx)
-                touchEvent(v, x, y, reducePx, outRect)
+                // Hit test where the press landed against where the field was when it
+                // was pressed, so an IME relayout mid gesture cannot make a tap on the
+                // field look like a tap outside it.
+                touchEvent(v, downX, downY, TOUCH_RECT_INSET_PX, downRect)
             }
+            downFocusView = null
+            downFocusRect = null
         }
         return super.dispatchTouchEvent(event)
     }
@@ -304,7 +344,6 @@ abstract class BaseActivity : SpiceRootActivity(), ImeInset {
         outRect: Rect,
     ) {
         if (!outRect.contains(x, y)) {
-            v.clearFocus()
             var touchTargetIsEditText = false
             // Check if another editText has been touched
             for (vi in v.rootView.touchables) {
@@ -319,11 +358,22 @@ abstract class BaseActivity : SpiceRootActivity(), ImeInset {
                     }
                 }
             }
+            // Only give up focus when the press really did land outside every input.
+            // Clearing ahead of this check also stole focus on field to field taps.
             if (!touchTargetIsEditText) {
+                v.clearFocus()
                 val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
                 imm.hideSoftInputFromWindow(v.windowToken, 0)
             }
         }
+    }
+
+    companion object {
+        /**
+         * Amount in pixels by which an input's hit rect is shrunk before testing a press
+         * against it, because the bounding box is slightly larger than the drawn field.
+         */
+        private const val TOUCH_RECT_INSET_PX = 2
     }
 
     fun showTurnOnGPSDialog(isNegativeButtonNeed: Boolean = false) {
