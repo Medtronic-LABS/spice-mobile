@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
@@ -49,6 +50,7 @@ fun SpiceInfoBanner(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     iconModifier: Modifier = Modifier,
+    iconTint: Color = MaterialTheme.colorScheme.primary,
 ) {
     SpiceInfoBanner(
         text = AnnotatedString(text),
@@ -56,6 +58,7 @@ fun SpiceInfoBanner(
         contentPadding = contentPadding,
         modifier = modifier,
         iconModifier = iconModifier,
+        iconTint = iconTint,
     )
 }
 
@@ -66,6 +69,7 @@ fun SpiceInfoBanner(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     iconModifier: Modifier = Modifier,
+    iconTint: Color = MaterialTheme.colorScheme.primary,
 ) {
     Row(
         modifier =
@@ -78,7 +82,7 @@ fun SpiceInfoBanner(
         Icon(
             painter = painterResource(iconRes),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = iconTint,
             modifier = iconModifier,
         )
         Text(

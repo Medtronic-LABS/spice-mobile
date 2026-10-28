@@ -91,6 +91,11 @@
     <string name="transfer_select_member">Select a member</string>
     <string name="transfer_reassign_continue">Reassign &amp; Continue</string>
     <string name="transfer_head_reassign_success">%1$s is now Household Head. Proceeding with transfer.</string>
+    <string name="transfer_archive_title">This household will be archived</string>
+    <string name="transfer_archive_only_member_mid">is the only member of</string>
+    <string name="transfer_archive_only_member_end">. Transferring them will archive this household. This action cannot be undone.</string>
+    <string name="transfer_archive_on_confirm">The household is archived only when you confirm the transfer.</string>
+    <string name="transfer_archive_and_continue">Archive and Continue</string>
     <plurals name="transfer_member_count">
         <item quantity="one">%d member</item>
         <item quantity="other">%d members</item>

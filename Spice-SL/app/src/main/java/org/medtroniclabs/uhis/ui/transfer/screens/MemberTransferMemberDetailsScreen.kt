@@ -41,7 +41,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.medtroniclabs.uhis.R
@@ -55,8 +59,10 @@ import org.medtroniclabs.uhis.ui.transfer.model.TransferMember
 import org.medtroniclabs.uhis.ui.transfer.model.TransferService
 
 /**
- * Member chosen for a member transfer. When the member is household head and others remain,
- * Transfer opens the reassignment sheet before Select Destination.
+ * Member chosen for a member transfer.
+ * Transfer checks a sole member first and warns that the household will be archived.
+ * Otherwise, a household head with others remaining must pick a new head before Select Destination.
+ * Neither sheet writes to the database.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,9 +74,11 @@ fun MemberTransferMemberDetailsScreen(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
+    var showArchiveSheet by remember { mutableStateOf(false) }
     var showReassignSheet by remember { mutableStateOf(false) }
     var selectedNewHead by remember { mutableStateOf<String?>(null) }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val archiveSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val reassignSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     SpiceScreenScaffold(
         title = stringResource(R.string.transfer_member_details),
         onBack = onBack,
@@ -80,11 +88,19 @@ fun MemberTransferMemberDetailsScreen(
             SpiceBottomActionBar(
                 text = stringResource(R.string.transfer),
                 onClick = {
-                    if (needsHeadReassignment) {
-                        selectedNewHead = null
-                        showReassignSheet = true
-                    } else {
-                        onTransfer()
+                    when {
+                        member.totalInHousehold <= 1 -> {
+                            showArchiveSheet = true
+                        }
+
+                        needsHeadReassignment -> {
+                            selectedNewHead = null
+                            showReassignSheet = true
+                        }
+
+                        else -> {
+                            onTransfer()
+                        }
                     }
                 },
                 buttonContentPadding = detailsButtonContentPadding,
@@ -113,6 +129,23 @@ fun MemberTransferMemberDetailsScreen(
             }
         }
     }
+    if (showArchiveSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showArchiveSheet = false },
+            sheetState = archiveSheetState,
+            containerColor = MaterialTheme.colorScheme.surface,
+        ) {
+            ArchiveWarningSheet(
+                memberName = member.name,
+                householdName = member.householdName,
+                onCancel = { showArchiveSheet = false },
+                onContinue = {
+                    showArchiveSheet = false
+                    onTransfer()
+                },
+            )
+        }
+    }
     // Bottom sheet shown only when Transfer is tapped for a household head with other members left.
     if (showReassignSheet) {
         ModalBottomSheet(
@@ -120,7 +153,7 @@ fun MemberTransferMemberDetailsScreen(
                 showReassignSheet = false
                 selectedNewHead = null
             },
-            sheetState = sheetState,
+            sheetState = reassignSheetState,
             containerColor = MaterialTheme.colorScheme.surface,
         ) {
             HeadReassignmentSheet(
@@ -146,6 +179,118 @@ fun MemberTransferMemberDetailsScreen(
             )
         }
     }
+}
+
+/**
+ * Warns that transferring the only member archives the source household.
+ * Cancel stays on Member Details. Archive and Continue opens Select Destination
+ * and does not archive anything yet.
+ */
+@Composable
+private fun ArchiveWarningSheet(
+    memberName: String,
+    householdName: String,
+    onCancel: () -> Unit,
+    onContinue: () -> Unit,
+) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 8.dp)
+                .padding(bottom = 24.dp),
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(colorResource(R.color.Background_Color1)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_archive_household),
+                contentDescription = null,
+                tint = Color.Unspecified,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+        Spacer(modifier = Modifier.height(14.dp))
+        Text(
+            text = stringResource(R.string.transfer_archive_title),
+            style = SpiceTextStyles.CardTitle.copy(fontSize = 16.sp),
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = archiveWarningMessage(memberName, householdName),
+            style = SpiceTextStyles.CardRow.copy(fontSize = 13.sp, lineHeight = 20.sp),
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        Text(
+            text = stringResource(R.string.transfer_archive_on_confirm),
+            style = SpiceTextStyles.CardRow.copy(fontSize = 13.sp, lineHeight = 20.sp),
+        )
+        Spacer(modifier = Modifier.height(22.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Button(
+                onClick = onCancel,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .border(1.dp, MaterialTheme.colorScheme.primary, DetailsActionButtonShape),
+                shape = DetailsActionButtonShape,
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.primary,
+                    ),
+                contentPadding = detailsButtonContentPadding,
+            ) {
+                Text(text = stringResource(R.string.cancel), style = SpiceTextStyles.Button)
+            }
+            Button(
+                onClick = onContinue,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp),
+                shape = DetailsActionButtonShape,
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.transfer_archive_and_continue),
+                    style = SpiceTextStyles.Button,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun archiveWarningMessage(
+    memberName: String,
+    householdName: String,
+) = buildAnnotatedString {
+    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+        append(memberName)
+    }
+    append(" ")
+    append(stringResource(R.string.transfer_archive_only_member_mid))
+    append(" ")
+    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+        append(householdName)
+    }
+    append(stringResource(R.string.transfer_archive_only_member_end))
 }
 
 /**

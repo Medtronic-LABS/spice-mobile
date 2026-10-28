@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -56,9 +57,10 @@ fun MemberTransferSuccessScreen(
             if (member.totalInHousehold <= 1) {
                 SpiceInfoBanner(
                     text = archivedNote(member.name),
-                    iconRes = R.drawable.ic_form_info,
+                    iconRes = R.drawable.ic_archive_household,
                     contentPadding = successBannerContentPadding,
                     iconModifier = successBannerIconModifier,
+                    iconTint = Color.Unspecified,
                 )
             }
         }
