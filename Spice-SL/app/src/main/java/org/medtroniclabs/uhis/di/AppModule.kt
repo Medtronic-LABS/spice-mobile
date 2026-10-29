@@ -100,6 +100,7 @@ object AppModule {
                 .header(DefinedParams.TENANT_ID, SecuredPreference.getTenantId().toString())
                 .header("App-Version", getAppVersionName())
                 .header("App-Version-Code", getAppVersionCode().toString())
+                .header(DefinedParams.DEVICE_ID, SecuredPreference.getDeviceId() ?: "")
 
             SecuredPreference
                 .getString(SecuredPreference.EnvironmentKey.TENANT_ID.toString())
