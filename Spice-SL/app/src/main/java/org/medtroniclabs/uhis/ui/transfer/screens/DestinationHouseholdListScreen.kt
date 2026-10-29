@@ -20,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -33,6 +34,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.data.model.ChipViewItemModel
 import org.medtroniclabs.uhis.ui.components.SpiceDropdownField
@@ -67,9 +70,11 @@ fun DestinationHouseholdListScreen(
     val villageOptions by viewModel.subVillagesLiveData.observeAsState(emptyList())
     val households by viewModel.filteredHouseholdsLiveData.observeAsState(emptyList())
     val filter by viewModel.getFilterLiveData().observeAsState()
+    val ssChoices = remember(ssOptions) { ssOptions.toImmutableList() }
+    val villageChoices = remember(villageOptions) { villageOptions.toImmutableList() }
     val selectedSs = filter?.filterBySs?.firstOrNull()
     val selectedVillage = filter?.filterBySubVillages?.firstOrNull()
-    val householdsToShow = households.distinctBy { household -> household.id }
+    val householdsToShow = remember(households) { households.distinctBy { household -> household.id }.toImmutableList() }
     var selectedId by rememberSaveable { mutableLongStateOf(NO_HOUSEHOLD) }
     SpiceScreenScaffold(
         title = stringResource(R.string.transfer_select_destination),
@@ -97,16 +102,16 @@ fun DestinationHouseholdListScreen(
                     label = stringResource(R.string.ss_name),
                     placeholder = stringResource(R.string.transfer_all_ss),
                     selected = selectedSs?.name,
-                    options = ssOptions.map { ss -> ss.name },
-                    onSelected = { name -> viewModel.selectDestinationSs(ssOptions, name) },
+                    options = remember(ssChoices) { ssChoices.map { ss -> ss.name }.toImmutableList() },
+                    onSelected = { name -> viewModel.selectDestinationSs(ssChoices, name) },
                     modifier = Modifier.weight(1f),
                 )
                 FilterDropdown(
                     label = stringResource(R.string.village),
                     placeholder = stringResource(R.string.transfer_all_villages),
                     selected = selectedVillage?.name,
-                    options = villageOptions.map { village -> village.name },
-                    onSelected = { name -> viewModel.selectDestinationVillage(villageOptions, name) },
+                    options = remember(villageChoices) { villageChoices.map { village -> village.name }.toImmutableList() },
+                    onSelected = { name -> viewModel.selectDestinationVillage(villageChoices, name) },
                     enabled = selectedSs != null,
                     modifier = Modifier.weight(1f),
                 )
@@ -140,12 +145,12 @@ private fun FilterDropdown(
     label: String,
     placeholder: String,
     selected: String?,
-    options: List<String>,
+    options: ImmutableList<String>,
     onSelected: (String?) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val choices = listOf(placeholder) + options
+    val choices = remember(placeholder, options) { (listOf(placeholder) + options).toImmutableList() }
     SpiceDropdownField(
         label = label,
         placeholder = placeholder,
@@ -192,7 +197,7 @@ private fun catchmentBanner() =
  * Clearing the SS clears both the village list and the household filter.
  */
 private fun HouseholdListViewModel.selectDestinationSs(
-    options: List<ChipViewItemModel>,
+    options: ImmutableList<ChipViewItemModel>,
     name: String?,
 ) {
     val selected = options.find { ss -> ss.name == name }
@@ -210,7 +215,7 @@ private fun HouseholdListViewModel.selectDestinationSs(
  * Keeps households for the sub-village chosen under the current SS.
  */
 private fun HouseholdListViewModel.selectDestinationVillage(
-    options: List<ChipViewItemModel>,
+    options: ImmutableList<ChipViewItemModel>,
     name: String?,
 ) {
     val selected = options.find { village -> village.name == name }

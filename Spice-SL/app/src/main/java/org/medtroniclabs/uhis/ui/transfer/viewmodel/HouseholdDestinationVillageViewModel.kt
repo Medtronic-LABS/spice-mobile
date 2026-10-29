@@ -3,6 +3,9 @@ package org.medtroniclabs.uhis.ui.transfer.viewmodel
 import androidx.lifecycle.asFlow
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -35,8 +38,8 @@ class HouseholdDestinationVillageViewModel @Inject constructor(
     private val householdState = MutableStateFlow<HouseHoldEntityWithLastActivity?>(null)
     val household: StateFlow<HouseHoldEntityWithLastActivity?> = householdState.asStateFlow()
 
-    private val destinationVillagesState = MutableStateFlow<List<DestinationVillageOption>>(emptyList())
-    val destinationVillages: StateFlow<List<DestinationVillageOption>> = destinationVillagesState.asStateFlow()
+    private val destinationVillagesState = MutableStateFlow<ImmutableList<DestinationVillageOption>>(persistentListOf())
+    val destinationVillages: StateFlow<ImmutableList<DestinationVillageOption>> = destinationVillagesState.asStateFlow()
 
     private val selectedDestinationState = MutableStateFlow<DestinationVillageOption?>(null)
     val selectedDestination: StateFlow<DestinationVillageOption?> = selectedDestinationState.asStateFlow()
@@ -55,7 +58,7 @@ class HouseholdDestinationVillageViewModel @Inject constructor(
         startedFor = householdId
         loadJob?.cancel()
         householdState.value = null
-        destinationVillagesState.value = emptyList()
+        destinationVillagesState.value = persistentListOf()
         selectedDestinationState.value = null
         loadFailedState.value = false
         loadJob =
@@ -135,6 +138,7 @@ class HouseholdDestinationVillageViewModel @Inject constructor(
                         }
                     }.distinctBy { village -> village.id }
                     .sortedBy { village -> village.name }
+                    .toImmutableList()
             }
     }
 

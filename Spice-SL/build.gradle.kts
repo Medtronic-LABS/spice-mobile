@@ -49,7 +49,9 @@ subprojects {
 // 1. Find the Git Root dynamically
 val gitRootPath = providers
     .exec {
+        workingDir(rootDir)
         commandLine("git", "rev-parse", "--show-toplevel")
+        isIgnoreExitValue = true
     }.standardOutput.asText
     .map { it.trim() }
 
@@ -59,7 +61,7 @@ tasks.register<Copy>("installGitHooks") {
     group = "git hooks"
 
     from(layout.projectDirectory.dir("scripts/pre-commit"))
-    into(gitRootPath.map { file("$it/.git/hooks") })
+    into(gitRootPath.map { if (it.isNotBlank()) file("$it/.git/hooks") else file("${rootDir.parentFile}/.git/hooks") })
 
     // Modern way to set executable permissions (rwxr-xr-x)
     eachFile {

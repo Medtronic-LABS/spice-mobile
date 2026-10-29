@@ -2,6 +2,7 @@ package org.medtroniclabs.uhis.ui.transfer.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -13,8 +14,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,6 +29,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.LoadState
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.ui.components.SpiceScreenScaffold
 import org.medtroniclabs.uhis.ui.components.SpiceStepProgressIndicator
@@ -45,15 +50,15 @@ private val resultsScreenContentPadding = PaddingValues(start = 18.dp, top = 18.
 @Composable
 fun MemberResultsScreen(
     viewModel: MemberResultsViewModel,
-    members: List<TransferMember>,
     onMemberSelected: () -> Unit,
     onBack: () -> Unit,
 ) {
     val listQuery by viewModel.listQuery.collectAsStateWithLifecycle()
+    val members = viewModel.members.collectAsLazyPagingItems()
     MemberResultsContent(
         query = listQuery,
         onQueryChange = viewModel::updateListQuery,
-        members = viewModel.visibleMembers(members),
+        members = members,
         onMemberClick = { member ->
             viewModel.selectMember(member)
             onMemberSelected()
@@ -67,7 +72,7 @@ fun MemberResultsScreen(
 private fun MemberResultsContent(
     query: String,
     onQueryChange: (String) -> Unit,
-    members: List<TransferMember>,
+    members: LazyPagingItems<TransferMember>,
     onMemberClick: (TransferMember) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -90,11 +95,19 @@ private fun MemberResultsContent(
                 placeholder = stringResource(R.string.transfer_filter_member),
             )
             Spacer(modifier = Modifier.height(14.dp))
-            if (members.isEmpty()) {
+            if (members.itemCount == 0 && members.loadState.refresh is LoadState.Loading) {
+                Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            } else if (members.itemCount == 0) {
                 TransferEmptyState(message = stringResource(R.string.transfer_no_members))
             } else {
                 LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                    items(members, key = { it.nid }) { member ->
+                    itemsIndexed(
+                        items = members.itemSnapshotList.items,
+                        key = { _, member -> member.id },
+                    ) { index, _ ->
+                        val member = members[index] ?: return@itemsIndexed
                         TransferResultCard(onClick = { onMemberClick(member) }) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -131,6 +144,16 @@ private fun MemberResultsContent(
                             }
                         }
                         Spacer(modifier = Modifier.height(10.dp))
+                    }
+                    if (members.loadState.append is LoadState.Loading) {
+                        item {
+                            Box(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                CircularProgressIndicator()
+                            }
+                        }
                     }
                 }
             }

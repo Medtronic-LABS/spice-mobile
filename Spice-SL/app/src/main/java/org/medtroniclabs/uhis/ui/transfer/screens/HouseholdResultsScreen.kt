@@ -40,6 +40,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.db.response.HouseHoldEntityWithLastActivity
@@ -62,13 +64,13 @@ fun HouseholdResultsScreen(
     onHouseholdSelected: (HouseHoldEntityWithLastActivity) -> Unit,
     onBack: () -> Unit,
 ) {
-    val households by viewModel.households.observeAsState()
+    val households by viewModel.households.observeAsState(persistentListOf())
     val searchText by viewModel.searchText.collectAsStateWithLifecycle()
     val selectedHouseholdId by viewModel.selectedHouseholdId.collectAsStateWithLifecycle()
     HouseholdResultsContent(
         searchText = searchText,
         onSearchTextChange = viewModel::onSearchTextChange,
-        households = households.orEmpty(),
+        households = households,
         selectedHouseholdId = selectedHouseholdId,
         onHouseholdClick = { household ->
             viewModel.rememberSelectedHousehold(household.id)
@@ -82,7 +84,7 @@ fun HouseholdResultsScreen(
 private fun HouseholdResultsContent(
     searchText: String,
     onSearchTextChange: (String) -> Unit,
-    households: List<HouseHoldEntityWithLastActivity>,
+    households: ImmutableList<HouseHoldEntityWithLastActivity>,
     selectedHouseholdId: Long?,
     onHouseholdClick: (HouseHoldEntityWithLastActivity) -> Unit,
     onBack: () -> Unit,

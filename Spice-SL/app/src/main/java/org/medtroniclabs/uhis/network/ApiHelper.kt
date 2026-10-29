@@ -26,6 +26,7 @@ import org.medtroniclabs.uhis.data.model.RegisterCallRequest
 import org.medtroniclabs.uhis.data.model.RequestChangePassword
 import org.medtroniclabs.uhis.data.model.RequestMemberDetails
 import org.medtroniclabs.uhis.data.model.ResponseChangePassword
+import org.medtroniclabs.uhis.data.model.SubVillage
 import org.medtroniclabs.uhis.data.model.UpdatePatientCallRegister
 import org.medtroniclabs.uhis.data.ncd.BPBGListModel
 import org.medtroniclabs.uhis.data.ncd.DeviceDetails
@@ -60,7 +61,12 @@ import org.medtroniclabs.uhis.data.registration.UserDashboardRequest
 import org.medtroniclabs.uhis.data.registration.UserDashboardResponse
 import org.medtroniclabs.uhis.data.resource.RequestAllEntities
 import org.medtroniclabs.uhis.data.telesupport.TCPatientDetailsResponse
+import org.medtroniclabs.uhis.data.transfer.TransferMemberListItem
+import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
+import org.medtroniclabs.uhis.db.entity.DistrictEntity
+import org.medtroniclabs.uhis.db.entity.DivisionEntity
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
+import org.medtroniclabs.uhis.db.entity.VillageEntity
 import org.medtroniclabs.uhis.model.CultureLocaleModel
 import org.medtroniclabs.uhis.model.LabTestCreateRequest
 import org.medtroniclabs.uhis.model.LabTestListRequest
@@ -202,4 +208,32 @@ interface ApiHelper {
     suspend fun updateStatusCallRegister(
         @Body request: UpdatePatientCallRegister,
     ): Response<APIResponse<UpdatePatientCallRegister>>
+
+    /** See [ApiService.getDivisions]. */
+    suspend fun getDivisions(): Response<APIResponse<ArrayList<DivisionEntity>>>
+
+    /** See [ApiService.getDistricts]. */
+    suspend fun getDistricts(divisionId: Long): Response<APIResponse<ArrayList<DistrictEntity>>>
+
+    /** See [ApiService.getUpazilas]. */
+    suspend fun getUpazilas(districtId: Long): Response<APIResponse<ArrayList<ChiefDomEntity>>>
+
+    /** See [ApiService.getUnions]. */
+    suspend fun getUnions(upazilaId: Long): Response<APIResponse<ArrayList<VillageEntity>>>
+
+    /** See [ApiService.getVillages]. */
+    suspend fun getVillages(unionId: Long): Response<APIResponse<ArrayList<SubVillage>>>
+
+    /** See [ApiService.getTransferMembers]. */
+    suspend fun getTransferMembers(
+        divisionId: Long,
+        districtId: Long,
+        upazilaId: Long,
+        unionId: Long,
+        villageId: Long,
+        skip: Int = 0,
+        limit: Int = 20,
+        gender: String? = null,
+        ageRange: String? = null,
+    ): Response<APIResponse<ArrayList<TransferMemberListItem>>>
 }

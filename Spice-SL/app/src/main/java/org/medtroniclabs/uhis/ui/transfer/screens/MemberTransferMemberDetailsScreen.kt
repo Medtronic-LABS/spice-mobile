@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.collections.immutable.ImmutableList
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.ui.components.SpiceBottomActionBar
 import org.medtroniclabs.uhis.ui.components.SpiceDropdownField
@@ -68,7 +69,7 @@ import org.medtroniclabs.uhis.ui.transfer.model.TransferService
 @Composable
 fun MemberTransferMemberDetailsScreen(
     member: TransferMember,
-    replacementCandidates: List<String>,
+    replacementCandidates: ImmutableList<String>,
     needsHeadReassignment: Boolean,
     onTransfer: () -> Unit,
     onBack: () -> Unit,
@@ -300,7 +301,7 @@ private fun archiveWarningMessage(
 @Composable
 private fun HeadReassignmentSheet(
     memberName: String,
-    candidates: List<String>,
+    candidates: ImmutableList<String>,
     selectedNewHead: String?,
     onSelected: (String) -> Unit,
     onCancel: () -> Unit,

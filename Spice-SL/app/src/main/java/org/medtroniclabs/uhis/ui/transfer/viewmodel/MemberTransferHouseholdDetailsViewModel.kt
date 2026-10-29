@@ -3,6 +3,9 @@ package org.medtroniclabs.uhis.ui.transfer.viewmodel
 import androidx.lifecycle.asFlow
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -11,7 +14,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
-import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseholdMemberWithTb
 import org.medtroniclabs.uhis.db.response.HouseHoldEntityWithLastActivity
 import org.medtroniclabs.uhis.di.IoDispatcher
@@ -31,8 +33,8 @@ class MemberTransferHouseholdDetailsViewModel @Inject constructor(
     private val householdState = MutableStateFlow<HouseHoldEntityWithLastActivity?>(null)
     val household: StateFlow<HouseHoldEntityWithLastActivity?> = householdState.asStateFlow()
 
-    private val membersState = MutableStateFlow<List<HouseholdMemberWithTb>>(emptyList())
-    val members: StateFlow<List<HouseholdMemberWithTb>> = membersState.asStateFlow()
+    private val membersState = MutableStateFlow<ImmutableList<HouseholdMemberWithTb>>(persistentListOf())
+    val members: StateFlow<ImmutableList<HouseholdMemberWithTb>> = membersState.asStateFlow()
 
     private val loadFailedState = MutableStateFlow(false)
     val loadFailed: StateFlow<Boolean> = loadFailedState.asStateFlow()
@@ -48,25 +50,13 @@ class MemberTransferHouseholdDetailsViewModel @Inject constructor(
         startedFor = householdId
         loadJob?.cancel()
         householdState.value = null
-        membersState.value = emptyList()
+        membersState.value = persistentListOf()
         loadFailedState.value = false
         loadJob =
             viewModelScope.launch(dispatcherIO) {
                 launch(dispatcherIO) { collectHousehold(householdId) }
                 launch(dispatcherIO) { collectMembers(householdId) }
             }
-    }
-
-    /**
-     * Logged-in user, shown as Assigned SK on the destination household.
-     */
-    private fun readLoggedInSkName(): String {
-        val user = SecuredPreference.getUserDetails()
-        val name =
-            listOfNotNull(user?.firstName, user?.lastName)
-                .filter { part -> part.isNotBlank() }
-                .joinToString(" ")
-        return name.ifBlank { user?.username.orEmpty() }
     }
 
     /**
@@ -102,7 +92,7 @@ class MemberTransferHouseholdDetailsViewModel @Inject constructor(
                         .sortedWith(
                             compareByDescending<HouseholdMemberWithTb> { member -> member.isHouseholdHead }
                                 .thenBy { member -> member.name },
-                        )
+                        ).toImmutableList()
             }
     }
 }

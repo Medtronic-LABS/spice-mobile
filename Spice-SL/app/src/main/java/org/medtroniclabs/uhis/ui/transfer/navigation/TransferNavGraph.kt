@@ -14,7 +14,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.toRoute
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseholdListViewModel
-import org.medtroniclabs.uhis.ui.transfer.model.TransferMemberCatalog
 import org.medtroniclabs.uhis.ui.transfer.screens.DestinationHouseholdListScreen
 import org.medtroniclabs.uhis.ui.transfer.screens.HouseholdDestinationVillageScreen
 import org.medtroniclabs.uhis.ui.transfer.screens.HouseholdResultsScreen
@@ -32,7 +31,6 @@ import org.medtroniclabs.uhis.ui.transfer.viewmodel.HouseholdTransferHouseholdDe
 import org.medtroniclabs.uhis.ui.transfer.viewmodel.MemberResultsViewModel
 import org.medtroniclabs.uhis.ui.transfer.viewmodel.MemberTransferHouseholdDetailsViewModel
 import org.medtroniclabs.uhis.ui.transfer.viewmodel.MemberTransferMemberDetailsViewModel
-import org.medtroniclabs.uhis.ui.transfer.viewmodel.TransferSearchFiltersViewModel
 
 /**
  * Transfer feature graph. New Transfer screens are registered here. Other features expose
@@ -71,16 +69,13 @@ fun NavGraphBuilder.transferGraph(
             TransferSearchFiltersScreen(
                 kind = TransferSearchKind.MEMBER,
                 onBack = navController::popBackStack,
-                onSearchSuccess = navController::navigateToMemberResults,
+                onMemberResults = navController::navigateToMemberResults,
             )
         }
 
-        composable<MemberResults> { entry ->
-            val filtersViewModel = entry.backStackViewModel<MemberSearchFilters, TransferSearchFiltersViewModel>(navController)
-            val memberResults by filtersViewModel.memberResults.collectAsStateWithLifecycle()
+        composable<MemberResults>(typeMap = searchLocationType) {
             MemberResultsScreen(
                 viewModel = hiltViewModel(),
-                members = memberResults,
                 onMemberSelected = navController::navigateToMemberTransferMemberDetails,
                 onBack = navController::popBackStack,
             )
@@ -97,10 +92,7 @@ fun NavGraphBuilder.transferGraph(
                 LaunchedEffect(selectedMember) { viewModel.show(selectedMember) }
                 MemberTransferMemberDetailsScreen(
                     member = selectedMember,
-                    replacementCandidates =
-                        TransferMemberCatalog
-                            .remainingHouseholdMembers(selectedMember)
-                            .map { other -> other.name },
+                    replacementCandidates = selectedMember.householdMemberNames,
                     needsHeadReassignment = selectedMember.isHouseholdHead && selectedMember.totalInHousehold > 1,
                     onTransfer = navController::navigateToDestinationHouseholds,
                     onBack = navController::popBackStack,
@@ -151,11 +143,11 @@ fun NavGraphBuilder.transferGraph(
             TransferSearchFiltersScreen(
                 kind = TransferSearchKind.HOUSEHOLD,
                 onBack = navController::popBackStack,
-                onSearchSuccess = navController::navigateToHouseholdResults,
+                onHouseholdResults = navController::navigateToHouseholdResults,
             )
         }
 
-        composable<HouseholdResults> {
+        composable<HouseholdResults>(typeMap = searchLocationType) {
             val viewModel = hiltViewModel<HouseholdResultsViewModel>()
             HouseholdResultsScreen(
                 viewModel = viewModel,

@@ -297,6 +297,7 @@ dependencies {
 
     // Pagination
     implementation("androidx.paging:paging-runtime-ktx:3.3.2")
+    implementation("androidx.paging:paging-compose:3.3.2")
 
     // SQLCipher & SQLite KTX
     implementation("net.zetetic:sqlcipher-android:4.10.0@aar")
@@ -333,6 +334,7 @@ dependencies {
     // a plain hilt-navigation-compose does not guarantee that) + serialization for the routes.
     implementation("androidx.navigation:navigation-compose:2.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-collections-immutable:0.4.0")
 
     implementation("io.github.g00fy2.quickie:quickie-bundled:1.11.0")
 

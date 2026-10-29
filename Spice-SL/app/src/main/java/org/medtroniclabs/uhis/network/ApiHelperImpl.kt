@@ -31,6 +31,7 @@ import org.medtroniclabs.uhis.data.model.RegisterCallRequest
 import org.medtroniclabs.uhis.data.model.RequestChangePassword
 import org.medtroniclabs.uhis.data.model.RequestMemberDetails
 import org.medtroniclabs.uhis.data.model.ResponseChangePassword
+import org.medtroniclabs.uhis.data.model.SubVillage
 import org.medtroniclabs.uhis.data.model.UpdatePatientCallRegister
 import org.medtroniclabs.uhis.data.ncd.BPBGListModel
 import org.medtroniclabs.uhis.data.ncd.DeviceDetails
@@ -64,7 +65,12 @@ import org.medtroniclabs.uhis.data.registration.UpdatePrescribedFacilityRequest
 import org.medtroniclabs.uhis.data.registration.UserDashboardRequest
 import org.medtroniclabs.uhis.data.registration.UserDashboardResponse
 import org.medtroniclabs.uhis.data.resource.RequestAllEntities
+import org.medtroniclabs.uhis.data.transfer.TransferMemberListItem
+import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
+import org.medtroniclabs.uhis.db.entity.DistrictEntity
+import org.medtroniclabs.uhis.db.entity.DivisionEntity
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
+import org.medtroniclabs.uhis.db.entity.VillageEntity
 import org.medtroniclabs.uhis.model.CultureLocaleModel
 import org.medtroniclabs.uhis.model.LabTestCreateRequest
 import org.medtroniclabs.uhis.model.LabTestListRequest
@@ -232,4 +238,37 @@ class ApiHelperImpl @Inject constructor(
     override suspend fun getCallRegister() = apiService.getCallRegister()
 
     override suspend fun updateStatusCallRegister(request: UpdatePatientCallRegister) = apiService.updateStatusCallRegister(request)
+
+    override suspend fun getDivisions(): Response<APIResponse<ArrayList<DivisionEntity>>> = apiService.getDivisions()
+
+    override suspend fun getDistricts(divisionId: Long): Response<APIResponse<ArrayList<DistrictEntity>>> = apiService.getDistricts(divisionId)
+
+    override suspend fun getUpazilas(districtId: Long): Response<APIResponse<ArrayList<ChiefDomEntity>>> = apiService.getUpazilas(districtId)
+
+    override suspend fun getUnions(upazilaId: Long): Response<APIResponse<ArrayList<VillageEntity>>> = apiService.getUnions(upazilaId)
+
+    override suspend fun getVillages(unionId: Long): Response<APIResponse<ArrayList<SubVillage>>> = apiService.getVillages(unionId)
+
+    override suspend fun getTransferMembers(
+        divisionId: Long,
+        districtId: Long,
+        upazilaId: Long,
+        unionId: Long,
+        villageId: Long,
+        skip: Int,
+        limit: Int,
+        gender: String?,
+        ageRange: String?,
+    ): Response<APIResponse<ArrayList<TransferMemberListItem>>> =
+        apiService.getTransferMembers(
+            divisionId,
+            districtId,
+            upazilaId,
+            unionId,
+            villageId,
+            skip,
+            limit,
+            gender,
+            ageRange,
+        )
 }

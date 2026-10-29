@@ -2,6 +2,7 @@ package org.medtroniclabs.uhis.ui.transfer.navigation
 
 import androidx.navigation.NavController
 import org.medtroniclabs.uhis.ui.transfer.model.HouseholdTransferOutcome
+import org.medtroniclabs.uhis.ui.transfer.model.SearchLocation
 
 // Navigation actions of the Transfer feature. Screens never touch destinations directly: they
 // receive callbacks, and TransferNavGraph connects those callbacks to the functions below. That
@@ -23,10 +24,10 @@ fun NavController.navigateToMemberSearchFilters() {
 }
 
 /**
- * Opens the members already returned for the selected village.
+ * Opens member results for the region, gender, and age range chosen on the search screen.
  */
-fun NavController.navigateToMemberResults() {
-    navigate(MemberResults) {
+fun NavController.navigateToMemberResults(results: MemberResults) {
+    navigate(results) {
         launchSingleTop = true
     }
 }
@@ -86,10 +87,10 @@ fun NavController.navigateToHouseholdSearchFilters() {
 }
 
 /**
- * Opens the household list for the location chosen on the filters screen.
+ * Opens the household list for the region chosen on the filters screen.
  */
-fun NavController.navigateToHouseholdResults() {
-    navigate(HouseholdResults) {
+fun NavController.navigateToHouseholdResults(location: SearchLocation) {
+    navigate(HouseholdResults(location)) {
         launchSingleTop = true
     }
 }

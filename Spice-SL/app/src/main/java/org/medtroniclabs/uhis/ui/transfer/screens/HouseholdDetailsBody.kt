@@ -35,6 +35,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.flow.StateFlow
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseholdMemberWithTb
@@ -70,7 +71,7 @@ internal fun HouseholdDetailsBody(
     householdId: Long,
     loadFailed: StateFlow<Boolean>,
     household: StateFlow<HouseHoldEntityWithLastActivity?>,
-    members: StateFlow<List<HouseholdMemberWithTb>>,
+    members: StateFlow<ImmutableList<HouseholdMemberWithTb>>,
     onLoad: (Long) -> Unit,
     memberName: String,
     onConfirm: () -> Unit,
@@ -100,7 +101,7 @@ internal fun HouseholdDetailsBody(
 @Composable
 private fun HouseholdDetailsContent(
     household: HouseHoldEntityWithLastActivity?,
-    members: List<HouseholdMemberWithTb>,
+    members: ImmutableList<HouseholdMemberWithTb>,
     memberName: String,
     onConfirm: () -> Unit,
     onBack: () -> Unit,

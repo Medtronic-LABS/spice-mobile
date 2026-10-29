@@ -6,18 +6,19 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.launch
+import kotlinx.collections.immutable.toImmutableList
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.ui.components.SpiceDropdownField
 import org.medtroniclabs.uhis.ui.components.SpiceSectionHeader
 import org.medtroniclabs.uhis.ui.transfer.model.AgeRangeFilter
 import org.medtroniclabs.uhis.ui.transfer.model.GenderFilter
+import org.medtroniclabs.uhis.ui.transfer.model.SearchLocation
+import org.medtroniclabs.uhis.ui.transfer.navigation.MemberResults
 import org.medtroniclabs.uhis.ui.transfer.viewmodel.TransferSearchFiltersViewModel
 
 /**
@@ -37,11 +38,12 @@ enum class TransferSearchKind {
 fun TransferSearchFiltersScreen(
     kind: TransferSearchKind,
     onBack: () -> Unit,
-    onSearchSuccess: () -> Unit,
+    onHouseholdResults: (SearchLocation) -> Unit = {},
+    onMemberResults: (MemberResults) -> Unit = {},
     viewModel: TransferSearchFiltersViewModel = hiltViewModel(),
 ) {
     val memberSearch = kind == TransferSearchKind.MEMBER
-    val scope = rememberCoroutineScope()
+    val geoOptionsState by viewModel.geoOptionsState.collectAsStateWithLifecycle()
     TransferSearchFiltersLayout(
         title = stringResource(if (memberSearch) R.string.transfer_member_title else R.string.transfer_household_title),
         sectionTitle =
@@ -50,16 +52,20 @@ fun TransferSearchFiltersScreen(
             ),
         totalSteps = if (memberSearch) MEMBER_FLOW_STEPS else HOUSEHOLD_FLOW_STEPS,
         geo = viewModel.geo,
+        geoOptionsState = geoOptionsState,
+        onDivisionSelected = viewModel::selectDivision,
+        onDistrictSelected = viewModel::selectDistrict,
+        onUpazilaSelected = viewModel::selectUpazila,
+        onUnionSelected = viewModel::selectUnion,
+        onVillageSelected = viewModel::selectVillage,
+        onRetryGeoOptions = viewModel::retryGeoOptions,
         onSearch = {
             viewModel.validateSearch()
             if (viewModel.geo.isComplete) {
                 if (memberSearch) {
-                    scope.launch {
-                        viewModel.searchMembers()
-                        onSearchSuccess()
-                    }
+                    viewModel.memberResults()?.let(onMemberResults)
                 } else {
-                    onSearchSuccess()
+                    viewModel.searchLocation()?.let(onHouseholdResults)
                 }
             }
         },
@@ -84,7 +90,7 @@ private fun MemberOptionalFilters(viewModel: TransferSearchFiltersViewModel) {
             label = stringResource(R.string.gender),
             placeholder = stringResource(R.string.transfer_any),
             selected = genderFilter,
-            options = GenderFilter.entries,
+            options = genderFilterOptions,
             onSelected = viewModel::updateGenderFilter,
             contentPadding = memberFiltersDropdownContentPadding,
             modifier = Modifier.weight(1f),
@@ -94,7 +100,7 @@ private fun MemberOptionalFilters(viewModel: TransferSearchFiltersViewModel) {
             label = stringResource(R.string.transfer_age_range),
             placeholder = stringResource(R.string.transfer_any),
             selected = ageRangeFilter,
-            options = AgeRangeFilter.entries,
+            options = ageRangeFilterOptions,
             onSelected = viewModel::updateAgeRangeFilter,
             contentPadding = memberFiltersDropdownContentPadding,
             modifier = Modifier.weight(1f),
@@ -105,3 +111,6 @@ private fun MemberOptionalFilters(viewModel: TransferSearchFiltersViewModel) {
 
 private const val MEMBER_FLOW_STEPS = 5
 internal const val HOUSEHOLD_FLOW_STEPS = 4
+
+private val genderFilterOptions = GenderFilter.entries.toImmutableList()
+private val ageRangeFilterOptions = AgeRangeFilter.entries.toImmutableList()

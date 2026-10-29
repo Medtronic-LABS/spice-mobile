@@ -51,6 +51,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.collections.immutable.ImmutableList
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.ui.components.SpiceBottomActionBar
@@ -126,7 +127,7 @@ fun HouseholdDestinationVillageScreen(
 
 @Composable
 private fun HouseholdDestinationContent(
-    villages: List<DestinationVillageOption>,
+    villages: ImmutableList<DestinationVillageOption>,
     selectedId: Long?,
     canContinue: Boolean,
     onVillageSelected: (DestinationVillageOption) -> Unit,

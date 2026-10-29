@@ -11,12 +11,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.data.model.SubVillage
+import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
+import org.medtroniclabs.uhis.db.entity.DistrictEntity
+import org.medtroniclabs.uhis.db.entity.DivisionEntity
+import org.medtroniclabs.uhis.db.entity.VillageEntity
 import org.medtroniclabs.uhis.ui.components.SpiceBottomActionBar
 import org.medtroniclabs.uhis.ui.components.SpiceScreenScaffold
 import org.medtroniclabs.uhis.ui.components.SpiceScrollableColumn
 import org.medtroniclabs.uhis.ui.components.SpiceSectionHeader
 import org.medtroniclabs.uhis.ui.components.SpiceStepProgressIndicator
 import org.medtroniclabs.uhis.ui.transfer.viewmodel.GeoFilterState
+import org.medtroniclabs.uhis.ui.transfer.viewmodel.GeoOptionsLoadState
 
 /**
  * Search step shared by member and household transfer.
@@ -28,6 +34,13 @@ internal fun TransferSearchFiltersLayout(
     sectionTitle: String,
     totalSteps: Int,
     geo: GeoFilterState,
+    geoOptionsState: GeoOptionsLoadState,
+    onDivisionSelected: (DivisionEntity) -> Unit,
+    onDistrictSelected: (DistrictEntity) -> Unit,
+    onUpazilaSelected: (ChiefDomEntity) -> Unit,
+    onUnionSelected: (VillageEntity) -> Unit,
+    onVillageSelected: (SubVillage) -> Unit,
+    onRetryGeoOptions: () -> Unit,
     onSearch: () -> Unit,
     onBack: () -> Unit,
     belowGeo: @Composable () -> Unit = {},
@@ -51,7 +64,16 @@ internal fun TransferSearchFiltersLayout(
             Spacer(modifier = Modifier.height(20.dp))
             SpiceSectionHeader(text = sectionTitle)
             Spacer(modifier = Modifier.height(10.dp))
-            GeoCascadeFields(state = geo)
+            GeoCascadeFields(
+                state = geo,
+                loadState = geoOptionsState,
+                onDivisionSelected = onDivisionSelected,
+                onDistrictSelected = onDistrictSelected,
+                onUpazilaSelected = onUpazilaSelected,
+                onUnionSelected = onUnionSelected,
+                onVillageSelected = onVillageSelected,
+                onRetry = onRetryGeoOptions,
+            )
             belowGeo()
         }
     }

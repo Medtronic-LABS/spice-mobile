@@ -26,6 +26,7 @@ import org.medtroniclabs.uhis.data.model.RegisterCallRequest
 import org.medtroniclabs.uhis.data.model.RequestChangePassword
 import org.medtroniclabs.uhis.data.model.RequestMemberDetails
 import org.medtroniclabs.uhis.data.model.ResponseChangePassword
+import org.medtroniclabs.uhis.data.model.SubVillage
 import org.medtroniclabs.uhis.data.model.UpdatePatientCallRegister
 import org.medtroniclabs.uhis.data.ncd.BPBGListModel
 import org.medtroniclabs.uhis.data.ncd.DeviceDetails
@@ -60,7 +61,12 @@ import org.medtroniclabs.uhis.data.registration.UserDashboardRequest
 import org.medtroniclabs.uhis.data.registration.UserDashboardResponse
 import org.medtroniclabs.uhis.data.resource.RequestAllEntities
 import org.medtroniclabs.uhis.data.telesupport.TCPatientDetailsResponse
+import org.medtroniclabs.uhis.data.transfer.TransferMemberListItem
+import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
+import org.medtroniclabs.uhis.db.entity.DistrictEntity
+import org.medtroniclabs.uhis.db.entity.DivisionEntity
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
+import org.medtroniclabs.uhis.db.entity.VillageEntity
 import org.medtroniclabs.uhis.model.CultureLocaleModel
 import org.medtroniclabs.uhis.model.LabTestCreateRequest
 import org.medtroniclabs.uhis.model.LabTestListRequest
@@ -75,6 +81,7 @@ import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
+import retrofit2.http.Query
 import org.medtroniclabs.uhis.data.model.RegisterCallResponse as ModelRegisterCallResponse
 
 interface ApiService {
@@ -361,4 +368,59 @@ interface ApiService {
     suspend fun updateStatusCallRegister(
         @Body request: UpdatePatientCallRegister,
     ): Response<APIResponse<UpdatePatientCallRegister>>
+
+    /**
+     * Divisions available for transfer search.
+     */
+    @GET("/admin-service/regions/divisions")
+    suspend fun getDivisions(): Response<APIResponse<ArrayList<DivisionEntity>>>
+
+    /**
+     * Districts that belong to [divisionId].
+     */
+    @GET("/admin-service/regions/districts")
+    suspend fun getDistricts(
+        @Query("divisionId") divisionId: Long,
+    ): Response<APIResponse<ArrayList<DistrictEntity>>>
+
+    /**
+     * Upazilas that belong to [districtId]. Same shape as user-data chiefdoms.
+     */
+    @GET("/admin-service/regions/upazilas")
+    suspend fun getUpazilas(
+        @Query("districtId") districtId: Long,
+    ): Response<APIResponse<ArrayList<ChiefDomEntity>>>
+
+    /**
+     * Unions that belong to [upazilaId]. Same shape as user-data villages.
+     */
+    @GET("/admin-service/regions/unions")
+    suspend fun getUnions(
+        @Query("upazilaId") upazilaId: Long,
+    ): Response<APIResponse<ArrayList<VillageEntity>>>
+
+    /**
+     * Villages that belong to [unionId]. Same shape as user-data sub-villages.
+     */
+    @GET("/admin-service/regions/villages")
+    suspend fun getVillages(
+        @Query("unionId") unionId: Long,
+    ): Response<APIResponse<ArrayList<SubVillage>>>
+
+    /**
+     * Members in the selected region who can be transferred.
+     * [gender] and [ageRange] are omitted when the search left that filter on Any.
+     */
+    @GET("/spice-service/member-transfer/member-list")
+    suspend fun getTransferMembers(
+        @Query("divisionId") divisionId: Long,
+        @Query("districtId") districtId: Long,
+        @Query("upazilaId") upazilaId: Long,
+        @Query("unionId") unionId: Long,
+        @Query("villageId") villageId: Long,
+        @Query("skip") skip: Int = 0,
+        @Query("limit") limit: Int = 20,
+        @Query("gender") gender: String? = null,
+        @Query("ageRange") ageRange: String? = null,
+    ): Response<APIResponse<ArrayList<TransferMemberListItem>>>
 }

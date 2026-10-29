@@ -1,6 +1,9 @@
 package org.medtroniclabs.uhis.ui.transfer.navigation
 
 import kotlinx.serialization.Serializable
+import org.medtroniclabs.uhis.ui.transfer.model.AgeRangeFilter
+import org.medtroniclabs.uhis.ui.transfer.model.GenderFilter
+import org.medtroniclabs.uhis.ui.transfer.model.SearchLocation
 
 // Type-safe destinations of the Transfer feature. A destination that needs arguments becomes a
 // `data class` (for example `data class MemberResults(val memberId: String)`), so no route
@@ -25,10 +28,14 @@ data object TransferLanding
 data object MemberSearchFilters
 
 /**
- * Members returned for the village chosen on Member Transfer search.
+ * Members returned for the region, gender, and age range chosen on Member Transfer search.
  */
 @Serializable
-data object MemberResults
+data class MemberResults(
+    val location: SearchLocation,
+    val gender: GenderFilter,
+    val ageRange: AgeRangeFilter,
+)
 
 /**
  * Member chosen for Member Transfer.
@@ -63,10 +70,12 @@ data object MemberTransferSuccess
 data object HouseholdSearchFilters
 
 /**
- * Households on the device for Household Transfer.
+ * Households for the region chosen on Household Transfer search.
  */
 @Serializable
-data object HouseholdResults
+data class HouseholdResults(
+    val location: SearchLocation,
+)
 
 /**
  * Household chosen for Household Transfer.

@@ -1,135 +1,151 @@
 package org.medtroniclabs.uhis.ui.transfer.viewmodel
 
-import kotlinx.coroutines.CoroutineScope
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.asStateFlow
+import org.medtroniclabs.uhis.data.model.SubVillage
+import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
+import org.medtroniclabs.uhis.db.entity.DistrictEntity
+import org.medtroniclabs.uhis.db.entity.DivisionEntity
+import org.medtroniclabs.uhis.db.entity.VillageEntity
 
 /**
  * Division through village selection for transfer search.
- * Option lists update from the level chosen above them.
+ * Each level uses the user-data type: [DivisionEntity], [DistrictEntity],
+ * [ChiefDomEntity] for upazila, [VillageEntity] for union, and [SubVillage].
  */
-class GeoFilterState(
-    scope: CoroutineScope,
-) {
-    private val divisionState = MutableStateFlow<String?>(null)
-    private val districtState = MutableStateFlow<String?>(null)
-    private val upazilaState = MutableStateFlow<String?>(null)
-    private val unionState = MutableStateFlow<String?>(null)
-    private val villageState = MutableStateFlow<String?>(null)
+class GeoFilterState {
+    private val divisionState = MutableStateFlow<DivisionEntity?>(null)
+    private val districtState = MutableStateFlow<DistrictEntity?>(null)
+    private val upazilaState = MutableStateFlow<ChiefDomEntity?>(null)
+    private val unionState = MutableStateFlow<VillageEntity?>(null)
+    private val villageState = MutableStateFlow<SubVillage?>(null)
     private val showErrorsState = MutableStateFlow(false)
+    private val divisionOptionsState = MutableStateFlow<ImmutableList<DivisionEntity>>(persistentListOf())
+    private val districtOptionsState = MutableStateFlow<ImmutableList<DistrictEntity>>(persistentListOf())
+    private val upazilaOptionsState = MutableStateFlow<ImmutableList<ChiefDomEntity>>(persistentListOf())
+    private val unionOptionsState = MutableStateFlow<ImmutableList<VillageEntity>>(persistentListOf())
+    private val villageOptionsState = MutableStateFlow<ImmutableList<SubVillage>>(persistentListOf())
 
-    val division: StateFlow<String?> = divisionState
-    val district: StateFlow<String?> = districtState
-    val upazila: StateFlow<String?> = upazilaState
-    val union: StateFlow<String?> = unionState
-    val village: StateFlow<String?> = villageState
+    val division: StateFlow<DivisionEntity?> = divisionState
+    val district: StateFlow<DistrictEntity?> = districtState
+    val upazila: StateFlow<ChiefDomEntity?> = upazilaState
+    val union: StateFlow<VillageEntity?> = unionState
+    val village: StateFlow<SubVillage?> = villageState
     val showErrors: StateFlow<Boolean> = showErrorsState
 
-    val divisions: List<String> = GEO.keys.toList()
+    val divisions: StateFlow<ImmutableList<DivisionEntity>> = divisionOptionsState.asStateFlow()
 
-    val districts: StateFlow<List<String>> =
-        divisionState
-            .map { selected -> selected?.let { GEO[it]?.keys?.toList() }.orEmpty() }
-            .stateIn(scope, SharingStarted.Eagerly, emptyList())
-
-    val upazilas: StateFlow<List<String>> =
-        combine(divisionState, districtState) { selectedDivision, selectedDistrict ->
-            if (selectedDivision == null || selectedDistrict == null) {
-                emptyList()
-            } else {
-                GEO[selectedDivision]
-                    ?.get(selectedDistrict)
-                    ?.keys
-                    ?.toList()
-                    .orEmpty()
-            }
-        }.stateIn(scope, SharingStarted.Eagerly, emptyList())
-
-    val unions: StateFlow<List<String>> =
-        combine(divisionState, districtState, upazilaState) { selectedDivision, selectedDistrict, selectedUpazila ->
-            if (selectedDivision == null || selectedDistrict == null || selectedUpazila == null) {
-                emptyList()
-            } else {
-                GEO[selectedDivision]
-                    ?.get(selectedDistrict)
-                    ?.get(selectedUpazila)
-                    ?.keys
-                    ?.toList()
-                    .orEmpty()
-            }
-        }.stateIn(scope, SharingStarted.Eagerly, emptyList())
-
-    val villages: StateFlow<List<String>> =
-        combine(
-            divisionState,
-            districtState,
-            upazilaState,
-            unionState,
-        ) { selectedDivision, selectedDistrict, selectedUpazila, selectedUnion ->
-            if (selectedDivision == null || selectedDistrict == null || selectedUpazila == null || selectedUnion == null) {
-                emptyList()
-            } else {
-                GEO[selectedDivision]
-                    ?.get(selectedDistrict)
-                    ?.get(selectedUpazila)
-                    ?.get(selectedUnion)
-                    .orEmpty()
-            }
-        }.stateIn(scope, SharingStarted.Eagerly, emptyList())
+    val districts: StateFlow<ImmutableList<DistrictEntity>> = districtOptionsState.asStateFlow()
+    val upazilas: StateFlow<ImmutableList<ChiefDomEntity>> = upazilaOptionsState.asStateFlow()
+    val unions: StateFlow<ImmutableList<VillageEntity>> = unionOptionsState.asStateFlow()
+    val villages: StateFlow<ImmutableList<SubVillage>> = villageOptionsState.asStateFlow()
 
     val isComplete: Boolean
         get() = villageState.value != null
 
     /**
+     * Stores the divisions returned for transfer search.
+     * Clears the division selection when it is no longer in that list.
+     */
+    fun setDivisionOptions(places: ImmutableList<DivisionEntity>) {
+        divisionOptionsState.value = places
+        val selectedId = divisionState.value?.id
+        if (selectedId != null && places.none { it.id == selectedId }) {
+            divisionState.value = null
+            clearBelowDivision()
+        }
+    }
+
+    /**
      * Stores the division and clears every level below it.
      */
-    fun selectDivision(value: String) {
+    fun selectDivision(value: DivisionEntity) {
         divisionState.value = value
-        districtState.value = null
-        upazilaState.value = null
-        unionState.value = null
-        villageState.value = null
-        showErrorsState.value = false
+        clearBelowDivision()
+    }
+
+    /**
+     * Stores the districts returned for the current division.
+     * Clears the district selection when it is no longer in that list.
+     */
+    fun setDistrictOptions(places: ImmutableList<DistrictEntity>) {
+        districtOptionsState.value = places
+        val selectedId = districtState.value?.id
+        if (selectedId != null && places.none { it.id == selectedId }) {
+            districtState.value = null
+            clearBelowDistrict()
+        }
     }
 
     /**
      * Stores the district and clears every level below it.
      */
-    fun selectDistrict(value: String) {
+    fun selectDistrict(value: DistrictEntity) {
         districtState.value = value
-        upazilaState.value = null
-        unionState.value = null
-        villageState.value = null
-        showErrorsState.value = false
+        clearBelowDistrict()
+    }
+
+    /**
+     * Stores the upazilas returned for the selected district.
+     * Clears the upazila selection when it is no longer in that list.
+     */
+    fun setUpazilaOptions(places: ImmutableList<ChiefDomEntity>) {
+        upazilaOptionsState.value = places
+        val selectedId = upazilaState.value?.id
+        if (selectedId != null && places.none { it.id == selectedId }) {
+            upazilaState.value = null
+            clearBelowUpazila()
+        }
     }
 
     /**
      * Stores the upazila and clears every level below it.
      */
-    fun selectUpazila(value: String) {
+    fun selectUpazila(value: ChiefDomEntity) {
         upazilaState.value = value
-        unionState.value = null
-        villageState.value = null
-        showErrorsState.value = false
+        clearBelowUpazila()
+    }
+
+    /**
+     * Stores the unions returned for the selected upazila.
+     * Clears the union selection when it is no longer in that list.
+     */
+    fun setUnionOptions(places: ImmutableList<VillageEntity>) {
+        unionOptionsState.value = places
+        val selectedId = unionState.value?.id
+        if (selectedId != null && places.none { it.id == selectedId }) {
+            unionState.value = null
+            clearBelowUnion()
+        }
     }
 
     /**
      * Stores the union and clears the village.
      */
-    fun selectUnion(value: String) {
+    fun selectUnion(value: VillageEntity) {
         unionState.value = value
-        villageState.value = null
-        showErrorsState.value = false
+        clearBelowUnion()
+    }
+
+    /**
+     * Stores the villages returned for the selected union.
+     * Clears the village selection when it is no longer in that list.
+     */
+    fun setVillageOptions(places: ImmutableList<SubVillage>) {
+        villageOptionsState.value = places
+        val selectedId = villageState.value?.id
+        if (selectedId != null && places.none { it.id == selectedId }) {
+            villageState.value = null
+        }
     }
 
     /**
      * Stores the village and clears the incomplete-search error.
      */
-    fun selectVillage(value: String) {
+    fun selectVillage(value: SubVillage) {
         villageState.value = value
         showErrorsState.value = false
     }
@@ -141,23 +157,27 @@ class GeoFilterState(
         showErrorsState.value = show
     }
 
-    private companion object {
-        val GEO: Map<String, Map<String, Map<String, Map<String, List<String>>>>> =
-            mapOf(
-                "Rangpur" to
-                    mapOf(
-                        "Lalmonirhat" to
-                            mapOf(
-                                "Hatibandha" to mapOf("Ward 5" to listOf("Char Goaljan", "Gaddimari")),
-                                "Patgram" to mapOf("Patgram Sadar" to listOf("Jagatberh")),
-                            ),
-                        "Kurigram" to mapOf("Ulipur" to mapOf("Ulipur Sadar" to listOf("Tabakpur"))),
-                    ),
-                "Dhaka" to
-                    mapOf(
-                        "Gazipur" to mapOf("Kaliakair" to mapOf("Ward 3" to listOf("Bashbari", "Sutipara"))),
-                        "Narayanganj" to mapOf("Sonargaon" to mapOf("Ward 1" to listOf("Mograpara"))),
-                    ),
-            )
+    private fun clearBelowDivision() {
+        districtState.value = null
+        districtOptionsState.value = persistentListOf()
+        clearBelowDistrict()
+    }
+
+    private fun clearBelowDistrict() {
+        upazilaState.value = null
+        upazilaOptionsState.value = persistentListOf()
+        clearBelowUpazila()
+    }
+
+    private fun clearBelowUpazila() {
+        unionState.value = null
+        unionOptionsState.value = persistentListOf()
+        clearBelowUnion()
+    }
+
+    private fun clearBelowUnion() {
+        villageState.value = null
+        villageOptionsState.value = persistentListOf()
+        showErrorsState.value = false
     }
 }

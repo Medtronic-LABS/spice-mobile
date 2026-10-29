@@ -2,9 +2,14 @@ package org.medtroniclabs.uhis.ui.transfer.viewmodel
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.map
 import androidx.lifecycle.switchMap
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -24,6 +29,9 @@ import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.model.household.HouseHoldSearchFilter
 import org.medtroniclabs.uhis.repo.HouseHoldRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
+import org.medtroniclabs.uhis.ui.transfer.model.SearchLocation
+import org.medtroniclabs.uhis.ui.transfer.navigation.HouseholdResults
+import org.medtroniclabs.uhis.ui.transfer.navigation.searchLocationType
 import javax.inject.Inject
 
 /**
@@ -32,19 +40,25 @@ import javax.inject.Inject
 @HiltViewModel
 class HouseholdResultsViewModel @Inject constructor(
     @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
+    savedStateHandle: SavedStateHandle,
     houseHoldRepository: HouseHoldRepository,
 ) : BaseViewModel(dispatcherIO) {
+    /**
+     * Region chosen on household search. Same type member results receives.
+     */
+    val location: SearchLocation = savedStateHandle.toRoute<HouseholdResults>(searchLocationType).location
     private val filterLiveData = MutableLiveData(HouseHoldSearchFilter())
 
-    val households: LiveData<List<HouseHoldEntityWithLastActivity>> =
-        filterLiveData.switchMap { filter ->
-            houseHoldRepository.getFilteredHouseholdsLiveData(
-                searchTerm = filter.searchInput,
-                ssIds = filter.filterBySs.mapNotNull { it.id },
-                subVillageIds = filter.filterBySubVillages.mapNotNull { it.id },
-                sortOrder = filter.sortOrder,
-            )
-        }
+    val households: LiveData<ImmutableList<HouseHoldEntityWithLastActivity>> =
+        filterLiveData
+            .switchMap { filter ->
+                houseHoldRepository.getFilteredHouseholdsLiveData(
+                    searchTerm = filter.searchInput,
+                    ssIds = filter.filterBySs.mapNotNull { it.id },
+                    subVillageIds = filter.filterBySubVillages.mapNotNull { it.id },
+                    sortOrder = filter.sortOrder,
+                )
+            }.map { rows -> rows.toImmutableList() }
 
     private val searchTextState = MutableStateFlow("")
     val searchText: StateFlow<String> = searchTextState.asStateFlow()

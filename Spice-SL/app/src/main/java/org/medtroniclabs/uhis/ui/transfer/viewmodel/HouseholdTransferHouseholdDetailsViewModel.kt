@@ -3,6 +3,9 @@ package org.medtroniclabs.uhis.ui.transfer.viewmodel
 import androidx.lifecycle.asFlow
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -30,8 +33,8 @@ class HouseholdTransferHouseholdDetailsViewModel @Inject constructor(
     private val householdState = MutableStateFlow<HouseHoldEntityWithLastActivity?>(null)
     val household: StateFlow<HouseHoldEntityWithLastActivity?> = householdState.asStateFlow()
 
-    private val membersState = MutableStateFlow<List<HouseholdMemberWithTb>>(emptyList())
-    val members: StateFlow<List<HouseholdMemberWithTb>> = membersState.asStateFlow()
+    private val membersState = MutableStateFlow<ImmutableList<HouseholdMemberWithTb>>(persistentListOf())
+    val members: StateFlow<ImmutableList<HouseholdMemberWithTb>> = membersState.asStateFlow()
 
     private val loadFailedState = MutableStateFlow(false)
     val loadFailed: StateFlow<Boolean> = loadFailedState.asStateFlow()
@@ -47,7 +50,7 @@ class HouseholdTransferHouseholdDetailsViewModel @Inject constructor(
         startedFor = householdId
         loadJob?.cancel()
         householdState.value = null
-        membersState.value = emptyList()
+        membersState.value = persistentListOf()
         loadFailedState.value = false
         loadJob =
             viewModelScope.launch(dispatcherIO) {
@@ -89,7 +92,7 @@ class HouseholdTransferHouseholdDetailsViewModel @Inject constructor(
                             name = member.name,
                             isHouseholdHead = member.isHouseholdHead,
                         )
-                    }
+                    }.toImmutableList()
             }
     }
 }

@@ -39,6 +39,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import kotlinx.collections.immutable.ImmutableList
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.ui.theme.SpiceTextStyles
 
@@ -49,7 +50,7 @@ fun <T> SpiceDropdownField(
     label: String,
     placeholder: String,
     selected: T?,
-    options: List<T>,
+    options: ImmutableList<T>,
     onSelected: (T) -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,

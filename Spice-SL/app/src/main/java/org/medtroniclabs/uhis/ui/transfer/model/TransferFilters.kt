@@ -1,8 +1,10 @@
 package org.medtroniclabs.uhis.ui.transfer.model
 
 import androidx.annotation.StringRes
+import kotlinx.serialization.Serializable
 import org.medtroniclabs.uhis.R
 
+@Serializable
 enum class GenderFilter(
     @StringRes val labelRes: Int,
 ) {
@@ -12,6 +14,7 @@ enum class GenderFilter(
     OTHER(R.string.gender_other),
 }
 
+@Serializable
 enum class AgeRangeFilter(
     @StringRes val labelRes: Int,
 ) {
@@ -23,24 +26,24 @@ enum class AgeRangeFilter(
 }
 
 /**
- * Returns whether a member gender satisfies this filter. [ANY] matches every gender.
+ * Gender sent on the member-list request. Any omits the query.
  */
-fun GenderFilter.matches(memberGender: String): Boolean =
+fun GenderFilter.toApiValue(): String? =
     when (this) {
-        GenderFilter.ANY -> true
-        GenderFilter.MALE -> memberGender.equals("Male", ignoreCase = true)
-        GenderFilter.FEMALE -> memberGender.equals("Female", ignoreCase = true)
-        GenderFilter.OTHER -> memberGender.equals("Other", ignoreCase = true)
+        GenderFilter.ANY -> null
+        GenderFilter.MALE -> "male"
+        GenderFilter.FEMALE -> "female"
+        GenderFilter.OTHER -> "other"
     }
 
 /**
- * Returns whether an age in years falls in this range. [AgeRangeFilter.SENIOR] starts above 60.
+ * Age range sent on the member-list request. Any omits the query.
  */
-fun AgeRangeFilter.matches(age: Int): Boolean =
+fun AgeRangeFilter.toApiValue(): String? =
     when (this) {
-        AgeRangeFilter.ANY -> true
-        AgeRangeFilter.CHILD -> age <= 18
-        AgeRangeFilter.YOUNG_ADULT -> age in 19..35
-        AgeRangeFilter.ADULT -> age in 36..60
-        AgeRangeFilter.SENIOR -> age > 60
+        AgeRangeFilter.ANY -> null
+        AgeRangeFilter.CHILD -> "0-18"
+        AgeRangeFilter.YOUNG_ADULT -> "19-35"
+        AgeRangeFilter.ADULT -> "36-60"
+        AgeRangeFilter.SENIOR -> "60+"
     }
