@@ -62,6 +62,7 @@ import org.medtroniclabs.uhis.data.ncd.NCDSupportRequest
 import org.medtroniclabs.uhis.databinding.ActivityLandingBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.model.CultureLocaleModel
+import org.medtroniclabs.uhis.network.DeviceInformation
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.PrivacyPolicyFragment
@@ -137,6 +138,19 @@ class LandingActivity :
                 )
         val isMetaLoaded =
             SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.ISMETALOADED.name)
+
+        // A session logged in with an id other than this device's current one (e.g. the random
+        // UUID stored before UHIS-3230) is logged out the same way as a manual logout, so the
+        // next login stores the current id and sends it to the backend. Saved credentials and
+        // unsynced data are kept. Checked here, before any screen is shown, so it takes effect on
+        // the first launch after the update; sessions that aren't logged in skip it and fall
+        // through to the login redirect below.
+        if (isLoggedIn && isMetaLoaded && SecuredPreference.getDeviceId() != DeviceInformation.resolveDeviceId(this)) {
+            SecuredPreference.logout(isNetworkAvailable = false)
+            keepSplashOnScreen = false
+            finishLogout()
+            return
+        }
 
         if (!(isLoggedIn && isMetaLoaded)) {
             startActivity(Intent(this, LoginActivity::class.java))
@@ -428,6 +442,16 @@ class LandingActivity :
             getString(R.string.app_version),
             getBuildVersion(),
         )
+        val deviceId = SecuredPreference.getDeviceId().orEmpty()
+        binding.appBarBottom.tvDeviceId.text = this.getString(
+            R.string.firstname_lastname,
+            getString(R.string.device_id),
+            deviceId,
+        )
+        binding.appBarBottom.tvDeviceId.setOnLongClickListener {
+            CommonUtils.copyToClipboard(this, getString(R.string.device_id), deviceId, getString(R.string.device_id_copied))
+            true
+        }
     }
 
     private fun getBuildVersion(): String {

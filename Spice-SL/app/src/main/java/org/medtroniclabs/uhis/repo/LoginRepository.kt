@@ -30,6 +30,7 @@ class LoginRepository @Inject constructor(
             builder.setType(MultipartBody.FORM)
             builder.addFormDataPart(DefinedParams.USERNAME, username)
             builder.addFormDataPart(DefinedParams.PASSWORD, securePassword)
+            builder.addFormDataPart(DefinedParams.DEVICE_ID, deviceDetails.deviceId ?: "")
             val response = apiHelper.doLogin(builder.build())
             if (response.isSuccessful) {
                 val headers = response.headers().toMultimap()

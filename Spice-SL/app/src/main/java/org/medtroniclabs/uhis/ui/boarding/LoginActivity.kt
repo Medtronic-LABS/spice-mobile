@@ -24,12 +24,12 @@ import org.medtroniclabs.uhis.databinding.ActivityLoginBinding
 import org.medtroniclabs.uhis.formgeneration.extension.markMandatory
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.network.ApiBaseUrlProvider
+import org.medtroniclabs.uhis.network.DeviceInformation
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.boarding.viewmodel.LoginViewModel
 import org.medtroniclabs.uhis.ui.landing.LandingActivity
 import java.util.Locale
-import java.util.UUID
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -52,16 +52,41 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
         setListeners()
         attachObservers()
         createAndSaveDeviceId()
+        showDeviceId()
         checkNotificationPermission()
     }
 
     override fun consumeImeInsets(): Boolean = true
 
+    /**
+     * Stores the id from [DeviceInformation.resolveDeviceId] as the DEVICE_ID preference,
+     * writing only when it differs from the stored value.
+     *
+     * Runs before any login, so the stored id is in place by the time requests read it. On
+     * installs that saved an older id, this replaces it with the resolved one, so every request
+     * that reads DEVICE_ID sends the same id as the login request.
+     */
     private fun createAndSaveDeviceId() {
-        val deviceId = SecuredPreference.getDeviceId()
-        if (deviceId == null) {
-            val createdId = UUID.randomUUID().toString()
-            SecuredPreference.putString(SecuredPreference.EnvironmentKey.DEVICE_ID.name, createdId)
+        val deviceId = DeviceInformation.resolveDeviceId(this)
+        if (SecuredPreference.getDeviceId() != deviceId) {
+            SecuredPreference.putString(SecuredPreference.EnvironmentKey.DEVICE_ID.name, deviceId)
+        }
+    }
+
+    /**
+     * Shows the stored device id at the bottom of the screen, so a user who can't log in can
+     * still read it out to support. Long-press copies it to the clipboard.
+     */
+    private fun showDeviceId() {
+        val deviceId = SecuredPreference.getDeviceId().orEmpty()
+        binding.tvDeviceId.text = getString(
+            R.string.firstname_lastname,
+            getString(R.string.device_id),
+            deviceId,
+        )
+        binding.tvDeviceId.setOnLongClickListener {
+            CommonUtils.copyToClipboard(this, getString(R.string.device_id), deviceId, getString(R.string.device_id_copied))
+            true
         }
     }
 

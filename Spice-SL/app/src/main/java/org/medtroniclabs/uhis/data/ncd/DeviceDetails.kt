@@ -8,4 +8,5 @@ data class DeviceDetails(
     val type: String? = null,
     val version: String? = null,
     var tenantId: Long? = null,
+    val versionCode: Int,
 )

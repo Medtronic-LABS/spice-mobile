@@ -1,6 +1,8 @@
 package org.medtroniclabs.uhis.common
 
 import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.res.AssetManager
 import android.graphics.Color
@@ -10,6 +12,7 @@ import android.text.SpannableString
 import android.text.style.ClickableSpan
 import android.view.View
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -1334,6 +1337,25 @@ object CommonUtils {
         } else {
             count.toString()
         }
+
+    /**
+     * Copies [text] to the clipboard under [label].
+     *
+     * Android 13+ shows its own confirmation when the clipboard changes, so [copiedMessage] is
+     * only shown as a toast on older versions to avoid a duplicate message.
+     */
+    fun copyToClipboard(
+        context: Context,
+        label: String,
+        text: String,
+        copiedMessage: String,
+    ) {
+        val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
+        clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            Toast.makeText(context, copiedMessage, Toast.LENGTH_SHORT).show()
+        }
+    }
 
     fun convertType(input: Any?): Long =
         when (input) {

@@ -5,8 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:animateLayoutChanges="true"
-    android:fillViewport="true"
     android:background="@color/white"
+    android:fillViewport="true"
     tools:context=".ui.boarding.LoginActivity">
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -18,7 +18,7 @@
             android:layout_height="wrap_content"
             android:animateLayoutChanges="true"
             android:orientation="vertical"
-            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/tvDeviceId"
             app:layout_constraintTop_toTopOf="parent">
 
             <androidx.appcompat.widget.AppCompatImageView
@@ -32,15 +32,15 @@
             <androidx.appcompat.widget.AppCompatTextView
                 style="@style/TextStyle_Bold_16_NoBG"
                 android:padding="@dimen/_4sdp"
-                android:visibility="gone"
-                android:text="@string/welcome" />
+                android:text="@string/welcome"
+                android:visibility="gone" />
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/tvLoginTitle"
                 style="@style/TextStyle_Medium_20"
                 android:gravity="center"
-                android:textColor="@color/navy_blue"
-                android:text="@string/login_to_your_account" />
+                android:text="@string/login_to_your_account"
+                android:textColor="@color/navy_blue" />
 
             <androidx.appcompat.widget.LinearLayoutCompat
                 android:layout_width="wrap_content"
@@ -60,19 +60,19 @@
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tlUserName"
                     style="@style/Input_LayoutStyle_withoutToggle"
-                    android:longClickable="false"
+                    android:layout_marginVertical="@dimen/_8sdp"
                     android:importantForAutofill="no"
-                    android:layout_marginVertical="@dimen/_8sdp">
+                    android:longClickable="false">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/userName"
                         style="@style/TextStyle_Regular_16_Rectangle_Bg"
                         android:layout_marginVertical="@dimen/_8sdp"
                         android:gravity="start"
-                        android:longClickable="false"
-                        android:importantForAutofill="no"
                         android:hint="@string/email_place_holder"
+                        android:importantForAutofill="no"
                         android:inputType="textEmailAddress"
+                        android:longClickable="false"
                         android:minWidth="@dimen/_360sdp"
                         android:padding="@dimen/_12sdp" />
 
@@ -91,21 +91,21 @@
                     android:text="@string/password" />
 
                 <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Input_LayoutStyle"
-                    android:longClickable="false"
                     android:id="@+id/passwordLayout"
+                    style="@style/Input_LayoutStyle"
+                    android:layout_marginVertical="@dimen/_8sdp"
                     android:importantForAutofill="no"
-                    android:layout_marginVertical="@dimen/_8sdp">
+                    android:longClickable="false">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/password"
-                        android:longClickable="false"
                         style="@style/TextStyle_Regular_16_Rectangle_Bg"
                         android:hint="@string/password_place_holder"
+                        android:importantForAutofill="no"
                         android:inputType="textPassword"
+                        android:longClickable="false"
                         android:minWidth="@dimen/_360sdp"
                         android:padding="@dimen/_8sdp"
-                        android:importantForAutofill="no"
                         android:tag="@string/hide"
                         app:layout_constraintEnd_toStartOf="@+id/ivPasswordToggle"
                         app:layout_constraintStart_toStartOf="parent"
@@ -150,6 +150,22 @@
             </androidx.appcompat.widget.LinearLayoutCompat>
 
         </androidx.appcompat.widget.LinearLayoutCompat>
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tvDeviceId"
+            style="@style/Form_Label_Style"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/_16sdp"
+            android:fontFamily="@font/inter_regular"
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/_8sdp"
+            android:textColor="@color/grey_black"
+            android:textSize="@dimen/_12ssp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            tools:text="Device ID 3f9a1c7e5b2d8046" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

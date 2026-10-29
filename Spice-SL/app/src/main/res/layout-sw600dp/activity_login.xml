@@ -18,7 +18,7 @@
             android:layout_height="wrap_content"
             android:animateLayoutChanges="true"
             android:orientation="vertical"
-            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/tvDeviceId"
             app:layout_constraintTop_toTopOf="parent">
 
             <androidx.appcompat.widget.AppCompatImageView
@@ -59,10 +59,10 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tlUserName"
-                    android:longClickable="false"
-                    android:importantForAutofill="no"
                     style="@style/Input_LayoutStyle_withoutToggle"
-                    android:layout_marginVertical="@dimen/_8sdp">
+                    android:layout_marginVertical="@dimen/_8sdp"
+                    android:importantForAutofill="no"
+                    android:longClickable="false">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/userName"
@@ -90,10 +90,10 @@
                     android:text="@string/password" />
 
                 <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Input_LayoutStyle"
                     android:id="@+id/passwordLayout"
-                    android:longClickable="false"
-                    android:layout_marginVertical="@dimen/_8sdp">
+                    style="@style/Input_LayoutStyle"
+                    android:layout_marginVertical="@dimen/_8sdp"
+                    android:longClickable="false">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/password"
@@ -147,6 +147,22 @@
             </androidx.appcompat.widget.LinearLayoutCompat>
 
         </androidx.appcompat.widget.LinearLayoutCompat>
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tvDeviceId"
+            style="@style/Form_Label_Style"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/_16sdp"
+            android:fontFamily="@font/inter_regular"
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/_8sdp"
+            android:textColor="@color/grey_black"
+            android:textSize="@dimen/_12ssp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            tools:text="Device ID 3f9a1c7e5b2d8046" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

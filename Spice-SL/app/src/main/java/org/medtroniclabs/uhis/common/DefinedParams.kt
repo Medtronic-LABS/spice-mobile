@@ -415,4 +415,5 @@ object DefinedParams {
     const val MIGRATED_TO_OTHER_PLACE = "Migrated to other places"
     const val DIED = "Died"
     const val COMPLIANCE_TYPE_OTHER = "Other"
+    const val DEVICE_ID = "deviceId"
 }
