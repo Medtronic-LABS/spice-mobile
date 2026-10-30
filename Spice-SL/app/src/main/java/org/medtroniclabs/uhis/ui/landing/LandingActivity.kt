@@ -74,7 +74,6 @@ import org.medtroniclabs.uhis.ui.home.HomeScreenFragment
 import org.medtroniclabs.uhis.ui.landing.viewmodel.LandingViewModel
 import org.medtroniclabs.uhis.ui.landing.viewmodel.LanguagePreferenceViewModel
 import org.medtroniclabs.uhis.ui.services.ServicesActivity
-import org.medtroniclabs.uhis.ui.transfer.TransferActivity
 import java.util.UUID
 import javax.inject.Inject
 import kotlin.system.exitProcess
@@ -531,12 +530,6 @@ class LandingActivity :
                     .newInstance()
                     .show(supportFragmentManager, LanguagePreferenceDialog.TAG)
 
-                return true
-            }
-
-            R.id.transfer -> {
-                binding.drawerLayout.closeDrawer(GravityCompat.START)
-                startActivity(TransferActivity.newIntent(this))
                 return true
             }
 
