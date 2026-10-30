@@ -13,6 +13,25 @@ import org.medtroniclabs.uhis.db.entity.SubVillageEntity
 import org.medtroniclabs.uhis.db.entity.VillageEntity
 
 object EntityMapper {
+    /**
+     * Appends a last Village/Area option labeled [DefinedParams.OTHERS] with id
+     * [DefinedParams.OTHER_VILLAGE_ID]. Skips if that id is already in the list.
+     */
+    fun withOthersVillageOption(
+        villages: List<SubVillageEntity>,
+        unionId: Long,
+    ): List<SubVillageEntity> {
+        if (villages.any { it.id == DefinedParams.OTHER_VILLAGE_ID }) {
+            return villages
+        }
+        return villages +
+            SubVillageEntity(
+                id = DefinedParams.OTHER_VILLAGE_ID,
+                name = DefinedParams.OTHERS,
+                villageId = unionId,
+            )
+    }
+
     fun getResultSpinnerMapList(data: LocalSpinnerResponse): ArrayList<Map<String, Any>> {
         if (data.response is List<*>) {
             return ArrayList(

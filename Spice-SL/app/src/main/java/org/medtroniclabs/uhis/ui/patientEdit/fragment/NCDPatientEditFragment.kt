@@ -314,7 +314,12 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
         if (selectedParent != pendingUnionId) {
             pendingVillageId = null
         }
-        viewModel.loadVillages(selectedParent)
+        val isCreatedByNurse =
+            patientViewModel.patientDetailsLiveData.value
+                ?.data
+                ?.createdByRoleName
+                .equals(RoleConstant.NURSE, ignoreCase = true)
+        viewModel.loadVillages(selectedParent, isCreatedByNurse)
     }
 
     override fun onCheckBoxDialogueClicked(

@@ -19,6 +19,7 @@ import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.appextensions.postSuccess
 import org.medtroniclabs.uhis.common.AppConstants
 import org.medtroniclabs.uhis.common.CommonUtils
+import org.medtroniclabs.uhis.common.EntityMapper
 import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.data.ErrorResponse
 import org.medtroniclabs.uhis.data.LocalSpinnerResponse
@@ -297,10 +298,16 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                         villageCacheResponse.postLoading()
                         if (selectedParent != null) {
                             val villages = onBoardingRepo.getSubVillageByVillageId(selectedParent)
+                            val villageOptions =
+                                if (isFromDirectEnrollment) {
+                                    EntityMapper.withOthersVillageOption(villages, selectedParent)
+                                } else {
+                                    villages
+                                }
                             villageCacheResponse.postValue(
                                 Resource(
                                     ResourceState.SUCCESS,
-                                    LocalSpinnerResponse(tag, villages),
+                                    LocalSpinnerResponse(tag, villageOptions),
                                 ),
                             )
                         }

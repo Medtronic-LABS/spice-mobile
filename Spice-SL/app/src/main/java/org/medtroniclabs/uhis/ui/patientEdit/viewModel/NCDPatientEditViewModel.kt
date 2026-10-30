@@ -13,6 +13,7 @@ import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.postError
 import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.appextensions.postSuccess
+import org.medtroniclabs.uhis.common.EntityMapper
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.ErrorResponse
 import org.medtroniclabs.uhis.data.LocalSpinnerResponse
@@ -71,15 +72,25 @@ class NCDPatientEditViewModel @Inject constructor(
 
     /**
      * Loads villages under the selected union. In this app a village is stored as subVillage.
+     * "Others" is appended only when the patient was created by a nurse.
      */
-    fun loadVillages(unionId: Long) {
+    fun loadVillages(
+        unionId: Long,
+        isCreatedByNurse: Boolean,
+    ) {
         viewModelScope.launch(dispatcherIO) {
             villageListResponse.postLoading()
             val villages = onBoardingRepo.getSubVillageByVillageId(unionId)
+            val villageOptions =
+                if (isCreatedByNurse) {
+                    EntityMapper.withOthersVillageOption(villages, unionId)
+                } else {
+                    villages
+                }
             villageListResponse.postValue(
                 Resource(
                     ResourceState.SUCCESS,
-                    LocalSpinnerResponse(VILLAGE_FIELD, villages),
+                    LocalSpinnerResponse(VILLAGE_FIELD, villageOptions),
                 ),
             )
         }

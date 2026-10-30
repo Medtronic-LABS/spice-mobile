@@ -255,7 +255,7 @@ object DefinedParams {
     const val MENTAL_HEALTH_DISORDER = "mentalHealthDisorder"
 
     const val OTHERS = "Others"
-
+    const val OTHER_VILLAGE_ID = 0L
     const val RED_MAX_MUAC = 11.5
     const val YELLOW_MAX_MUAC = 12.5
     const val GREEN_MAX_MUAC = 26.5
