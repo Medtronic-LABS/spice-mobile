@@ -772,7 +772,15 @@ class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientS
         }
     }
 
-    private fun displayPatients(): Boolean = fragmentVm.isPatientListRequired() || fragmentVm.isQRSearch
+    /**
+     * Whether the patient list API should run.
+     * For Nurse My Patients (search-first), [searchPatientId] keeps filter/sort/refresh
+     * working after a text search; QR uses [PatientListViewModel.isQRSearch].
+     */
+    private fun displayPatients(): Boolean =
+        fragmentVm.isPatientListRequired() ||
+            fragmentVm.isQRSearch ||
+            fragmentVm.searchPatientId.isNotBlank()
 
     private fun isFollowUp(): Boolean = fragmentVm.origin == UIConstants.FOLLOW_UP
 
@@ -793,22 +801,15 @@ class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientS
         fragmentVm.getPatientCallRegister(requireContext())
     }
 
+    /**
+     * Nurse My Patients: show filter/sort only when the list has results.
+     * Hidden on the blank open state and when search returns no patients.
+     */
     private fun showSortFilter(hasPatients: Boolean): Boolean {
-        val havePermission =
-            fragmentVm.origin == UIConstants.MY_PATIENTS_UNIQUE_ID && CommonUtils.isNurse()
-        return if (havePermission) {
-            val hasSortFilter = fragmentVm.sortCount() > 0 || fragmentVm.filterCount() > 0
-            val isSearch =
-                if (fragmentVm.isOfflineEnabled || fragmentVm.isBangladesh) {
-                    binding.llExactSearch.btnSearch.isEnabled
-                } else {
-                    binding.llExactSearch.btnSearch.isEnabled
-                }
-            val hideSortFilterLayout = isSearch && !hasSortFilter && !hasPatients
-            !hideSortFilterLayout
-        } else {
-            false
+        if (fragmentVm.origin == UIConstants.MY_PATIENTS_UNIQUE_ID && CommonUtils.isNurse()) {
+            return hasPatients
         }
+        return false
     }
 
     private val qrScanLauncher: ActivityResultLauncher<Intent> =

@@ -233,9 +233,7 @@ class PatientListViewModel @Inject constructor(
     }
 
     fun isPatientListRequired(): Boolean {
-        var isListRequired = when (origin) {
-            UIConstants.MY_PATIENTS_UNIQUE_ID,
-            UIConstants.PRESCRIPTION_UNIQUE_ID,
+        val isListRequired = when (origin) {
             UIConstants.INVESTIGATION,
             UIConstants.LIFESTYLE,
             UIConstants.PSYCHOLOGICAL,
@@ -243,10 +241,6 @@ class PatientListViewModel @Inject constructor(
             -> true
 
             else -> false
-        }
-        if (origin == UIConstants.PRESCRIPTION_UNIQUE_ID && (CommonUtils.isCHCP() || CommonUtils.isNurse())) {
-            isListRequired =
-                false
         }
         return isListRequired
     }
