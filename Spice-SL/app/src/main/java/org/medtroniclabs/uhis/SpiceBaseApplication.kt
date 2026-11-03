@@ -46,8 +46,8 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
 
     private var activityCount = 0
 
-    private var fragmentCallbacks =
-        mutableMapOf<Activity, FragmentManager.FragmentLifecycleCallbacks>()
+    private val fragmentCallbacks =
+        ActivityFragmentCallbackRegistry<Activity, FragmentManager.FragmentLifecycleCallbacks>()
 
     override fun onCreate() {
         super.onCreate()
@@ -190,12 +190,12 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
             }
         }
         activity.supportFragmentManager.registerFragmentLifecycleCallbacks(listener, true)
-        fragmentCallbacks[activity] = listener
+        fragmentCallbacks.add(activity, listener)
     }
 
     private fun unRegisterFragmentLifecycleCallbacks(activity: AppCompatActivity?) {
         activity ?: return
-        val listener = fragmentCallbacks[activity] ?: return
+        val listener = fragmentCallbacks.get(activity) ?: return
         activity.supportFragmentManager.unregisterFragmentLifecycleCallbacks(listener)
     }
 
