@@ -30,7 +30,6 @@ data class DashboardCardItem(
     val key: String,
     val title: String,
     val count: Int,
-    val iconRes: Int,
 )
 
 sealed class DashboardRow {

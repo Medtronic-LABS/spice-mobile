@@ -331,19 +331,16 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                 DashboardConstants.CARD_TOTAL_HOUSEHOLD,
                 R.string.total_household,
                 entity.householdRegisteredCount,
-                R.drawable.ic_registration,
             ),
             dashboardCard(
                 DashboardConstants.CARD_TOTAL_MEMBER,
                 R.string.total_member,
                 entity.memberRegisteredCount,
-                R.drawable.ic_registration,
             ),
             dashboardCard(
                 DashboardConstants.CARD_TOTAL_PREGNANT_WOMEN,
                 R.string.total_pregnant_women,
                 entity.pregnantWomenRegistrationCount,
-                R.drawable.ic_rmnch_tool,
             ),
         ).map { DashboardRow.Card(it) }
 
@@ -354,67 +351,56 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                 DashboardConstants.CARD_PREGNANT_WOMEN_REGISTRATION,
                 R.string.pregnant_women_registration,
                 entity.pregnantWomenRegistrationCount,
-                R.drawable.ic_rmnch_tool,
             ),
             dashboardCard(
                 DashboardConstants.CARD_ANC,
                 R.string.anc_dashboard,
                 entity.ancCount,
-                R.drawable.ic_rmnch_tool,
             ),
             dashboardCard(
                 DashboardConstants.CARD_PW_REGISTERED_WITHIN_3_MONTHS_ANC,
                 R.string.pw_registered_within_3_months_received_anc,
                 entity.pwIdentifiedFirst4MonthsWithAncCount,
-                R.drawable.ic_rmnch_tool,
             ),
             dashboardCard(
                 DashboardConstants.CARD_ANC_3_PLUS,
                 R.string.anc_3_plus_services,
                 entity.anc3PlusCount,
-                R.drawable.ic_rmnch_tool,
             ),
             dashboardCard(
                 DashboardConstants.CARD_PREGNANCY_OUTCOME,
                 R.string.pregnancy_outcome_dashboard,
                 entity.pregnancyOutcomeCount,
-                R.drawable.ic_rmnch_tool,
             ),
             dashboardCard(
                 DashboardConstants.CARD_PNC_WITHIN_72_HOURS,
                 R.string.pnc_within_72_hours,
                 entity.pncWithin72HoursCount,
-                R.drawable.ic_rmnch_tool,
             ),
             dashboardCard(
                 DashboardConstants.CARD_PNC_AFTER_72_HOURS,
                 R.string.pnc_after_72_hours,
                 entity.pncAfter72HoursCount,
-                R.drawable.ic_rmnch_tool,
             ),
             dashboardCard(
                 DashboardConstants.CARD_HIGH_RISK_PREGNANT_WOMEN,
                 R.string.highrisk_pregnant_women,
                 entity.highRiskPregnantWomenCount,
-                R.drawable.ic_referred,
             ),
             dashboardCard(
                 DashboardConstants.CARD_CHILD_VISIT,
                 R.string.child_visit,
                 entity.childVisitCount,
-                R.drawable.ic_child_under_5,
             ),
             dashboardCard(
                 DashboardConstants.CARD_HOUSEHOLD_REGISTERED,
                 R.string.household_registered,
                 entity.householdRegisteredCount,
-                R.drawable.ic_registration,
             ),
             dashboardCard(
                 DashboardConstants.CARD_FAMILY_PLANNING,
                 R.string.family_planning_dashboard,
                 entity.familyPlanningCount,
-                R.drawable.ic_family_planning,
             ),
         )
     }
@@ -426,31 +412,26 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                 DashboardConstants.CARD_NCD_SCREENING,
                 R.string.dashboard_ncd_screening,
                 entity.ncdScreeningFirstServiceCount,
-                R.drawable.ic_ncd_tool,
             ),
             dashboardCard(
                 DashboardConstants.CARD_NCD_REFERRED_FOLLOWUP,
                 R.string.dashboard_ncd_referred_followup,
                 entity.ncdFollowUpReferralCount,
-                R.drawable.ic_referred,
             ),
             dashboardCard(
                 DashboardConstants.CARD_NCD_FOLLOW_UP_ASSESSMENT,
                 R.string.dashboard_ncd_follow_up_assessment,
                 entity.ncdFollowUpAssessmentCount,
-                R.drawable.ic_ncd_tool,
             ),
             dashboardCard(
                 DashboardConstants.CARD_TOTAL_NCD_SERVICES,
                 R.string.dashboard_total_ncd_services,
                 entity.totalNcdServicesCount,
-                R.drawable.ic_ncd_tool,
             ),
             dashboardCard(
                 DashboardConstants.CARD_LINKED_TO_CARE,
                 R.string.linked_to_care,
                 entity.linkedToCareCount,
-                R.drawable.ic_referred,
             ),
         )
         // Non-NCD 360 facility: only Total NCD Services and NCD Referred apply (SK, PO/FO).
@@ -465,7 +446,6 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                         DashboardConstants.CARD_TOTAL_EYE_SCREENING,
                         R.string.dashboard_total_eye_screening,
                         entity.eyeCareCount,
-                        R.drawable.ic_eye_care,
                     ),
                 )
                 add(
@@ -473,7 +453,6 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                         DashboardConstants.CARD_GLASSES_SOLD,
                         R.string.dashboard_glasses_sold,
                         entity.glassesSoldCustomStatusCount,
-                        R.drawable.ic_eye_care,
                     ),
                 )
             }
@@ -483,7 +462,6 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                         DashboardConstants.CARD_CATARACT_SCREENING,
                         R.string.dashboard_cataract_screening,
                         entity.cataractCount,
-                        R.drawable.ic_eye_care,
                     ),
                 )
                 add(
@@ -491,7 +469,6 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                         DashboardConstants.CARD_NCD_IN_CATARACT_CAMP,
                         R.string.dashboard_ncd_in_cataract_camp,
                         entity.ncdServicesInCataractCampCount,
-                        R.drawable.ic_ncd_tool,
                     ),
                 )
                 add(
@@ -499,7 +476,6 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                         DashboardConstants.CARD_REFERRED_FOR_OPERATION,
                         R.string.dashboard_referred_for_operation,
                         entity.patientsReferredForOperationCount,
-                        R.drawable.ic_referred,
                     ),
                 )
             }
@@ -512,7 +488,6 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                 DashboardConstants.CARD_OTHER_SERVICES,
                 R.string.dashboard_cd_services,
                 entity.otherServicesCount,
-                R.drawable.ic_general_screener_tool,
             ),
         )
     }
@@ -521,8 +496,7 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
         key: String,
         titleRes: Int,
         count: Int,
-        iconRes: Int,
-    ): DashboardCardItem = DashboardCardItem(key, getString(titleRes), count, iconRes)
+    ): DashboardCardItem = DashboardCardItem(key, getString(titleRes), count)
 
     private fun displayDashboardCards(
         customize: Boolean,

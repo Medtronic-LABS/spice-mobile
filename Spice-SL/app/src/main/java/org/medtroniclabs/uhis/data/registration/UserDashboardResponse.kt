@@ -10,4 +10,7 @@ data class UserDashboardResponse(
     val nutritionistLifestyleCount: Int? = null,
     val psychologicalNotesCount: Int? = null,
     val medicalReview: Int? = null,
+    val hypertensionOnly: Int? = null,
+    val diabetesOnly: Int? = null,
+    val hypertensionAndDiabetes: Int? = null,
 )

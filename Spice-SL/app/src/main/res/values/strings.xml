@@ -1902,6 +1902,7 @@
     <string name="union_village">Union</string>
     <string name="linked_to_care">Linked to Care</string>
     <string name="both">Both</string>
+    <string name="both_hypertension_and_diabetes">Both (HTN and DM)</string>
     <string name="upazila">Upazila</string>
     <string name="upazilla_health_complex">Upazila Health Complex</string>
     <string name="unsuccessful">Unsuccessful</string>

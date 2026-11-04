@@ -29,6 +29,10 @@ object DashboardConstants {
     const val CARD_INVESTIGATED = "investigated"
     const val CARD_LIFESTYLE = "lifestyle"
     const val CARD_PSYCHOLOGICAL = "psychological"
+    const val CARD_MEDICAL_REVIEW = "medical_review"
+    const val CARD_HYPERTENSION_ONLY = "hypertension_only"
+    const val CARD_DIABETES_ONLY = "diabetes_only"
+    const val CARD_HYPERTENSION_AND_DIABETES = "hypertension_and_diabetes"
 
     const val CARD_NCD_SCREENING = "ncd_screening_first_service"
     const val CARD_NCD_REFERRED_FOLLOWUP = "ncd_referred_followup"

@@ -1,5 +1,6 @@
 package org.medtroniclabs.uhis.ui.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,18 +33,76 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.collections.immutable.ImmutableList
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.ui.theme.SpiceTextStyles
 
 private val FieldShape = RoundedCornerShape(4.dp)
+
+/**
+ * A clickable input field displaying a date selection with a label and calendar icon.
+ *
+ * @param label The header text displayed above the field.
+ * @param date The formatted date string to display inside the field.
+ * @param onClick Callback invoked when the user taps on the field.
+ * @param modifier Optional [Modifier] for customizing layout behavior.
+ */
+@Composable
+fun DateField(
+    label: String,
+    date: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier) {
+        Text(
+            text = label,
+            color = colorResource(R.color.table_title),
+            fontSize = 16.sp,
+        )
+        Spacer(modifier = Modifier.size(dimensionResource(R.dimen._8sdp)))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(FieldShape)
+                .background(colorResource(R.color.white))
+                .border(
+                    width = dimensionResource(R.dimen._1sdp),
+                    color = colorResource(R.color.edittext_stroke),
+                    shape = FieldShape,
+                ).clickable(role = Role.Button, onClick = onClick)
+                .padding(
+                    horizontal = dimensionResource(R.dimen._12sdp),
+                    vertical = dimensionResource(R.dimen._10sdp),
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = date,
+                color = colorResource(R.color.secondary_black),
+                fontSize = 16.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Image(
+                painter = painterResource(R.drawable.dashboard_calendar),
+                contentDescription = stringResource(R.string.select_date),
+                modifier = Modifier.size(dimensionResource(R.dimen._24sdp)),
+            )
+        }
+    }
+}
 
 @Composable
 fun <T> SpiceDropdownField(
