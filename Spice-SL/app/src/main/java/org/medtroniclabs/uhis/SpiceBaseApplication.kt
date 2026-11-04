@@ -77,6 +77,20 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
         }
     }
 
+    /** Queues an analytics event on the application scope so it survives activity teardown. */
+    fun logAnalyticsEvent(eventName: String) {
+        appScope.launch {
+            analyticsRepository.logEvent(eventName)
+        }
+    }
+
+    /** Queues a user-journey event on the application scope so it survives activity teardown. */
+    fun logUserJourney(userJourney: String) {
+        appScope.launch {
+            analyticsRepository.insertUserJourney(userJourney)
+        }
+    }
+
     private fun logActivityState(
         activity: Activity,
         state: String,

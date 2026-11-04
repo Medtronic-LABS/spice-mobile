@@ -96,6 +96,10 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".ui.startup.SqlCipherRecoveryActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Spice_sl_mobile" />
+        <activity
             android:name=".ui.boarding.LoginActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" /> <!-- CHW Activities -->

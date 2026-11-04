@@ -801,6 +801,10 @@
     <string name="open_play_store">প্লে স্টোর খুলুন</string>
     <string name="please_check_if_play_store_available">অনুগ্রহ করে যাচাই করুন মোবাইলে Google Play Store ইনস্টল আছে কিনা</string>
     <string name="please_update_the_app">অ্যাপের একটি নতুন সংস্করণ উপলব্ধ। চালিয়ে যেতে অনুগ্রহ করে আপডেট করুন।</string>
+    <string name="app_installation_incomplete_title">অ্যাপ ইনস্টলেশন অসম্পূর্ণ</string>
+    <string name="app_installation_incomplete_message">নিরাপদ ডেটাবেসের একটি প্রয়োজনীয় অংশ লোড করা যায়নি। Google Play থেকে সর্বশেষ সংস্করণ আপডেট বা পুনরায় ইনস্টল করুন।\n\nপ্রথমে আপডেট করার চেষ্টা করুন। অ্যাপ আনইনস্টল করলে সিঙ্ক না হওয়া অফলাইন ডেটা মুছে যেতে পারে।</string>
+    <string name="app_installation_still_incomplete">প্রয়োজনীয় অংশটি এখনও পাওয়া যাচ্ছে না। অ্যাপটি আপডেট বা পুনরায় ইনস্টল করুন।</string>
+    <string name="close_app">অ্যাপ বন্ধ করুন</string>
     <string name="register">নিবন্ধন</string>
     <string name="registration">নিবন্ধন</string>
     <string name="registered">নিবন্ধিত</string>

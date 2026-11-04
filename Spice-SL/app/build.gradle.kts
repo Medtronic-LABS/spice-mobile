@@ -194,7 +194,12 @@ android {
 
     packaging {
         jniLibs {
-            useLegacyPackaging = false
+            // Extract SQLCipher from APK/AAB splits at install time. Zetetic
+            // recommends this for intermittent libsqlcipher.so load failures
+            // seen while apps packaged as AABs are updated.
+            // https://discuss.zetetic.net/t/sqlcipher-for-android-and-unsatisfiedlinkerror/7072
+            // Refer SqlCipherLibraryLoader.kt
+            useLegacyPackaging = true
         }
     }
 

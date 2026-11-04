@@ -812,6 +812,10 @@
     <string name="open_play_store">Open Play Store</string>
     <string name="please_check_if_play_store_available">Please check if Google Play Store is installed in the device</string>
     <string name="please_update_the_app">A new version of the app is available. Please update to continue.</string>
+    <string name="app_installation_incomplete_title">App installation incomplete</string>
+    <string name="app_installation_incomplete_message">A required secure database component could not be loaded. Please update or reinstall the latest version from Google Play.\n\nTry updating first. Uninstalling the app may delete offline data that has not been synchronized.</string>
+    <string name="app_installation_still_incomplete">The required component is still unavailable. Please update or reinstall the app.</string>
+    <string name="close_app">Close app</string>
 
     <!-- Registration -->
     <string name="register">Register</string>

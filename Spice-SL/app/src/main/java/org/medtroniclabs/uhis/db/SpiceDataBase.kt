@@ -123,7 +123,7 @@ abstract class SpiceDataBase : RoomDatabase() {
             }
 
         private fun buildDatabase(context: Context): SpiceDataBase {
-            System.loadLibrary("sqlcipher")
+            SqlCipherLibraryLoader.requireLoaded()
             val factory = SupportOpenHelperFactory(BuildConfig.ROOM_DB_ENCRYPTION_KEY.toByteArray(Charsets.UTF_8))
             val db = Room
                 .databaseBuilder(

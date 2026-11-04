@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -34,6 +35,7 @@ import com.google.android.play.core.appupdate.AppUpdateOptions
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.UpdateAvailability
 import com.google.android.play.core.ktx.requestAppUpdateInfo
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -60,6 +62,7 @@ import org.medtroniclabs.uhis.common.GeneralErrorDialog
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.ncd.NCDSupportRequest
 import org.medtroniclabs.uhis.databinding.ActivityLandingBinding
+import org.medtroniclabs.uhis.db.SqlCipherLibraryLoader
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.model.CultureLocaleModel
 import org.medtroniclabs.uhis.network.DeviceInformation
@@ -74,6 +77,7 @@ import org.medtroniclabs.uhis.ui.home.HomeScreenFragment
 import org.medtroniclabs.uhis.ui.landing.viewmodel.LandingViewModel
 import org.medtroniclabs.uhis.ui.landing.viewmodel.LanguagePreferenceViewModel
 import org.medtroniclabs.uhis.ui.services.ServicesActivity
+import org.medtroniclabs.uhis.ui.startup.SqlCipherRecoveryActivity
 import java.util.UUID
 import javax.inject.Inject
 import kotlin.system.exitProcess
@@ -123,6 +127,23 @@ class LandingActivity :
         splashScreen.setKeepOnScreenCondition { keepSplashOnScreen }
 
         super.onCreate(savedInstanceState)
+
+        // Verify the native dependency before touching a database-backed ViewModel. If an AAB
+        // update left the matching ABI split unavailable, show a database-independent recovery
+        // screen instead of crashing during Hilt's Room database construction.
+        val sqlCipherLoad = SqlCipherLibraryLoader.load()
+        if (sqlCipherLoad.isFailure) {
+            val error = sqlCipherLoad.exceptionOrNull()
+            FirebaseCrashlytics.getInstance().apply {
+                setCustomKey("sqlcipher_supported_abis", Build.SUPPORTED_ABIS.joinToString())
+                setCustomKey("sqlcipher_recovery_screen", true)
+                error?.let(::recordException)
+            }
+            keepSplashOnScreen = false
+            startActivity(SqlCipherRecoveryActivity.createIntent(this, intent))
+            finish()
+            return
+        }
 
         onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
 
