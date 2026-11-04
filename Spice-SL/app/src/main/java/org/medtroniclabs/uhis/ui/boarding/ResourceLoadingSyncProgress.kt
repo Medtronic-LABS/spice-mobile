@@ -18,7 +18,17 @@ object ResourceLoadingSyncProgress {
     /** After incremental fetch for newly linked villages only. */
     const val PARTIAL_VILLAGE_SYNC_DONE = 64
     const val INITIAL_DOWNLOAD_START = 65
+
+    /** Every entity type's first download is back, before the catch-up calls. */
+    const val SYNCED_FIRST_ROUND_RECEIVED = 72
+
+    /** Entity downloads complete, catch-up round included. */
     const val SYNCED_PAYLOAD_RECEIVED = 78
+
+    /** The first assessment history response is back, before its catch-up round. */
+    const val ASSESSMENT_HISTORY_FIRST_ROUND_RECEIVED = 84
+
+    /** Assessment history complete, catch-up round included. */
     const val ASSESSMENT_HISTORY_RECEIVED = 88
     const val LOCAL_PERSIST_COMPLETE = 100
 

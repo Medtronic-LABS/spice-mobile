@@ -27,6 +27,9 @@ import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.data.offlinesync.model.RequestGetSyncStatus
 import org.medtroniclabs.uhis.data.offlinesync.model.ResponseInitialDownload
 import org.medtroniclabs.uhis.data.offlinesync.model.ResponseMemberDetails
+import org.medtroniclabs.uhis.data.offlinesync.model.ResponseSyncedFollowUps
+import org.medtroniclabs.uhis.data.offlinesync.model.ResponseSyncedHouseholds
+import org.medtroniclabs.uhis.data.offlinesync.model.ResponseSyncedMembers
 import org.medtroniclabs.uhis.data.offlinesync.model.SavedMemberDetails
 import org.medtroniclabs.uhis.data.offlinesync.model.SyncEntityList
 import org.medtroniclabs.uhis.data.offlinesync.model.SyncResponse
@@ -60,20 +63,44 @@ import timber.log.Timber
 import java.io.File
 import java.lang.reflect.Type
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.measureTime
 import kotlin.time.measureTimedValue
 
 /**
- * Result of the three parallel entity downloads, kept together so last-sync flags are written
- * only after local persist succeeds.
+ * Households + members + follow-ups ready to save, with per-API watermarks.
+ *
+ * [historyCatchUpFrom] is where assessment history's catch-up call starts: the earliest
+ * presync-file time among the types that made a catch-up round, or null when none did.
  */
 private data class SyncedEntityDownload(
     val download: ResponseInitialDownload,
     val householdsLastSynced: String?,
     val membersLastSynced: String?,
     val followUpsLastSynced: String?,
+    val historyCatchUpFrom: String? = null,
+)
+
+/**
+ * One API's two rounds. [second] is the catch-up call, null when there was no second round.
+ */
+private data class EntityRounds<T>(
+    val first: T,
+    val second: T?,
+)
+
+/**
+ * Every entity type's rounds plus [historyCatchUpFrom], before `mergeRounds` folds them into a
+ * [SyncedEntityDownload]. [followUps] is null when follow-ups were skipped.
+ */
+private data class SyncedEntityRounds(
+    val households: EntityRounds<ResponseSyncedHouseholds>,
+    val members: EntityRounds<ResponseSyncedMembers>,
+    val followUps: EntityRounds<ResponseSyncedFollowUps>?,
+    /** See [SyncedEntityDownload.historyCatchUpFrom]. */
+    val historyCatchUpFrom: String?,
 )
 
 /**
@@ -531,61 +558,78 @@ class OfflineSyncRepository @Inject constructor(
         isFirstTimeSync: Boolean = false,
         isNewVillageSync: Boolean = false,
     ): Boolean {
-        val syncedResponse = measureTimedValue { getSyncedEntities(villageIds, isNewVillageSync) }
+        val syncedResponse = measureTimedValue { getSyncedEntities(villageIds, isNewVillageSync, onProgress) }
         Timber.tag("bug_n_bug").d("Time taken for fetch synced API : ${syncedResponse.duration.inWholeSeconds}")
-        val syncedEntities = syncedResponse.value ?: return false
+        val syncedEntities = mergeRounds(syncedResponse.value ?: return false)
         onProgress?.invoke(ResourceLoadingSyncProgress.SYNCED_PAYLOAD_RECEIVED)
 
         val responseInitialDownload = syncedEntities.download
+        val historyCatchUpFrom = syncedEntities.historyCatchUpFrom
+
+        val onHistoryFirstRound: () -> Unit = {
+            onProgress?.invoke(ResourceLoadingSyncProgress.ASSESSMENT_HISTORY_FIRST_ROUND_RECEIVED)
+        }
 
         val assessmentHistory = measureTimedValue {
             if (CommonUtils.isFoPoOrChcp()) {
+                // One round per request for these roles. They are the same roles `catchUpEnabled`
+                // excludes in getSyncedEntities, so no entity catches up and historyCatchUpFrom is
+                // always null here - keep both in step if that flag ever changes.
                 val memberIds = mutableSetOf<Long>()
                 val history = mutableListOf<MemberAssessmentHistoryEntity>()
 
                 memberIds.addAll(extractSyncedMemberIds(responseInitialDownload.members))
 
-                // First fetch practitioner based records
-                // and based on those members, we can fetch assessment history to get relevant records
-                // This case arises when a member is not registered by the logged member, but they provided service,
-                // and we are not able to fetch their history to calculate some of dashboard like Link to Care
-                val assessmentHistoryResponse = fetchMemberAssessmentHistory(
+                // First fetch practitioner-based records, then fetch history for those members.
+                // A member may not be registered by this user but still have received care from
+                // them; without their history some dashboards (e.g. Link to Care) can't be
+                // calculated.
+                val practitionerResponse = fetchMemberAssessmentHistory(
                     lastSyncedAt = serverLastSyncedAt,
                     practitionerId = SecuredPreference.getUserFhirId(),
                 )
-                if (!assessmentHistoryResponse.isSuccessful) {
+                onHistoryFirstRound()
+                if (!practitionerResponse.isSuccessful) {
                     return false
                 }
-                history.addAll(assessmentHistoryResponse.body() ?: emptyList())
+                history.addAll(practitionerResponse.body() ?: emptyList())
 
-                // Add member ids from assessment history to fetch relevant records
+                // Members found in the practitioner-based history
                 memberIds.addAll(extractAssessmentHistoryMemberIds(history))
-
-                // Add members who received NCD service
+                // Members who received NCD services
                 memberIds.addAll(roomHelper.getMembersFromAssessmentHistoryWhoReceivedNCD())
 
-                // Now fetch based on member ids
                 if (memberIds.isNotEmpty()) {
-                    val assessmentHistoryResponse = fetchMemberAssessmentHistory(
+                    val memberResponse = fetchMemberAssessmentHistory(
                         lastSyncedAt = serverLastSyncedAt,
                         memberIds = memberIds.toList(),
                     )
-                    if (!assessmentHistoryResponse.isSuccessful) {
+                    if (!memberResponse.isSuccessful) {
                         return false
                     }
-                    history.addAll(assessmentHistoryResponse.body() ?: emptyList())
+                    history.addAll(memberResponse.body() ?: emptyList())
                 }
 
                 history
             } else {
-                val assessmentHistoryResponse = fetchMemberAssessmentHistory(
-                    villageList = villageIds,
-                    lastSyncedAt = serverLastSyncedAt,
-                )
-                if (!assessmentHistoryResponse.isSuccessful) {
-                    return false
-                }
-                assessmentHistoryResponse.body() ?: emptyList()
+                // History makes a second call only when historyCatchUpFrom is set (see
+                // getSyncedEntities). That happens on a first sync, a resync or a new-village
+                // sync, where entities are downloaded in full from presync files.
+                //
+                // On a normal incremental sync, historyCatchUpFrom is null, so history is fetched
+                // only once, from serverLastSyncedAt.
+                val villageHistory = downloadRounds(
+                    requestedSince = serverLastSyncedAt,
+                    catchUpSince = { historyCatchUpFrom },
+                    onFirstRound = onHistoryFirstRound,
+                    emptyBody = { emptyList() },
+                ) { since ->
+                    fetchMemberAssessmentHistory(
+                        villageList = villageIds,
+                        lastSyncedAt = since,
+                    )
+                } ?: return false
+                villageHistory.catchUpFirst()
             }
         }
         Timber.tag("bug_n_bug").d("Time taken for assessment history API : ${assessmentHistory.duration.inWholeSeconds}")
@@ -860,73 +904,201 @@ class OfflineSyncRepository @Inject constructor(
     }
 
     /**
-     * Fires the three entity download APIs at once. Returns null if any call fails or throws.
-     * Each request's lastSyncTime is [resolveEntityLastSyncTime] for that API, or none at all when
-     * [isNewVillageSync] is set.
+     * Downloads households, members and follow-ups in parallel. Returns null if any call fails.
      *
-     * Skips [ApiHelper.fetchSyncedFollowUps] entirely for an SK user whose health facility is
-     * not NCD-360: follow-ups are facility-linked referral work, which doesn't apply in a
-     * Non-NCD 360 (community-level-only) facility. In that case [followUpsBody] stays null
-     * without failing the overall download, and household/member sync proceeds as usual.
+     * How the catch-up works: a request sent with no lastSyncTime (first sync, resync, or
+     * [isNewVillageSync]) is served from a presync file the backend generates on a schedule, so it
+     * can be old, and each type's file can be from a different time. For each such type a second,
+     * incremental call is made from the time the file returned. Both rounds are later merged with
+     * the second round winning (see [mergeRounds]), and assessment history makes its own second
+     * call from [SyncedEntityRounds.historyCatchUpFrom]. Everything is then saved once.
+     * Requests that already carry a lastSyncTime make one call. FO/PO/CHCP never catch up.
+     * Background: `docs/initial_download_presync_catch_up_proposal.md`.
+     *
+     * Skips [ApiHelper.fetchSyncedFollowUps] entirely for an SK user whose health facility is not
+     * NCD-360: follow-ups are facility-linked referral work, which doesn't apply in a Non-NCD 360
+     * (community-level-only) facility. In that case follow-ups stay null without failing the
+     * overall download, and household/member sync proceeds as usual.
      */
     private suspend fun getSyncedEntities(
         villageList: List<Long>,
         isNewVillageSync: Boolean,
-    ): SyncedEntityDownload? =
+        onProgress: ((Int) -> Unit)? = null,
+    ): SyncedEntityRounds? =
         try {
             coroutineScope {
                 val skipFollowUps = CommonUtils.isSk() && !metaRepository.isNCD360Enabled()
                 val lastSyncTime = { key: SecuredPreference.EnvironmentKey ->
                     if (isNewVillageSync) null else resolveEntityLastSyncTime(key)
                 }
+                // The assessment history block in fetchSyncedData assumes these same roles make a
+                // single round - enabling catch-up here without updating it would move the entity
+                // watermarks past history's, leaving a gap no later sync re-requests.
+                val catchUpEnabled = !CommonUtils.isFoPoOrChcp()
+
+                val householdsSince = lastSyncTime(SecuredPreference.EnvironmentKey.HOUSEHOLDS_LAST_SYNCED)
+                val membersSince = lastSyncTime(SecuredPreference.EnvironmentKey.MEMBERS_LAST_SYNCED)
+                val followUpsSince = lastSyncTime(SecuredPreference.EnvironmentKey.FOLLOW_UPS_LAST_SYNCED)
+
+                // Reported once every type's first call is back, so the progress bar still moves
+                // while the catch-up calls run.
+                val firstRoundsPending = AtomicInteger(if (skipFollowUps) 2 else 3)
+                val onFirstRound = {
+                    if (firstRoundsPending.decrementAndGet() == 0) {
+                        onProgress?.invoke(ResourceLoadingSyncProgress.SYNCED_FIRST_ROUND_RECEIVED)
+                    }
+                }
 
                 val householdsDeferred = async {
-                    apiHelper.fetchSyncedHouseholds(
-                        RequestAllEntities(villageList, lastSyncTime(SecuredPreference.EnvironmentKey.HOUSEHOLDS_LAST_SYNCED)),
-                    )
+                    downloadRounds(householdsSince, { presyncCatchUpSince(catchUpEnabled, householdsSince, it.lastSyncTime) }, onFirstRound) { since ->
+                        apiHelper.fetchSyncedHouseholds(RequestAllEntities(villageList, since))
+                    }
                 }
                 val membersDeferred = async {
-                    apiHelper.fetchSyncedMembers(
-                        RequestAllEntities(villageList, lastSyncTime(SecuredPreference.EnvironmentKey.MEMBERS_LAST_SYNCED)),
-                    )
+                    downloadRounds(membersSince, { presyncCatchUpSince(catchUpEnabled, membersSince, it.lastSyncTime) }, onFirstRound) { since ->
+                        apiHelper.fetchSyncedMembers(RequestAllEntities(villageList, since))
+                    }
                 }
                 val followUpsDeferred = if (skipFollowUps) {
                     null
                 } else {
                     async {
-                        apiHelper.fetchSyncedFollowUps(
-                            RequestAllEntities(villageList, lastSyncTime(SecuredPreference.EnvironmentKey.FOLLOW_UPS_LAST_SYNCED)),
-                        )
+                        downloadRounds(followUpsSince, { presyncCatchUpSince(catchUpEnabled, followUpsSince, it.lastSyncTime) }, onFirstRound) { since ->
+                            apiHelper.fetchSyncedFollowUps(RequestAllEntities(villageList, since))
+                        }
                     }
                 }
 
-                val householdsResponse = householdsDeferred.await()
-                val membersResponse = membersDeferred.await()
-                val followUpsResponse = followUpsDeferred?.await()
-
-                val householdsBody = householdsResponse.takeIf { it.isSuccessful }?.body()
-                val membersBody = membersResponse.takeIf { it.isSuccessful }?.body()
-                val followUpsBody = followUpsResponse?.takeIf { it.isSuccessful }?.body()
-                if (householdsBody == null || membersBody == null || (followUpsBody == null && !skipFollowUps)) {
+                val households = householdsDeferred.await()
+                val members = membersDeferred.await()
+                val followUps = followUpsDeferred?.await()
+                if (households == null || members == null || (followUps == null && !skipFollowUps)) {
                     return@coroutineScope null
                 }
 
-                SyncedEntityDownload(
-                    download = ResponseInitialDownload(
-                        households = householdsBody.households,
-                        members = membersBody.members,
-                        followUps = followUpsBody?.followUps,
-                        followUpCriteria = followUpsBody?.followUpCriteria,
+                SyncedEntityRounds(
+                    households = households,
+                    members = members,
+                    followUps = followUps,
+                    // The time history's second call starts from. It is set only when at least one
+                    // type made a second call, and a type makes one only when it was requested
+                    // without a lastSyncTime (first sync, resync, new villages). We take the
+                    // earliest such file time, so history covers the oldest gap.
+                    //
+                    // On a normal incremental sync, every type sends a lastSyncTime, so none makes
+                    // a second call, this stays null, and history is fetched only once.
+                    historyCatchUpFrom = minLastSyncTime(
+                        households.second?.let { households.first.lastSyncTime },
+                        members.second?.let { members.first.lastSyncTime },
+                        followUps?.second?.let { followUps.first.lastSyncTime },
                     ),
-                    householdsLastSynced = householdsBody.lastSyncTime,
-                    membersLastSynced = membersBody.lastSyncTime,
-                    followUpsLastSynced = followUpsBody?.lastSyncTime,
                 )
             }
         } catch (e: Exception) {
             Timber.d("Exception ${e.localizedMessage}")
             null
         }
+
+    /**
+     * Runs one API: a first call, then a second (catch-up) call when [catchUpSince] asks for one.
+     *
+     * @param requestedSince lastSyncTime for the first call; null asks for everything, which the
+     * backend serves from a presync file.
+     * @param catchUpSince given the first response, the lastSyncTime for the second call, or null
+     * for no second call.
+     * @param onFirstRound called once the first call returns, whether or not it succeeded, so the
+     * progress bar moves.
+     * @param emptyBody what a 2xx with no body means - null (the default) makes it a failure.
+     * @param call makes the request with the given lastSyncTime.
+     * @return null when either call fails - a failed second call fails the whole result, not just
+     * the catch-up - so the caller saves nothing and writes no watermark.
+     */
+    private suspend fun <T> downloadRounds(
+        requestedSince: String?,
+        catchUpSince: (T) -> String?,
+        onFirstRound: () -> Unit,
+        emptyBody: (() -> T)? = null,
+        call: suspend (String?) -> Response<T>,
+    ): EntityRounds<T>? {
+        val firstResponse = call(requestedSince)
+        onFirstRound()
+        if (!firstResponse.isSuccessful) return null
+        val first = firstResponse.body() ?: emptyBody?.invoke() ?: return null
+        val catchUpFrom = catchUpSince(first) ?: return EntityRounds(first, null)
+        val secondResponse = call(catchUpFrom)
+        if (!secondResponse.isSuccessful) return null
+        val second = secondResponse.body() ?: emptyBody?.invoke() ?: return null
+        return EntityRounds(first, second)
+    }
+
+    /**
+     * The lastSyncTime for an entity type's catch-up call, or null for no catch-up.
+     *
+     * A type catches up only when [catchUpEnabled] (false for FO/PO/CHCP), it was requested with
+     * no lastSyncTime ([requestedSince] is null, so the response came from a presync file), and
+     * the response returned a non-blank [responseLastSyncTime] to continue from.
+     */
+    private fun presyncCatchUpSince(
+        catchUpEnabled: Boolean,
+        requestedSince: String?,
+        responseLastSyncTime: String?,
+    ): String? =
+        if (catchUpEnabled && requestedSince == null) {
+            responseLastSyncTime?.takeIf { it.isNotBlank() }
+        } else {
+            null
+        }
+
+    /**
+     * Catch-up rows first, so [saveAssessmentHistory]'s `distinctBy` keeps the newer copy.
+     */
+    private fun <T> EntityRounds<List<T>>.catchUpFirst(): List<T> = (second ?: emptyList()) + first
+
+    /**
+     * Folds every type's rounds into the [SyncedEntityDownload] the save path expects.
+     *
+     * Lists are merged by [mergeSyncRounds]. `followUpCriteria` is not a list: the second
+     * round's value is taken when present, else the first round's. Each watermark is the second
+     * round's time when there was one ([latestOfRounds]).
+     */
+    private fun mergeRounds(rounds: SyncedEntityRounds): SyncedEntityDownload {
+        val (households, members, followUps) = rounds
+        return SyncedEntityDownload(
+            download = ResponseInitialDownload(
+                households = mergeSyncRounds(households.first.households, households.second?.households) { it.id },
+                members = mergeSyncRounds(members.first.members, members.second?.members) { it.id },
+                followUps = mergeSyncRounds(followUps?.first?.followUps, followUps?.second?.followUps) { it.id?.toString() },
+                followUpCriteria = followUps?.let { it.second?.followUpCriteria ?: it.first.followUpCriteria },
+            ),
+            householdsLastSynced = latestOfRounds(households.first.lastSyncTime, households.second?.lastSyncTime),
+            membersLastSynced = latestOfRounds(members.first.lastSyncTime, members.second?.lastSyncTime),
+            followUpsLastSynced = followUps?.let { latestOfRounds(it.first.lastSyncTime, it.second?.lastSyncTime) },
+            historyCatchUpFrom = rounds.historyCatchUpFrom,
+        )
+    }
+
+    /**
+     * Merges a type's two rounds, catch-up first so `distinctBy` keeps the newer copy of a
+     * record that is in both. Rows without an id are appended, never deduplicated.
+     */
+    private fun <T> mergeSyncRounds(
+        first: List<T>?,
+        second: List<T>?,
+        idOf: (T) -> String?,
+    ): List<T>? {
+        if (second.isNullOrEmpty()) return first
+        if (first.isNullOrEmpty()) return second
+        val (withId, withoutId) = (second + first).partition { !idOf(it).isNullOrBlank() }
+        return withId.distinctBy(idOf) + withoutId
+    }
+
+    /**
+     * The watermark to store: the catch-up round's time, else the first round's.
+     */
+    private fun latestOfRounds(
+        first: String?,
+        second: String?,
+    ): String? = second?.takeIf { it.isNotBlank() } ?: first
 
     /**
      * Requests assessment history, filtered by villages, members or practitioner; whichever are
