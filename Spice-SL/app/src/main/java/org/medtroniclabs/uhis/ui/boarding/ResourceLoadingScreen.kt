@@ -8,6 +8,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.INITIAL_LOADING_SCREEN
 import org.medtroniclabs.uhis.appextensions.gone
+import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.AppConstants
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams
@@ -35,6 +36,9 @@ class ResourceLoadingScreen : BaseActivity() {
 
     private fun initView() {
         viewModel.changeFacility = intent.getBooleanExtra(DefinedParams.changeFacility, false)
+        // A logout keeps ISMETALOADED, so without this a kill mid-load would reopen on Landing
+        // over half-deleted tables, as would an offline login. launchLandingScreen() sets it back.
+        SecuredPreference.putBoolean(SecuredPreference.EnvironmentKey.ISMETALOADED.name, false)
         syncAndDownloadInitialData()
     }
 
@@ -92,7 +96,11 @@ class ResourceLoadingScreen : BaseActivity() {
                 }
 
                 ResourceState.SUCCESS -> {
-                    if (CommonUtils.isChw() || CommonUtils.isCHCP()) {
+                    // Checked first, for every role, so nothing is fetched while the data is
+                    // being corrected - not even the newly-added-village download.
+                    if (viewModel.isResyncFrozen()) {
+                        viewModel.holdForDataCorrection()
+                    } else if (CommonUtils.isChw() || CommonUtils.isCHCP()) {
                         viewModel.downloadInitialDetails()
                     } else {
                         viewModel.markSyncProgressComplete()
@@ -120,6 +128,17 @@ class ResourceLoadingScreen : BaseActivity() {
                     handleError()
                 }
             }
+        }
+
+        viewModel.dataCorrectionHoldLiveData.observe(this) {
+            // handleError() clears ISLOGGEDIN/ISMETALOADED, so neither a relaunch nor an offline
+            // login reaches Landing; the release revokes the session, and the next retry's 401
+            // leads to the login that lifts the hold.
+            handleError()
+            // Nothing is downloading during the hold, so the progress would read as stuck at 0%.
+            setDownloadProgressVisible(false)
+            binding.tvOfflineSyncMessage.text = getString(R.string.data_correction_in_progress)
+            binding.tvOfflineSyncMessage.visible()
         }
 
         viewModel.ncdFollowUpLiveData.observe(this) { resourceState ->
@@ -155,7 +174,17 @@ class ResourceLoadingScreen : BaseActivity() {
     private fun setViewListener() {
         binding.actionButton.safeClickListener {
             binding.actionButton.visibility = View.GONE
+            setDownloadProgressVisible(true)
             getMetaData()
+        }
+    }
+
+    /**
+     * Shows or hides the download title, progress bar and percent together.
+     */
+    private fun setDownloadProgressVisible(isVisible: Boolean) {
+        listOf(binding.tvDownloadStatus, binding.progressSync, binding.tvSyncPercent).forEach {
+            if (isVisible) it.visible() else it.gone()
         }
     }
 

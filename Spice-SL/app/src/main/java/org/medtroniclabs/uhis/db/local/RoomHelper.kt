@@ -7,6 +7,7 @@ import org.medtroniclabs.uhis.data.offlinesync.model.AssessmentDetails
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseHold
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseHoldMember
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseholdMemberWithTb
+import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
 import org.medtroniclabs.uhis.db.dao.HouseholdSortOrder
 import org.medtroniclabs.uhis.db.entity.AssessmentEntity
 import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
@@ -263,9 +264,9 @@ interface RoomHelper {
 
     suspend fun getNearestHealthFacility(): List<HealthFacilityEntity>
 
-    suspend fun getUnSyncedHouseholdCount(): Int
+    suspend fun getUnSyncedHouseholdCount(syncStatus: List<String> = defaultUnSyncedStatuses): Int
 
-    suspend fun getUnSyncedHouseholdMemberCount(): Int
+    suspend fun getUnSyncedHouseholdMemberCount(syncStatus: List<String> = defaultUnSyncedStatuses): Int
 
     suspend fun getPatientVisitCountByType(
         type: String,
@@ -283,7 +284,7 @@ interface RoomHelper {
 
     suspend fun getOtherUnSyncedAssessments(addedAssessmentIds: List<String>): List<AssessmentDetails>
 
-    suspend fun getUnSyncedAssessmentCount(): Int
+    suspend fun getUnSyncedAssessmentCount(syncStatus: List<String> = defaultUnSyncedStatuses): Int
 
     suspend fun deleteAllAssessments()
 
@@ -354,7 +355,7 @@ interface RoomHelper {
 
     suspend fun getAllFollowUpCalls(id: Long): List<FollowUpCall>
 
-    suspend fun getUnSyncedFollowUpCount(): Int
+    suspend fun getUnSyncedFollowUpCount(syncStatus: List<String> = defaultUnSyncedStatuses): Int
 
     fun getAllHouseHoldMembersLiveData(hhId: Long): LiveData<List<HouseholdMemberWithTb>>
 
@@ -705,3 +706,6 @@ interface RoomHelper {
 
     suspend fun getMembersFromAssessmentHistoryWhoReceivedNCD(): List<Long>
 }
+
+/** Statuses the unsynced counts cover by default: rows waiting for, or retrying, an upload. */
+internal val defaultUnSyncedStatuses = listOf(OfflineSyncStatus.NotSynced.name, OfflineSyncStatus.NetworkError.name)

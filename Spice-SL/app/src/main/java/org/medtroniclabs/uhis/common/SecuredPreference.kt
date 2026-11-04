@@ -47,6 +47,18 @@ object SecuredPreference {
 
         /** Per-API last sync watermark for POST /offline-sync/follow-ups. */
         FOLLOW_UPS_LAST_SYNCED,
+
+        /** Resync token received at login but not yet applied on this device. */
+        RESYNC_PENDING_TOKEN,
+
+        /** Widest scope among the pending resync tokens, as a ResyncScope name. */
+        RESYNC_PENDING_SCOPE,
+
+        /** Last resync token this device applied; compared against the token in each login response. */
+        LAST_APPLIED_RESYNC_TOKEN,
+
+        /** True while the backend is correcting this user's data; written on every online login. */
+        RESYNC_FROZEN,
         TENANT_ID,
         DISTRICT_ID,
         CHIEFDOM_ID,
@@ -506,6 +518,11 @@ object SecuredPreference {
         val householdsLastSynced = getString(EnvironmentKey.HOUSEHOLDS_LAST_SYNCED.name)
         val membersLastSynced = getString(EnvironmentKey.MEMBERS_LAST_SYNCED.name)
         val followUpsLastSynced = getString(EnvironmentKey.FOLLOW_UPS_LAST_SYNCED.name)
+        // Kept so an auth-token expiry in the middle of a resync doesn't lose it. RESYNC_FROZEN is
+        // not kept: every online login writes it again.
+        val resyncPendingToken = getString(EnvironmentKey.RESYNC_PENDING_TOKEN.name)
+        val resyncPendingScope = getString(EnvironmentKey.RESYNC_PENDING_SCOPE.name)
+        val lastAppliedResyncToken = getString(EnvironmentKey.LAST_APPLIED_RESYNC_TOKEN.name)
         val deviceId = getString(EnvironmentKey.DEVICE_ID.name)
         val community = getBoolean(EnvironmentKey.IS_COMMUNITY.name)
         val nonCommunity = getBoolean(EnvironmentKey.IS_NON_COMMUNITY.name)
@@ -535,6 +552,9 @@ object SecuredPreference {
             putString(EnvironmentKey.HOUSEHOLDS_LAST_SYNCED.name, householdsLastSynced)
             putString(EnvironmentKey.MEMBERS_LAST_SYNCED.name, membersLastSynced)
             putString(EnvironmentKey.FOLLOW_UPS_LAST_SYNCED.name, followUpsLastSynced)
+            putString(EnvironmentKey.RESYNC_PENDING_TOKEN.name, resyncPendingToken)
+            putString(EnvironmentKey.RESYNC_PENDING_SCOPE.name, resyncPendingScope)
+            putString(EnvironmentKey.LAST_APPLIED_RESYNC_TOKEN.name, lastAppliedResyncToken)
             putString(EnvironmentKey.DEVICE_ID.name, deviceId)
             putBoolean(EnvironmentKey.IS_COMMUNITY.name, community)
             putBoolean(EnvironmentKey.IS_NON_COMMUNITY.name, nonCommunity)

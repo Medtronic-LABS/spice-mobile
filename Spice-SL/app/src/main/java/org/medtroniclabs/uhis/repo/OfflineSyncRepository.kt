@@ -76,6 +76,17 @@ private data class SyncedEntityDownload(
     val followUpsLastSynced: String?,
 )
 
+/**
+ * Moves synced data between the device and the backend, in both directions.
+ *
+ * - **Upload:** [postOfflineUnSyncedChangesWithMutex] sends every unsynced household, member,
+ *   assessment and follow-up as one batch, and [getSyncStatusForOffline] polls that batch until the
+ *   backend has settled each entity.
+ * - **Download:** [fetchSyncedData] pulls households, members, follow-ups and assessment history,
+ *   incrementally from each entity's last-sync watermark, and saves them in one transaction.
+ * - **Login sync:** [getInsertOrUpdateLocalData] runs the first full download on a device that has
+ *   never synced; [applyResync] runs a backend-requested reset of part of the synced data.
+ */
 @Singleton
 class OfflineSyncRepository @Inject constructor(
     private var apiHelper: ApiHelper,
@@ -91,7 +102,9 @@ class OfflineSyncRepository @Inject constructor(
         convertEntityToRequest(roomHelper.getOtherUnSyncedAssessments(addedAssessmentIds))
 
     /**
-     * Gets pregnancyEpisodeId from pregnancy details for pregnancy-related assessment types
+     * Episode the assessment belongs to, so the backend can attach it to the right pregnancy or
+     * childhood record: the child visit episode for a child visit, the pregnancy episode for the
+     * pregnancy menus, and null for every other assessment type.
      */
     private suspend fun getPregnancyEpisodeId(entity: AssessmentDetails): String? {
         val assessmentType = entity.assessmentType
@@ -110,6 +123,12 @@ class OfflineSyncRepository @Inject constructor(
         }
     }
 
+    /**
+     * Maps local assessment rows to the upload payload.
+     *
+     * Side effect: an assessment without a txnId gets one generated and saved here (see
+     * [ensureAssessmentTxnIdValue]), so a retry after a crash sends the same id.
+     */
     private suspend fun convertEntityToRequest(list: List<AssessmentDetails>): List<Assessment> {
         val peerSupervisorId = SecuredPreference.getLong(SecuredPreference.EnvironmentKey.PEER_SUPERVISOR_ID.name)
         return list.map { entity ->
@@ -145,6 +164,10 @@ class OfflineSyncRepository @Inject constructor(
         }
     }
 
+    /**
+     * The assessment's txnId, generating and saving one when it has none. The backend dedupes
+     * uploads on txnId, so it must stay the same across retries of the same row.
+     */
     private suspend fun ensureAssessmentTxnIdValue(
         assessmentId: Long,
         current: String?,
@@ -156,6 +179,10 @@ class OfflineSyncRepository @Inject constructor(
         return resolved.txnId
     }
 
+    /**
+     * Gives every entity in the batch a txnId, including members and assessments nested under a
+     * household or a mother, and saves each generated id to its row before the batch is sent.
+     */
     private suspend fun ensureOutboundTxnIds(
         households: List<HouseHold>,
         members: List<HouseHoldMember>,
@@ -185,6 +212,7 @@ class OfflineSyncRepository @Inject constructor(
             member.txnId = resolved.txnId
             member.referenceId?.toLongOrNull()?.let { roomHelper.updateMemberTxnId(it, resolved.txnId) }
         }
+        // Nested entities travel inside this member, so they need their ids too.
         member.assessments.forEach { ensureAssessmentTxnId(it) }
         member.children?.forEach { ensureMemberTxnId(it) }
     }
@@ -210,6 +238,10 @@ class OfflineSyncRepository @Inject constructor(
         return assessmentDetails
     }
 
+    /**
+     * RMNCH visit number from the assessment JSON, for ANC, PNC (mother) and child visits; null
+     * for every other assessment type.
+     */
     private fun getVisitNumber(
         assessmentType: String,
         assessmentDetails: JsonElement,
@@ -221,6 +253,10 @@ class OfflineSyncRepository @Inject constructor(
             else -> null
         }
 
+    /**
+     * Reads `[key].visitNo` from the assessment JSON. Throws when either level is missing, which
+     * would fail the whole upload, so callers only pass types whose form always has it.
+     */
     private fun getRMNCHVisitNumber(
         key: String,
         assessmentDetails: JsonElement,
@@ -233,6 +269,11 @@ class OfflineSyncRepository @Inject constructor(
 
     suspend fun getSyncStatus(request: RequestGetSyncStatus): Response<SyncResponse> = apiHelper.getOfflineSyncStatus(request)
 
+    /**
+     * Stamps the backend id and sync status on the local row of [tableName] with [id].
+     *
+     * @return the number of rows changed; 0 means no local row matched
+     */
     private suspend fun updateFhirId(
         tableName: String,
         id: String,
@@ -240,11 +281,19 @@ class OfflineSyncRepository @Inject constructor(
         status: String,
     ): Int = roomHelper.updateFhirId(tableName, id, fhirId, status)
 
+    /**
+     * Login-time download. On a device that has never synced (no watermark at all) it deletes every
+     * synced table, follow-ups included, and downloads everything. On a synced device it does
+     * nothing here: the background sync after Landing keeps the data current.
+     *
+     * Posts success or error to [liveData].
+     */
     suspend fun getInsertOrUpdateLocalData(
         liveData: MutableLiveData<Resource<Boolean>>,
         onProgress: ((Int) -> Unit)? = null,
     ) {
-        // Check and Delete local data
+        // No watermark means no completed download, so whatever is in the tables can't be trusted
+        // to match the server: start from empty.
         if (!hasCompletedServerSync()) {
             onProgress?.invoke(ResourceLoadingSyncProgress.INITIAL_DOWNLOAD_START)
             roomHelper.deleteAllHouseholds()
@@ -261,6 +310,12 @@ class OfflineSyncRepository @Inject constructor(
             Timber.tag("bug_n_bug").d("Total time taken for response + data storage : ${isInitialDataSuccess.duration.inWholeSeconds}")
 
             if (isInitialDataSuccess.value) {
+                // A first sync downloads everything, so it also covers any pending resync: a fresh
+                // install, or a resync whose watermark removal left no watermark at all.
+                pendingResyncToken()?.let {
+                    markResyncTokenApplied(it)
+                    logResyncEvent(AnalyticsDefinedParams.REMOTE_RESYNC_SUCCESS, it)
+                }
                 liveData.postSuccess(true)
             } else {
                 liveData.postError("Something went wrong")
@@ -272,23 +327,211 @@ class OfflineSyncRepository @Inject constructor(
     }
 
     /**
-     * Downloads households, members, and follow-ups in parallel, waits for all three,
-     * then fetches assessment history and persists everything. Last-sync flags are updated only after
-     * a successful save.
+     * Scope of the pending resync token, or null when there is none or this device has never
+     * synced (the normal first sync then covers it).
+     */
+    fun pendingResyncScope(): ResyncScope? {
+        if (pendingResyncToken() == null || !hasCompletedServerSync()) {
+            return null
+        }
+        return ResyncScope.fromName(SecuredPreference.getString(SecuredPreference.EnvironmentKey.RESYNC_PENDING_SCOPE.name))
+    }
+
+    /**
+     * Promotes drafts and uploads every pending local change; the caller polls the batch.
      *
-     * [serverLastSyncedAt] is unused; each entity API reads its own preference (falling back to
-     * [SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED]). Assessment history uses that stored min watermark
-     * because the history endpoint does not return a lastSyncTime.
+     * Drafts are normally promoted when Landing opens, but a session expiry goes straight to
+     * login without passing Landing, so a form open at that moment can leave one behind. Promoting
+     * here means the delete that follows (resync, village change) never blocks on it.
+     */
+    suspend fun uploadPendingChanges() {
+        roomHelper.promoteDraftAssessmentsToNotSynced()
+        postOfflineUnSyncedChangesWithMutex(OfflineConstant.SYNC_MODE_INITIAL)
+    }
+
+    /**
+     * Uploads every pending local change before a resync deletes anything; the caller polls the
+     * batch.
+     */
+    suspend fun uploadPendingChangesForResync() {
+        pendingResyncToken()?.let { logResyncEvent(AnalyticsDefinedParams.REMOTE_RESYNC_STARTED, it) }
+        uploadPendingChanges()
+    }
+
+    /**
+     * True when any row a resync could delete has not reached the backend yet.
+     */
+    suspend fun hasUnsyncedLocalData(): Boolean =
+        roomHelper.getUnSyncedHouseholdCount(resyncBlockingStatuses) > 0 ||
+            roomHelper.getUnSyncedHouseholdMemberCount(resyncBlockingStatuses) > 0 ||
+            roomHelper.getUnSyncedAssessmentCount(resyncBlockingStatuses) > 0 ||
+            roomHelper.getUnSyncedFollowUpCount(resyncBlockingStatuses) > 0
+
+    /**
+     * Reports that a precondition stopped the resync at [stage]; the token stays pending.
+     */
+    suspend fun logResyncBlocked(stage: String) {
+        pendingResyncToken()?.let {
+            logResyncEvent(
+                AnalyticsDefinedParams.REMOTE_RESYNC_BLOCKED,
+                it,
+                mapOf(AnalyticsDefinedParams.SYNC_STAGE to stage),
+            )
+        }
+    }
+
+    /**
+     * Reports that the login stopped because the backend is correcting this user's data, with the
+     * pending token and scope the freeze belongs to. Logged without them if no token is pending,
+     * so the stop is still recorded.
+     */
+    suspend fun logResyncFrozen(isUploadResolved: Boolean) {
+        val extraParams = mapOf(AnalyticsDefinedParams.RESYNC_UPLOAD_RESOLVED to isUploadResolved.toString())
+        val token = pendingResyncToken()
+        if (token != null) {
+            logResyncEvent(AnalyticsDefinedParams.REMOTE_RESYNC_FROZEN, token, extraParams)
+        } else {
+            analyticsRepository.logEvent(
+                eventName = AnalyticsDefinedParams.REMOTE_RESYNC_FROZEN,
+                additionalParams = extraParams,
+            )
+        }
+    }
+
+    /**
+     * Deletes [scope]'s tables and everything below them, then downloads them in full and the
+     * rest incrementally. Marks the token applied on success; on failure it stays pending, and a
+     * retry repeats the same steps.
+     */
+    suspend fun applyResync(
+        scope: ResyncScope,
+        liveData: MutableLiveData<Resource<Boolean>>,
+        onProgress: ((Int) -> Unit)? = null,
+    ) {
+        val failedRowsDropped = countFailedRowsInScope(scope)
+        scope.removedWatermarks.forEach { SecuredPreference.remove(it) }
+        roomHelper.runInTransaction { deleteResyncScope(scope) }
+        onProgress?.invoke(ResourceLoadingSyncProgress.INITIAL_DOWNLOAD_START)
+
+        // Entities whose watermark is gone are fetched in full, the others incrementally.
+        // isFirstTimeSync only makes the pregnancy/child rebuild fold the downloaded history
+        // without re-reading the table, which is right here: every scope empties both tables and
+        // downloads all history again.
+        val villageIds = roomHelper.getAllSubVillageIds()
+        val isSuccess = fetchSyncedData(villageIds, null, onProgress, isFirstTimeSync = true)
+        val token = pendingResyncToken()
+        if (isSuccess) {
+            token?.let {
+                markResyncTokenApplied(it)
+                logResyncEvent(
+                    AnalyticsDefinedParams.REMOTE_RESYNC_SUCCESS,
+                    it,
+                    mapOf(AnalyticsDefinedParams.RESYNC_FAILED_ROWS_DROPPED to failedRowsDropped.toString()),
+                    scope,
+                )
+            }
+            liveData.postSuccess(true)
+        } else {
+            token?.let { logResyncEvent(AnalyticsDefinedParams.REMOTE_RESYNC_FAILED, it, scope = scope) }
+            liveData.postError("Something went wrong")
+        }
+    }
+
+    /**
+     * Deletes the tables a resync of [scope] downloads again, plus everything that depends on them.
+     * Lower levels hold the local id of the level above, so resetting a level means resetting all
+     * levels below it; history and pregnancy/child details go in every scope.
+     */
+    private suspend fun deleteResyncScope(scope: ResyncScope) {
+        if (scope == ResyncScope.HOUSEHOLDS) {
+            roomHelper.deleteAllHouseholds()
+        }
+        if (scope <= ResyncScope.MEMBERS) {
+            roomHelper.deleteAllHouseholdMembers()
+            // Assessments keep the member's local id, which re-inserted members don't get back.
+            roomHelper.deleteAllAssessments()
+        }
+        roomHelper.deleteAllMemberAssessmentHistory()
+        roomHelper.deleteAllPregnancyDetails() // also clears ChildVisitDetail
+    }
+
+    /**
+     * Rows the backend rejected, which nothing retries; the resync deletes the ones in [scope].
+     */
+    private suspend fun countFailedRowsInScope(scope: ResyncScope): Int {
+        val failed = listOf(OfflineSyncStatus.Failed.name)
+        var count = 0
+        if (scope == ResyncScope.HOUSEHOLDS) {
+            count += roomHelper.getUnSyncedHouseholdCount(failed)
+        }
+        if (scope <= ResyncScope.MEMBERS) {
+            count += roomHelper.getUnSyncedHouseholdMemberCount(failed) + roomHelper.getUnSyncedAssessmentCount(failed)
+        }
+        return count
+    }
+
+    private fun pendingResyncToken(): String? = SecuredPreference.getString(SecuredPreference.EnvironmentKey.RESYNC_PENDING_TOKEN.name)
+
+    /**
+     * Records [token] as applied and clears the pending token and scope. The backend keeps
+     * returning the same token on every login, and the last-applied one is what stops it from
+     * triggering again.
+     */
+    private fun markResyncTokenApplied(token: String) {
+        SecuredPreference.putString(SecuredPreference.EnvironmentKey.LAST_APPLIED_RESYNC_TOKEN.name, token)
+        SecuredPreference.remove(SecuredPreference.EnvironmentKey.RESYNC_PENDING_TOKEN)
+        SecuredPreference.remove(SecuredPreference.EnvironmentKey.RESYNC_PENDING_SCOPE)
+    }
+
+    /**
+     * Logs a resync event for [token] with its scope: [scope] when given, since a success has
+     * already cleared the pending one, otherwise the pending scope.
+     */
+    private suspend fun logResyncEvent(
+        eventName: String,
+        token: String,
+        extraParams: Map<String, String> = emptyMap(),
+        scope: ResyncScope? = null,
+    ) {
+        val scopeName = scope?.name ?: SecuredPreference.getString(SecuredPreference.EnvironmentKey.RESYNC_PENDING_SCOPE.name)
+        analyticsRepository.logEvent(
+            eventName = eventName,
+            additionalParams = mapOf(
+                AnalyticsDefinedParams.RESYNC_TOKEN to token,
+                AnalyticsDefinedParams.RESYNC_SCOPE to scopeName,
+            ) + extraParams,
+        )
+    }
+
+    /**
+     * Downloads households, members and follow-ups in parallel, then assessment history, and saves
+     * everything in one transaction. The watermarks are written only after the save commits, so a
+     * failure anywhere leaves them untouched and the next run asks for the same window again.
      *
-     * @return true if all downloads and local persist succeeded
+     * Households, members and follow-ups each send their own watermark (see
+     * [resolveEntityLastSyncTime]). Assessment history has none of its own, because its endpoint
+     * returns no lastSyncTime: it uses [serverLastSyncedAt] instead, and null downloads all of it.
+     *
+     * For FO/PO/CHCP users the history request is built from member ids rather than villages: the
+     * members in this download, the members the user served (practitioner query), and members who
+     * received NCD services.
+     *
+     * @param villageIds villages to download
+     * @param serverLastSyncedAt lastSyncTime for the assessment history request; null for all of it
+     * @param isFirstTimeSync true when the history and pregnancy/child tables were emptied first, so
+     * the pregnancy/child rebuild can fold the downloaded history without re-reading the table
+     * @param isNewVillageSync true for villages just assigned to the user: downloads all of their
+     * data, and leaves the watermarks alone because they also cover the user's other villages
+     * @return true if every download and the local save succeeded
      */
     suspend fun fetchSyncedData(
         villageIds: List<Long> = listOf(),
         serverLastSyncedAt: String? = null,
         onProgress: ((Int) -> Unit)? = null,
         isFirstTimeSync: Boolean = false,
+        isNewVillageSync: Boolean = false,
     ): Boolean {
-        val syncedResponse = measureTimedValue { getSyncedEntities(villageIds) }
+        val syncedResponse = measureTimedValue { getSyncedEntities(villageIds, isNewVillageSync) }
         Timber.tag("bug_n_bug").d("Time taken for fetch synced API : ${syncedResponse.duration.inWholeSeconds}")
         val syncedEntities = syncedResponse.value ?: return false
         onProgress?.invoke(ResourceLoadingSyncProgress.SYNCED_PAYLOAD_RECEIVED)
@@ -350,7 +593,11 @@ class OfflineSyncRepository @Inject constructor(
 
         val downloadTime = measureTime { saveRequestInitialDownload(responseInitialDownload, assessmentHistory.value, isFirstTimeSync) }
         Timber.tag("bug_n_bug").d("Time taken for data storage : ${downloadTime.inWholeSeconds}")
-        persistEntityLastSyncTimes(syncedEntities)
+        // Moving the watermarks forward here would skip changes in the other villages between the
+        // old watermark and now; the next incremental sync starts from the old one instead.
+        if (!isNewVillageSync) {
+            persistEntityLastSyncTimes(syncedEntities)
+        }
         onProgress?.invoke(ResourceLoadingSyncProgress.LOCAL_PERSIST_COMPLETE)
         return true
     }
@@ -360,6 +607,12 @@ class OfflineSyncRepository @Inject constructor(
     private fun extractAssessmentHistoryMemberIds(history: List<MemberAssessmentHistoryEntity>): List<Long> =
         history.mapNotNull { it.memberFhirId?.toLongOrNull() }
 
+    /**
+     * Downloads one member with their assessment history and saves both, for a member the device
+     * doesn't hold yet.
+     *
+     * @return the member's local id and date of birth, or null when the request or the save fails
+     */
     suspend fun fetchAndSaveMemberDetails(memberId: String): SavedMemberDetails? {
         val response = apiHelper.getMemberDetails(RequestMemberDetails(memberId))
         if (!response.isSuccessful) {
@@ -377,6 +630,10 @@ class OfflineSyncRepository @Inject constructor(
         }
     }
 
+    /**
+     * Saves the downloaded member as synced, then their history. When the insert reports no new
+     * row, the member already exists and is looked up by [requestedMemberId].
+     */
     private suspend fun saveMemberDetailsResponse(
         response: ResponseMemberDetails,
         requestedMemberId: String,
@@ -454,6 +711,10 @@ class OfflineSyncRepository @Inject constructor(
         roomHelper.rebuildPregnancyAndChildDetailForHistory(resolved, isFirstTimeSync)
     }
 
+    /**
+     * Identity used to drop duplicate history rows within one download: the encounter id when
+     * there is one, otherwise member + visit date + service.
+     */
     private fun assessmentHistoryDedupKey(history: MemberAssessmentHistoryEntity): String =
         history.encounterId?.takeIf { it.isNotBlank() }
             ?: listOfNotNull(
@@ -520,10 +781,15 @@ class OfflineSyncRepository @Inject constructor(
         Timber.tag("bug_n_bug").d("Time taken for assessment history sync : ${assessmentHistoryTimed.inWholeSeconds} for count : ${assessmentHistory.size}")
     }
 
+    /**
+     * Saves downloaded follow-up calls as synced. A call already on the device (same follow-up,
+     * call date and caller) keeps its local id and follow-up link; a new one is linked through its
+     * call register id.
+     */
     private suspend fun saveFollowUpCallDetails(callDetails: List<FollowUpCall>) {
         if (callDetails.isEmpty()) return
-        // Resolve each row against existing local data, then persist in a single batch insert -
-        // same pattern as saveAssessmentHistory (UHIS-1387).
+        // Resolved one row at a time, then persisted in a single batch insert (UHIS-1387). Unlike
+        // saveAssessmentHistory, the lookups here are not batched.
         val updatedCallDetails = callDetails.map { callDetail ->
             val existingCall = roomHelper.getFollowupCall(callDetail.followUpId, callDetail.callDate, callDetail.calledByUserId)
             if (existingCall != null) {
@@ -535,6 +801,12 @@ class OfflineSyncRepository @Inject constructor(
         roomHelper.insertFollowUpCall(updatedCallDetails)
     }
 
+    /**
+     * Saves downloaded households as synced. Households without a backend id are skipped.
+     *
+     * @return backend (FHIR) id to local id for every saved household, so this batch's members can
+     * be linked without a lookup
+     */
     private suspend fun insertHouseholds(households: List<HouseHold>?): Map<String, Long> {
         if (households.isNullOrEmpty()) return emptyMap()
 
@@ -544,7 +816,7 @@ class OfflineSyncRepository @Inject constructor(
         val entities = householdsWithFhirId.map { it.toHouseholdEntity(OfflineSyncStatus.Success) }
         val localIds = roomHelper.insertOrUpdateHHFromBE(entities)
 
-        // fhir id, local id
+        // Relies on insertOrUpdateHHFromBE returning the local ids in input order.
         return householdsWithFhirId.mapIndexed { index, household -> household.id!! to localIds[index] }.toMap()
     }
 
@@ -589,26 +861,33 @@ class OfflineSyncRepository @Inject constructor(
 
     /**
      * Fires the three entity download APIs at once. Returns null if any call fails or throws.
-     * Each request's lastSyncTime is [resolveEntityLastSyncTime] for that API.
+     * Each request's lastSyncTime is [resolveEntityLastSyncTime] for that API, or none at all when
+     * [isNewVillageSync] is set.
      *
      * Skips [ApiHelper.fetchSyncedFollowUps] entirely for an SK user whose health facility is
      * not NCD-360: follow-ups are facility-linked referral work, which doesn't apply in a
      * Non-NCD 360 (community-level-only) facility. In that case [followUpsBody] stays null
      * without failing the overall download, and household/member sync proceeds as usual.
      */
-    private suspend fun getSyncedEntities(villageList: List<Long>): SyncedEntityDownload? =
+    private suspend fun getSyncedEntities(
+        villageList: List<Long>,
+        isNewVillageSync: Boolean,
+    ): SyncedEntityDownload? =
         try {
             coroutineScope {
                 val skipFollowUps = CommonUtils.isSk() && !metaRepository.isNCD360Enabled()
+                val lastSyncTime = { key: SecuredPreference.EnvironmentKey ->
+                    if (isNewVillageSync) null else resolveEntityLastSyncTime(key)
+                }
 
                 val householdsDeferred = async {
                     apiHelper.fetchSyncedHouseholds(
-                        RequestAllEntities(villageList, resolveEntityLastSyncTime(SecuredPreference.EnvironmentKey.HOUSEHOLDS_LAST_SYNCED)),
+                        RequestAllEntities(villageList, lastSyncTime(SecuredPreference.EnvironmentKey.HOUSEHOLDS_LAST_SYNCED)),
                     )
                 }
                 val membersDeferred = async {
                     apiHelper.fetchSyncedMembers(
-                        RequestAllEntities(villageList, resolveEntityLastSyncTime(SecuredPreference.EnvironmentKey.MEMBERS_LAST_SYNCED)),
+                        RequestAllEntities(villageList, lastSyncTime(SecuredPreference.EnvironmentKey.MEMBERS_LAST_SYNCED)),
                     )
                 }
                 val followUpsDeferred = if (skipFollowUps) {
@@ -616,7 +895,7 @@ class OfflineSyncRepository @Inject constructor(
                 } else {
                     async {
                         apiHelper.fetchSyncedFollowUps(
-                            RequestAllEntities(villageList, resolveEntityLastSyncTime(SecuredPreference.EnvironmentKey.FOLLOW_UPS_LAST_SYNCED)),
+                            RequestAllEntities(villageList, lastSyncTime(SecuredPreference.EnvironmentKey.FOLLOW_UPS_LAST_SYNCED)),
                         )
                     }
                 }
@@ -649,6 +928,10 @@ class OfflineSyncRepository @Inject constructor(
             null
         }
 
+    /**
+     * Requests assessment history, filtered by villages, members or practitioner; whichever are
+     * set. A null [lastSyncedAt] asks for all of it.
+     */
     private suspend fun fetchMemberAssessmentHistory(
         villageList: List<Long> = emptyList(),
         lastSyncedAt: String? = null,
@@ -678,6 +961,14 @@ class OfflineSyncRepository @Inject constructor(
         return directory.delete()
     }
 
+    /**
+     * Prepares members for upload: attaches each member's unsynced assessments, and nests newborns
+     * not yet known to the backend (no backend id) under their mother, so the backend can create
+     * them together. A nested child is removed from the top-level list.
+     *
+     * Adds every member's and assessment's local id to [memberIds] and [assessmentIds], which the
+     * caller uses to mark them in progress and to find the remaining assessments.
+     */
     private suspend fun formatMemberForPnc(
         input: List<HouseHoldMember>,
         memberIds: MutableList<String>,
@@ -711,12 +1002,16 @@ class OfflineSyncRepository @Inject constructor(
         return input.filter { !childIds.contains(it.referenceId) }
     }
 
-    /*
-     * It will post all un-synced changes from local database and returns List<String>?
-     * 1. list size > 0 -> Posted un-synced local changes and API is success
-     * 2. List size == 0 -> There are no local changes to post
-     * 3. List is null -> Post un-synced local changes and API is failed
-     * */
+    /**
+     * Uploads every unsynced household, member, assessment and follow-up as one batch.
+     *
+     * Members are nested under their household and newborns under their mother; assessments under
+     * their member where possible. Everything sent is marked InProgress and the batch's request id
+     * saved before the call; [getSyncStatusForOffline] settles the batch later.
+     *
+     * @return the batch's request id, or an empty list when there was nothing to upload. A failed
+     * call still returns the id: the status poll decides the outcome, not this call.
+     */
     private suspend fun postOfflineUnSyncedChanges(syncMode: String): List<String> {
         val householdIds = mutableListOf<String>()
         val householdMemberIds = mutableListOf<String>()
@@ -829,11 +1124,6 @@ class OfflineSyncRepository @Inject constructor(
         return listOf(requestId)
     }
 
-    // Applies whatever per-entity results a SyncResponse carries (Success/Failed persisted via
-    // updateFhirId, InProgress left alone) and reports whether every entity in the list has
-    // reached a terminal state. Shared because the creation (postOfflineSync) and status-check
-    // (getSyncStatus) endpoints return the same SyncResponse/entityList shape, and the creation
-    // response can already carry real results for whatever the server resolved synchronously.
     // The entity types the device has a table for. The status response also lists the server's own
     // join rows (MemberAssessmentFollowUpMap, HouseholdMemberMap), which the device neither
     // uploaded nor stores; applying a result for one would match nothing and be counted as
@@ -845,6 +1135,13 @@ class OfflineSyncRepository @Inject constructor(
         EntitiesName.FOLLOW_UP,
     )
 
+    /**
+     * Applies whatever per-entity results a status response carries (Success and Failed are
+     * persisted, InProgress is left alone) and reports whether every entity has reached a terminal
+     * state.
+     *
+     * @return true when no entity in [entityList] is still InProgress
+     */
     private suspend fun applyEntityStatuses(
         entityList: List<SyncEntityList>?,
         requestId: String,
@@ -1008,12 +1305,19 @@ class OfflineSyncRepository @Inject constructor(
         }
     }
 
+    /**
+     * [postOfflineUnSyncedChanges] under a lock, so two callers (the workers, the manual sync, the
+     * login screen) never build and send overlapping batches from the same unsynced rows.
+     */
     suspend fun postOfflineUnSyncedChangesWithMutex(syncMode: String): List<String> {
         mutex.withLock {
             return postOfflineUnSyncedChanges(syncMode)
         }
     }
 
+    /**
+     * True while an upload is being built or sent.
+     */
     fun isPostOfflineSyncAlreadyRunning() = mutex.isLocked
 
     /**
@@ -1039,12 +1343,26 @@ class OfflineSyncRepository @Inject constructor(
         )
     }
 
-    /** True if any last-sync watermark exists, including the deprecated combined [SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED]. */
+    /**
+     * True if any last-sync watermark exists, including the deprecated combined
+     * [SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED].
+     */
     private fun hasCompletedServerSync(): Boolean {
         if (SecuredPreference.getString(SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED.name) != null) {
             return true
         }
         return entityLastSyncKeys.any { SecuredPreference.getString(it.name) != null }
+    }
+
+    /**
+     * Removes every last-sync watermark, so [hasCompletedServerSync] turns false and the next
+     * [getInsertOrUpdateLocalData] deletes all synced tables and downloads everything again.
+     * Removing only [SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED] is not enough since the
+     * per-entity keys were added: any of them still set keeps the sync incremental.
+     */
+    fun clearLastSyncWatermarks() {
+        SecuredPreference.remove(SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED)
+        entityLastSyncKeys.forEach { SecuredPreference.remove(it) }
     }
 
     /**
@@ -1073,7 +1391,9 @@ class OfflineSyncRepository @Inject constructor(
         )
     }
 
-    /** Persists [value] when the API returned a non-blank lastSyncTime. */
+    /**
+     * Persists [value] when the API returned a non-blank lastSyncTime.
+     */
     private fun putLastSyncTime(
         key: SecuredPreference.EnvironmentKey,
         value: String?,
@@ -1083,6 +1403,17 @@ class OfflineSyncRepository @Inject constructor(
         }
     }
 }
+
+/**
+ * Statuses of a row that hasn't reached the backend, which a resync would delete. [OfflineSyncStatus.Failed]
+ * is not among them: the backend rejected those rows and nothing retries them.
+ */
+private val resyncBlockingStatuses = listOf(
+    OfflineSyncStatus.Draft.name,
+    OfflineSyncStatus.NotSynced.name,
+    OfflineSyncStatus.InProgress.name,
+    OfflineSyncStatus.NetworkError.name,
+)
 
 /** Preference keys that each of the three entity download APIs persists independently. */
 private val entityLastSyncKeys = listOf(

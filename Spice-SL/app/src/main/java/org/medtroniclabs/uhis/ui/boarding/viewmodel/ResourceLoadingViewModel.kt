@@ -36,6 +36,9 @@ class ResourceLoadingViewModel @Inject constructor(
     val householdsLiveData = MutableLiveData<Resource<Boolean>>()
     val ncdFollowUpLiveData = MutableLiveData<Resource<Boolean>>()
 
+    /** Posted once the login has uploaded what it could and stopped for a data correction. */
+    val dataCorrectionHoldLiveData = MutableLiveData<Boolean>()
+
     /** 0–100 cumulative sync progress for the resource loading screen. */
     val syncProgressPercent = MutableLiveData(0)
 
@@ -107,8 +110,65 @@ class ResourceLoadingViewModel @Inject constructor(
             }
             onSyncProgress(ResourceLoadingSyncProgress.VILLAGE_CHECK_COMPLETE)
 
-            offlineSyncRepository.getInsertOrUpdateLocalData(householdsLiveData, onSyncProgress)
+            val resyncScope = offlineSyncRepository.pendingResyncScope()
+            if (resyncScope == null) {
+                offlineSyncRepository.getInsertOrUpdateLocalData(householdsLiveData, onSyncProgress)
+            } else if (flushLocalChangesForResync()) {
+                offlineSyncRepository.applyResync(resyncScope, householdsLiveData, onSyncProgress)
+            } else {
+                householdsLiveData.postError()
+            }
         }
+    }
+
+    /**
+     * True when the backend is correcting this user's data and the device must not load the app.
+     */
+    fun isResyncFrozen(): Boolean = SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.RESYNC_FROZEN)
+
+    /**
+     * Uploads every pending local change, so it reaches the backend before the correction, then
+     * stops the login. Stops whatever the upload result; anything left is uploaded before the
+     * reset that follows the release. The event reports whether anything is still unsynced, which
+     * the batch status alone can't tell: a resolved batch can still leave rows behind.
+     */
+    fun holdForDataCorrection() {
+        viewModelScope.launch(dispatcherIO) {
+            val isUploaded = getSyncStatus() &&
+                run {
+                    offlineSyncRepository.uploadPendingChanges()
+                    confirmLocalChangesUploaded() == null
+                }
+            offlineSyncRepository.logResyncFrozen(isUploaded)
+            dataCorrectionHoldLiveData.postValue(true)
+        }
+    }
+
+    /**
+     * Uploads pending local changes before a resync deletes anything.
+     *
+     * @return false when the upload did not resolve or unsynced rows remain
+     */
+    private suspend fun flushLocalChangesForResync(): Boolean {
+        offlineSyncRepository.uploadPendingChangesForResync()
+        val blockedStage = confirmLocalChangesUploaded() ?: return true
+        offlineSyncRepository.logResyncBlocked(blockedStage)
+        return false
+    }
+
+    /**
+     * Polls the upload batch, then checks that nothing a delete would remove is still unsynced.
+     *
+     * @return the stage that is blocking, or null when every local change has reached the backend
+     */
+    private suspend fun confirmLocalChangesUploaded(): String? {
+        if (!getSyncStatus()) {
+            return STAGE_UPLOAD_BATCH
+        }
+        if (offlineSyncRepository.hasUnsyncedLocalData()) {
+            return STAGE_UNSYNCED_ROWS
+        }
+        return null
     }
 
     private suspend fun getSyncStatus(): Boolean {
@@ -140,15 +200,17 @@ class ResourceLoadingViewModel @Inject constructor(
             val newlyAddedVillage = newVillageIds.subtract(oldVillageIds.toSet())
             // Existing village changed remove all data and fresh download for all villages
             if (changedVillage.isNotEmpty()) {
-                // Village changed post local changes
-                val requestIds = offlineSyncRepository.postOfflineUnSyncedChangesWithMutex(OfflineConstant.SYNC_MODE_INITIAL)
-                if (requestIds == null) {
+                // The full download that follows deletes every synced table, so every local
+                // change - drafts included - must have reached the backend first. On failure
+                // VILLAGE_IDS stays unsaved, and the retry detects the change again.
+                offlineSyncRepository.uploadPendingChanges()
+                if (confirmLocalChangesUploaded() != null) {
                     householdsLiveData.postError()
                     return false
                 }
-                SecuredPreference.remove(SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED.name)
+                offlineSyncRepository.clearLastSyncWatermarks()
             } else if (newlyAddedVillage.isNotEmpty()) {
-                if (!offlineSyncRepository.fetchSyncedData(newlyAddedVillage.toList())) {
+                if (!offlineSyncRepository.fetchSyncedData(newlyAddedVillage.toList(), isNewVillageSync = true)) {
                     householdsLiveData.postError()
                     return false
                 }
@@ -162,5 +224,10 @@ class ResourceLoadingViewModel @Inject constructor(
 
     fun markSyncProgressComplete() {
         onSyncProgress(ResourceLoadingSyncProgress.LOCAL_PERSIST_COMPLETE)
+    }
+
+    private companion object {
+        const val STAGE_UPLOAD_BATCH = "upload_batch"
+        const val STAGE_UNSYNCED_ROWS = "unsynced_rows"
     }
 }

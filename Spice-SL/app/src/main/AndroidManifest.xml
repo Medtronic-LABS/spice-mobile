@@ -52,28 +52,7 @@
         <activity
             android:name=".ui.boarding.ForgetPasswordActivity"
             android:configChanges="orientation|screenSize"
-            android:exported="true">
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-
-                <data android:scheme="https" />
-                <data android:scheme="http" />
-
-                <!--
-                <data android:host="spice-dev.sl.labsplatform.com"/>
-                <data android:pathPrefix="/reset-password"/>
-
-                <data android:host="spice-training.sl.labsplatform.com"/>
-                <data android:pathPrefix="/reset-password"/>
-                -->
-
-                <data android:host="spiceadmin.sl.medtroniclabs.org" />
-                <data android:pathPrefix="/reset-password" />
-            </intent-filter>
-        </activity>
+            android:exported="true" />
         <activity
             android:name=".ui.landing.LandingActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
@@ -84,15 +63,6 @@
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-
-                <!-- Define HTTP and HTTPS support -->
-                <data android:scheme="http" android:host="spice-training.tiberbu.health" android:pathPrefix="/patient-list-search" />
-                <data android:scheme="https" android:host="spice-training.tiberbu.health" android:pathPrefix="/patient-list-search" />
             </intent-filter>
         </activity>
         <activity
@@ -204,9 +174,9 @@
             android:exported="false" />
         <activity
             android:name=".ui.externalmember.ExternalMemberRegistrationActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
             android:screenOrientation="portrait"
-            android:configChanges="orientation|screenSize|keyboardHidden"
             android:windowSoftInputMode="adjustPan"
             tools:ignore="LockedOrientationActivity" />
         <activity
@@ -222,6 +192,7 @@
             android:name=".ui.followup.FollowUpMyPatientActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false" />
+
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"
@@ -235,7 +206,7 @@
 
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths"/>
+                android:resource="@xml/file_paths" />
         </provider>
     </application>
 

@@ -235,6 +235,19 @@ object AnalyticsDefinedParams {
     const val SYNC_ASSESSMENT_COUNT = "assessmentCount"
     const val SYNC_FOLLOW_UP_COUNT = "followUpCount"
 
+    // Remote resync: the backend makes a user's devices delete part of their synced data and
+    // download it again, optionally holding the login while the data is corrected (frozen)
+    const val REMOTE_RESYNC_REQUESTED = "Remote Resync Requested"
+    const val REMOTE_RESYNC_STARTED = "Remote Resync Started"
+    const val REMOTE_RESYNC_BLOCKED = "Remote Resync Blocked"
+    const val REMOTE_RESYNC_FAILED = "Remote Resync Failed"
+    const val REMOTE_RESYNC_SUCCESS = "Remote Resync Success"
+    const val REMOTE_RESYNC_FROZEN = "Remote Resync Frozen"
+    const val RESYNC_TOKEN = "resyncToken"
+    const val RESYNC_SCOPE = "resyncScope"
+    const val RESYNC_FAILED_ROWS_DROPPED = "failedRowsDropped"
+    const val RESYNC_UPLOAD_RESOLVED = "uploadResolved"
+
     const val DEVICE_SYSTEM_INFO = "device_system_info"
     const val TOTAL_DEVICE_STORAGE = "totalDeviceStorage"
     const val AVAILABLE_DEVICE_STORAGE = "availableDeviceStorage"

@@ -384,9 +384,9 @@ class RoomHelperImpl @Inject constructor(
             sortOrder = sortOrder,
         )
 
-    override suspend fun getUnSyncedHouseholdCount(): Int = householdDAO.getUnSyncedCount()
+    override suspend fun getUnSyncedHouseholdCount(syncStatus: List<String>): Int = householdDAO.getUnSyncedCount(syncStatus)
 
-    override suspend fun getUnSyncedHouseholdMemberCount(): Int = memberDAO.getUnSyncedCount()
+    override suspend fun getUnSyncedHouseholdMemberCount(syncStatus: List<String>): Int = memberDAO.getUnSyncedCount(syncStatus)
 
     override suspend fun getNearestHealthFacility(): List<HealthFacilityEntity> = metaDataDAO.getNearestHealthFacility()
 
@@ -417,7 +417,7 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun getUnSyncedAssessmentByHHMId(hhmId: Long): List<AssessmentDetails> = assessmentDAO.getUnSyncedAssessmentByHHMId(hhmId)
 
-    override suspend fun getUnSyncedAssessmentCount(): Int = assessmentDAO.getUnSyncedCount()
+    override suspend fun getUnSyncedAssessmentCount(syncStatus: List<String>): Int = assessmentDAO.getUnSyncedCount(syncStatus)
 
     override suspend fun deleteAllFollowUps() {
         followUpDao.deleteAllFollowUps()
@@ -577,7 +577,7 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun deleteAllFollowUpCalls() = followUpCallsDao.deleteAllFollowUpCalls()
 
-    override suspend fun getUnSyncedFollowUpCount(): Int = followUpDao.getUnSyncedCount()
+    override suspend fun getUnSyncedFollowUpCount(syncStatus: List<String>): Int = followUpDao.getUnSyncedCount(syncStatus)
 
     override suspend fun deleteAllAssessments() = assessmentDAO.deleteAllAssessments()
 

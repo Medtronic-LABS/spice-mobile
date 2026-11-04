@@ -24,6 +24,17 @@ data class LoginResponse(
     val suiteAccess: List<String>,
     val client: String,
     val phoneNumber: String? = null,
+    val resyncDetails: ResyncDetails? = null,
+)
+
+/**
+ * The user's current remote resync, from the backend's active `user_resync_request` row. Null on
+ * the login response when the user has never had one.
+ */
+data class ResyncDetails(
+    val token: String? = null,
+    val scope: String? = null,
+    val frozen: Boolean? = null,
 )
 
 data class TimeZoneModel(
