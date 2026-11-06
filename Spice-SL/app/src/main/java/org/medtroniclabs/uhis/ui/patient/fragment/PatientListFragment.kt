@@ -802,12 +802,15 @@ class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientS
     }
 
     /**
-     * Nurse My Patients: show filter/sort only when the list has results.
-     * Hidden on the blank open state and when search returns no patients.
+     * Nurse My Patients filter visibility (text search only; QR is separate and does not use filters):
+     * - Hidden with no search text, or when search itself returns no patients (e.g. "yyy").
+     * - Shown when the list has patients.
+     * - Kept shown when the list is empty but a filter is applied, so the user can clear/change it.
      */
     private fun showSortFilter(hasPatients: Boolean): Boolean {
         if (fragmentVm.origin == UIConstants.MY_PATIENTS_UNIQUE_ID && CommonUtils.isNurse()) {
-            return hasPatients
+            if (fragmentVm.searchPatientId.isBlank()) return false
+            return hasPatients || fragmentVm.filterCount() > 0
         }
         return false
     }
