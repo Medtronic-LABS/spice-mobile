@@ -203,6 +203,7 @@ class HouseholdMemberRepository @Inject constructor(
 
         if (entity == null) {
             householdMemberEntity.createdByRoleName = SecuredPreference.getRole().takeIf { it.isNotBlank() }
+            householdMemberEntity.createdBy = SecuredPreference.getUserId()
             // If householdId is null, get location fields from form map
             if (householdId == null) {
                 val villageIdFromMap = CommonUtils.getLongOrNull(map[HouseHoldRegistration.VILLAGE_ID])

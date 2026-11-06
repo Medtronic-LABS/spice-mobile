@@ -13,14 +13,15 @@ open class BaseEntity {
     @ColumnInfo("sync_status")
     var sync_status: OfflineSyncStatus = OfflineSyncStatus.NotSynced
 
+    /**
+     * Spice user who created this row. On household/member sync this is BE createdBySpiceUserId.
+     */
     @ColumnInfo("created_by")
-    val createdBy: Long = SecuredPreference.getUserId()
+    var createdBy: Long = SecuredPreference.getUserId()
 
     @ColumnInfo("updated_at")
     var updatedAt: Long = System.currentTimeMillis()
 
     @ColumnInfo("created_at")
     var createdAt: Long = System.currentTimeMillis()
-
-    fun setCreatedBy(id: Long) {}
 }

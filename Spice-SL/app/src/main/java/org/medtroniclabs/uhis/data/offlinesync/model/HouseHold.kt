@@ -49,6 +49,12 @@ data class HouseHold(
     val householdHeadOccupation: String? = null,
     @ColumnInfo("other_occupation")
     val otherOccupation: String? = null,
+    /**
+     * Spice user who registered the household. BE field createdBySpiceUserId; stored locally as
+     * [org.medtroniclabs.uhis.db.entity.BaseEntity.createdBy].
+     */
+    @ColumnInfo("created_by")
+    val createdBySpiceUserId: Long? = null,
     @ColumnInfo(name = COLUMN_TXN_ID)
     var txnId: String? = null,
 ) {
@@ -100,5 +106,8 @@ data class HouseHold(
             sync_status = status
             createdAt = newCreateAt
             updatedAt = newUpdatedAt
+            // Use BE creator when > 0; else 0 = "no creator" (created_by is NOT NULL, so null can't be stored).
+            val creatorId = this@HouseHold.createdBySpiceUserId
+            createdBy = if (creatorId != null && creatorId > 0L) creatorId else 0L
         }
 }

@@ -1080,6 +1080,23 @@ object CommonUtils {
      */
     fun isFoPoOrChcp(): Boolean = isFoOrPo() || isCHCP()
 
+    /**
+     * Whether Edit should be shown for this household member.
+     *
+     * FO/PO/CHCP may edit only members they registered ([createdBySpiceUserId] matching the
+     * logged-in Spice user). Other roles keep the previous active-only behaviour.
+     */
+    fun canEditHouseholdMember(
+        isActive: Boolean,
+        createdBySpiceUserId: Long?,
+    ): Boolean {
+        if (!isActive) return false
+        if (!isFoPoOrChcp()) return true
+        val creatorId = createdBySpiceUserId ?: return false
+        if (creatorId <= 0L) return false
+        return creatorId == SecuredPreference.getUserId()
+    }
+
     fun parseUserLocale(): String {
         val preference = SecuredPreference.getCultureName()
         return when {

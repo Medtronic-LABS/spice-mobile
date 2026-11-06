@@ -6,6 +6,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.ConsentFormType
 import org.medtroniclabs.uhis.common.DefinedParams
+import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.LocalSpinnerResponse
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseholdMemberWithTb
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
@@ -157,6 +158,8 @@ class HouseHoldRepository @Inject constructor(
                 checkHeadCountOfHouseHold(CommonUtils.getIntegerOrNull(disabilityPersonsCount) ?: 0, getDisabilityMembersCountPerHousehold(entity.id))
         } else {
             householdEntity.createdAt = currentTime
+            // Same as member create — stamp logged-in Spice user as creator.
+            householdEntity.createdBy = SecuredPreference.getUserId()
             // Use household number from form if provided, otherwise generate new one
             val householdNumberFromForm = map[HouseHoldRegistration.HOUSEHOLD_NUMBER]
             householdEntity.householdNo = householdNumberFromForm as? String

@@ -116,7 +116,11 @@ class MemberDetailsFragment : BaseFragment<FragmentMemberDetailsBinding>(), View
                 addNcdPatientStatus(memberDetails.history)
                 addNcdBioDataFromEnrollment(memberDetails.history)
             }
-            if (memberDetails.member.isActive) {
+            if (CommonUtils.canEditHouseholdMember(
+                    memberDetails.member.isActive,
+                    memberDetails.member.createdBy,
+                )
+            ) {
                 binding.tvEdit.visible()
             } else {
                 binding.tvEdit.gone()

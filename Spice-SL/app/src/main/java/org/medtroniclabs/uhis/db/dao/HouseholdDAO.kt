@@ -49,6 +49,9 @@ interface HouseholdDAO {
             entityToInsert.fhirId = entity.fhirId
             entityToInsert.createdAt = entity.createdAt
             entityToInsert.updatedAt = entity.updatedAt
+            // copy() only clones data-class ctor fields; BaseEntity.createdBy resets to the
+            // logged-in user. Re-apply BE createdBySpiceUserId so re-sync updates keep the creator.
+            entityToInsert.createdBy = entity.createdBy
             return insertHouseHold(entityToInsert)
         } else {
             return existingEntity.id
@@ -77,6 +80,9 @@ interface HouseholdDAO {
                 entityToInsert.fhirId = entity.fhirId
                 entityToInsert.createdAt = entity.createdAt
                 entityToInsert.updatedAt = entity.updatedAt
+                // copy() only clones data-class ctor fields; BaseEntity.createdBy resets to the
+                // logged-in user. Re-apply BE createdBySpiceUserId so re-sync updates keep the creator.
+                entityToInsert.createdBy = entity.createdBy
                 toInsert.add(entityToInsert)
                 toInsertIndices.add(index)
             } else {
