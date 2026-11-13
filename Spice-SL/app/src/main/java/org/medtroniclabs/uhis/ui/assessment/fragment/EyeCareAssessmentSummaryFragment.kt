@@ -30,6 +30,9 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentCommonUtils
 import org.medtroniclabs.uhis.ui.assessment.AssessmentCommonUtils.findValueByKey
 import org.medtroniclabs.uhis.ui.assessment.AssessmentCommonUtils.getSpinnerDisplayValue
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.CULTURE_VALUE
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.EYE_PROBLEM_CATARACTS
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.EYE_PROBLEM_MYOPIA
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.EYE_PROBLEM_OTHER
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.EYE_TEST_OUTCOME
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.NAME
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.REFERRED_SITE
@@ -81,7 +84,8 @@ class EyeCareAssessmentSummaryFragment : BaseFragment<FragmentBdNcdSummaryBindin
     private fun attachObservers() {
         viewModel.assessmentStringLiveData.value?.let {
             val json = JSONObject(it)
-            updateStatusBar()
+            val eyeTestOutcome = findValueByKey(json, EYE_TEST_OUTCOME)?.toString()
+            updateStatusBar(eyeTestOutcome)
             val items = createNCDSummaryData(json, isTranslationEnabled)
             createSummaryView(items, isTranslationEnabled)
         }
@@ -153,12 +157,28 @@ class EyeCareAssessmentSummaryFragment : BaseFragment<FragmentBdNcdSummaryBindin
             }
         }
 
-    private fun updateStatusBar() {
+    /**
+     * Banner text follows Eye Test Outcome: Cataract / Myopia / Other → refer;
+     * No problem / Presbyopia (and anything else) → no further assessment.
+     */
+    private fun updateStatusBar(eyeTestOutcome: String?) {
         binding.labelPhuReferred.gone()
         binding.etPhuChange.gone()
-        binding.riskResultLayout.backgroundTintList =
-            ContextCompat.getColorStateList(requireContext(), R.color.green_attention_color)
-        binding.riskResultLayout.text = getString(R.string.no_refferral_treatment_required)
+        val needsReferral =
+            eyeTestOutcome == EYE_PROBLEM_CATARACTS ||
+                eyeTestOutcome == EYE_PROBLEM_MYOPIA ||
+                eyeTestOutcome == EYE_PROBLEM_OTHER
+        if (needsReferral) {
+            binding.riskResultLayout.backgroundTintList =
+                ContextCompat.getColorStateList(requireContext(), R.color.attention_color)
+            binding.riskResultLayout.text =
+                getString(R.string.refer_patient_for_further_assessment)
+        } else {
+            binding.riskResultLayout.backgroundTintList =
+                ContextCompat.getColorStateList(requireContext(), R.color.green_attention_color)
+            binding.riskResultLayout.text =
+                getString(R.string.no_further_assessment_required)
+        }
     }
 
     private fun createNCDSummaryData(

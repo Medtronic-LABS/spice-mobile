@@ -338,6 +338,8 @@
     <string name="patient_on_treatment">Patient On Treatment</string>
     <string name="treatment_pneumonia" translatable="false"> Treatment for Pneumonia Amoxicillin 250mg tab</string>
     <string name="no_refferral_treatment_required">No Referral / No Treatment Required</string>
+    <string name="refer_patient_for_further_assessment">Refer the patient for further assessment</string>
+    <string name="no_further_assessment_required">No further assessment required</string>
     <string name="no_referral_required">No Referral Required</string>
     <string name="no_risk_identified">No Risk Identified</string>
     <string name="no_gaps_found">No Gaps Found</string>
