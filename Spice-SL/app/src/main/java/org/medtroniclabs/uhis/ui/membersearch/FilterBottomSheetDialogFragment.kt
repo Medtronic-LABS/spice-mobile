@@ -30,7 +30,8 @@ import org.medtroniclabs.uhis.ui.TagListCustomView
 import org.medtroniclabs.uhis.ui.membersearch.viewmodel.MemberSearchViewModel
 
 /**
- * FO/PO filter sheet: Shasthya Kormi → SS → sub-village.
+ * Member search filter sheet: Upazila → Union → Village for FO, Shasthya Kormi → SS →
+ * sub-village for PO, and Union → Village for CHCP.
  */
 class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment<FragmentFilterBottomSheetDialogBinding>(), View.OnClickListener {
     private var ssListTagView by viewReference<TagListCustomView>()
@@ -45,6 +46,10 @@ class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment<FragmentFi
     private val isChcp: Boolean by lazy { CommonUtils.isCHCP() }
     private var unionListTagView by viewReference<TagListCustomView>()
     private var lastChcpSubVillages: List<ChipViewItemModel> = emptyList()
+
+    /** FO-only: Upazila → Union → Village instead of SK → SS → Village. Union reuses [unionListTagView]. */
+    private val isFo: Boolean by lazy { CommonUtils.isFo() }
+    private var upazilaListTagView by viewReference<TagListCustomView>()
 
     companion object {
         const val TAG = "MemberSearchFilterBottomSheetDialogFragment"
@@ -76,10 +81,10 @@ class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment<FragmentFi
         initView()
         initializeListeners()
         attachObservers()
-        if (isChcp) {
-            viewModel.loadChcpUnions()
-        } else {
-            viewModel.getFilterUiData()
+        when {
+            isChcp -> viewModel.loadChcpUnions()
+            isFo -> viewModel.loadFoLocations()
+            else -> viewModel.getFilterUiData()
         }
     }
 
@@ -98,6 +103,10 @@ class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment<FragmentFi
             binding.btnApply.isEnabled = unionSelected || subVillageSelected
             return
         }
+        if (isFo) {
+            binding.btnApply.isEnabled = upazilaListTagView.getSelectedTags().isNotEmpty()
+            return
+        }
         val isSsValid = ssListTagView.getSelectedTags().isNotEmpty()
         val isSubVillageValid = subVillageListTagView.getSelectedTags().isNotEmpty()
         val skOnlyValid = hasValidSkSelected()
@@ -113,6 +122,10 @@ class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment<FragmentFi
     private fun attachObservers() {
         if (isChcp) {
             attachChcpObservers()
+            return
+        }
+        if (isFo) {
+            attachFoObservers()
             return
         }
         viewLifecycleOwner.lifecycleScope.launch {
@@ -205,15 +218,68 @@ class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment<FragmentFi
         }
     }
 
+    /**
+     * FO filter observers: Upazila list, the selected Upazila's Unions and the selected Union's
+     * Villages. Each list reselects the applied pick when it is in the list.
+     */
+    private fun attachFoObservers() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    viewModel.upazilas.collect { upazilas ->
+                        upazilaListTagView.addChipItemList(
+                            upazilas,
+                            listOfNotNull(viewModel.searchParams.value.filterByUpazila).filter { it in upazilas },
+                        )
+                        enableConfirm()
+                    }
+                }
+                launch {
+                    viewModel.unions.collect { unions ->
+                        binding.ssChipGroup.clearCheck()
+                        if (unions.isEmpty()) {
+                            hideSS()
+                        } else {
+                            binding.tvSsTitle.visible()
+                            binding.ssChipGroup.visible()
+                        }
+                        unionListTagView.addChipItemList(
+                            unions,
+                            listOfNotNull(viewModel.searchParams.value.filterByUnion).filter { it in unions },
+                        )
+                        enableConfirm()
+                    }
+                }
+                launch {
+                    viewModel.subVillages.collect { villages ->
+                        binding.subVillageChipGroup.clearCheck()
+                        if (villages.isEmpty()) {
+                            hideVillage()
+                        } else {
+                            binding.tvSubVillage.visible()
+                            binding.subVillageChipGroup.visible()
+                        }
+                        subVillageListTagView.addChipItemList(
+                            villages,
+                            viewModel.searchParams.value.filterBySubVillages
+                                .filter { it in villages },
+                        )
+                        enableConfirm()
+                    }
+                }
+            }
+        }
+    }
+
     private fun initView() {
         binding.tvRegistrationStatus.gone()
         binding.registrationStatusChipGroup.gone()
         hideVillage()
 
-        if (isChcp) {
-            initChcpLocationViews()
-        } else {
-            initFoPoLocationViews()
+        when {
+            isChcp -> initChcpLocationViews()
+            isFo -> initFoLocationViews()
+            else -> initFoPoLocationViews()
         }
 
         binding.etFromDate.safeClickListener(this)
@@ -250,7 +316,36 @@ class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment<FragmentFi
     }
 
     /**
-     * FO/PO filter: Shasthya Kormi → SS → sub-village.
+     * FO filter: Upazila (chiefdom) → Union (village) → Village (sub-village), single-select
+     * Upazila and Union. No Shasthya Kormi/Shebika.
+     */
+    private fun initFoLocationViews() {
+        binding.tvVillageTitle.visible()
+        binding.tvVillageTitle.setText(R.string.upazila)
+        binding.spShasthyaKormi.gone()
+        binding.villageChipGroup.visible()
+        hideSS()
+        binding.tvSsTitle.setText(R.string.union)
+        binding.tvSubVillage.setText(R.string.village)
+
+        upazilaListTagView =
+            TagListCustomView(binding.root.context, binding.villageChipGroup, true) { _, _, _ ->
+                viewModel.onFoUpazilaSelected(upazilaListTagView.getSelectedTags().firstOrNull()?.id)
+                enableConfirm()
+            }
+        unionListTagView =
+            TagListCustomView(binding.root.context, binding.ssChipGroup, true) { _, _, _ ->
+                viewModel.onFoUnionSelected(unionListTagView.getSelectedTags().firstOrNull()?.id)
+                enableConfirm()
+            }
+        subVillageListTagView =
+            TagListCustomView(binding.root.context, binding.subVillageChipGroup) { _, _, _ ->
+                enableConfirm()
+            }
+    }
+
+    /**
+     * PO filter: Shasthya Kormi → SS → sub-village.
      */
     private fun initFoPoLocationViews() {
         binding.tvVillageTitle.visible()
@@ -386,6 +481,8 @@ class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment<FragmentFi
                 viewModel.setAnalyticsData(eventName = AnalyticsDefinedParams.MY_PATIENTS_FILTER_CANCEL_TRIGGERED)
                 if (isChcp) {
                     clearChcpFilter()
+                } else if (isFo) {
+                    viewModel.clearFoLocationFilter()
                 } else {
                     viewModel.updateFilter(
                         ssFilter = listOf(),
@@ -421,6 +518,10 @@ class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment<FragmentFi
     private fun applyFilter() {
         if (isChcp) {
             applyChcpFilter()
+            return
+        }
+        if (isFo) {
+            applyFoFilter()
             return
         }
         val ssSelection = ssListTagView.getSelectedTags()
@@ -465,6 +566,38 @@ class FilterBottomSheetDialogFragment : BaseBottomSheetDialogFragment<FragmentFi
             filterSk = -1,
         )
         dismiss()
+    }
+
+    /**
+     * FO: filter by the chosen Villages, else every Village of the selected Union, else every
+     * Village of the selected Upazila. The view model resolves the Village list.
+     */
+    private fun applyFoFilter() {
+        val upazila = upazilaListTagView.getSelectedTags().firstOrNull()
+        val union = unionListTagView.getSelectedTags().firstOrNull()
+        val subSelection = subVillageListTagView.getSelectedTags()
+        viewModel.setAnalyticsData(
+            eventName = AnalyticsDefinedParams.MY_PATIENTS_FILTER_APPLY_TRIGGERED,
+            additionalParams = mapOf(
+                AnalyticsDefinedParams.APPLIED_FILTERS to getAppliedFoFiltersSummary(upazila, union, subSelection),
+            ),
+        )
+        viewModel.applyFoLocationFilter(upazila, union, subSelection)
+        dismiss()
+    }
+
+    private fun getAppliedFoFiltersSummary(
+        upazila: ChipViewItemModel?,
+        union: ChipViewItemModel?,
+        subVillageSelection: List<ChipViewItemModel>,
+    ): String {
+        val parts = mutableListOf<String>()
+        upazila?.let { parts.add("upazila=${it.name}") }
+        union?.let { parts.add("union=${it.name}") }
+        if (subVillageSelection.isNotEmpty()) {
+            parts.add("subVillage=${subVillageSelection.joinToString(",") { it.name }}")
+        }
+        return if (parts.isEmpty()) "No filters applied" else parts.joinToString(", ")
     }
 
     private fun getAppliedFiltersSummary(

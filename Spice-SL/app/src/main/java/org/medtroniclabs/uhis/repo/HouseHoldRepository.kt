@@ -229,6 +229,31 @@ class HouseHoldRepository @Inject constructor(
             givenHeadCount
         }
 
+    /**
+     * FO member registration: the user's Upazilas (chiefdoms)
+     */
+    suspend fun getChiefdoms(tag: String): Resource<LocalSpinnerResponse> =
+        try {
+            val response = roomHelper.getAllChiefDoms()
+            Resource(state = ResourceState.SUCCESS, LocalSpinnerResponse(tag, response))
+        } catch (_: Exception) {
+            Resource(state = ResourceState.ERROR)
+        }
+
+    /**
+     * FO member registration: the Unions of the selected Upazila [chiefdomId].
+     */
+    suspend fun getVillagesByChiefdomId(
+        chiefdomId: Long,
+        tag: String,
+    ): Resource<LocalSpinnerResponse> =
+        try {
+            val response = roomHelper.getVillageList(chiefdomId)
+            Resource(state = ResourceState.SUCCESS, LocalSpinnerResponse(tag, response))
+        } catch (_: Exception) {
+            Resource(state = ResourceState.ERROR)
+        }
+
     suspend fun getUserVillages(tag: String): Resource<LocalSpinnerResponse> =
         try {
             val response = roomHelper.getAllVillageEntity()

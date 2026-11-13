@@ -19,6 +19,9 @@ data class MemberSearchParams(
     val allowNullHousehold: Boolean = true,
     val skScopeSsIds: List<Long> = emptyList(),
     val qrCode: String? = null,
+    val filterByUpazila: ChipViewItemModel? = null,
+    val filterByUnion: ChipViewItemModel? = null,
+    val locationScopeSubVillageIds: List<Long> = emptyList(),
 ) {
     /** SS ids applied to the Room query, including SK-only fallback. */
     val effectiveSsIds: List<Long>
@@ -29,16 +32,18 @@ data class MemberSearchParams(
             return emptyList()
         }
 
-    /** Sub-village ids applied to the Room query. */
+    /** Sub-village ids applied to the Room query, including the FO Upazila/Union fallback. */
     val effectiveSubVillageIds: List<Long>
-        get() = filterBySubVillages.mapNotNull { it.id }
+        get() = filterBySubVillages.mapNotNull { it.id }.ifEmpty { locationScopeSubVillageIds }
 
-    /** Number of active FO/PO filter dimensions (SK, SS, sub-village). */
+    /** Number of active filter dimensions (SK, SS, Upazila, Union, sub-village). */
     val activeFilterCount: Int
         get() {
             var count = 0
             if (filterSk != -1L) count++
             if (filterBySs.isNotEmpty()) count++
+            if (filterByUpazila != null) count++
+            if (filterByUnion != null) count++
             if (filterBySubVillages.isNotEmpty()) count++
             return count
         }

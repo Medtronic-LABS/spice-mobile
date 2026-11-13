@@ -48,7 +48,7 @@ import org.medtroniclabs.uhis.ui.patient.UIConstants
 import org.medtroniclabs.uhis.common.DefinedParams as CommonDefinedParams
 
 /**
- * FO/PO member search screen with debounced text search, filters, and hybrid local + remote results.
+ * FO/PO/CHCP member search screen with debounced text search, filters, and hybrid local + remote results.
  */
 @AndroidEntryPoint
 class MemberSearchActivity : BaseActivity(), View.OnClickListener, MemberSelectionListener {

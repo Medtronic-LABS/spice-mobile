@@ -158,6 +158,17 @@ class MetaRepository @Inject constructor(
                             saveVillage(modifiedVillages(villages, userProfile.villages))
                             if (CommonUtils.isNurse() || CommonUtils.isCHCP()) {
                                 saveSubVillages(subVillages)
+                            } else if (CommonUtils.isFo()) {
+                                // FO registers external members by Upazila/Union/Village, including Non-Rural
+                                // unions that have no SS, so keep the full list alongside the SS-linked ones.
+                                val ssSubVillages = shasthyaShebikas?.flatMap { it.subVillages ?: emptyList() }
+                                saveSubVillages(
+                                    if (subVillages == null && ssSubVillages == null) {
+                                        null
+                                    } else {
+                                        (subVillages.orEmpty() + ssSubVillages.orEmpty()).distinctBy { it.id }
+                                    },
+                                )
                             } else {
                                 // Save SubVillages which are linked to shasthya shebikas
                                 saveSubVillages(shasthyaShebikas?.flatMap { it.subVillages ?: emptyList() })

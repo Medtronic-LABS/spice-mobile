@@ -18,6 +18,7 @@ import org.medtroniclabs.uhis.common.DefinedParams.LIST_LIMIT
 import org.medtroniclabs.uhis.data.model.ChipViewItemModel
 import org.medtroniclabs.uhis.data.model.PatientListResModel
 import org.medtroniclabs.uhis.data.offlinesync.model.SavedMemberDetails
+import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
 import org.medtroniclabs.uhis.db.entity.SubVillageEntity
 import org.medtroniclabs.uhis.db.entity.VillageEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
@@ -69,8 +70,13 @@ class MemberSearchViewModel @Inject constructor(
 
     private val _unions = MutableStateFlow<List<ChipViewItemModel>>(emptyList())
 
-    /** Union (village) list for the CHCP filter sheet. */
+    /** Union (village) list for the CHCP filter sheet, or the selected Upazila's Unions for FO. */
     val unions: StateFlow<List<ChipViewItemModel>> = _unions.asStateFlow()
+
+    private val _upazilas = MutableStateFlow<List<ChipViewItemModel>>(emptyList())
+
+    /** Upazila (chiefdom) list for the FO filter sheet. */
+    val upazilas: StateFlow<List<ChipViewItemModel>> = _upazilas.asStateFlow()
 
     private val _remoteMemberDetailsState = MutableStateFlow(Resource<SavedMemberDetails>(ResourceState.SUCCESS))
 
@@ -266,6 +272,107 @@ class MemberSearchViewModel @Inject constructor(
     fun clearChcpSubVillages() {
         _subVillages.value = emptyList()
     }
+
+    /**
+     * FO filter: loads the user's Upazilas. The sheet reselects the applied Upazila and Union,
+     * and those selections load the Unions and Villages.
+     */
+    fun loadFoLocations() {
+        _unions.value = emptyList()
+        _subVillages.value = emptyList()
+        viewModelScope.launch(dispatcherIO) {
+            _upazilas.value =
+                (houseHoldRepository.getChiefdoms("").data?.response as? List<*>)
+                    ?.filterIsInstance<ChiefDomEntity>()
+                    ?.map { ChipViewItemModel(id = it.id, name = it.name) }
+                    .orEmpty()
+        }
+    }
+
+    /**
+     * FO filter: shows the Unions of [upazilaId] and clears the Villages; null clears both.
+     */
+    fun onFoUpazilaSelected(upazilaId: Long?) {
+        _unions.value = emptyList()
+        _subVillages.value = emptyList()
+        if (upazilaId == null) return
+        viewModelScope.launch(dispatcherIO) {
+            _unions.value = getUnionChips(upazilaId)
+        }
+    }
+
+    /**
+     * FO filter: shows the Villages of [unionId]; null clears them.
+     */
+    fun onFoUnionSelected(unionId: Long?) {
+        _subVillages.value = emptyList()
+        if (unionId == null) return
+        viewModelScope.launch(dispatcherIO) {
+            _subVillages.value = getSubVillageChips(unionId)
+        }
+    }
+
+    /**
+     * FO filter: searches the picked [subVillages], else every Village of the [union], else
+     * every Village of the [upazila]. The fallback Villages go to
+     * [MemberSearchParams.locationScopeSubVillageIds], so the picks themselves stay as chosen.
+     */
+    fun applyFoLocationFilter(
+        upazila: ChipViewItemModel?,
+        union: ChipViewItemModel?,
+        subVillages: List<ChipViewItemModel>,
+    ) {
+        viewModelScope.launch(dispatcherIO) {
+            val unionId = union?.id
+            val upazilaId = upazila?.id
+            val scopeSubVillageIds =
+                when {
+                    subVillages.isNotEmpty() -> emptyList()
+                    unionId != null -> getSubVillageChips(unionId).mapNotNull { it.id }
+                    upazilaId != null -> getUpazilaSubVillageIds(upazilaId)
+                    else -> emptyList()
+                }
+            _searchParams.value = _searchParams.value.copy(
+                qrCode = null,
+                filterBySubVillages = subVillages,
+                filterByUpazila = upazila,
+                filterByUnion = union,
+                locationScopeSubVillageIds = scopeSubVillageIds,
+            )
+        }
+    }
+
+    /**
+     * FO filter: removes the Upazila, Union and Village filter.
+     */
+    fun clearFoLocationFilter() {
+        _unions.value = emptyList()
+        _subVillages.value = emptyList()
+        _searchParams.value = _searchParams.value.copy(
+            qrCode = null,
+            filterBySubVillages = emptyList(),
+            filterByUpazila = null,
+            filterByUnion = null,
+            locationScopeSubVillageIds = emptyList(),
+        )
+    }
+
+    private suspend fun getUnionChips(upazilaId: Long): List<ChipViewItemModel> =
+        (houseHoldRepository.getVillagesByChiefdomId(upazilaId, "").data?.response as? List<*>)
+            ?.filterIsInstance<VillageEntity>()
+            ?.map { ChipViewItemModel(id = it.id, name = it.name) }
+            .orEmpty()
+
+    private suspend fun getUpazilaSubVillageIds(upazilaId: Long): List<Long> =
+        getUnionChips(upazilaId)
+            .flatMap { union -> union.id?.let { getSubVillageChips(it) }.orEmpty() }
+            .mapNotNull { it.id }
+
+    private suspend fun getSubVillageChips(unionId: Long): List<ChipViewItemModel> =
+        (houseHoldRepository.getSubVillagesByVillageId(unionId).data?.response as? List<*>)
+            ?.filterIsInstance<SubVillageEntity>()
+            ?.map { ChipViewItemModel(id = it.id, name = it.name) }
+            .orEmpty()
 
     private suspend fun loadSkFilterData(kormiId: Long) {
         val result = houseHoldRepository.getHouseHoldFilterUiDataForShasthyaKormi(kormiId)

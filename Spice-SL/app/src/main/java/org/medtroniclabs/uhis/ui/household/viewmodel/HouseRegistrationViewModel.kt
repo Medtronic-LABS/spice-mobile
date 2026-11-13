@@ -39,6 +39,7 @@ class HouseRegistrationViewModel @Inject constructor(
     var shasthyaShebikaListResponse = MutableLiveData<Resource<LocalSpinnerResponse>>()
     var shasthyaKormiListResponse = MutableLiveData<Resource<LocalSpinnerResponse>>()
     var subVillageListResponse = MutableLiveData<Resource<LocalSpinnerResponse>>()
+    var chiefdomListResponse = MutableLiveData<Resource<LocalSpinnerResponse>>()
     var guardianMembers = MutableLiveData<Resource<LocalSpinnerResponse>>()
     var memberID: Long = -1L
     private var lastLocation: Location? = null
@@ -123,6 +124,28 @@ class HouseRegistrationViewModel @Inject constructor(
         viewModelScope.launch(dispatcherIO) {
             shasthyaShebikaListResponse.postLoading()
             shasthyaShebikaListResponse.postValue(houseHoldRepository.getShasthyaShebikasByKormiId(kormiId))
+        }
+    }
+
+    /**
+     * FO registration loads the user's Upazilas for the Upazila -> Union -> Village cascade.
+     */
+    fun loadChiefdoms() {
+        viewModelScope.launch(dispatcherIO) {
+            chiefdomListResponse.postLoading()
+            chiefdomListResponse.postValue(houseHoldRepository.getChiefdoms(HouseHoldRegistration.CHIEFDOM_ID))
+        }
+    }
+
+    /**
+     * FO registration loads the Unions of the selected Upazila [chiefdomId].
+     */
+    fun loadVillagesByChiefdomId(chiefdomId: Long) {
+        viewModelScope.launch(dispatcherIO) {
+            villageListResponse.postLoading()
+            villageListResponse.postValue(
+                houseHoldRepository.getVillagesByChiefdomId(chiefdomId, HouseHoldRegistration.VILLAGE_ID),
+            )
         }
     }
 

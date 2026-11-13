@@ -36,6 +36,7 @@ import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.qrscanner.QRScanContract
 import org.medtroniclabs.uhis.common.qrscanner.QRScanResult
 import org.medtroniclabs.uhis.common.qrscanner.QRScannerActivity
+import org.medtroniclabs.uhis.data.LocalSpinnerResponse
 import org.medtroniclabs.uhis.data.model.RecommendedDosageListModel
 import org.medtroniclabs.uhis.databinding.FragmentExternalMemberRegistrationBinding
 import org.medtroniclabs.uhis.db.entity.HouseholdMemberEntity
@@ -76,6 +77,7 @@ class ExternalMemberRegistrationFragment : BaseFragment<FragmentExternalMemberRe
     private var pendingSsId: Long? = null
     private var pendingShasthyaKormiId: Long? = null
     private var pendingSubVillageId: Long? = null
+    private var pendingChiefdomId: Long? = null
     private var lastSubVillageList: List<SubVillageEntity> = emptyList()
 
     override fun inflateBinding(
@@ -278,6 +280,18 @@ class ExternalMemberRegistrationFragment : BaseFragment<FragmentExternalMemberRe
             }
         }
 
+        householdRegistrationViewModel.chiefdomListResponse.observe(viewLifecycleOwner) { resourceState ->
+            if (resourceState.state == ResourceState.SUCCESS) {
+                resourceState.data?.let { data ->
+                    // A mandatory spinner with a single option gets no placeholder, so one Upazila auto-selects.
+                    formGenerator.spinnerDataInjection(data, getResultSpinnerMapList(data))
+                    applyPendingSelectionIfReady(CHIEFDOM_ID, pendingChiefdomId) {
+                        pendingChiefdomId = null
+                    }
+                }
+            }
+        }
+
         householdRegistrationViewModel.subVillageListResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.SUCCESS -> {
@@ -346,20 +360,36 @@ class ExternalMemberRegistrationFragment : BaseFragment<FragmentExternalMemberRe
                         )
                         val formLayouts = if (CommonUtils.isFoPoOrChcp()) {
                             val isChcp = CommonUtils.isCHCP()
+                            val isFo = CommonUtils.isFo()
+                            val hidesKormiCascade = isChcp || isFo
                             formResponse.formLayout.forEach { field ->
                                 when (field.id) {
-                                    // CHCP picks the Union directly, so hide SK/SS and surface Union;
-                                    // FO/PO keep the Kormi-driven cascade with the Union hidden.
+                                    // CHCP picks the Union directly and FO picks Upazila -> Union -> Village,
+                                    // so both hide SK/SS and surface Union; PO keeps the Kormi-driven cascade
+                                    // with the Union hidden.
                                     SHASTHYA_KORMI_ID -> {
-                                        field.visibility = if (isChcp) FormDefinedParams.GONE else FormDefinedParams.VISIBLE
+                                        field.visibility = if (hidesKormiCascade) FormDefinedParams.GONE else FormDefinedParams.VISIBLE
                                     }
 
                                     SHASTHYA_SHEBIKA_ID -> {
-                                        if (isChcp) field.visibility = FormDefinedParams.GONE
+                                        if (hidesKormiCascade) field.visibility = FormDefinedParams.GONE
                                     }
 
                                     VILLAGE_ID -> {
-                                        if (isChcp) field.visibility = FormDefinedParams.VISIBLE
+                                        if (hidesKormiCascade) field.visibility = FormDefinedParams.VISIBLE
+                                        if (isFo) {
+                                            // Unions load from the selected Upazila, not the full list at render.
+                                            field.localDataCache = null
+                                            field.dependentID = SUB_VILLAGE_ID
+                                        }
+                                    }
+
+                                    CHIEFDOM_ID -> {
+                                        if (isFo) {
+                                            field.visibility = FormDefinedParams.VISIBLE
+                                            field.localDataCache = CHIEFDOM_ID
+                                            field.dependentID = VILLAGE_ID
+                                        }
                                     }
                                 }
                             }
@@ -492,12 +522,19 @@ class ExternalMemberRegistrationFragment : BaseFragment<FragmentExternalMemberRe
         }
 
         // Defer spinner cascade selections until data injection observers
+        val savedChiefdomId = details.chiefdomId?.takeIf { it > 0 }
+        if (CommonUtils.isFo()) {
+            pendingChiefdomId = savedChiefdomId
+        }
         pendingVillageId = details.villageId
         pendingShasthyaKormiId = details.shasthyaKormiId
         pendingSsId = details.shasthyaShebikaId
         pendingSubVillageId = details.subVillageId
 
         // If dropdown data already loaded before member-details response, apply immediately
+        applyPendingSelectionIfReady(CHIEFDOM_ID, pendingChiefdomId) {
+            pendingChiefdomId = null
+        }
         applyPendingSelectionIfReady(VILLAGE_ID, pendingVillageId) {
             pendingVillageId = null
         }
@@ -509,6 +546,12 @@ class ExternalMemberRegistrationFragment : BaseFragment<FragmentExternalMemberRe
         }
         applyPendingSelectionIfReady(SUB_VILLAGE_ID, pendingSubVillageId) {
             pendingSubVillageId = null
+        }
+
+        // Members registered via SK/SS or downloaded from the server may have no Upazila; without one the
+        // Union list never loads and the locked Union/Village stay empty, so derive it from the Union.
+        if (CommonUtils.isFo() && savedChiefdomId == null) {
+            details.villageId?.let { resolveChiefdomFromUnion(it) }
         }
 
         if (CommonUtils.isFoPoOrChcp()) {
@@ -578,6 +621,33 @@ class ExternalMemberRegistrationFragment : BaseFragment<FragmentExternalMemberRe
         }
     }
 
+    /**
+     * FO edit: selects the Upazila of the member's Union [villageId] and locks it like the other
+     * location fields, so the Union -> Village prefill can complete.
+     */
+    private fun resolveChiefdomFromUnion(villageId: Long) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val chiefdomId = householdRegistrationViewModel.getVillageEntity(villageId)?.chiefdomId ?: return@launch
+            withContext(Dispatchers.Main) {
+                pendingChiefdomId = chiefdomId
+                applyPendingSelectionIfReady(CHIEFDOM_ID, pendingChiefdomId) {
+                    pendingChiefdomId = null
+                }
+                if (editMemberId != -1L) {
+                    formGenerator.getViewByTag(CHIEFDOM_ID)?.isEnabled = false
+                }
+            }
+        }
+    }
+
+    /**
+     * Empties [fieldId]'s options down to the placeholder; selecting it removes the stale value
+     * from the result map and resets that spinner's own dependent.
+     */
+    private fun clearSpinner(fieldId: String) {
+        formGenerator.spinnerDataInjection(LocalSpinnerResponse(fieldId, emptyList<Any>()), ArrayList())
+    }
+
     private fun applyPendingSelectionIfReady(
         fieldId: String,
         pendingId: Long?,
@@ -614,6 +684,10 @@ class ExternalMemberRegistrationFragment : BaseFragment<FragmentExternalMemberRe
         val skId = details.shasthyaKormiId
         val ssId = details.shasthyaShebikaId
         val subVillageId = details.subVillageId
+        val chiefdomId = details.chiefdomId
+        if (CommonUtils.isFo() && chiefdomId != null && chiefdomId > 0) {
+            formGenerator.getViewByTag(CHIEFDOM_ID)?.isEnabled = false
+        }
         if (villageId != null && villageId > 0) {
             formGenerator.getViewByTag(VILLAGE_ID)?.isEnabled = false
         }
@@ -631,6 +705,8 @@ class ExternalMemberRegistrationFragment : BaseFragment<FragmentExternalMemberRe
     }
 
     override fun onRenderingComplete() {
+        // FO: Unions load from the selected Upazila via the spinner cascade instead.
+        if (CommonUtils.isFo()) return
         // Union list (hidden) — load for auto-fill / result map when a single union exists
         householdRegistrationViewModel.loadDataCacheByType(
             VILLAGE_ID,
@@ -648,6 +724,15 @@ class ExternalMemberRegistrationFragment : BaseFragment<FragmentExternalMemberRe
         selectedId: Any?,
     ) {
         when (id) {
+            CHIEFDOM_ID -> {
+                // The engine's dependent reset only fires on a position change, so a Union that sat at
+                // position 0 (auto-selected single option) would keep its stale value; clear it explicitly.
+                if (CommonUtils.isFo() && pendingVillageId == null) {
+                    clearSpinner(VILLAGE_ID)
+                    clearSpinner(SUB_VILLAGE_ID)
+                }
+            }
+
             VILLAGE_ID -> {
                 if (CommonUtils.isCHCP()) {
                     onChcpUnionSelected(selectedId)
@@ -680,8 +765,8 @@ class ExternalMemberRegistrationFragment : BaseFragment<FragmentExternalMemberRe
             }
 
             SUB_VILLAGE_ID -> {
-                // CHCP selects the Union directly, so the Union/Chiefdom is already resolved.
-                if (!CommonUtils.isCHCP()) {
+                // CHCP and FO select the Union directly, so the Union/Chiefdom is already resolved.
+                if (!CommonUtils.isCHCP() && !CommonUtils.isFo()) {
                     applyVillageIdFromSubVillageSelection(selectedId)
                 }
             }
@@ -695,8 +780,18 @@ class ExternalMemberRegistrationFragment : BaseFragment<FragmentExternalMemberRe
     ) {
         if (localDataCache is String) {
             when (id) {
+                CHIEFDOM_ID -> {
+                    if (CommonUtils.isFo()) {
+                        householdRegistrationViewModel.loadChiefdoms()
+                    }
+                }
+
                 VILLAGE_ID -> {
-                    householdRegistrationViewModel.loadDataCacheByType(id, localDataCache)
+                    if (CommonUtils.isFo()) {
+                        selectedParent?.let { householdRegistrationViewModel.loadVillagesByChiefdomId(it) }
+                    } else {
+                        householdRegistrationViewModel.loadDataCacheByType(id, localDataCache)
+                    }
                 }
 
                 SHASTHYA_KORMI_ID -> {
@@ -720,7 +815,7 @@ class ExternalMemberRegistrationFragment : BaseFragment<FragmentExternalMemberRe
 
                 SUB_VILLAGE_ID -> {
                     selectedParent?.let {
-                        if (CommonUtils.isCHCP()) {
+                        if (CommonUtils.isCHCP() || CommonUtils.isFo()) {
                             householdRegistrationViewModel.loadSubVillageByVillageId(it)
                         } else {
                             householdRegistrationViewModel.loadSubVillageDataCacheByType(it)
