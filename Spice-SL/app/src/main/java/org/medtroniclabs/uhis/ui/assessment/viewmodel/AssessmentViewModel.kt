@@ -96,6 +96,7 @@ import org.medtroniclabs.uhis.ui.assessment.utils.AssessmentUtil
 import java.lang.reflect.Type
 import java.util.Locale
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 
 @HiltViewModel
@@ -112,6 +113,7 @@ class AssessmentViewModel @Inject constructor(
     var entryPoint: String? = null
     var followUpId: Long? = null
     val assessmentSaveLiveData = MutableLiveData<Resource<Pair<List<FormLayout>?, AssessmentEntity>>>()
+    private val assessmentSaveStarted = AtomicBoolean(false)
     val assessmentHistoryResultLiveData = MutableLiveData<Resource<MemberAssessmentHistoryEntity>>()
     val assessmentStringLiveData = MutableLiveData<String?>()
     val assessmentUpdateLiveData = MutableLiveData<Resource<String>>()
@@ -220,8 +222,21 @@ class AssessmentViewModel @Inject constructor(
         referralResult: Pair<String?, ArrayList<String>>?,
         menuId: String?,
     ) {
+        // Claim the form save before launching work so rapid Submit callbacks share one attempt.
+        if (!assessmentSaveStarted.compareAndSet(false, true)) {
+            return
+        }
+
         viewModelScope.launch(dispatcherIO) {
-            memberDetailsLiveData.value?.data?.let { memberDetails ->
+            var assessmentPersisted = false
+            try {
+                val memberDetails = memberDetailsLiveData.value?.data
+                if (memberDetails == null) {
+                    assessmentSaveStarted.set(false)
+                    assessmentSaveLiveData.postValue(Resource(state = ResourceState.ERROR))
+                    return@launch
+                }
+
                 if (menuId == PNC_MOTHER) {
                     // Update Mother member details to NotSynced for PNC Flow
                     memberRegistrationRepository.changeMemberDetailsToNotSynced(memberDetails.id)
@@ -253,6 +268,8 @@ class AssessmentViewModel @Inject constructor(
                     assessmentMinutesMagnitude,
                     shasthyaShebikaId = shasthyaShebikaId,
                 )
+                // Once the row exists, a later history or side-effect error must not allow a second insert.
+                assessmentPersisted = assessmentResult.isSuccess()
 
                 if (menuId == PREGNANCY_OUTCOME &&
                     assessmentResult.isSuccess()
@@ -292,6 +309,14 @@ class AssessmentViewModel @Inject constructor(
                         ResourceState.SUCCESS -> Resource(state = assessmentResult.state, data = Pair(serverData, assessmentResult.data!!))
                     },
                 )
+                if (!assessmentPersisted) {
+                    assessmentSaveStarted.set(false)
+                }
+            } catch (e: Exception) {
+                if (!assessmentPersisted) {
+                    assessmentSaveStarted.set(false)
+                }
+                assessmentSaveLiveData.postValue(Resource(state = ResourceState.ERROR))
             }
         }
     }

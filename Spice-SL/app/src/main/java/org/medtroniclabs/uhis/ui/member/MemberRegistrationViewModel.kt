@@ -20,6 +20,7 @@ import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.repo.HouseHoldRepository
 import org.medtroniclabs.uhis.repo.HouseholdMemberRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 
 @HiltViewModel
@@ -36,6 +37,8 @@ class MemberRegistrationViewModel @Inject constructor(
     var addNewMember: Boolean = false
     var memberDob: String? = null
     var householdHeadPhoneNumber: String? = null
+    private val householdBundleSaveStarted = AtomicBoolean(false)
+    private val memberSaveStarted = AtomicBoolean(false)
 
     /**
      * Set of National IDs already registered in the database.
@@ -82,9 +85,14 @@ class MemberRegistrationViewModel @Inject constructor(
         memberResultMap: HashMap<String, Any>,
         location: Location?,
     ) {
+        // Keep the household and head member in one save attempt when Submit fires twice.
+        if (!householdBundleSaveStarted.compareAndSet(false, true)) {
+            return
+        }
+
         memberRegistrationLiveData.postLoading()
-        try {
-            viewModelScope.launch(dispatcherIO) {
+        viewModelScope.launch(dispatcherIO) {
+            try {
                 location?.let {
                     householdEntity.latitude = it.latitude
                     householdEntity.longitude = it.longitude
@@ -108,9 +116,10 @@ class MemberRegistrationViewModel @Inject constructor(
                     houseHoldId,
                     location,
                 )
+            } catch (e: Exception) {
+                householdBundleSaveStarted.set(false)
+                memberRegistrationLiveData.postError(e.message)
             }
-        } catch (e: Exception) {
-            memberRegistrationLiveData.postError(e.message)
         }
     }
 
@@ -120,9 +129,14 @@ class MemberRegistrationViewModel @Inject constructor(
         location: Location?,
         editMemberId: Long? = null,
     ) {
+        // A second callback must not create another member or repeat an edit in this form session.
+        if (!memberSaveStarted.compareAndSet(false, true)) {
+            return
+        }
+
         memberRegistrationLiveData.postLoading()
-        try {
-            viewModelScope.launch(dispatcherIO) {
+        viewModelScope.launch(dispatcherIO) {
+            try {
                 selectedHouseholdId = householdId ?: -1L
                 memberDob = if (map.containsKey(MemberRegistration.DATE_OF_BIRTH)) {
                     CommonUtils.getStringOrEmptyString(map[MemberRegistration.DATE_OF_BIRTH])
@@ -141,9 +155,10 @@ class MemberRegistrationViewModel @Inject constructor(
                     location = location,
                 )
                 memberRegistrationLiveData.postSuccess(memberId)
+            } catch (e: Exception) {
+                memberSaveStarted.set(false)
+                memberRegistrationLiveData.postError(e.message)
             }
-        } catch (_: Exception) {
-            memberRegistrationLiveData.postError()
         }
     }
 
