@@ -1,7 +1,6 @@
 package org.medtroniclabs.uhis.mappingkey
 
 import android.content.Context
-import androidx.core.text.isDigitsOnly
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.DateUtils
 import java.time.LocalDate
@@ -76,23 +75,35 @@ object MemberRegistration {
      */
     const val MAX_AGE_PREGNANCY = 50
 
-    const val MAX_LENGTH_NATIONAL_ID = 17
+    /** Exact length required for BRN format validation. */
+    const val IDENTITY_VALUE_MAX_LENGTH = 17
 
     const val QR_CODE = "qrCode"
 
     val NATIONAL_ID_LENGTH = listOf(10, 13, 17)
 
     /**
-     * Returns true when [value] matches NID format for [idType].
+     * Returns true when [value] matches NID or BRN format for [idType].
      * Blank values are treated as valid here; mandatory checks are handled by [FormGenerator].
      */
-    fun isValidNationalIdFormat(
+    fun isValidNidBrnFormat(
         idType: String?,
         value: String?,
     ): Boolean {
-        if (idType != IdType.NATIONAL_ID.value) return true
         if (value.isNullOrBlank()) return true
-        return value.isDigitsOnly() && NATIONAL_ID_LENGTH.contains(value.length)
+        return when (idType) {
+            IdType.NATIONAL_ID.value -> {
+                NATIONAL_ID_LENGTH.contains(value.length)
+            }
+
+            IdType.BRN.value -> {
+                value.length == IDENTITY_VALUE_MAX_LENGTH
+            }
+
+            else -> {
+                true
+            }
+        }
     }
 
     enum class MaritalStatus(val value: String) {
@@ -101,6 +112,7 @@ object MemberRegistration {
 
     enum class IdType(val value: String) {
         NATIONAL_ID("nid"),
+        BRN("brn"),
     }
 
     enum class PhoneNumberCategory(val value: String) {

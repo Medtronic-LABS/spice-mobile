@@ -3898,9 +3898,16 @@ class FormGenerator(
                         // Skips hidden fields. Duplicate NID validation is handled in onFormSubmit().
                     } else if (isIdentityValueField(id) && isViewVisible(id)) {
                         val value = resultHashMap[id] as? String
-                        if (!MemberRegistration.isValidNationalIdFormat(resolveIdentityType(), value)) {
+                        val identityType = resolveIdentityType()
+                        if (!MemberRegistration.isValidNidBrnFormat(identityType, value)) {
                             isValid = false
-                            requestFocusView(data, getString(R.string.national_id_validation))
+                            val errorMsg =
+                                if (identityType == MemberRegistration.IdType.BRN.value) {
+                                    R.string.brn_validation
+                                } else {
+                                    R.string.national_id_validation
+                                }
+                            requestFocusView(data, getString(errorMsg))
                         } else {
                             hideValidationField(data)
                         }

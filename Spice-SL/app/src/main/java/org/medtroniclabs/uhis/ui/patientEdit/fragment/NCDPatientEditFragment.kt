@@ -5,13 +5,10 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.text.InputFilter
-import android.text.InputType
 import android.text.SpannableStringBuilder
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
 import android.widget.Spinner
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
@@ -467,7 +464,6 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
                 optionsViewId = IDENTITY_TYPE_FIELD,
                 viewId = IDENTITY_VALUE_FIELD,
             )
-            applyIdentityValueInputType(identityType)
             identityValue?.let { setEditTextValue(IDENTITY_VALUE_FIELD, it) }
         }
     }
@@ -488,30 +484,12 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
     }
 
     private fun onIdentityTypeSelected(selectedId: String?) {
-        applyIdentityValueInputType(selectedId)
         formGenerator.updateNationalIdLabelForIdType(
             selectedId,
             SecuredPreference.getIsTranslationEnabled(),
             optionsViewId = IDENTITY_TYPE_FIELD,
             viewId = IDENTITY_VALUE_FIELD,
         )
-    }
-
-    private fun applyIdentityValueInputType(identityType: String?) {
-        val nationalIdView = formGenerator.getViewByTag(IDENTITY_VALUE_FIELD) as? EditText ?: return
-        if (MemberRegistration.IdType.NATIONAL_ID.value == identityType) {
-            nationalIdView.inputType = InputType.TYPE_CLASS_NUMBER
-            val filters = nationalIdView.filters.toMutableList()
-            if (filters.none { it is InputFilter.LengthFilter }) {
-                filters.add(InputFilter.LengthFilter(MemberRegistration.MAX_LENGTH_NATIONAL_ID))
-            }
-            nationalIdView.filters = filters.toTypedArray()
-        } else {
-            nationalIdView.inputType = InputType.TYPE_CLASS_TEXT
-            nationalIdView.filters = nationalIdView.filters
-                .filterNot { it is InputFilter.LengthFilter }
-                .toTypedArray()
-        }
     }
 
     private fun showIdentityValueField() {

@@ -264,9 +264,7 @@ object MemberAssessmentHistoryAdapterUtil {
                 }
             }
 
-            MenuConstants.MENU_REGISTRATION.lowercase(),
-            MenuConstants.ENROLLMENT.lowercase(),
-            -> {
+            MenuConstants.ENROLLMENT.lowercase() -> {
                 EnrollmentObservationFormatter.formatDiagnosisFromObservations(observations)?.let { diagnosis ->
                     summaryItems.add(
                         SummaryItem(
@@ -353,7 +351,6 @@ object MemberAssessmentHistoryAdapterUtil {
             MenuConstants.PREGNANCY_OUTCOME.lowercase(),
             MenuConstants.FP_MENU_ID.lowercase(),
             MenuConstants.OTHER_SERVICES.lowercase(),
-            MenuConstants.MENU_REGISTRATION.lowercase(),
             MenuConstants.ENROLLMENT.lowercase(),
             MenuConstants.NCD_MEDICAL_REVIEW_SERVICE.lowercase(),
             -> false
@@ -373,7 +370,6 @@ object MemberAssessmentHistoryAdapterUtil {
             MenuConstants.PREGNANCY_OUTCOME.lowercase(),
             MenuConstants.FP_MENU_ID.lowercase(),
             MenuConstants.OTHER_SERVICES.lowercase(),
-            MenuConstants.MENU_REGISTRATION.lowercase(),
             MenuConstants.ENROLLMENT.lowercase(),
             -> false
 

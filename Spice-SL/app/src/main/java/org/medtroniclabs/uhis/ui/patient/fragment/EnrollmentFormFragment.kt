@@ -4,12 +4,9 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.text.InputFilter
-import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
 import android.widget.Spinner
 import android.widget.TextView
 import androidx.activity.addCallback
@@ -99,7 +96,7 @@ class EnrollmentFormFragment : BaseFragment<FragmentEnrollmentFormBinding>(), Fo
         if (viewModel.isConfirmDiagnosis && !viewModel.memberReference.isNullOrBlank()) {
             patientDetailsViewModel.getScreeningDetails(RequestPatientDetail(viewModel.memberReference!!))
         } else {
-            viewModel.fetchWorkFlow(MenuConstants.MENU_REGISTRATION)
+            viewModel.fetchWorkFlow(MenuConstants.ENROLLMENT.lowercase())
         }
         viewModel.getRiskEntityList()
     }
@@ -123,23 +120,6 @@ class EnrollmentFormFragment : BaseFragment<FragmentEnrollmentFormBinding>(), Fo
 
                 DefinedParams.IDENTITY_TYPE -> {
                     val selectedId = map[id] as? String
-                    val nationalIdView = formGenerator.getViewByTag(DefinedParams.IDENTITY_VALUE) as? EditText
-                    nationalIdView?.let {
-                        // nationalIdView.setText("")
-                        if (MemberRegistration.IdType.NATIONAL_ID.value == selectedId) {
-                            nationalIdView.inputType = InputType.TYPE_CLASS_NUMBER
-                            val filters = nationalIdView.filters.toMutableList()
-                            filters.add(InputFilter.LengthFilter(MemberRegistration.MAX_LENGTH_NATIONAL_ID))
-                            nationalIdView.filters = filters.toTypedArray()
-                        } else {
-                            nationalIdView.inputType = InputType.TYPE_CLASS_TEXT
-                            val filters = nationalIdView.filters.toMutableList()
-                            filters.removeIf {
-                                it is InputFilter.LengthFilter
-                            }
-                            nationalIdView.filters = filters.toTypedArray()
-                        }
-                    }
                     formGenerator.updateNationalIdLabelForIdType(
                         selectedId,
                         SecuredPreference.getIsTranslationEnabled(),
@@ -167,12 +147,12 @@ class EnrollmentFormFragment : BaseFragment<FragmentEnrollmentFormBinding>(), Fo
                 }
 
                 ResourceState.SUCCESS -> {
-                    viewModel.fetchWorkFlow(MenuConstants.MENU_REGISTRATION)
+                    viewModel.fetchWorkFlow(MenuConstants.ENROLLMENT.lowercase())
                 }
 
                 ResourceState.ERROR -> {
                     // hideProgress()
-                    viewModel.fetchWorkFlow(MenuConstants.MENU_REGISTRATION)
+                    viewModel.fetchWorkFlow(MenuConstants.ENROLLMENT.lowercase())
                 }
             }
         }

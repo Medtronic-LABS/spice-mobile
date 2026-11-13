@@ -5,12 +5,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
 import android.os.Bundle
-import android.text.InputFilter
-import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.AppCompatSpinner
@@ -130,22 +127,6 @@ class ExternalMemberRegistrationFragment : BaseFragment<FragmentExternalMemberRe
                 formGenerator.hideError(id)
             } else if (id == MemberRegistration.ID_TYPE) {
                 val selectedId = map[id] as? String
-                val nationalIdView = formGenerator.getViewByTag(MemberRegistration.NATIONAL_ID) as? EditText
-                nationalIdView?.let {
-                    if (MemberRegistration.IdType.NATIONAL_ID.value == selectedId) {
-                        nationalIdView.inputType = InputType.TYPE_CLASS_NUMBER
-                        val filters = nationalIdView.filters.toMutableList()
-                        filters.add(InputFilter.LengthFilter(MemberRegistration.MAX_LENGTH_NATIONAL_ID))
-                        nationalIdView.filters = filters.toTypedArray()
-                    } else {
-                        nationalIdView.inputType = InputType.TYPE_CLASS_TEXT
-                        val filters = nationalIdView.filters.toMutableList()
-                        filters.removeIf {
-                            it is InputFilter.LengthFilter
-                        }
-                        nationalIdView.filters = filters.toTypedArray()
-                    }
-                }
                 formGenerator.updateNationalIdLabelForIdType(
                     selectedId,
                     SecuredPreference.getIsTranslationEnabled(),
