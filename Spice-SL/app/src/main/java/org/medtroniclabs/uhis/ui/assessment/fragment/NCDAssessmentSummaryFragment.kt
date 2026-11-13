@@ -47,6 +47,10 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.BMI_CATEGORY
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.BP_LOG_DETAILS
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.CULTURE_VALUE
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.CVD_RISK
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.EYE_PROBLEM_CATARACTS
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.EYE_PROBLEM_MYOPIA
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.EYE_PROBLEM_OTHER
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.EYE_TEST_OUTCOME
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.FACILITY_TYPE_UPAZILA
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.GLUCOSE
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.GLUCOSE_TYPE
@@ -311,11 +315,25 @@ class NCDAssessmentSummaryFragment : BaseFragment<FragmentBdNcdSummaryBinding>()
             }
 
             else -> {
+                // No NCD referral: show eye-problem refer message when Cataract / Myopia / Other.
                 binding.labelPhuReferred.gone()
                 binding.etPhuChange.gone()
-                binding.riskResultLayout.backgroundTintList =
-                    ContextCompat.getColorStateList(requireContext(), R.color.green_attention_color)
-                binding.riskResultLayout.text = getString(R.string.no_refferral_treatment_required)
+                val eyeTestOutcome = findValueByKey(json, EYE_TEST_OUTCOME)?.toString()
+                val needsEyeReferral =
+                    eyeTestOutcome == EYE_PROBLEM_CATARACTS ||
+                        eyeTestOutcome == EYE_PROBLEM_MYOPIA ||
+                        eyeTestOutcome == EYE_PROBLEM_OTHER
+                if (needsEyeReferral) {
+                    binding.riskResultLayout.backgroundTintList =
+                        ContextCompat.getColorStateList(requireContext(), R.color.attention_color)
+                    binding.riskResultLayout.text =
+                        getString(R.string.refer_patient_for_further_assessment)
+                } else {
+                    binding.riskResultLayout.backgroundTintList =
+                        ContextCompat.getColorStateList(requireContext(), R.color.green_attention_color)
+                    binding.riskResultLayout.text =
+                        getString(R.string.no_further_assessment_required)
+                }
             }
         }
     }
