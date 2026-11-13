@@ -12,11 +12,15 @@ import org.medtroniclabs.uhis.appextensions.postSuccess
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.LocalSpinnerResponse
 import org.medtroniclabs.uhis.db.entity.HouseholdEntity
+import org.medtroniclabs.uhis.db.entity.ShasthyaKormiEntity
+import org.medtroniclabs.uhis.db.entity.ShasthyaShebikaEntity
 import org.medtroniclabs.uhis.db.entity.VillageEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
+import org.medtroniclabs.uhis.formgeneration.config.DefinedParams.NOT_AVAILABLE_SHASTHYA_ID
 import org.medtroniclabs.uhis.mappingkey.HouseHoldRegistration
 import org.medtroniclabs.uhis.mappingkey.MemberRegistration.ID_GUARDIAN
 import org.medtroniclabs.uhis.network.resource.Resource
+import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.repo.HouseHoldRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
 import javax.inject.Inject
@@ -113,18 +117,54 @@ class HouseRegistrationViewModel @Inject constructor(
         }
     }
 
-    fun loadAllShasthyaKormis() {
+    /**
+     * Loads all SKs. When [notAvailableLabel] is given (service forms), a last "Not available"
+     * option with id [NOT_AVAILABLE_SHASTHYA_ID] is appended.
+     */
+    fun loadAllShasthyaKormis(notAvailableLabel: String? = null) {
         viewModelScope.launch(dispatcherIO) {
             shasthyaKormiListResponse.postLoading()
-            shasthyaKormiListResponse.postValue(houseHoldRepository.getAllShasthyaKormisSpinner())
+            val result = houseHoldRepository.getAllShasthyaKormisSpinner()
+            shasthyaKormiListResponse.postValue(
+                withNotAvailableOption(result, notAvailableLabel) {
+                    ShasthyaKormiEntity(id = NOT_AVAILABLE_SHASTHYA_ID, firstName = it, lastName = "")
+                },
+            )
         }
     }
 
-    fun loadShasthyaShebikaForKormiId(kormiId: Long) {
+    /**
+     * Loads the SSs under [kormiId]. When [notAvailableLabel] is given (service forms), a last
+     * "Not available" option with id [NOT_AVAILABLE_SHASTHYA_ID] is appended.
+     */
+    fun loadShasthyaShebikaForKormiId(
+        kormiId: Long,
+        notAvailableLabel: String? = null,
+    ) {
         viewModelScope.launch(dispatcherIO) {
             shasthyaShebikaListResponse.postLoading()
-            shasthyaShebikaListResponse.postValue(houseHoldRepository.getShasthyaShebikasByKormiId(kormiId))
+            val result = houseHoldRepository.getShasthyaShebikasByKormiId(kormiId)
+            shasthyaShebikaListResponse.postValue(
+                withNotAvailableOption(result, notAvailableLabel) {
+                    ShasthyaShebikaEntity(id = NOT_AVAILABLE_SHASTHYA_ID, name = it)
+                },
+            )
         }
+    }
+
+    /**
+     * Appends the "Not available" entity built by [createEntity] to a successful SK/SS list result,
+     * unless [notAvailableLabel] is null.
+     */
+    private fun withNotAvailableOption(
+        result: Resource<LocalSpinnerResponse>,
+        notAvailableLabel: String?,
+        createEntity: (String) -> Any,
+    ): Resource<LocalSpinnerResponse> {
+        val data = result.data
+        if (notAvailableLabel == null || result.state != ResourceState.SUCCESS || data == null) return result
+        val list = (data.response as? List<*>).orEmpty() + createEntity(notAvailableLabel)
+        return Resource(state = ResourceState.SUCCESS, data = data.copy(response = list))
     }
 
     /**

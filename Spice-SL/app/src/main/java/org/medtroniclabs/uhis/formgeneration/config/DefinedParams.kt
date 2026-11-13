@@ -112,6 +112,12 @@ object DefinedParams {
 
     const val SHASTHYA_SHEBIKA_ID = "shasthyaShebikaId"
 
+    /**
+     * Id of the FO-only "Not available" option in the service forms' SK/SS spinners. Kept off -1,
+     * which the form engine uses for its "Please select" placeholder. Saved and synced as-is.
+     */
+    const val NOT_AVAILABLE_SHASTHYA_ID = -2L
+
     const val TENANT_ID = "tenantId"
 
     const val MESSAGE = "message"

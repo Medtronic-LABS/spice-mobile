@@ -8,6 +8,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.visible
@@ -161,13 +162,17 @@ class NCDAssessmentFragment : BaseFragment<FragmentAssessmentBinding>(), FormEve
         selectedParent: Long?,
     ) {
         if (localDataCache !is String || !CommonUtils.isFoOrPo()) return
+        // "Not available" SK/SS option is for FO only (UHIS-3383).
+        val notAvailableLabel = if (CommonUtils.isFo()) getString(R.string.not_available) else null
         when (id) {
             SHASTHYA_KORMI_ID -> {
-                householdRegistrationViewModel.loadAllShasthyaKormis()
+                householdRegistrationViewModel.loadAllShasthyaKormis(notAvailableLabel)
             }
 
             SHASTHYA_SHEBIKA_ID -> {
-                selectedParent?.let { householdRegistrationViewModel.loadShasthyaShebikaForKormiId(it) }
+                selectedParent?.let {
+                    householdRegistrationViewModel.loadShasthyaShebikaForKormiId(it, notAvailableLabel)
+                }
             }
         }
     }
