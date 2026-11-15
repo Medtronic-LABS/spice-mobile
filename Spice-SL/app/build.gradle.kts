@@ -83,7 +83,7 @@ android {
             isDefault = true
             dimension = "version"
             applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "UHIS Dev")
+            resValue("string", "app_name", "SPICE Dev")
             signingConfig = signingConfigs.getByName("nonProd")
             // AGP 9: moved from applicationVariants.all (legacy API unavailable). Same env values.
             buildConfigField("String", "API_BASE_URL", "\"${envProperties["UHIS_DEV_API_BASE_URL"]}\"")
@@ -94,7 +94,7 @@ android {
         create("qa") {
             dimension = "version"
             applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "UHIS QA")
+            resValue("string", "app_name", "SPICE QA")
             signingConfig = signingConfigs.getByName("nonProd")
             // AGP 9: moved from applicationVariants.all (legacy API unavailable). Same env values.
             buildConfigField("String", "API_BASE_URL", "\"${envProperties["UHIS_QA_API_BASE_URL"]}\"")
@@ -106,7 +106,7 @@ android {
             dimension = "version"
             applicationIdSuffix = ".staging"
             signingConfig = signingConfigs.getByName("staging")
-            resValue("string", "app_name", "UHIS Training")
+            resValue("string", "app_name", "SPICE Training")
             resValue("color", "toolbar_color", "#f1b192")
             // AGP 9: moved from applicationVariants.all (legacy API unavailable). Same env values.
             buildConfigField("String", "API_BASE_URL", "\"${envProperties["UHIS_STAGE_API_BASE_URL"]}\"")
@@ -118,7 +118,7 @@ android {
             dimension = "version"
             applicationIdSuffix = ".staging"
             signingConfig = signingConfigs.getByName("staging")
-            resValue("string", "app_name", "UHIS Training")
+            resValue("string", "app_name", "SPICE Training")
             resValue("color", "toolbar_color", "#f1b192")
             // AGP 9: moved from applicationVariants.all (legacy API unavailable). Same env values.
             buildConfigField("String", "API_BASE_URL", "\"${envProperties["UHIS_BRAC_STAGE_API_BASE_URL"]}\"")

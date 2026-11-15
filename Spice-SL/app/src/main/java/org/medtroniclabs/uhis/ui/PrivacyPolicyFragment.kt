@@ -124,7 +124,7 @@ class PrivacyPolicyFragment : BaseFragment<FragmentPrivacyPolicyBinding>() {
         if (view == null) return
         binding.loadingProgress.visibility = View.VISIBLE
         binding.loaderImage.apply {
-            loadAsGif(R.drawable.ic_rotating_uhis_logo)
+            loadAsGif(R.drawable.loader_spice)
         }
     }
 

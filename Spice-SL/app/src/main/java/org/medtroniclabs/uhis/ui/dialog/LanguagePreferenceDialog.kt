@@ -166,7 +166,7 @@ class LanguagePreferenceDialog :
             btnCancel.invisible()
             loadingProgress.visible()
             loaderImage.apply {
-                loadAsGif(R.drawable.ic_rotating_uhis_logo)
+                loadAsGif(R.drawable.loader_spice)
             }
         }
     }

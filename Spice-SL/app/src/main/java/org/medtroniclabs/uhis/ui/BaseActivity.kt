@@ -240,7 +240,7 @@ abstract class BaseActivity : SpiceRootActivity(), ImeInset {
         if (isFinishing || isDestroyed) return
         binding.loadingProgress.visibility = View.VISIBLE
         binding.loaderImage.apply {
-            loadAsGif(R.drawable.ic_rotating_uhis_logo)
+            loadAsGif(R.drawable.loader_spice)
         }
     }
 

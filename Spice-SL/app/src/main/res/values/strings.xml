@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name" translatable="false">UHIS</string>
-    <string name="logo_description">Medtronic Logo</string>
+    <string name="app_name" translatable="false">SPICE</string>
+    <string name="logo_description">SPICE logo</string>
     <string name="welcome">Welcome</string>
     <string name="login_to_your_account">Login to your account</string>
     <string name="email">Username / Email / Phone No</string>
@@ -1414,7 +1414,7 @@
     <string name="ambulance_driver_contact" translatable="false">Ambulance Driver Contact no</string>
     <string name="colon" translatable="false">:</string>
 
-    <string name="support_label">Kindly share your challenges with the UHIS application below</string>
+    <string name="support_label">Kindly share your challenges with the SPICE application below</string>
     <string name="support" translatable="false">Support</string>
     <string name="comment" translatable="false">Comment</string>
     <string name="description" translatable="false">Description</string>

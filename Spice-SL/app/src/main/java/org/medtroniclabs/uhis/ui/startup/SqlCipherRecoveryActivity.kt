@@ -167,7 +167,7 @@ internal fun SqlCipherRecoveryScreen(
         verticalArrangement = Arrangement.Center,
     ) {
         Image(
-            painter = painterResource(R.drawable.ic_uhis_logo),
+            painter = painterResource(R.drawable.ic_spice_logo),
             contentDescription = null,
             modifier = Modifier.size(dimensionResource(R.dimen._96sdp)),
         )
