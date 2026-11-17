@@ -70,10 +70,15 @@ android {
         }
         // Signing key for Dev/QA
         create("nonProd") {
-            keyAlias = nonProdKeyAlias
-            keyPassword = nonProdKeyPassword
-            storePassword = nonProdStorePassword
-            storeFile = file("uhis_non_prod.jks")
+            if (envFile.exists()) {
+                keyAlias = nonProdKeyAlias
+                keyPassword = nonProdKeyPassword
+                storePassword = nonProdStorePassword
+                storeFile = file("uhis_non_prod.jks")
+            } else {
+                // No environment.properties (fresh clone, CI): sign with the default debug key so the APK still builds.
+                initWith(signingConfigs.getByName("debug"))
+            }
         }
     }
 
