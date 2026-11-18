@@ -41,6 +41,12 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.CAMP_DATE
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.CULTURE_VALUE
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.CVD_RISK
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.EYE_DISEASE
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.EYE_PROBLEM_CATARACTS
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.EYE_PROBLEM_GLAUCOMA
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.EYE_PROBLEM_LECRIMAL_TEAR_DUCT
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.EYE_PROBLEM_MYOPIA
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.EYE_PROBLEM_OTHER
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.EYE_PROBLEM_PTERYGIUM
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.FACILITY_TYPE_UPAZILA
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.GLUCOSE
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.GLUCOSE_TYPE
@@ -66,6 +72,19 @@ class CataractAssessmentSummaryFragment : BaseFragment<FragmentBdNcdSummaryBindi
 
     companion object {
         const val TAG = "CataractAssessmentSummaryFragment"
+
+        /**
+         * Types of Eye Diseases that need a referral banner when no NCD condition is found.
+         * Presbyopia and No problem are intentionally excluded.
+         */
+        private val EYE_DISEASES_NEEDING_REFERRAL = setOf(
+            EYE_PROBLEM_CATARACTS,
+            EYE_PROBLEM_LECRIMAL_TEAR_DUCT,
+            EYE_PROBLEM_PTERYGIUM,
+            EYE_PROBLEM_GLAUCOMA,
+            EYE_PROBLEM_MYOPIA,
+            EYE_PROBLEM_OTHER,
+        )
 
         fun newInstance(): CataractAssessmentSummaryFragment = CataractAssessmentSummaryFragment()
     }
@@ -206,6 +225,11 @@ class CataractAssessmentSummaryFragment : BaseFragment<FragmentBdNcdSummaryBindi
             }
         }
 
+    /**
+     * Referred → existing NCD facility message only;
+     * otherwise eye problem needing referral → refer once;
+     * Presbyopia / No problem (or nothing) → no further assessment.
+     */
     private fun updateStatusBar(json: JSONObject) {
         when (viewModel.referralStatus) {
             ReferralStatus.Referred.name -> {
@@ -226,12 +250,31 @@ class CataractAssessmentSummaryFragment : BaseFragment<FragmentBdNcdSummaryBindi
             }
 
             else -> {
+                // No NCD referral: show eye-disease refer message when any Yes problem is selected.
                 binding.labelPhuReferred.gone()
                 binding.etPhuChange.gone()
-                binding.riskResultLayout.backgroundTintList =
-                    ContextCompat.getColorStateList(requireContext(), R.color.green_attention_color)
-                binding.riskResultLayout.text = getString(R.string.no_refferral_treatment_required)
+                if (needsEyeDiseaseReferral(json)) {
+                    binding.riskResultLayout.backgroundTintList =
+                        ContextCompat.getColorStateList(requireContext(), R.color.attention_color)
+                    binding.riskResultLayout.text =
+                        getString(R.string.refer_patient_for_further_assessment)
+                } else {
+                    binding.riskResultLayout.backgroundTintList =
+                        ContextCompat.getColorStateList(requireContext(), R.color.green_attention_color)
+                    binding.riskResultLayout.text =
+                        getString(R.string.no_further_assessment_required)
+                }
             }
+        }
+    }
+
+    /**
+     * True if [EYE_DISEASE] JSONArray has any id in [EYE_DISEASES_NEEDING_REFERRAL].
+     */
+    private fun needsEyeDiseaseReferral(json: JSONObject): Boolean {
+        val value = findValueByKey(json, EYE_DISEASE) as? JSONArray ?: return false
+        return (0 until value.length()).any { index ->
+            value.optString(index) in EYE_DISEASES_NEEDING_REFERRAL
         }
     }
 
