@@ -138,12 +138,10 @@ class AssessmentViewModel @Inject constructor(
     /**
      * SS id to stamp on the assessment/history being saved.
      *
-     * For FO/PO, this is extracted in [getAssessmentDetails] from the submitted form's
-     * `generalInformation` (the SK id next to it is discarded - SK selection only exists to scope
-     * the SS dropdown, it isn't persisted) before that map is serialized for storage. For SK, the
-     * form never shows SK/SS fields at all, so [saveAssessment] overrides this with the member's
-     * own resolved SS id instead (`AssessmentMemberDetails.shasthyaShebikaId`). CHCP has no SS
-     * concept, so it stays null there.
+     * For FO/PO, this is read in [getAssessmentDetails] from the submitted form's
+     * `generalInformation`. For SK, the form never shows SK/SS fields at all, so [saveAssessment]
+     * overrides this with the member's own resolved SS id instead
+     * (`AssessmentMemberDetails.shasthyaShebikaId`). CHCP has no SS concept, so it stays null there.
      */
     var shasthyaShebikaId: String? = null
     var selectedMemberDob: String? = null
@@ -519,8 +517,7 @@ class AssessmentViewModel @Inject constructor(
         if (map.containsKey(ncd)) {
             val ncdMap = map[ncd] as HashMap<Any, Any>
             (ncdMap[AssessmentDefinedParams.GENERAL_INFORMATION] as? HashMap<Any, Any>)?.let { generalInformation ->
-                generalInformation.remove(SHASTHYA_KORMI_ID)
-                shasthyaShebikaId = generalInformation.remove(SHASTHYA_SHEBIKA_ID)?.toString()
+                shasthyaShebikaId = generalInformation[SHASTHYA_SHEBIKA_ID]?.toString()
             }
 
             if (ncdMap.containsKey(signsAndSymptoms)) {
@@ -553,8 +550,7 @@ class AssessmentViewModel @Inject constructor(
         if (map.containsKey(EYE_CARE_MENU_ID)) {
             val eyeCareMainMap = map[EYE_CARE_MENU_ID] as HashMap<Any, Any>
             (eyeCareMainMap[AssessmentDefinedParams.GENERAL_INFORMATION] as? HashMap<Any, Any>)?.let { generalInformation ->
-                generalInformation.remove(SHASTHYA_KORMI_ID)
-                shasthyaShebikaId = generalInformation.remove(SHASTHYA_SHEBIKA_ID)?.toString()
+                shasthyaShebikaId = generalInformation[SHASTHYA_SHEBIKA_ID]?.toString()
             }
 
             val eyeCareMap = eyeCareMainMap[EYE_CARE] as? HashMap<Any, Any>
@@ -581,8 +577,7 @@ class AssessmentViewModel @Inject constructor(
             val cataract = map[CATARACT_MENU_ID] as HashMap<Any, Any>
 
             (cataract[AssessmentDefinedParams.GENERAL_INFORMATION] as? HashMap<Any, Any>)?.let { generalInformation ->
-                generalInformation.remove(SHASTHYA_KORMI_ID)
-                shasthyaShebikaId = generalInformation.remove(SHASTHYA_SHEBIKA_ID)?.toString()
+                shasthyaShebikaId = generalInformation[SHASTHYA_SHEBIKA_ID]?.toString()
             }
 
             cataract.remove(HISTORY_OF_OTHER_DISEASES_)
