@@ -368,18 +368,12 @@ class FilterDialogFragment : BaseDialogFragment<FragmentFilterDialogBinding>() {
                             villageId = getUnionId(),
                             subVillageId = getUnionVillageId(),
                             dateRange = null,
-                            customRegistrationOption = null,
                             customRegistrationDate = customRegistrationDate,
-                            sessionDate = null,
                             patientStatus = null,
                             registrationDate = getRegistrationDate(),
                             healthCondition = getHealthCondition(),
-                            paraCounsellingStatus = null,
                             isDefaultPcFilter = true,
                         )
-                        requestModel.apply {
-                            isFromPcFilter = if (paraCounsellingStatus != null) true else null
-                        }
                         enableApplyBtn(requestModel, action == DefinedParams.FILTER_APPLY)
                     }
 
@@ -1061,8 +1055,6 @@ class FilterDialogFragment : BaseDialogFragment<FragmentFilterDialogBinding>() {
         val excludedKeys = setOf(
             "origin",
             "selectedTab",
-            "screeningReferral",
-            "isFromPcFilter",
             "isDefaultPcFilter",
             "customDate",
             "customRegistrationDate",
@@ -1153,7 +1145,6 @@ class FilterDialogFragment : BaseDialogFragment<FragmentFilterDialogBinding>() {
         requestModel.copy(
             origin = null,
             selectedTab = null,
-            screeningReferral = null,
             customOption = null,
             customDate = null,
         )
