@@ -1761,6 +1761,7 @@
     <string name="national_id_validation">National ID must be 10, 13, or 17 digits</string>
     <string name="brn_validation">BRN must be 17 digits</string>
     <string name="national_id_already_exists">National ID is already assigned to another member</string>
+    <string name="brn_already_exists">BRN is already assigned to another member</string>
     <string name="selected_signs">selected</string>
     <string name="checkbox_selected_text">%1$d %2$s</string>
     <string name="rmnch_emergency_referral_message">Emergency Referral : Consult a doctor or visit the nearest Upazila Health Complex as soon as possible.</string>

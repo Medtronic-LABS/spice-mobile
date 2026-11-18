@@ -1712,6 +1712,7 @@
     <string name="national_id_validation">জাতীয় পরিচয়পত্র নম্বরটি অবশ্যই ১০, ১৩ অথবা ১৭ ডিজিটের হতে হবে</string>
     <string name="brn_validation">জন্ম নিবন্ধন নম্বরটি অবশ্যই ১৭ ডিজিটের হতে হবে</string>
     <string name="national_id_already_exists">এই জাতীয় পরিচয়পত্রটি ইতিমধ্যে অন্য সদস্যের সাথে সংযুক্ত করা হয়েছে</string>
+    <string name="brn_already_exists">এই জন্ম নিবন্ধন নম্বরটি ইতিমধ্যে অন্য সদস্যের সাথে সংযুক্ত করা হয়েছে</string>
     <string name="selected_signs">চিহ্নিত করা হয়েছে</string>
     <string name="checkbox_selected_text">%1$d টি %2$s</string>
     <string name="rmnch_emergency_referral_message">যত তাড়াতাড়ি সম্ভব একজন ডাক্তারের পরামর্শ নিন অথবা নিকটস্থ উপজেলা স্বাস্থ্য কমপ্লেক্সে যান।</string>

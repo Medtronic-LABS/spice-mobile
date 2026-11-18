@@ -81,7 +81,6 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.prefetchNationalIds()
         initializeFormBuilder()
         attachObserver()
         setListener()
@@ -343,23 +342,6 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
         resultMap: HashMap<String, Any>?,
         serverData: List<FormLayout>?,
     ) {
-        if (formGenerator.isViewVisible(IDENTITY_VALUE_FIELD)) {
-            val identityValue = resultMap?.get(IDENTITY_VALUE_FIELD) as? String
-            val identityType = resultMap?.get(IDENTITY_TYPE_FIELD) as? String
-
-            val originalIdentityValue =
-                patientViewModel.patientDetailsLiveData.value
-                    ?.data
-                    ?.identityValue
-            if (MemberRegistration.IdType.NATIONAL_ID.value == identityType &&
-                identityValue != originalIdentityValue &&
-                viewModel.nationalIdsSet.contains(identityValue)
-            ) {
-                formGenerator.showErrorAndScrollTo(IDENTITY_VALUE_FIELD, getString(R.string.national_id_already_exists))
-                return
-            }
-        }
-
         val map = HashMap<String, Any>()
         if (resultMap != null) {
             CommonUtils.ensurePhoneNumberCategoryIfMissing(

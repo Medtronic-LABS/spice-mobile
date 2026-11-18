@@ -43,14 +43,6 @@ class NCDPatientEditViewModel @Inject constructor(
     val unionListResponse = MutableLiveData<Resource<LocalSpinnerResponse>>()
     val villageListResponse = MutableLiveData<Resource<LocalSpinnerResponse>>()
 
-    fun prefetchNationalIds() {
-        viewModelScope.launch(dispatcherIO) {
-            val ids = householdMemberRepository.getAllNationalIds(MemberRegistration.IdType.NATIONAL_ID.value)
-            nationalIdsSet.clear()
-            nationalIdsSet.addAll(ids)
-        }
-    }
-
     /**
      * Loads unions for the nurse's upazila. In this app a union is stored as village.
      */
