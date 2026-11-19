@@ -6,7 +6,7 @@ This documents how `MetaRepository` decides which assessment/clinical-workflow m
 
 `MetaRepository.getMenuForClinicalWorkflows(selectedHouseholdMemberID, gender)` builds the member's menu list from clinical workflow config, then branches on age:
 
-- **Adult path** (`months > 24`): `setCustomStatus(menuList, selectedHouseholdMemberID)` — this is where all the pregnancy-related gating below applies.
+- **Adult path** (`months > 24`): `setCustomStatus(menuList, selectedHouseholdMemberID, memberProfile)` — this is where all the pregnancy-related gating below applies (including FP Married-only).
 - **Child path** (`months <= 24`): `setChildCustomStatus(menuList, selectedHouseholdMemberID, dateOfBirth)` — only gates the RMNCH tile via `isChildVisitMenuDisable`, based on age-in-days and last childhood-visit service history. Not pregnancy-related.
 
 If `selectedHouseholdMemberID == -1L` (no member selected, e.g. building the menu list by gender only), neither `setCustomStatus` nor `setChildCustomStatus` runs — `roomHelper.getAssessmentClinicalWorkflow(gender, DefinedParams.Assessment)` is used instead, and none of the per-member disable logic below applies.
@@ -41,7 +41,7 @@ The RMNCH-related menus, Other Services, and Childhood Visit all first check `ch
 
 | Menu / Assessment | Function | Recent-service threshold | Pregnancy-based disable condition | Description |
 |---|---|---|---|---|
-| Family Planning (`FP_MENU_ID`) | `isFPMenuDisable` | 15 days | `daysFromLmp >= POSTNATAL_WINDOW_DAYS (42)` **and** no delivery date recorded | Blocks FP once a woman is far enough into an ongoing, undelivered pregnancy — FP isn't applicable mid-pregnancy. Enabled if there's no relevant pregnancy at all. |
+| Family Planning (`FP_MENU_ID`) | `isFPMenuDisable` | 15 days | `daysFromLmp >= POSTNATAL_WINDOW_DAYS (42)` **and** no delivery date recorded | First requires marital status `married` (same as Services FP list). Then blocks FP once a woman is far enough into an ongoing, undelivered pregnancy — FP isn't applicable mid-pregnancy. Enabled if Married and there's no relevant pregnancy at all. |
 | Pregnant Women Profile (`PREGNANT_WOMEN_PROFILE`) | `isPWProfileMenuDisable` | 1 day | `daysFromLmp >= 42` **or** `isPostnatal(pregnancyDetail)` | Blocks re-profiling once the pregnancy has progressed past 6 weeks from LMP, or while still within the 42-day postnatal window after delivery. |
 | Pregnancy Outcome (`PREGNANCY_OUTCOME`) | `isPOMenuDisable` | 1 day | `isPostnatal(pregnancyDetail)` | Blocks re-recording an outcome for 42 days after delivery. Enabled if there's no relevant pregnancy (nothing pending, or already closed out and past the window). |
 | RMNCH / ANC / PNC (`RMNCH_MENU_ID`) | `isRMNCHMenuDisable` (via `getANCPNCStatus`) | ANC: none direct (uses visit-interval below); PNC: 1 day (PNC-mother service) | ANC: `isActivePregnancy` **and** `daysFromLmp >= LMP_THRESHOLD_DAYS` **and** no delivery date → gated by `isAncMenuDisabledByLastVisit`. PNC: `isPostnatal` → gated by recent PNC-mother service. | Classifies the pregnancy as ANC or PNC care and applies the matching visit-cadence check; also drives the tile's `subModule` (which sub-flow it opens). |
@@ -54,9 +54,10 @@ The RMNCH-related menus, Other Services, and Childhood Visit all first check `ch
 ## Per-menu logic (adult path, `setCustomStatus`)
 
 ### Family Planning (`FP_MENU_ID`) — `isFPMenuDisable`
-1. Disabled if a FP service was already provided within the last 15 days.
-2. Else, if no relevant pregnancy → enabled.
-3. Else, disabled if `daysFromLmp >= POSTNATAL_WINDOW_DAYS` (42) **and** no delivery date recorded — i.e. far enough into an ongoing pregnancy with no delivery yet, FP isn't applicable.
+1. Disabled if marital status is not exactly `married` (`MemberClinicalProfileModel.isMarriedForFamilyPlanning`) — same exact match as Services `FAMILY_PLANNING_ELIGIBLE` SQL / `MemberRegistration.MaritalStatus.MARRIED`. `single`, `unmarried`, null, and display-case values like `Married` all hide the tile. Profile is loaded via `getMemberClinicalProfileById` when building the tools menu.
+2. Else, disabled if a FP service was already provided within the last 15 days.
+3. Else, if no relevant pregnancy → enabled.
+4. Else, disabled if `daysFromLmp >= POSTNATAL_WINDOW_DAYS` (42) **and** no delivery date recorded — i.e. far enough into an ongoing pregnancy with no delivery yet, FP isn't applicable.
 
 ### Pregnant Women Profile (`PREGNANT_WOMEN_PROFILE`) — `isPWProfileMenuDisable`
 1. Disabled if the profile was already recorded within the last day.

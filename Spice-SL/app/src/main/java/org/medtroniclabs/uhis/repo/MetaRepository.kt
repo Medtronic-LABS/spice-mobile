@@ -51,6 +51,7 @@ import org.medtroniclabs.uhis.db.entity.VillageEntity
 import org.medtroniclabs.uhis.db.local.RoomHelper
 import org.medtroniclabs.uhis.mappingkey.PregnantWomen
 import org.medtroniclabs.uhis.model.CultureLocaleModel
+import org.medtroniclabs.uhis.model.MemberClinicalProfileModel
 import org.medtroniclabs.uhis.network.ApiHelper
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
@@ -717,7 +718,7 @@ class MetaRepository @Inject constructor(
     ): Resource<List<MenuEntity>> =
         try {
             if (selectedHouseholdMemberID != -1L) {
-                val memberData = roomHelper.getDobAndGenderById(selectedHouseholdMemberID)
+                val memberData = roomHelper.getMemberClinicalProfileById(selectedHouseholdMemberID)
                 val calenderPeriod = DateUtils.getV2YearMonthAndWeek(memberData.dateOfBirth)
                 var months = (calenderPeriod.years * 12) + calenderPeriod.months
 
@@ -730,7 +731,7 @@ class MetaRepository @Inject constructor(
                 val menuList = convertorClinicalWorkflowsToMenuEntity(clinicalMenu)
 
                 if (months > 24) {
-                    setCustomStatus(menuList, selectedHouseholdMemberID)
+                    setCustomStatus(menuList, selectedHouseholdMemberID, memberData)
                 } else {
                     setChildCustomStatus(menuList, selectedHouseholdMemberID, memberData.dateOfBirth)
                 }
@@ -758,11 +759,13 @@ class MetaRepository @Inject constructor(
      * [getMenuForClinicalWorkflows]. Fetches the member's pregnancy detail once (kept only
      * if still relevant per [PregnancyCohortRules]) and uses it to gate the RMNCH-related
      * tiles, alongside the same-day/gap-based checks for Other Services, NCD, Cataract, and
-     * Eye Care ([isDailyServiceLimitReached]).
+     * Eye Care ([isDailyServiceLimitReached]). [memberProfile] gates Family Planning
+     * (Married only), matching the Services eligibility SQL.
      */
     private suspend fun setCustomStatus(
         menu: List<MenuEntity>,
         selectedHouseholdMemberID: Long,
+        memberProfile: MemberClinicalProfileModel,
     ) {
         var memberPregnancyDetail: PregnancyDetail? = null
         roomHelper.getPregnancyDetailByPatientId(selectedHouseholdMemberID)?.let { pregnancyDetail ->
@@ -773,7 +776,12 @@ class MetaRepository @Inject constructor(
         menu.forEach { item ->
             when (item.menuId) {
                 MenuConstants.FP_MENU_ID -> {
-                    item.isDisabled = isFPMenuDisable(memberPregnancyDetail, selectedHouseholdMemberID)
+                    item.isDisabled =
+                        isFPMenuDisable(
+                            memberPregnancyDetail,
+                            selectedHouseholdMemberID,
+                            memberProfile,
+                        )
                 }
 
                 MenuConstants.PREGNANT_WOMEN_PROFILE -> {
@@ -895,15 +903,20 @@ class MetaRepository @Inject constructor(
     }
 
     /**
-     * Family Planning tile disable rule: blocked if a FP service was already provided
-     * within the last 15 days, or if the member is far enough into an ongoing, undelivered
-     * pregnancy (FP isn't applicable mid-pregnancy). Enabled when there's no relevant
-     * pregnancy at all.
+     * Family Planning tile disable rule: blocked when marital status is not Married
+     * (aligned with Services list SQL), or if a FP service was already provided within
+     * the last 15 days, or if the member is far enough into an ongoing, undelivered
+     * pregnancy (FP isn't applicable mid-pregnancy). Enabled when Married and there's
+     * no relevant pregnancy at all.
      */
     private suspend fun isFPMenuDisable(
         pregnancyDetail: PregnancyDetail?,
         selectedHouseholdMemberID: Long,
+        memberProfile: MemberClinicalProfileModel,
     ): Boolean {
+        if (!memberProfile.isMarriedForFamilyPlanning()) {
+            return true
+        }
         if (checkIfLastServiceProvidedIsAfter(selectedHouseholdMemberID, MenuConstants.FP_MENU_ID, 15)) {
             return true
         }

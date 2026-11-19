@@ -54,7 +54,6 @@ class PatientsDataSource(
     private val apiHelper: ApiHelper,
     private val getPatientsCount: GetPatientsCount,
     private val origin: String,
-    private val isPsychologist: Boolean?,
     private val followUpType: String? = null,
     private val allUpazila: List<ChiefDomEntity> = emptyList(),
     private val allDistricts: List<DistrictEntity> = emptyList(),
@@ -79,8 +78,6 @@ class PatientsDataSource(
         SecuredPreference.getTenantId().takeIf { it > 0 } ?: SecuredPreference.getString(SecuredPreference.EnvironmentKey.TENANT_ID.toString())?.toLongOrNull()
             ?: 0
 
-    private fun setQRCode(): String? = null
-
     private fun setQRValue(): String? = searchModel.searchQRValue
 
     private fun defaultRequest(): PatientDataModel {
@@ -90,20 +87,12 @@ class PatientsDataSource(
             skip = loadedCount,
             limit = LIST_LIMIT,
             tenantId = getTenantId(),
-            operatingUnitId = searchModel.operatingUnitId,
-            accountId = searchModel.accountId,
             isLabtestReferred = searchModel.isLabtestReferred,
             isMedicationPrescribed = searchModel.isMedicationPrescribed,
             patientSort = searchModel.patientSort,
             patientFilter = searchModel.patientFilter,
             searchQRValue = setQRValue(),
-            qrCode = setQRCode(),
-            counsellorId = searchModel.counsellorId,
-            isParaCounsellingDisabled = searchModel.isParaCounsellingDisabled,
             unionId = if (filteredUnion > 0) listOf(filteredUnion) else searchModel.unionId,
-            userId = searchModel.userId,
-            isPsychologist = isPsychologist,
-            prescribedSiteId = searchModel.prescribedSiteId,
             followUpType = followUpType,
             callStatus = searchModel.patientFilter?.callStatus,
             patientType = searchModel.patientFilter?.patientType,
@@ -199,9 +188,6 @@ class PatientsDataSource(
 
                     val payLoad = defaultRequest().copy(
                         searchText = searchModel.searchText,
-                        firstName = searchModel.firstName,
-                        lastName = searchModel.lastName,
-                        phoneNumber = searchModel.phoneNumber,
                         isSearchUserOrgPatient = isSiteBasedSearch,
                         patientFilter = modifiedPatientFilter,
                         dateRange = searchModel.patientFilter?.dateRange,

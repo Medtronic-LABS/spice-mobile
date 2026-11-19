@@ -1761,6 +1761,7 @@
     <string name="national_id_validation">National ID must be 10, 13, or 17 digits</string>
     <string name="brn_validation">BRN must be 17 digits</string>
     <string name="national_id_already_exists">National ID is already assigned to another member</string>
+    <string name="brn_already_exists">BRN is already assigned to another member</string>
     <string name="selected_signs">selected</string>
     <string name="checkbox_selected_text">%1$d %2$s</string>
     <string name="rmnch_emergency_referral_message">Emergency Referral : Consult a doctor or visit the nearest Upazila Health Complex as soon as possible.</string>
@@ -1994,6 +1995,7 @@
     <string name="crisis">Crisis</string>
     <string name="days_since_last_call">Days since last call</string>
     <string name="tele_support">Tele Support</string>
+    <string name="tele_support_location_hint">Select the location to view patients. All fields are mandatory.</string>
     <string name="screening_blood_pressure">Screening Blood Pressure</string>
     <string-array name="mode_of_delivery">
         <item>Normal Delivery</item>

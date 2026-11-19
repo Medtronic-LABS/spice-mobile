@@ -64,6 +64,12 @@ class FilterDialogFragment : BaseDialogFragment<FragmentFilterDialogBinding>() {
     private var districtSpinnerAdapter: CustomSpinnerAdapter? = null
     private var upazilaSpinnerAdapter: CustomSpinnerAdapter? = null
 
+    /**
+     * Location the Division/District/Upazila dropdowns are (re)filled with. Starts as the applied
+     * filter and is set back to the first Tele Support location on Reset.
+     */
+    private var locationPrefill: PatientFilterByDivisionDistrictUpazila? = null
+
     private var cvdCategoryAdapter: CustomSpinnerAdapter? = null
 
     private var tagListCustomView by viewReference<TagListCustomView>()
@@ -368,18 +374,12 @@ class FilterDialogFragment : BaseDialogFragment<FragmentFilterDialogBinding>() {
                             villageId = getUnionId(),
                             subVillageId = getUnionVillageId(),
                             dateRange = null,
-                            customRegistrationOption = null,
                             customRegistrationDate = customRegistrationDate,
-                            sessionDate = null,
                             patientStatus = null,
                             registrationDate = getRegistrationDate(),
                             healthCondition = getHealthCondition(),
-                            paraCounsellingStatus = null,
                             isDefaultPcFilter = true,
                         )
-                        requestModel.apply {
-                            isFromPcFilter = if (paraCounsellingStatus != null) true else null
-                        }
                         enableApplyBtn(requestModel, action == DefinedParams.FILTER_APPLY)
                     }
 
@@ -455,6 +455,17 @@ class FilterDialogFragment : BaseDialogFragment<FragmentFilterDialogBinding>() {
                         binding.lDivisionDistrictUpazila.apply {
                             root.visibility = View.VISIBLE
 
+                            locationPrefill = PatientFilterByDivisionDistrictUpazila(
+                                divisionId = filterModel.divisionId,
+                                districtId = filterModel.districtId,
+                                upazilaIds = filterModel.upazilaIds,
+                            )
+                            if (isLocationMandatory()) {
+                                tvDivision.text = "${getString(R.string.division)} *"
+                                tvDistrict.text = "${getString(R.string.district)} *"
+                                tvUpazila.text = "${getString(R.string.upazila)} *"
+                            }
+
                             divisionSpinnerAdapter = CustomSpinnerAdapter(requireContext())
                             districtSpinnerAdapter = CustomSpinnerAdapter(requireContext())
                             upazilaSpinnerAdapter = CustomSpinnerAdapter(requireContext())
@@ -468,9 +479,11 @@ class FilterDialogFragment : BaseDialogFragment<FragmentFilterDialogBinding>() {
                                 groupDistrict.visibility = View.GONE
                                 viewModel.getDivisionList()
                             } else {
+                                // Health Educators have a single district, so only Upazila is shown.
                                 tvDivision.visibility = View.GONE
                                 spinnerDivision.visibility = View.GONE
-                                viewModel.getDistrictList()
+                                groupDistrict.visibility = View.GONE
+                                viewModel.getHealthEducatorUpazilaList()
                             }
                         }
                     } else { // Union and Village
@@ -664,8 +677,7 @@ class FilterDialogFragment : BaseDialogFragment<FragmentFilterDialogBinding>() {
                 DefinedParams.FILTER_RESET -> {
                     binding.apply {
                         lDateRange.dataRangeChipGroup.clearCheck()
-                        lDivisionDistrictUpazila.spinnerDivision.setSelection(0, true)
-                        lDivisionDistrictUpazila.spinnerDistrict.setSelection(0, true)
+                        resetLocation()
                         lUnionVillage.spinnerUnion.setSelection(0, true)
                         lCVDRiskCategory.spinnerCVDRisk.setSelection(0, true)
                         lReferredTo.referredToChipGroup.clearCheck()
@@ -785,6 +797,8 @@ class FilterDialogFragment : BaseDialogFragment<FragmentFilterDialogBinding>() {
                 }
 
                 R.id.spinnerDistrict -> {
+                    // An upazila from the previous district must not stay selectable.
+                    clearUpazilaSelection()
                     if (position != 0) {
                         districtSpinnerAdapter?.getData(position)?.let {
                             val districtId = getItemId(it)
@@ -792,8 +806,6 @@ class FilterDialogFragment : BaseDialogFragment<FragmentFilterDialogBinding>() {
                                 viewModel.getUpazilaList(districtId)
                             }
                         }
-                    } else {
-                        clearUpazilaSelection()
                     }
                 }
 
@@ -988,9 +1000,16 @@ class FilterDialogFragment : BaseDialogFragment<FragmentFilterDialogBinding>() {
                     )
                 }
 
-            val anySpinnerSelected = spinnerAnyItemSelected(binding.lUnionVillage.spinnerUnion) ||
+            // A mandatory location is always selected, so it counts as input only once it differs
+            // from the first selection (the value Reset goes back to).
+            val locationSelected = if (isLocationMandatory()) {
+                isLocationChangedFromInitial()
+            } else {
                 spinnerAnyItemSelected(binding.lDivisionDistrictUpazila.spinnerDivision) ||
-                spinnerAnyItemSelected(binding.lDivisionDistrictUpazila.spinnerDistrict) ||
+                    spinnerAnyItemSelected(binding.lDivisionDistrictUpazila.spinnerDistrict)
+            }
+            val anySpinnerSelected = spinnerAnyItemSelected(binding.lUnionVillage.spinnerUnion) ||
+                locationSelected ||
                 spinnerAnyItemSelected(binding.lCVDRiskCategory.spinnerCVDRisk)
 
             val anyChipGroupSelected = chipGroupAnySelected(binding.lRegistrationDate.registrationDateChipGroup) ||
@@ -1017,12 +1036,15 @@ class FilterDialogFragment : BaseDialogFragment<FragmentFilterDialogBinding>() {
     ) {
         val preFillModel = getModifiedModel(filterModel)
         val currentModel = getModifiedModel(requestModel)
-        binding.btnApply.isEnabled =
-            preFillModel != currentModel ||
-            validateCustomDate(filterModel, requestModel) ||
-            validateRegistrationCustomDate(filterModel, requestModel)
+        val locationOk = hasRequiredLocation(requestModel)
+        binding.btnApply.isEnabled = locationOk &&
+            (
+                preFillModel != currentModel ||
+                    validateCustomDate(filterModel, requestModel) ||
+                    validateRegistrationCustomDate(filterModel, requestModel)
+            )
 
-        if (isSubmit) {
+        if (isSubmit && locationOk) {
             getFilterApplyEvent()?.let { event ->
                 baseViewModel.setAnalyticsData(
                     eventName = event,
@@ -1061,8 +1083,6 @@ class FilterDialogFragment : BaseDialogFragment<FragmentFilterDialogBinding>() {
         val excludedKeys = setOf(
             "origin",
             "selectedTab",
-            "screeningReferral",
-            "isFromPcFilter",
             "isDefaultPcFilter",
             "customDate",
             "customRegistrationDate",
@@ -1149,11 +1169,55 @@ class FilterDialogFragment : BaseDialogFragment<FragmentFilterDialogBinding>() {
         return false
     }
 
+    /**
+     * True for roles that must pick a location before Tele Support opens (Health Educator and
+     * Tele-counselor). Their Division/District/Upazila can be changed here but never left blank.
+     */
+    private fun isLocationMandatory(): Boolean = filterModel.origin == UIConstants.FOLLOW_UP && viewModel.teleSupportLocation != null
+
+    /**
+     * Health Educator needs upazila; Tele-counselor also needs division and district.
+     */
+    private fun hasRequiredLocation(model: FilterModel): Boolean =
+        !isLocationMandatory() ||
+            (
+                !model.upazilaIds.isNullOrEmpty() &&
+                    (!CommonUtils.isTeleCounselor() || (model.divisionId != null && model.districtId != null))
+            )
+
+    private fun isLocationChangedFromInitial(): Boolean {
+        val initial = viewModel.teleSupportLocation ?: return false
+        val current = getPatientFilter()
+        return current?.divisionId != initial.divisionId ||
+            current?.districtId != initial.districtId ||
+            current?.upazilaIds != initial.upazilaIds
+    }
+
+    /**
+     * Puts Division/District/Upazila back to the location chosen before Tele Support opened.
+     * Roles without a mandatory location just clear the dropdowns.
+     */
+    private fun resetLocation() {
+        val initial = viewModel.teleSupportLocation
+        if (!isLocationMandatory() || initial == null) {
+            binding.lDivisionDistrictUpazila.spinnerDivision.setSelection(0, true)
+            binding.lDivisionDistrictUpazila.spinnerDistrict.setSelection(0, true)
+            return
+        }
+        locationPrefill = initial
+        if (CommonUtils.isTeleCounselor()) {
+            clearDistrictSelection()
+            viewModel.getDivisionList()
+        } else {
+            clearUpazilaSelection()
+            viewModel.getHealthEducatorUpazilaList()
+        }
+    }
+
     private fun getModifiedModel(requestModel: FilterModel): FilterModel =
         requestModel.copy(
             origin = null,
             selectedTab = null,
-            screeningReferral = null,
             customOption = null,
             customDate = null,
         )
@@ -1427,12 +1491,10 @@ class FilterDialogFragment : BaseDialogFragment<FragmentFilterDialogBinding>() {
                 null
             }
         } else if (CommonUtils.isHealthEducator()) {
-            val districtId = getSpinnerItemId(binding.lDivisionDistrictUpazila.spinnerDistrict, districtSpinnerAdapter)
-            if (districtId != null) {
+            val upazilaId = getSpinnerItemId(binding.lDivisionDistrictUpazila.spinnerUpazila, upazilaSpinnerAdapter)
+            if (upazilaId != null) {
                 PatientFilterByDivisionDistrictUpazila(
-                    divisionId = null,
-                    districtId = districtId,
-                    upazilaIds = getSpinnerItemId(binding.lDivisionDistrictUpazila.spinnerUpazila, upazilaSpinnerAdapter)?.let { listOf(it) },
+                    upazilaIds = listOf(upazilaId),
                 )
             } else {
                 null
@@ -1556,13 +1618,13 @@ class FilterDialogFragment : BaseDialogFragment<FragmentFilterDialogBinding>() {
             groupDistrict.visibility = View.VISIBLE
         }
 
-        filterModel.districtId?.let { districtId ->
-            list.let { list ->
-                val index = list.indexOfFirst { map ->
-                    map.containsKey(DefinedParams.ID) && map[DefinedParams.ID] != null && CommonUtils.convertType(
-                        map[DefinedParams.ID],
-                    ) == districtId
-                }
+        locationPrefill?.districtId?.let { districtId ->
+            val index = list.indexOfFirst { map ->
+                map.containsKey(DefinedParams.ID) && map[DefinedParams.ID] != null && CommonUtils.convertType(
+                    map[DefinedParams.ID],
+                ) == districtId
+            }
+            if (index > 0) {
                 binding.lDivisionDistrictUpazila.spinnerDistrict.setSelection(index, true)
             }
         }
@@ -1582,7 +1644,7 @@ class FilterDialogFragment : BaseDialogFragment<FragmentFilterDialogBinding>() {
         divisionSpinnerAdapter?.setData(list)
         binding.lDivisionDistrictUpazila.spinnerDivision.adapter = divisionSpinnerAdapter
 
-        filterModel.divisionId?.let { divisionId ->
+        locationPrefill?.divisionId?.let { divisionId ->
             val index = list.indexOfFirst { map ->
                 map[DefinedParams.ID]?.let { CommonUtils.convertType(it) } == divisionId
             }
@@ -1626,14 +1688,14 @@ class FilterDialogFragment : BaseDialogFragment<FragmentFilterDialogBinding>() {
             groupUpazila.visibility = View.VISIBLE
         }
 
-        filterModel.let { pf ->
-            if (pf.districtId != null && !pf.upazilaIds.isNullOrEmpty()) {
-                list.let { list ->
-                    val index = list.indexOfFirst { map ->
-                        map.containsKey(DefinedParams.ID) && map[DefinedParams.ID] != null && CommonUtils.convertType(
-                            map[DefinedParams.ID],
-                        ) == pf.upazilaIds?.first()
-                    }
+        locationPrefill?.let { pf ->
+            if (!pf.upazilaIds.isNullOrEmpty()) {
+                val index = list.indexOfFirst { map ->
+                    map.containsKey(DefinedParams.ID) && map[DefinedParams.ID] != null && CommonUtils.convertType(
+                        map[DefinedParams.ID],
+                    ) == pf.upazilaIds.first()
+                }
+                if (index > 0) {
                     binding.lDivisionDistrictUpazila.spinnerUpazila.setSelection(index, true)
                 }
             }

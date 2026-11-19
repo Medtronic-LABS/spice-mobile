@@ -1,3 +1,5 @@
+@file:Suppress("ktlint:standard:property-naming", "PropertyNaming")
+
 package org.medtroniclabs.uhis.common
 
 import android.provider.ContactsContract
@@ -191,6 +193,7 @@ object DefinedParams {
     const val HealthFacilityFhirId = "healthFacilityFhirId"
     const val Provenance = "provenance"
     const val ORIGIN = "origin"
+    const val TELE_SUPPORT_LOCATION = "teleSupportLocation"
     const val EMPOWER_HEALTH_NCD = "Empower Health NCD"
     const val NCD_REGISTER = "NCD Register"
     const val PATIENT_ID = "patientId"

@@ -20,7 +20,7 @@ import org.medtroniclabs.uhis.db.entity.HouseholdMemberEntity
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
 import org.medtroniclabs.uhis.db.entity.MemberServiceIconRow
 import org.medtroniclabs.uhis.db.local.HouseholdMemberBulkInsertSql
-import org.medtroniclabs.uhis.model.MemberDobGenderModel
+import org.medtroniclabs.uhis.model.MemberClinicalProfileModel
 import org.medtroniclabs.uhis.model.assessment.AssessmentMemberDetails
 import org.medtroniclabs.uhis.model.services.ServiceStaticFilter
 
@@ -94,8 +94,8 @@ interface MemberDAO {
     @Query("SELECT COUNT(household_id) FROM HouseHoldMember WHERE household_id = :householdId")
     suspend fun getMemberCountPerHouseHold(householdId: Long): Int
 
-    @Query("SELECT date_of_birth,gender FROM HouseHoldMember WHERE id = :memberId")
-    suspend fun getDobAndGenderById(memberId: Long): MemberDobGenderModel
+    @Query("SELECT date_of_birth, gender, marital_status FROM HouseHoldMember WHERE id = :memberId")
+    suspend fun getMemberClinicalProfileById(memberId: Long): MemberClinicalProfileModel
 
     @Query(
         "SELECT hhm.*, hh.fhir_id as household_fhir_id, hh.village_id as village_id, ve.name as village_name, hh.sub_village_id as sub_village_id, sv.name as sub_village_name FROM HouseHoldMember AS hhm " +

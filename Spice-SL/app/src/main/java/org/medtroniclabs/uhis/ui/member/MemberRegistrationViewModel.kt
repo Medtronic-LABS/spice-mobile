@@ -46,6 +46,11 @@ class MemberRegistrationViewModel @Inject constructor(
     val nationalIdsSet = HashSet<String>()
 
     /**
+     * Set of BRNs already registered in the database.
+     */
+    val brnIdsSet = HashSet<String>()
+
+    /**
      * Loads the Household Head's phone number for the given household.
      *
      * This is used to autofill the mobile number when a member selects
@@ -163,13 +168,17 @@ class MemberRegistrationViewModel @Inject constructor(
     }
 
     /**
-     * Fetches all National IDs from the database and updates [nationalIdsSet].
+     * Fetches all National IDs and BRNs from the database and updates [nationalIdsSet] / [brnIdsSet].
      */
-    fun prefetchNationalIds() {
+    fun prefetchNationalIdsAndBrns() {
         viewModelScope.launch(dispatcherIO) {
-            val ids = memberRegistrationRepository.getAllNationalIds(MemberRegistration.IdType.NATIONAL_ID.value)
+            val nationalIds =
+                memberRegistrationRepository.getAllNationalIds(MemberRegistration.IdType.NATIONAL_ID.value)
+            val brnIds = memberRegistrationRepository.getAllNationalIds(MemberRegistration.IdType.BRN.value)
             nationalIdsSet.clear()
-            nationalIdsSet.addAll(ids)
+            nationalIdsSet.addAll(nationalIds)
+            brnIdsSet.clear()
+            brnIdsSet.addAll(brnIds)
         }
     }
 

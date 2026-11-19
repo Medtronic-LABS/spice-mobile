@@ -176,11 +176,7 @@ class ApiHelperImpl @Inject constructor(
 
     override suspend fun createSupportRequest(request: NCDSupportRequest): Response<APIResponse<String>> = apiService.createSupportRequest(request)
 
-    override suspend fun searchPatientById(request: PatientDataModel): APIResponse<ArrayList<PatientListResModel>> {
-        // Removed screeningReferral for search patient for all user
-        request.patientFilter = request.patientFilter?.copy(screeningReferral = null)
-        return apiService.searchPatientById(request)
-    }
+    override suspend fun searchPatientById(request: PatientDataModel): APIResponse<ArrayList<PatientListResModel>> = apiService.searchPatientById(request)
 
     override suspend fun patientFollowUpList(request: PatientDataModel): APIResponse<ArrayList<PatientListResModel>> = apiService.patientFollowUpList(request)
 
