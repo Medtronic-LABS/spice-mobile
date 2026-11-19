@@ -69,7 +69,7 @@ import org.medtroniclabs.uhis.db.entity.VillageEntity
 import org.medtroniclabs.uhis.db.response.DashboardCountsRow
 import org.medtroniclabs.uhis.db.response.HouseHoldEntityWithLastActivity
 import org.medtroniclabs.uhis.db.response.MemberAssessmentHistoryResponse
-import org.medtroniclabs.uhis.model.MemberDobGenderModel
+import org.medtroniclabs.uhis.model.MemberClinicalProfileModel
 import org.medtroniclabs.uhis.model.assessment.AssessmentMemberDetails
 import org.medtroniclabs.uhis.model.followup.FollowUpSortOrder
 import org.medtroniclabs.uhis.model.services.ServiceStaticFilter
@@ -317,7 +317,7 @@ class RoomHelperImpl @Inject constructor(
         metaDataDAO.insertClinicalWorkflowConditions(clinicalWorkflowConditions)
     }
 
-    override suspend fun getDobAndGenderById(memberId: Long): MemberDobGenderModel = memberDAO.getDobAndGenderById(memberId)
+    override suspend fun getMemberClinicalProfileById(memberId: Long): MemberClinicalProfileModel = memberDAO.getMemberClinicalProfileById(memberId)
 
     override suspend fun updateFhirId(
         tableName: String,
