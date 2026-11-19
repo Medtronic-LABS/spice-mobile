@@ -22,7 +22,9 @@ import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
+import org.medtroniclabs.uhis.common.DateUtils.DATE_TIME_DISPLAY_FORMAT
 import org.medtroniclabs.uhis.common.DateUtils.DATE_ddMMyyyy
+import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.ViewUtils
 import org.medtroniclabs.uhis.data.CustomDateModel
 import org.medtroniclabs.uhis.data.NCDUserDashboardResponse
@@ -86,6 +88,7 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
         attachObservers()
         viewModel.loadDashboardClinicalWorkflowGate()
         viewModel.loadLoggedInUserIdentity()
+        bindLastSyncedFooter()
         if (CommonUtils.isCHCP()) {
             binding.llFilter?.root?.gone()
         }
@@ -192,9 +195,11 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                 if (!binding.tvUserInfo.text.isNullOrBlank()) {
                     binding.tvUserInfoCapture?.visible()
                 }
+                binding.tvLastSyncedCapture.visible()
                 val captureView = binding.llActivities
                 val dateRangeCapture = binding.tvDateRange
                 val userInfoCapture = binding.tvUserInfoCapture
+                val lastSyncedCapture = binding.tvLastSyncedCapture
                 captureView.doOnPreDraw {
                     viewLifecycleOwner.lifecycleScope.launch {
                         try {
@@ -206,6 +211,7 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                             // Restore the dashboard even when bitmap creation or the share sheet fails.
                             dateRangeCapture?.gone()
                             userInfoCapture?.gone()
+                            lastSyncedCapture.gone()
                             viewModel.shareDone()
                         }
                     }
@@ -226,6 +232,26 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
         binding.tvUserInfo.visible()
         binding.userInfoDivider.visible()
         binding.tvUserInfoCapture?.text = label
+    }
+
+    /**
+     * Last successful sync under User Info (same as offline sync dialog).
+     * Loaded separately from [showLoggedInUser] — not tied to user-info identity.
+     */
+    private fun bindLastSyncedFooter() {
+        val formattedDateTime = DateUtils
+            .convertToTimestamp(
+                SecuredPreference.getString(SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED.name),
+            )?.let { DateUtils.formatDateToDisplayFormat(it, DATE_TIME_DISPLAY_FORMAT) }
+            ?: "--"
+
+        val label = getString(R.string.last_synced_at) + formattedDateTime
+
+        binding.tvLastSynced.apply {
+            text = label
+            visible()
+        }
+        binding.tvLastSyncedCapture.text = label
     }
 
     /**

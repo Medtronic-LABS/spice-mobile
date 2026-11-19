@@ -88,7 +88,7 @@ class MemberRegistrationFragment : BaseFragment<FragmentMemberRegistrationBindin
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
-        memberRegistrationViewModel.prefetchNationalIds()
+        memberRegistrationViewModel.prefetchNationalIdsAndBrns()
         initializeView()
         setListener()
         initializeFlow()
@@ -635,16 +635,28 @@ class MemberRegistrationFragment : BaseFragment<FragmentMemberRegistrationBindin
                 val nationalId = map[MemberRegistration.NATIONAL_ID] as? String
                 val idType = map[MemberRegistration.ID_TYPE] as? String
 
-                // Unique validation for National ID
+                // Unique validation for National ID / BRN
                 val originalNationalId = memberRegistrationViewModel.memberDetailsLiveData.value
                     ?.data
                     ?.nationalId
-                if (MemberRegistration.IdType.NATIONAL_ID.value == idType &&
-                    nationalId != originalNationalId &&
-                    memberRegistrationViewModel.nationalIdsSet.contains(nationalId)
-                ) {
-                    formGenerator.showError(MemberRegistration.NATIONAL_ID, getString(R.string.national_id_already_exists))
-                    return
+                when (idType) {
+                    MemberRegistration.IdType.NATIONAL_ID.value if nationalId != originalNationalId &&
+                        memberRegistrationViewModel.nationalIdsSet.contains(nationalId) -> {
+                        formGenerator.showError(
+                            MemberRegistration.NATIONAL_ID,
+                            getString(R.string.national_id_already_exists),
+                        )
+                        return
+                    }
+
+                    MemberRegistration.IdType.BRN.value if nationalId != originalNationalId &&
+                        memberRegistrationViewModel.brnIdsSet.contains(nationalId) -> {
+                        formGenerator.showError(
+                            MemberRegistration.NATIONAL_ID,
+                            getString(R.string.brn_already_exists),
+                        )
+                        return
+                    }
                 }
             }
 

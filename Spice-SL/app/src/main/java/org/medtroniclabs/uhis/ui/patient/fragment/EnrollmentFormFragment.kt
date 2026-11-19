@@ -46,7 +46,6 @@ import org.medtroniclabs.uhis.formgeneration.listener.FormEventListener
 import org.medtroniclabs.uhis.formgeneration.model.FormLayout
 import org.medtroniclabs.uhis.formgeneration.ui.FormResultComposer
 import org.medtroniclabs.uhis.formgeneration.utility.CustomSpinnerAdapter
-import org.medtroniclabs.uhis.mappingkey.MemberRegistration
 import org.medtroniclabs.uhis.mappingkey.Screening
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
@@ -85,7 +84,6 @@ class EnrollmentFormFragment : BaseFragment<FragmentEnrollmentFormBinding>(), Fo
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.prefetchNationalIds()
         initView()
         getFormDataForWorkflow()
         setListeners()
@@ -389,23 +387,6 @@ class EnrollmentFormFragment : BaseFragment<FragmentEnrollmentFormBinding>(), Fo
     ) {
         resultMap?.let { resultHashMap ->
             val map = HashMap<String, Any>(resultHashMap)
-
-            if (formGenerator.isViewVisible(DefinedParams.IDENTITY_VALUE)) {
-                val identityValue = map[DefinedParams.IDENTITY_VALUE] as? String
-                val identityType = map[DefinedParams.IDENTITY_TYPE] as? String
-
-                val originalIdentityValue =
-                    patientDetailsViewModel.screeningDetailResponse.value
-                        ?.data
-                        ?.identityValue
-                if (MemberRegistration.IdType.NATIONAL_ID.value == identityType &&
-                    identityValue != originalIdentityValue &&
-                    viewModel.nationalIdsSet.contains(identityValue)
-                ) {
-                    formGenerator.showErrorAndScrollTo(DefinedParams.IDENTITY_VALUE, getString(R.string.national_id_already_exists))
-                    return
-                }
-            }
 
             if (viewModel.patientInitial.isNotEmpty()) {
                 map[DefinedParams.INITIAL] = viewModel.patientInitial

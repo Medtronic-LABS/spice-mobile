@@ -36,6 +36,7 @@ data class PatientListResModel(
     val patientType: String? = null,
     val encounterId: String? = null,
     val referredDateSince: String? = null,
+    val upazilaId: Long? = null,
 ) {
     fun resolvedNationalId(): String? =
         nationalId?.takeIf { it.isNotBlank() }

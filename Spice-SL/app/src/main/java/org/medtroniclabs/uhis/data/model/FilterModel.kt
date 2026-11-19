@@ -1,30 +1,21 @@
 package org.medtroniclabs.uhis.data.model
 
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
+
 data class FilterModel(
     var origin: String? = null,
     var selectedTab: String? = null,
-    var screeningReferral: Boolean? = null,
-    var isFromPcFilter: Boolean? = null,
     // filterTypeA
-    var medicalReviewDate: String? = null,
-    var isRedRiskPatient: Boolean? = null,
     var patientStatus: String? = null,
-    var cvdRiskLevel: String? = null,
     var riskStatus: String? = null,
-    var assessmentDate: String? = null,
     var villageId: Long? = null,
     var cvdRisk: String? = null,
     var diagnosisType: String? = null,
-    var sessionDate: String? = null,
-    var paraCounsellingStatus: ArrayList<String>? = null,
     var isDefaultPcFilter: Boolean = true,
     var registrationDate: String? = null,
     var healthCondition: String? = null,
-    var customRegistrationOption: Boolean? = null,
     var customRegistrationDate: CustomDate? = null,
-    // filterTypeB
-    var labTestReferredDate: String? = null,
-    var medicationPrescribedDate: String? = null,
     // filterTypeC
     var referralReason: String? = null,
     var dateRange: String? = null,
@@ -33,7 +24,6 @@ data class FilterModel(
     var subVillageId: Long? = null,
     var referredSite: String? = null,
     var remainingAttempts: List<Int>? = null,
-    var shasthyaShebikaId: Long? = null,
     var callStatus: String? = null,
     var daysSinceLastCall: String? = null,
     var patientType: String? = null,
@@ -42,10 +32,11 @@ data class FilterModel(
     var upazilaIds: List<Long>? = null,
 )
 
+@Parcelize
 data class PatientFilterByDivisionDistrictUpazila(
     val divisionId: Long? = null,
     val districtId: Long? = null,
     val upazilaIds: List<Long>? = null,
-)
+) : Parcelable
 
 class CustomDate(var startDate: String? = null, var endDate: String? = null)
