@@ -168,9 +168,13 @@ class AssessmentPregnancyOutcomeFragment :
                     AssessmentDefinedParams.PLACE_OF_DELIVERY,
                     AssessmentDefinedParams.ID_MODE_OF_DELIVERY,
                     -> {
-                        val placeOfDelivery = resultMap[AssessmentDefinedParams.PLACE_OF_DELIVERY].toString()
-                        val modeOfDelivery = resultMap[AssessmentDefinedParams.ID_MODE_OF_DELIVERY].toString()
+                        val placeOfDelivery = resultMap[AssessmentDefinedParams.PLACE_OF_DELIVERY]?.toString()
+                        val modeOfDelivery = resultMap[AssessmentDefinedParams.ID_MODE_OF_DELIVERY]?.toString()
                         binding.llForm.post {
+                            // Call updateCesareanOptionVisibility for Place (apply Home hide/show) and
+                            // for Mode: when Mode changes, options are rebuilt from the full list so
+                            // Cesarean can become visible again — reapply the visibility rule.
+                            updateCesareanOptionVisibility(placeOfDelivery)
                             formGenerator.getViewByTag(AssessmentDefinedParams.ID_BIRTH_ATTENDANT + formGenerator.rootSuffix)?.let {
                                 if (placeOfDelivery == AssessmentDefinedParams.PlaceOfDelivery.HOME.value) {
                                     if (modeOfDelivery == AssessmentDefinedParams.ModeOfDelivery.CESAREAN_SECTION.value) {
@@ -190,6 +194,31 @@ class AssessmentPregnancyOutcomeFragment :
             },
         )
         viewModel.getFormData(MenuConstants.PREGNANCY_OUTCOME)
+    }
+
+    /**
+     * Shows or hides the Cesarean Section Mode of Delivery chip from [placeOfDelivery].
+     * Home → hide Cesarean (and clear it if it was selected); facility → show Cesarean.
+     */
+    private fun updateCesareanOptionVisibility(placeOfDelivery: String?) {
+        val cesareanTag =
+            "${AssessmentDefinedParams.ModeOfDelivery.CESAREAN_SECTION.value}_" +
+                AssessmentDefinedParams.ID_MODE_OF_DELIVERY
+        val cesareanOption = formGenerator.getViewByTag(cesareanTag) ?: return
+        val isHome = placeOfDelivery == AssessmentDefinedParams.PlaceOfDelivery.HOME.value
+        if (isHome) {
+            cesareanOption.gone()
+            val resultMap = formGenerator.getResultMap()
+            if (resultMap[AssessmentDefinedParams.ID_MODE_OF_DELIVERY] ==
+                AssessmentDefinedParams.ModeOfDelivery.CESAREAN_SECTION.value
+            ) {
+                resultMap.remove(AssessmentDefinedParams.ID_MODE_OF_DELIVERY)
+                (formGenerator.getViewByTag(AssessmentDefinedParams.ID_MODE_OF_DELIVERY) as? SingleSelectionCustomView)
+                    ?.resetSingleSelectionChildViews()
+            }
+        } else {
+            cesareanOption.visible()
+        }
     }
 
     /**

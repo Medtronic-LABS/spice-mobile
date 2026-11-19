@@ -33,6 +33,7 @@ cards.
 | Default baby name filled | mother's name is available **and** that baby has no name yet (never overwrites an edit) |
 | ` (preterm birth)` suffix on Date of Delivery | delivery date **and** EDD are both present **and** gestational age `< 37` weeks |
 | Preterm suffix cleared | no delivery date, no EDD, `>= 37` weeks, or a parse failure |
+| Cesarean Mode of Delivery chip (`updateCesareanOptionVisibility`) | Hidden (`gone`) when place is `HOME`; shown again for facility places. If Cesarean was selected and place becomes `HOME`, the selection is cleared. Also reapplied when Mode of Delivery changes: `SingleSelectionCustomView` rebuilds all Mode chips from the full option list after a tap, which would show Cesarean again unless the Home visibility rule is reapplied |
 | `CAUSE_OF_DEATH` options filtered | `obstructedLabor` only when time of death is during childbirth; `unsafeAbortion` only when before delivery |
 | Stored cause-of-death selections re-filtered | the dialog opens, **and** again whenever `TIME_OF_DEATH` changes |
 | Baby field errors shown | at submit — name invalid for a living baby, is-alive blank, sex blank, or cause blank for a deceased baby |
@@ -62,7 +63,7 @@ The lambda passed to `FormGenerator` has four branches:
 | `ID_LIVE_BIRTH_NUMBERS` | `updateBabySections(count)` — rebuilds the baby cards (§3). A non-numeric or absent value is read as `0` |
 | `DATE_OF_DELIVERY` | `checkAndUpdatePretermStatus()` (§5) |
 | `ID_PREGNANCY_OUTCOME_TYPE` | when the value is `PregnancyOutcomeType.LIVE_BIRTH`, `ID_DELIVERY_OUTCOMES` is made visible — inside `binding.llForm.post { }`. The in-code comment explains why: selecting maternal death and then live birth leaves a dependency conflict that keeps delivery outcomes hidden, so the show is deferred by a post |
-| `PLACE_OF_DELIVERY` **or** `ID_MODE_OF_DELIVERY` | recomputes `ID_BIRTH_ATTENDANT` visibility (table below), also inside a `post { }` |
+| `PLACE_OF_DELIVERY` **or** `ID_MODE_OF_DELIVERY` | `updateCesareanOptionVisibility` — hides/shows Cesarean by tag (`cesareanSection_modeOfDelivery`) from current place, and clears Cesarean if place is `HOME` and it was selected; then recomputes `ID_BIRTH_ATTENDANT` visibility (table below). Called for both fields: Place applies the Home rule; Mode reapplies it because tapping a Mode option rebuilds all Mode chips from the full form option list (including Cesarean), which would make a previously hidden Cesarean chip visible again |
 
 Birth attendant visibility — both inputs are read on either change:
 
