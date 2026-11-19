@@ -28,6 +28,7 @@ import org.medtroniclabs.uhis.data.model.FilterModel
 import org.medtroniclabs.uhis.data.model.PatientDataModel
 import org.medtroniclabs.uhis.data.model.PatientDetails
 import org.medtroniclabs.uhis.data.model.PatientDetailsFollowUp
+import org.medtroniclabs.uhis.data.model.PatientFilterByDivisionDistrictUpazila
 import org.medtroniclabs.uhis.data.model.PatientListResModel
 import org.medtroniclabs.uhis.data.model.RegisterCallRequest
 import org.medtroniclabs.uhis.data.model.RegisterCallResponse
@@ -90,6 +91,13 @@ class PatientListViewModel @Inject constructor(
     // Sort and Filter
     var sort: SortModel? = null
     var filter: FilterModel? = null
+
+    /**
+     * Location picked before opening Tele Support (Health Educator: upazila,
+     * Tele-counselor: division + district + upazila). It is mandatory, applies to every tab and
+     * is what the filter dialog's Reset goes back to. Null when the role has no mandatory location.
+     */
+    var teleSupportLocation: PatientFilterByDivisionDistrictUpazila? = null
 
     var isQRSearch = false
 
@@ -298,7 +306,7 @@ class PatientListViewModel @Inject constructor(
                 it.patientType != null,
                 it.divisionId != null,
                 it.districtId != null,
-                it.divisionId != null && it.districtId != null && !it.upazilaIds.isNullOrEmpty(),
+                !it.upazilaIds.isNullOrEmpty(),
                 it.cvdRisk != null,
                 it.diagnosisType != null,
             ).count { item -> item }
@@ -309,18 +317,33 @@ class PatientListViewModel @Inject constructor(
     fun getTCPatientDetails(
         ctx: Context,
         patientTrackId: Long,
+        upazilaId: Long?,
         callType: String? = null,
         encounterId: String? = null,
     ) {
         viewModelScope.launch(dispatcherIO) {
             tcPatientDetailLiveData.postLoading()
             try {
-                val response =
-                    medicalReviewRepo.getTCPatientRecord(PatientDetailsFollowUp(patientTrackId = patientTrackId, callRegisterId = null, type = followUpType))
+                val response = medicalReviewRepo.getTCPatientRecord(
+                    PatientDetailsFollowUp(
+                        patientTrackId = patientTrackId,
+                        callRegisterId = null,
+                        type = followUpType,
+                        upazilaId = upazilaId,
+                    ),
+                )
                 if (response.isSuccessful && response.body()?.entity != null) {
                     tcPatientDetailLiveData.postSuccess(getFormattedPatientHistory(response.body()?.entity))
                     if (callType != null) {
-                        patientCallRegister(ctx, RegisterCallRequest(patientTrackId, callType, encounterId))
+                        patientCallRegister(
+                            ctx,
+                            RegisterCallRequest(
+                                patientTrackId = patientTrackId,
+                                callType = callType,
+                                encounterId = encounterId,
+                                upazilaId = upazilaId,
+                            ),
+                        )
                     }
                 } else {
                     tcPatientDetailLiveData.postError()
@@ -487,15 +510,19 @@ class PatientListViewModel @Inject constructor(
         }
     }
 
-    fun getDistrictList() {
-        launch(dispatcherIO) {
-            districtListLiveData.postValue(medicalReviewRepo.getDistrictList())
-        }
-    }
-
     fun getUpazilaList(districtId: Long) {
         launch(dispatcherIO) {
             upazilaListLiveData.postValue(medicalReviewRepo.getChiefDomsByDistrictId(districtId))
+        }
+    }
+
+    /**
+     * Health Educators have a single district, so the district step is skipped and the upazilas
+     * of their district are listed directly.
+     */
+    fun getHealthEducatorUpazilaList() {
+        launch(dispatcherIO) {
+            upazilaListLiveData.postValue(medicalReviewRepo.getAllChiefDoms())
         }
     }
 

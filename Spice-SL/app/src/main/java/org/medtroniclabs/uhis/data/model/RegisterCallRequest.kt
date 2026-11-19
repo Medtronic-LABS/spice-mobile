@@ -7,6 +7,7 @@ data class RegisterCallRequest(
     var patientTrackId: Long,
     val callType: String?,
     val encounterId: String?,
+    var upazilaId: Long? = null,
 )
 
 @Parcelize
@@ -14,4 +15,5 @@ data class PatientDetailsFollowUp(
     var patientTrackId: Long? = null,
     var callRegisterId: Long? = null,
     var type: String? = null,
+    var upazilaId: Long? = null,
 ) : Parcelable

@@ -8,12 +8,15 @@ import android.view.ViewGroup
 import android.widget.HorizontalScrollView
 import android.widget.TextView
 import androidx.activity.viewModels
+import androidx.core.os.BundleCompat
 import androidx.viewpager2.widget.ViewPager2
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.showToast
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams
+import org.medtroniclabs.uhis.data.model.FilterModel
+import org.medtroniclabs.uhis.data.model.PatientFilterByDivisionDistrictUpazila
 import org.medtroniclabs.uhis.databinding.ActivityAdvancedSearchBinding
 import org.medtroniclabs.uhis.databinding.ActivityAdvancedSearchMobileBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
@@ -67,6 +70,7 @@ open class AdvancedSearchActivity : BaseActivity() {
         }
 
         getIntentValues()
+        if (isFinishing) return
         initViews()
         setPager()
         setListeners()
@@ -86,6 +90,42 @@ open class AdvancedSearchActivity : BaseActivity() {
 
     private fun getIntentValues() {
         patientListViewModel.origin = intent.getStringExtra(DefinedParams.ORIGIN) ?: ""
+        initTeleSupportLocation()
+    }
+
+    /**
+     * Health Educator (upazila) and Tele-counselor (division + district + upazila)
+     * must have a location before the Tele Support list is shown. The location chosen on Home is
+     * applied as the starting filter and remembered as the value the filter dialog resets to.
+     * Closes the screen if the mandatory location is missing from the launch intent.
+     */
+    private fun initTeleSupportLocation() {
+        if (patientListViewModel.origin != UIConstants.FOLLOW_UP) return
+        if (!CommonUtils.isHealthEducator() && !CommonUtils.isTeleCounselor()) return
+        // The view model survives rotation and keeps any filter the user applied since.
+        if (patientListViewModel.teleSupportLocation != null) return
+
+        val location = intent.extras?.let { extras ->
+            BundleCompat.getParcelable(
+                extras,
+                DefinedParams.TELE_SUPPORT_LOCATION,
+                PatientFilterByDivisionDistrictUpazila::class.java,
+            )
+        }
+        if (location == null || location.upazilaIds.isNullOrEmpty() ||
+            (CommonUtils.isTeleCounselor() && (location.divisionId == null || location.districtId == null))
+        ) {
+            finish()
+            return
+        }
+
+        patientListViewModel.teleSupportLocation = location
+        patientListViewModel.filter = FilterModel(
+            origin = UIConstants.FOLLOW_UP,
+            divisionId = location.divisionId,
+            districtId = location.districtId,
+            upazilaIds = location.upazilaIds,
+        )
     }
 
     @SuppressLint("SourceLockedOrientationActivity")

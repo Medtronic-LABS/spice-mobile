@@ -457,7 +457,11 @@ class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientS
 
             UIConstants.FOLLOW_UP -> {
                 shouldShowPatientHistory = true
-                fragmentVm.getTCPatientDetails(requireContext(), item.id!!)
+                fragmentVm.getTCPatientDetails(
+                    ctx = requireContext(),
+                    patientTrackId = item.id!!,
+                    upazilaId = item.upazilaId,
+                )
             }
 
             else -> {
@@ -533,10 +537,11 @@ class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientS
             item.id?.let {
                 shouldShowPatientHistory = false
                 fragmentVm.getTCPatientDetails(
-                    requireContext(),
-                    it,
-                    CommonUtils.getCallType(fragmentVm.followUpType),
-                    item.encounterId,
+                    ctx = requireContext(),
+                    patientTrackId = it,
+                    upazilaId = item.upazilaId,
+                    callType = CommonUtils.getCallType(fragmentVm.followUpType),
+                    encounterId = item.encounterId,
                 )
             }
         } else {

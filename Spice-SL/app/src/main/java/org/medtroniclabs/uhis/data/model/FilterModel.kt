@@ -1,5 +1,8 @@
 package org.medtroniclabs.uhis.data.model
 
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
+
 data class FilterModel(
     var origin: String? = null,
     var selectedTab: String? = null,
@@ -29,10 +32,11 @@ data class FilterModel(
     var upazilaIds: List<Long>? = null,
 )
 
+@Parcelize
 data class PatientFilterByDivisionDistrictUpazila(
     val divisionId: Long? = null,
     val districtId: Long? = null,
     val upazilaIds: List<Long>? = null,
-)
+) : Parcelable
 
 class CustomDate(var startDate: String? = null, var endDate: String? = null)
