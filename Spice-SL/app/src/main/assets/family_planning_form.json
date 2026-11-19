@@ -19,6 +19,7 @@
       "orderId": 1,
       "maxLength": 2,
       "minValue": 0,
+      "maxValue": 19,
       "title": "Number of Living Children",
       "titleCulture": "জীবিত বাচ্চার সংখ্যা",
       "viewType": "EditText",
