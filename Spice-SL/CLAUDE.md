@@ -34,9 +34,15 @@ Use the Gradle wrapper from `Spice-SL/` (`./gradlew`, not a bare `gradle`).
 
 ## Build flavors and signing
 
-`productFlavors` (dimension `version`, defined in `app/build.gradle.kts`): `dev` (default), `qa`, `staging`, `bracStaging`, `production`. Each flavor injects its own `API_BASE_URL`, `ADMIN_BASE_URL`, `SALT`, and `ROOM_DB_ENCRYPTION_KEY` via `BuildConfig`, sourced from `environment.properties` (not committed with real secrets — keys are read at configure time, e.g. `UHIS_DEV_API_BASE_URL`). Debug builds are disabled for the `production` flavor. Signing configs (`production`/`staging`/`nonProd`) load key aliases/passwords from the same `environment.properties` file and point at the `.jks` files under `app/`.
+`productFlavors` (dimension `version`, defined in `app/build.gradle.kts`): `dev` (default), `qa`, `staging`, `bracStaging`, `production`. Each flavor injects its own `API_BASE_URL`, `ADMIN_BASE_URL`, `SALT`, and `ROOM_DB_ENCRYPTION_KEY` via `BuildConfig`, sourced from `environment.properties` (not committed with real secrets — keys are read at configure time, e.g. `UHIS_DEV_API_BASE_URL`). Debug builds are disabled for the `production` flavor. Signing configs (`production`/`staging`/`nonProd`) load key aliases/passwords from the same `environment.properties` file and point at the `.jks` files under `app/keystore/` (gitignored, not in the repo).
 
 `compileSdk`/`targetSdk` 37, `minSdk` 24, Java/Kotlin target 17, AGP 9.2.1 with Kotlin's compiler built into AGP (no separate `kotlin-android` plugin — do not re-add it). Hilt is pinned to 2.60.1 and KSP to 2.3.11 specifically for AGP 9/Kotlin 2.4 compatibility; see the comments in the root and `:app`/`:analytics` `build.gradle.kts` before touching these versions.
+
+## Secrets: do not read `environment.properties` or `app/keystore/`
+
+`environment.properties` (project root, gitignored) holds keystore passwords, salt keys and DB encryption keys. The `.jks` signing keystores under `app/keystore/` (gitignored) hold the private signing keys. Do not read, grep, print, quote, encode or copy either. `.claude/settings.json` denies `Read` on both, plus common shell readers (`cat`, `head`, `tail`, `less`, `grep`, and for the keystores also `base64`, `xxd`, `strings`). Those deny rules don't catch every shell command, so treat this section as the rule itself. Listing `app/keystore/` to check which files exist is fine. When you need to know which keys exist, read the `envProperties["..."]` lookups in `app/build.gradle.kts` instead. To check signing, run `./gradlew :app:signingReport`, which prints fingerprints and not passwords.
+
+`AGENTS.md` repeats this rule for other AI tools (Codex, Cursor, Copilot, Gemini). If the secret files or the rule change, update `AGENTS.md`, this section and the deny list in `.claude/settings.json` together.
 
 ## Architecture
 
@@ -51,7 +57,7 @@ Key packages under `app/src/main/java/org/medtroniclabs/uhis/`:
 - `formgeneration/` — a dynamic form engine (`FormGenerator`, `DiagnosisGenerator`, `ExaminationGenerator`, listeners/config/model) that renders assessment questionnaires from configuration rather than hand-built layouts per form; most new assessment screens are built by composing this rather than raw views.
 - `offlinesync/` — WorkManager-based background sync (`ScheduledSyncWork`, `GetSyncStatusWorker`), backed by `repo/OfflineSyncRepository` and `data/offlinesync/`.
 - `di/` — Hilt modules (`AppModule`, `SecuredPreferenceAuthTokenProvider`).
-- `toggle/` — feature flags.
+- `toggle/` — the `LabeledSwitch` on/off UI widget (`ToggleableView`, `OnToggledListener`). Not feature flags; the app has no feature-flag mechanism.
 - `model/`, `data/` — DTOs/domain models, grouped by feature, mirroring the `ui/`/`repo/` split.
 
 The `:analytics` module is intentionally decoupled: it has its own Room database/schema and its own Retrofit client, and is consumed by `:app` purely through `AnalyticsRepository` (injected via Hilt) — don't reach into its internals from `:app` beyond that repository API.

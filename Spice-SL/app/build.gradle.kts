@@ -59,21 +59,21 @@ android {
             keyAlias = prodKeyAlias
             keyPassword = prodKeyPassword
             storePassword = prodStorePassword
-            storeFile = file("uhis_production.jks")
+            storeFile = file("keystore/uhis_production.p12")
         }
         // Signing Key for Staging Release
         create("staging") {
             keyAlias = stagingKeyAlias
             keyPassword = stagingKeyPassword
             storePassword = stagingStorePassword
-            storeFile = file("uhis_staging.jks")
+            storeFile = file("keystore/uhis_staging.p12")
         }
         // Signing key for Dev/QA
         create("nonProd") {
             keyAlias = nonProdKeyAlias
             keyPassword = nonProdKeyPassword
             storePassword = nonProdStorePassword
-            storeFile = file("uhis_non_prod.jks")
+            storeFile = file("keystore/uhis_non_prod.p12")
         }
     }
 
