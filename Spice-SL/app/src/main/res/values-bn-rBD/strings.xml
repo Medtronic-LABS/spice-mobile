@@ -431,7 +431,7 @@
     <string name="title_neonate">নবজাতক</string>
     <string name="neonate_outcome" translatable="false">Neonate Outcome</string>
     <string name="male">পুরুষ</string>
-    <string name="female">মহিলা</string>
+    <string name="female">নারী</string>
     <string name="gender_other">অন্যান্য</string>
     <string name="state_of_baby">শিশুর অবস্থা</string>
     <string name="abnormal">অস্বাভাবিক</string>
@@ -1869,7 +1869,7 @@
         <item>নরপ্লান্ট</item>
         <item>আই ইউ ডি  (গর্ভনিরোধক যন্ত্র)</item>
         <item>কনডম</item>
-        <item>মহিলা বন্ধ্যাকরণ</item>
+        <item>নারী বন্ধ্যাকরণ</item>
         <item>পুরুষ বন্ধ্যাকরণ</item>
         <item>কোনোটি নয়</item>
     </string-array>
