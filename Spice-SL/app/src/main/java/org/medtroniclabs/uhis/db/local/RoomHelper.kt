@@ -675,6 +675,8 @@ interface RoomHelper {
 
     suspend fun getAllChiefDoms(): List<ChiefDomEntity>
 
+    suspend fun getChiefdomById(chiefdomId: Long): ChiefDomEntity?
+
     suspend fun getChiefDomsByDistrictId(districtId: Long): List<ChiefDomEntity>
 
     suspend fun getAllDistricts(): List<DistrictEntity>

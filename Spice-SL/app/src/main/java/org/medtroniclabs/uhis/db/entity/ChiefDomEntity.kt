@@ -13,7 +13,18 @@ data class ChiefDomEntity(
     val code: String? = null,
     val districtId: Long,
 ) {
+    /**
+     * True for the Nurse's own upazila (the upazila of the default health facility) in user-data.
+     * Only read while saving user-data, so it is not a column.
+     */
     @Ignore
-    @SerializedName("isDistrictChiefdom")
-    var isDistrictChiefdom: Boolean? = false
+    @SerializedName("isDefault")
+    var isDefault: Boolean? = false
 }
+
+/**
+ * Picks the Nurse's own upazila from the user-data chiefdoms: the one flagged isDefault,
+ * else the first (an older backend sends only the own upazila and no flag).
+ */
+internal fun resolveDefaultChiefdom(chiefdoms: List<ChiefDomEntity>): ChiefDomEntity? =
+    chiefdoms.firstOrNull { it.isDefault == true } ?: chiefdoms.firstOrNull()

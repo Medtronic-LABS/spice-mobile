@@ -20,6 +20,7 @@ import org.medtroniclabs.uhis.appextensions.postSuccess
 import org.medtroniclabs.uhis.common.AppConstants
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.EntityMapper
+import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.data.ErrorResponse
 import org.medtroniclabs.uhis.data.LocalSpinnerResponse
@@ -258,7 +259,9 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                 when (type) {
                     DefinedParams.CHIEF_DOM -> {
                         programListResponse.postLoading()
-                        val response = onBoardingRepo.getAllChiefDoms()
+                        // user-data holds the Nurse's whole district; a Nurse enrolls into their own upazila only.
+                        val ownUpazilaId = SecuredPreference.getLong(SecuredPreference.EnvironmentKey.DEFAULT_CHIEFDOM_ID_FOR_NURSE.name)
+                        val response = listOfNotNull(onBoardingRepo.getChiefdomById(ownUpazilaId))
                         programListResponse.postValue(
                             Resource(
                                 ResourceState.SUCCESS,
@@ -306,46 +309,6 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
             }
         }
     }
-
-//    fun fetchMentalHealthQuestions(id: String, type: String) {
-//        viewModelScope.launch(dispatcherIO) {
-//            var mhResponse = mentalHealthQuestions.value?.data
-//            mentalHealthQuestions.postLoading()
-//            try {
-//                if (CommonUtils.isAfrica()) {
-//                    val phq4Questions = onBoardingRepo.getMHQuestionsByType(type = DefinedParams.PHQ4)
-//                    val phq9Questions = onBoardingRepo.getMHQuestionsByType(type = DefinedParams.PHQ9)
-//                    val gad7Questions = onBoardingRepo.getMHQuestionsByType(type = DefinedParams.GAD7)
-//                    if (mhResponse == null)
-//                        mhResponse = HashMap()
-//
-//                    mhResponse[DefinedParams.PHQ4] =
-//                        LocalSpinnerResponse(
-//                            tag = DefinedParams.PHQ4_Mental_Health,
-//                            response = phq4Questions
-//                        )
-//                    mhResponse[DefinedParams.PHQ9] =
-//                        LocalSpinnerResponse(
-//                            tag = DefinedParams.PHQ9_Mental_Health,
-//                            response = phq9Questions
-//                        )
-//                    mhResponse[DefinedParams.GAD7] =
-//                        LocalSpinnerResponse(
-//                            tag = DefinedParams.GAD7_Mental_Health,
-//                            response = gad7Questions
-//                        )
-//                } else {
-//                    val questions = onBoardingRepo.getMHQuestionsByType(type = type)
-//                    mhResponse = HashMap()
-//                    mhResponse[type] = LocalSpinnerResponse(tag = id, response = questions)
-//                }
-//
-//                mentalHealthQuestions.postValue(Resource(ResourceState.SUCCESS, mhResponse))
-//            } catch (e: Exception) {
-//                mentalHealthQuestions.postValue(Resource(ResourceState.ERROR))
-//            }
-//        }
-//    }
 
     fun validateQRCode(
         context: Context,

@@ -48,6 +48,7 @@ import org.medtroniclabs.uhis.db.entity.SignsAndSymptomsEntity
 import org.medtroniclabs.uhis.db.entity.SubVillageEntity
 import org.medtroniclabs.uhis.db.entity.UserProfileEntity
 import org.medtroniclabs.uhis.db.entity.VillageEntity
+import org.medtroniclabs.uhis.db.entity.resolveDefaultChiefdom
 import org.medtroniclabs.uhis.db.local.RoomHelper
 import org.medtroniclabs.uhis.mappingkey.PregnantWomen
 import org.medtroniclabs.uhis.model.CultureLocaleModel
@@ -147,7 +148,7 @@ class MetaRepository @Inject constructor(
                             )
 
                             chiefdoms?.let { chiefdomList ->
-                                chiefdomList.firstOrNull { it.isDistrictChiefdom != true }?.let {
+                                resolveDefaultChiefdom(chiefdomList)?.let {
                                     SecuredPreference.putLong(SecuredPreference.EnvironmentKey.DEFAULT_CHIEFDOM_ID_FOR_NURSE.name, it.id)
                                 }
 

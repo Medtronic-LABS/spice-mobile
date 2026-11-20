@@ -12,8 +12,10 @@ import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.appextensions.postSuccess
 import org.medtroniclabs.uhis.appextensions.setError
 import org.medtroniclabs.uhis.common.CVDRiskCalculator
+import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.ncd.BPLogList
 import org.medtroniclabs.uhis.data.registration.PatientDetailsModel
+import org.medtroniclabs.uhis.db.entity.VillageEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.model.PatientDetailRequest
 import org.medtroniclabs.uhis.network.resource.Resource
@@ -21,6 +23,16 @@ import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.repo.MedicalReviewRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
 import javax.inject.Inject
+
+/**
+ * A patient is from another upazila when their union is not one of the Nurse's own upazila's.
+ * A union missing from the local table counts as another upazila; no union keeps edit available.
+ */
+internal fun isFromOtherUpazila(
+    patientUnionId: Long?,
+    patientUnion: VillageEntity?,
+    ownUpazilaId: Long,
+): Boolean = patientUnionId != null && patientUnion?.chiefdomId != ownUpazilaId
 
 @HiltViewModel
 class NurseBioDataViewModel @Inject constructor(
@@ -32,6 +44,23 @@ class NurseBioDataViewModel @Inject constructor(
 
     val patientDetailsResponse = MutableLiveData<Resource<PatientDetailsModel>>()
     var isSummary: Boolean = false
+
+    /**
+     * True when the patient belongs to an upazila other than the Nurse's own; bio-data edit is
+     * hidden for them, because patient edit's Union list holds only the Nurse's own unions.
+     */
+    val isOtherUpazilaPatient = MutableLiveData<Boolean>()
+
+    /**
+     * Resolves the patient's upazila from their union ([patientUnionId]) in the local village table.
+     */
+    fun checkPatientUpazila(patientUnionId: Long?) {
+        viewModelScope.launch(dispatcherIO) {
+            val union = patientUnionId?.let { medicalReviewRepo.getVillageById(it) }
+            val ownUpazilaId = SecuredPreference.getLong(SecuredPreference.EnvironmentKey.DEFAULT_CHIEFDOM_ID_FOR_NURSE.name)
+            isOtherUpazilaPatient.postValue(isFromOtherUpazila(patientUnionId, union, ownUpazilaId))
+        }
+    }
 
     // Holds the locally computed CVD risk used when the backend payload doesn't carry a score.
     val cvdRiskResult = MutableLiveData<CVDRiskCalculator.CVDRiskResult>()

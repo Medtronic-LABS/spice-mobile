@@ -24,9 +24,82 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
+        <!-- Nurse My Patients "Searching in" upazila selector; shown from PatientListFragment. -->
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tvSearchingInLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:text="@string/searching_in"
+            android:textColor="@color/navy_blue"
+            android:textSize="@dimen/_12ssp"
+            android:visibility="gone"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <LinearLayout
+            android:id="@+id/llUpazilaSelector"
+            android:layout_width="0dp"
+            android:layout_height="45dp"
+            android:layout_marginTop="@dimen/_4sdp"
+            android:background="@drawable/edittext_background"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/_10sdp"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvSearchingInLabel">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/ivUpazilaPin"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_location_pin" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/tvSelectedUpazila"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_8sdp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:singleLine="true"
+                android:textColor="@color/navy_blue"
+                android:textSize="@dimen/_14ssp"
+                tools:text="Kaliganj" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/tvMyUpazilaTag"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_6sdp"
+                android:background="@drawable/bg_my_upazila_tag"
+                android:paddingHorizontal="@dimen/_6sdp"
+                android:paddingVertical="@dimen/_2sdp"
+                android:text="@string/my_upazila"
+                android:textColor="@color/navy_blue"
+                android:textSize="@dimen/_10ssp" />
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/ivUpazilaArrow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_8sdp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_spinner_arrow_down" />
+
+        </LinearLayout>
+
         <include
             android:id="@+id/llExactSearch"
-            layout="@layout/bd_patient_search_layout" />
+            layout="@layout/bd_patient_search_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:layout_constraintTop_toBottomOf="@id/llUpazilaSelector" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

@@ -59,6 +59,8 @@ class OnBoardingRepository @Inject constructor(
 
     suspend fun getAllChiefDoms(): List<ChiefDomEntity> = roomHelper.getAllChiefDoms()
 
+    suspend fun getChiefdomById(chiefdomId: Long): ChiefDomEntity? = roomHelper.getChiefdomById(chiefdomId)
+
     suspend fun validateQRCodeValidation(qrCodeRequest: QRCodeRequest) = apiHelper.validateQRCodeValidation(qrCodeRequest)
 
     suspend fun updateSequenceCode(

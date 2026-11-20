@@ -12,6 +12,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import android.widget.PopupWindow
 import android.widget.TextView
 import android.widget.TextView.OnEditorActionListener
 import android.widget.Toast
@@ -21,6 +22,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -43,6 +45,10 @@ import org.medtroniclabs.uhis.data.model.PatientDetails
 import org.medtroniclabs.uhis.data.model.PatientListResModel
 import org.medtroniclabs.uhis.data.model.SortModel
 import org.medtroniclabs.uhis.databinding.FragmentPatientListBinding
+import org.medtroniclabs.uhis.databinding.ItemUpazilaHeaderBinding
+import org.medtroniclabs.uhis.databinding.ItemUpazilaOptionBinding
+import org.medtroniclabs.uhis.databinding.PopupUpazilaListBinding
+import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.network.resource.ResourceState
@@ -151,6 +157,8 @@ class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientS
                 ""
             }
         }
+
+        initUpazilaSelector()
     }
 
     override fun onResume() {
@@ -266,6 +274,9 @@ class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientS
 
         fragmentVm.userUnionListResponse.observe(viewLifecycleOwner) {
             fragmentVm.refreshPatients()
+        }
+        activityVm.districtUpazilasLiveData.observe(viewLifecycleOwner) {
+            updateUpazilaSelector()
         }
         fragmentVm.patientVisitResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
@@ -923,6 +934,109 @@ class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientS
         binding.rvPatientsList.addOnLayoutChangeListener(patientListLayoutListener)
         clearQrSearch()
         callPatientsAPI()
+    }
+
+    private var upazilaPopup: PopupWindow? = null
+
+    private fun isUpazilaSelectorEnabled(): Boolean = CommonUtils.isNurse() && fragmentVm.origin == UIConstants.MY_PATIENTS_UNIQUE_ID
+
+    /**
+     * Shows the Nurse My Patients "Searching in" selector, loads the district's upazilas and,
+     * when no upazila is in the filter yet, scopes the search to the Nurse's own upazila.
+     */
+    private fun initUpazilaSelector() {
+        if (!isUpazilaSelectorEnabled()) return
+        binding.llUpazilaSelector.safeClickListener { showUpazilaPopup(it) }
+        val ownUpazilaId = activityVm.ownUpazilaId()
+        if (activityVm.filter?.upazilaIds.isNullOrEmpty() && ownUpazilaId > 0) {
+            val scopedFilter = activityVm.filterForUpazila(ownUpazilaId)
+            activityVm.filter = scopedFilter
+            fragmentVm.filter = scopedFilter
+        }
+        activityVm.loadDistrictUpazilas()
+    }
+
+    private fun updateUpazilaSelector() {
+        val upazilas = activityVm.districtUpazilasLiveData.value.orEmpty()
+        val isShown = upazilas.isNotEmpty()
+        binding.tvSearchingInLabel.isVisible = isShown
+        binding.llUpazilaSelector.isVisible = isShown
+        if (!isShown) return
+
+        val selectedId = activityVm.selectedUpazilaId()
+        binding.tvSelectedUpazila.text = (upazilas.firstOrNull { it.id == selectedId } ?: upazilas.first()).name
+        binding.tvMyUpazilaTag.isVisible = selectedId == activityVm.ownUpazilaId()
+    }
+
+    /**
+     * Opens the upazila list under the selector: own upazila (tagged) first, then the others.
+     */
+    private fun showUpazilaPopup(anchor: View) {
+        val upazilas = activityVm.districtUpazilasLiveData.value.orEmpty()
+        if (upazilas.isEmpty() || upazilaPopup?.isShowing == true) return
+        val popupBinding = PopupUpazilaListBinding.inflate(layoutInflater)
+        val selectedId = activityVm.selectedUpazilaId()
+        upazilas.forEachIndexed { index, upazila ->
+            if (index == 1) {
+                ItemUpazilaHeaderBinding.inflate(layoutInflater, popupBinding.llUpazilaOptions, true)
+            }
+            val row = ItemUpazilaOptionBinding.inflate(layoutInflater, popupBinding.llUpazilaOptions, true)
+            val isSelected = upazila.id == selectedId
+            row.tvUpazilaName.text = upazila.name
+            row.tvUpazilaTag.isVisible = index == 0
+            row.ivUpazilaTick.isVisible = isSelected
+            row.root.isSelected = isSelected
+            row.root.safeClickListener {
+                upazilaPopup?.dismiss()
+                onUpazilaPicked(upazila)
+            }
+        }
+        popupBinding.root.measure(
+            View.MeasureSpec.makeMeasureSpec(anchor.width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+        )
+        val height = minOf(popupBinding.root.measuredHeight, resources.displayMetrics.heightPixels / 2)
+        upazilaPopup = PopupWindow(popupBinding.root, anchor.width, height, true).apply {
+            elevation = resources.getDimension(R.dimen._8sdp)
+            setOnDismissListener { upazilaPopup = null }
+            showAsDropDown(anchor, 0, resources.getDimensionPixelSize(R.dimen._4sdp))
+        }
+    }
+
+    /**
+     * Scopes the search to [upazila] in both ViewModels' filter (the filter dialog reads the
+     * activity one, the search the fragment one) and returns the screen to its pre-search state.
+     */
+    private fun onUpazilaPicked(upazila: ChiefDomEntity) {
+        if (upazila.id == activityVm.selectedUpazilaId()) return
+        val scopedFilter = activityVm.filterForUpazila(upazila.id)
+        activityVm.filter = scopedFilter
+        fragmentVm.filter = scopedFilter
+        updateUpazilaSelector()
+        resetToPreSearchState()
+    }
+
+    private fun resetToPreSearchState() {
+        // Clear searchPatientId first so the search TextWatcher does not post a "0 found" result.
+        fragmentVm.searchPatientId = ""
+        binding.llExactSearch.etPatientSearch.text
+            ?.clear()
+        clearQrSearch()
+        patientsListAdapter.submitData(lifecycle, PagingData.empty())
+        binding.apply {
+            tvPatientCount.visibility = View.GONE
+            tvNoPatientsFound.visibility = View.GONE
+            btnEnrol.visibility = View.GONE
+            btnScreening.visibility = View.GONE
+            rvPatientsList.visibility = View.GONE
+            llSortFilter.root.visibility = View.GONE
+        }
+    }
+
+    override fun onDestroyView() {
+        upazilaPopup?.dismiss()
+        upazilaPopup = null
+        super.onDestroyView()
     }
 
     override fun getUserJourney(): String = fragmentVm.eventName

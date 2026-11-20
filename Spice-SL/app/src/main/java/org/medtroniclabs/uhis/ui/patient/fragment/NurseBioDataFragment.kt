@@ -73,9 +73,6 @@ class NurseBioDataFragment : BaseFragment<FragmentNurseBioDataBinding>(), View.O
 
     private fun initView() {
         nurseBioDataViewModel.isSummary = arguments?.getBoolean(DefinedParams.IS_SUMMARY) == true
-        if (nurseBioDataViewModel.isSummary) {
-            binding.editGroup.visibility = View.GONE
-        }
 
         binding.ivEdit.safeClickListener(this)
         binding.tvEdit.safeClickListener(this)
@@ -142,6 +139,10 @@ class NurseBioDataFragment : BaseFragment<FragmentNurseBioDataBinding>(), View.O
     }
 
     private fun attachObserver() {
+        nurseBioDataViewModel.isOtherUpazilaPatient.observe(viewLifecycleOwner) { isOtherUpazila ->
+            // Bio-data edit only; If other upazilla hide it, else show it
+            binding.editGroup.visibility = if (isOtherUpazila) View.GONE else View.VISIBLE
+        }
         nurseViewModel.patientDetailsValue?.let { data ->
             // nurseViewModel.newPatientId = data.patientId
             showBioData(data)
@@ -238,6 +239,9 @@ class NurseBioDataFragment : BaseFragment<FragmentNurseBioDataBinding>(), View.O
 
     private fun showBioData(data: PatientDetailsModel) {
         currentPatientDetails = data
+        if (!nurseBioDataViewModel.isSummary) {
+            nurseBioDataViewModel.checkPatientUpazila(data.villageId)
+        }
         with(binding) {
             // patient/patientDetails returns the confirmed diagnoses under
             // patientConfirmDiagnosis; confirmDiagnosis can be null in that payload.

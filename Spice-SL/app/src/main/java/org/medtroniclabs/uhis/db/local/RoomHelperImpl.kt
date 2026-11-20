@@ -1145,6 +1145,8 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun getAllChiefDoms(): List<ChiefDomEntity> = metaDataDAO.getAllChiefDoms()
 
+    override suspend fun getChiefdomById(chiefdomId: Long): ChiefDomEntity? = metaDataDAO.getChiefdomById(chiefdomId)
+
     override suspend fun getChiefDomsByDistrictId(districtId: Long): List<ChiefDomEntity> = metaDataDAO.getChiefDomsByDistrictId(districtId)
 
     override suspend fun getAllDistricts(): List<DistrictEntity> = metaDataDAO.getAllDistricts()
