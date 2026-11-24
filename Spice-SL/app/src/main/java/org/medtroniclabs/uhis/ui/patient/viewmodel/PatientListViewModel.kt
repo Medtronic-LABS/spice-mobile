@@ -152,6 +152,30 @@ class PatientListViewModel @Inject constructor(
     var callStartTime: Long? = null
     var eventName: String = ""
 
+    /** Tele Support: skip refetch on revisit after a successful load. Per-tab (fragment) VM only. */
+    var hasLoadedList = false
+
+    /**
+     * Activity [listCacheVersion] this tab loaded under (per-tab VM). Stamp on each reload;
+     * resume reuses the list only when this equals [listCacheVersion] and [hasLoadedList].
+     */
+    var loadedListVersion = -1
+
+    /**
+     * Shared Tele Support cache generation. Use only on the Activity-scoped VM (`activityVm`);
+     * bump via [invalidateAllTabs] for shared changes (filter, Screened patientType clear,
+     * Call Results submit). Search/sort clear only this tab's [hasLoadedList].
+     */
+    var listCacheVersion = 0
+        private set
+
+    /**
+     * Marks every Tele Support tab's cached list stale. Call on the Activity-scoped VM only.
+     */
+    fun invalidateAllTabs() {
+        listCacheVersion++
+    }
+
     @Inject
     lateinit var connectivityManager: ConnectivityManager
 
@@ -212,6 +236,9 @@ class PatientListViewModel @Inject constructor(
 
     override fun patientsCount(count: String) {
         totalPatientCount.postValue(count)
+        if (origin == UIConstants.FOLLOW_UP) {
+            hasLoadedList = true
+        }
     }
 
     private fun isSiteBasedSearch(): Boolean = origin != UIConstants.ENROLLMENT_UNIQUE_ID

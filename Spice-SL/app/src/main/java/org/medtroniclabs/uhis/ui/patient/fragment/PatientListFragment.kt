@@ -75,6 +75,17 @@ import org.medtroniclabs.uhis.common.DefinedParams as CommonDefinedParams
 @AndroidEntryPoint
 class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientSelectionListener, CallRegisterInterface, FilterSortInterface {
     private val activityVm: PatientListViewModel by activityViewModels()
+
+    /**
+     * This tab's view model, and with it the tab's Paging cache (`patientsDataSource`, which is
+     * `cachedIn(viewModelScope)`). Deliberately fragment-scoped: several of its LiveData are
+     * one-shot events rather than state, and dying with the fragment is what stops a rebuilt page
+     * replaying them. The Activity instead keeps every Tele Support page alive via
+     * `offscreenPageLimit`, so the cache survives a tab switch without outliving the fragment.
+     *
+     * Shared list-cache version lives on [activityVm] (`listCacheVersion` /
+     * `invalidateAllTabs()`), not here — see those docs on [PatientListViewModel].
+     */
     private val fragmentVm: PatientListViewModel by viewModels()
     private lateinit var patientsListAdapter: PatientsListAdapter
     private var dialerOpened = false
@@ -171,11 +182,52 @@ class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientS
             fragmentVm.isCallRegistered.postValue(false)
         }
         if (isFollowUp()) {
-            callPatientsAPI()
+            // Search is cleared on every resume; if this tab had a search, drop only this tab's
+            // cache so we reload the full list instead of keeping search results with an empty box.
+            // Search is per-tab state, so sibling tabs keep their caches.
+            val hadSearch = fragmentVm.searchPatientId.isNotBlank()
+            // Reset the field state before the text: clearing the box fires the search
+            // TextWatcher, and its "had a search" guard must already be false so it does not
+            // start a second reload on top of the one below.
+            fragmentVm.searchPatientId = ""
+            binding.llExactSearch.etPatientSearch.text
+                ?.clear()
+            if (hadSearch) {
+                fragmentVm.hasLoadedList = false
+            }
+            // Reuse this tab's list when it has loaded once and shared state (filter / call-result /
+            // Screened patientType) has not changed since — i.e. loadedListVersion still matches
+            // activityVm.listCacheVersion. Otherwise refetch.
+            val cacheValid = fragmentVm.hasLoadedList &&
+                fragmentVm.loadedListVersion == activityVm.listCacheVersion
+            if (!cacheValid) {
+                callPatientsAPI()
+            }
+        } else {
+            binding.llExactSearch.etPatientSearch.text
+                ?.clear()
+            fragmentVm.searchPatientId = ""
         }
-        binding.llExactSearch.etPatientSearch.text
-            ?.clear()
-        fragmentVm.searchPatientId = ""
+    }
+
+    /**
+     * Tele Support tabs share one Activity loader, so only the selected tab may show or hide it;
+     * otherwise a background page finishing would blank the visible tab's spinner.
+     * Deliberately keyed on the selected tab rather than [isResumed]: a response that lands while
+     * the Activity is paused must still hide the loader, or it stays stranded over the screen.
+     */
+    private fun ownsSharedLoader(): Boolean =
+        !isFollowUp() ||
+            activityVm.selectedNavTab?.uppercase()?.replace(" ", "_") == fragmentVm.followUpType
+
+    override fun showLoading() {
+        if (!ownsSharedLoader()) return
+        super.showLoading()
+    }
+
+    override fun hideLoading() {
+        if (!ownsSharedLoader()) return
+        super.hideLoading()
     }
 
     private fun setListeners() {
@@ -769,6 +821,15 @@ class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientS
         if (connectivityManager.isNetworkAvailable()) {
             binding.rvPatientsList.addOnLayoutChangeListener(patientListLayoutListener)
             clearQrSearch()
+            // Search (or clear-search) only changes this tab's list, so sibling caches stand
+            // (no invalidateAllTabs). Drop this tab's cache and stamp the current shared
+            // listCacheVersion: after load, hasLoadedList becomes true and resume can reuse
+            // this list while versions still match. If we skipped the stamp after a shared
+            // bump (loadedListVersion != listCacheVersion), every later resume would refetch.
+            if (isFollowUp()) {
+                fragmentVm.hasLoadedList = false
+                fragmentVm.loadedListVersion = activityVm.listCacheVersion
+            }
             getPatients()
         } else {
             (activity as BaseActivity).showErrorDialogue(
@@ -802,6 +863,15 @@ class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientS
 
     private fun callPatientsAPI() {
         dialerOpened = false // Reset only when a new API call is made
+        // Mark this tab's list as loading under the current shared generation. Stamp
+        // loadedListVersion = listCacheVersion so that: (1) if versions were already equal,
+        // resume can reuse this list after patientsCount sets hasLoadedList; (2) if this tab
+        // was stale (loadedListVersion != listCacheVersion after filter / call-result / etc.),
+        // catching up here prevents endless refetch on every later resume.
+        if (isFollowUp()) {
+            fragmentVm.hasLoadedList = false
+            fragmentVm.loadedListVersion = activityVm.listCacheVersion
+        }
         binding.tvPatientCount.visibility = View.GONE
         patientsListAdapter.submitData(lifecycle, PagingData.empty())
         if (displayPatients()) {
@@ -904,7 +974,12 @@ class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientS
     }
 
     override fun callRegisterStatus(isSuccess: Boolean) {
-        if (isSuccess) callPatientsAPI()
+        if (isSuccess) {
+            // Call Results submit can move/drop the patient on other tabs too.
+            // callPatientsAPI() refreshes only this tab; bump version so siblings refetch on open.
+            if (isFollowUp()) activityVm.invalidateAllTabs()
+            callPatientsAPI()
+        }
     }
 
     private val refreshPatientList =
@@ -926,6 +1001,11 @@ class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientS
         activityVm.filter = filterModel
         binding.rvPatientsList.addOnLayoutChangeListener(patientListLayoutListener)
         clearQrSearch()
+        // Filter is shared across tabs. callPatientsAPI() reloads only this tab; without a version
+        // bump, siblings still look cache-valid (hasLoadedList + old loadedListVersion) and would
+        // keep showing their pre-filter list when opened. invalidateAllTabs() on activityVm marks
+        // them stale.
+        if (isFollowUp()) activityVm.invalidateAllTabs()
         callPatientsAPI()
     }
 
@@ -933,6 +1013,8 @@ class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientS
         fragmentVm.sort = sortModel
         binding.rvPatientsList.addOnLayoutChangeListener(patientListLayoutListener)
         clearQrSearch()
+        // Sort is per-tab only, so no invalidateAllTabs(): callPatientsAPI() drops this tab's
+        // cache and sibling tabs keep their own lists.
         callPatientsAPI()
     }
 
