@@ -82,7 +82,7 @@
       "errorMessage": "Please select a valid option",
       "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
       "title": "Are there any fluid-filled blisters or red rashes on the body?",
-      "titleCulture": "শরীরের উপরে মেঘতা ফোসকাড়ি বা লাল লাল দাগ/গাঁটা আছে কিনা।",
+      "titleCulture": "শরীরের উপরে মেসতা ফুসকুড়ি বা লাল লাল দাগ/গাঁটা আছে কিনা।",
       "viewType": "SingleSelectionView",
       "visibility": "visible",
       "condition": []
