@@ -29,8 +29,8 @@ android {
         applicationId = "org.medtroniclabs.uhis"
         minSdk = 24
         targetSdk = 37
-        versionCode = 45
-        versionName = "1.9.0"
+        versionCode = 47
+        versionName = "1.10.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled = true
         resValue("color", "toolbar_color", "#2514BE")
@@ -59,14 +59,14 @@ android {
             keyAlias = prodKeyAlias
             keyPassword = prodKeyPassword
             storePassword = prodStorePassword
-            storeFile = file("uhis_production.jks")
+            storeFile = file("keystore/uhis_production.p12")
         }
         // Signing Key for Staging Release
         create("staging") {
             keyAlias = stagingKeyAlias
             keyPassword = stagingKeyPassword
             storePassword = stagingStorePassword
-            storeFile = file("uhis_staging.jks")
+            storeFile = file("keystore/uhis_staging.p12")
         }
         // Signing key for Dev/QA
         create("nonProd") {
@@ -74,7 +74,7 @@ android {
                 keyAlias = nonProdKeyAlias
                 keyPassword = nonProdKeyPassword
                 storePassword = nonProdStorePassword
-                storeFile = file("uhis_non_prod.jks")
+                storeFile = file("keystore/uhis_non_prod.p12")
             } else {
                 // No environment.properties (fresh clone, CI): sign with the default debug key so the APK still builds.
                 initWith(signingConfigs.getByName("debug"))

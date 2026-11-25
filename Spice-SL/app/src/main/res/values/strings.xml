@@ -1908,6 +1908,9 @@
     <string name="both">Both</string>
     <string name="both_hypertension_and_diabetes">Both (HTN and DM)</string>
     <string name="upazila">Upazila</string>
+    <string name="searching_in">Searching in</string>
+    <string name="my_upazila">My upazila</string>
+    <string name="other_upazilas_of_district">Other upazilas of district</string>
     <string name="upazilla_health_complex">Upazila Health Complex</string>
     <string name="unsuccessful">Unsuccessful</string>
     <string name="willing_to_visit_uhc">Willing to visit UHC?</string>

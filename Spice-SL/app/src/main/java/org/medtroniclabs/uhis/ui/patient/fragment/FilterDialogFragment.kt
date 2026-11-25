@@ -379,6 +379,8 @@ class FilterDialogFragment : BaseDialogFragment<FragmentFilterDialogBinding>() {
                             registrationDate = getRegistrationDate(),
                             healthCondition = getHealthCondition(),
                             isDefaultPcFilter = true,
+                            // "Searching in" upazila from My Patients; not a dialog field, so carry it over.
+                            upazilaIds = filterModel.upazilaIds,
                         )
                         enableApplyBtn(requestModel, action == DefinedParams.FILTER_APPLY)
                     }

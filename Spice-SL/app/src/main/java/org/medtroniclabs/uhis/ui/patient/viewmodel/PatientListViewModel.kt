@@ -59,6 +59,22 @@ import org.medtroniclabs.uhis.ui.patient.UIConstants
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
+/**
+ * Orders the upazilas of the Nurse's district for the "Searching in" selector: the Nurse's
+ * own upazila first, then the rest of its district by name. Empty when the own upazila is unknown.
+ */
+internal fun orderDistrictUpazilas(
+    upazilas: List<ChiefDomEntity>,
+    ownUpazilaId: Long,
+): List<ChiefDomEntity> {
+    val own = upazilas.firstOrNull { it.id == ownUpazilaId } ?: return emptyList()
+    val others = upazilas
+        .filter { it.districtId == own.districtId && it.id != own.id }
+        .distinctBy { it.id }
+        .sortedBy { it.name }
+    return listOf(own) + others
+}
+
 @HiltViewModel
 class PatientListViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
@@ -136,6 +152,30 @@ class PatientListViewModel @Inject constructor(
     var callStartTime: Long? = null
     var eventName: String = ""
 
+    /** Tele Support: skip refetch on revisit after a successful load. Per-tab (fragment) VM only. */
+    var hasLoadedList = false
+
+    /**
+     * Activity [listCacheVersion] this tab loaded under (per-tab VM). Stamp on each reload;
+     * resume reuses the list only when this equals [listCacheVersion] and [hasLoadedList].
+     */
+    var loadedListVersion = -1
+
+    /**
+     * Shared Tele Support cache generation. Use only on the Activity-scoped VM (`activityVm`);
+     * bump via [invalidateAllTabs] for shared changes (filter, Screened patientType clear,
+     * Call Results submit). Search/sort clear only this tab's [hasLoadedList].
+     */
+    var listCacheVersion = 0
+        private set
+
+    /**
+     * Marks every Tele Support tab's cached list stale. Call on the Activity-scoped VM only.
+     */
+    fun invalidateAllTabs() {
+        listCacheVersion++
+    }
+
     @Inject
     lateinit var connectivityManager: ConnectivityManager
 
@@ -144,6 +184,12 @@ class PatientListViewModel @Inject constructor(
 
     private var allUpazila = listOf<ChiefDomEntity>()
     private var allDistricts = listOf<DistrictEntity>()
+
+    /**
+     * Upazilas of the Nurse's district for the My Patients "Searching in" selector,
+     * the Nurse's own upazila first.
+     */
+    val districtUpazilasLiveData = MutableLiveData<List<ChiefDomEntity>>()
 
     /**
      * A flag to mutate the patient visit create date based on given magnitude
@@ -190,6 +236,9 @@ class PatientListViewModel @Inject constructor(
 
     override fun patientsCount(count: String) {
         totalPatientCount.postValue(count)
+        if (origin == UIConstants.FOLLOW_UP) {
+            hasLoadedList = true
+        }
     }
 
     private fun isSiteBasedSearch(): Boolean = origin != UIConstants.ENROLLMENT_UNIQUE_ID
@@ -516,6 +565,35 @@ class PatientListViewModel @Inject constructor(
         }
     }
 
+    fun ownUpazilaId(): Long = SecuredPreference.getLong(SecuredPreference.EnvironmentKey.DEFAULT_CHIEFDOM_ID_FOR_NURSE.name)
+
+    /**
+     * The "Searching in" upazila held in [filter], else the Nurse's own.
+     * Only My Patients uses the filter's upazilaIds this way.
+     */
+    fun selectedUpazilaId(): Long =
+        filter
+            ?.upazilaIds
+            ?.firstOrNull()
+            ?.takeIf { origin == UIConstants.MY_PATIENTS_UNIQUE_ID }
+            ?: ownUpazilaId()
+
+    /**
+     * A fresh My Patients filter holding only [upazilaId] (the Nurse's own included). Every other
+     * filter is dropped on an upazila change: the Filter button is hidden until the next search,
+     * so a carried-over filter would apply unseen.
+     */
+    fun filterForUpazila(upazilaId: Long): FilterModel = FilterModel(upazilaIds = listOf(upazilaId))
+
+    /**
+     * Loads the upazilas of the Nurse's district from the local chiefdom table.
+     */
+    fun loadDistrictUpazilas() {
+        viewModelScope.launch(dispatcherIO) {
+            districtUpazilasLiveData.postValue(orderDistrictUpazilas(medicalReviewRepo.getAllChiefDoms(), ownUpazilaId()))
+        }
+    }
+
     /**
      * Health Educators have a single district, so the district step is skipped and the upazilas
      * of their district are listed directly.
@@ -528,8 +606,7 @@ class PatientListViewModel @Inject constructor(
 
     fun getAllUnionList() {
         viewModelScope.launch(dispatcherIO) {
-            val chiefDomId = SecuredPreference.getLong(SecuredPreference.EnvironmentKey.DEFAULT_CHIEFDOM_ID_FOR_NURSE.name)
-            val response = onBoardingRepo.getVillageList(chiefDomId)
+            val response = onBoardingRepo.getVillageList(selectedUpazilaId())
             unionListResponse.postValue(
                 Resource(
                     ResourceState.SUCCESS,

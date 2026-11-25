@@ -141,6 +141,7 @@ open class AdvancedSearchActivity : BaseActivity() {
         tabIds.forEachIndexed { index, id ->
             val tv = switchTabLayout.findViewById<TextView>(id)
             tv.safeClickListener {
+                if (index >= tabs.size) return@safeClickListener
                 patientListViewModel.selectedNavTab = tabs.getOrNull(index)
                 changeTab(index)
                 scrollToTab(tv, offset = 50 * index)
@@ -232,10 +233,17 @@ open class AdvancedSearchActivity : BaseActivity() {
 
         override fun onPageSelected(position: Int) {
             super.onPageSelected(position)
+            // With offscreenPageLimit keeping all pages alive, setCurrentItem(..., false) often
+            // skips onPageScrolled, so drive tab highlight from here instead.
+            updateSelection(position)
             val tabType = tabs.getOrNull(position)
             patientListViewModel.selectedNavTab = tabType
-            if (tabType == ConfigDefinedParams.SCREENED) {
+            // Screened must not keep patientType on the shared filter (existing product rule).
+            // Guard != null so a normal Screened visit does not wipe caches. Clear + invalidate
+            // only when needed: same as filter apply, siblings would otherwise keep old lists.
+            if (tabType == ConfigDefinedParams.SCREENED && patientListViewModel.filter?.patientType != null) {
                 patientListViewModel.filter?.patientType = null
+                patientListViewModel.invalidateAllTabs()
             }
         }
     }
@@ -272,6 +280,14 @@ open class AdvancedSearchActivity : BaseActivity() {
                 tabs,
                 patientListViewModel.origin,
             )
+            // Keep every Tele Support page alive so each tab reuses its in-session list instead of
+            // being destroyed by FragmentStateAdapter. The per-tab view model stays fragment-scoped
+            // on purpose (see PatientListFragment.fragmentVm), so this is what preserves the cache.
+            // Side effect: setCurrentItem(..., false) often skips onPageScrolled, so tab highlight
+            // is driven from onPageSelected (see updateSelection there).
+            if (patientListViewModel.origin == UIConstants.FOLLOW_UP && tabs.size > 1) {
+                viewPager.offscreenPageLimit = tabs.size - 1
+            }
             viewPager.adapter = adapter
             if (patientListViewModel.selectedNavTab == null) {
                 patientListViewModel.selectedNavTab = tabs.first()

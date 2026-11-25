@@ -155,7 +155,7 @@
     <string name="os_history_reason_q1_fever">জ্বর বা তাপমাত্রা ১০০ ডিগ্রি ফারেনহাইটের বেশি কি?</string>
     <string name="os_history_reason_q2_diarrhea">পাতলা পায়খানা বা বমি আছে কিনা।</string>
     <string name="os_history_reason_q3_headache_fever">জ্বরের সাথে অতিরিক্ত মাথা ব্যাথা আছে কিনা।</string>
-    <string name="os_history_reason_q4_blisters_rashes">শরীরের উপরে মেঘতা ফোসকাড়ি বা লাল লাল দাগ/গাঁটা আছে কিনা।</string>
+    <string name="os_history_reason_q4_blisters_rashes">শরীরের উপরে মেসতা ফুসকুড়ি বা লাল লাল দাগ/গাঁটা আছে কিনা।</string>
     <string name="os_history_reason_q5_cough">অতিরিক্ত কাশি বা কফ আছে কিনা।</string>
     <string name="os_history_reason_q6_chest_wall">বুকের নিচের অংশ ভিতরে ঢেবে যায় কিনা।</string>
     <string name="os_history_reason_q7_rapid_breathing">অতি দ্রুত শ্বাস-শ্বাস নিচ্ছে কিনা।</string>
@@ -431,7 +431,7 @@
     <string name="title_neonate">নবজাতক</string>
     <string name="neonate_outcome" translatable="false">Neonate Outcome</string>
     <string name="male">পুরুষ</string>
-    <string name="female">মহিলা</string>
+    <string name="female">নারী</string>
     <string name="gender_other">অন্যান্য</string>
     <string name="state_of_baby">শিশুর অবস্থা</string>
     <string name="abnormal">অস্বাভাবিক</string>
@@ -1830,6 +1830,9 @@
     <string name="both">উভয়</string>
     <string name="both_hypertension_and_diabetes">উভয় (উচ্চ রক্তচাপ এবং ডায়াবেটিস)</string>
     <string name="upazila">উপজেলা</string>
+    <string name="searching_in">যেখানে খুঁজছেন</string>
+    <string name="my_upazila">আমার উপজেলা</string>
+    <string name="other_upazilas_of_district">জেলার অন্যান্য উপজেলা</string>
     <string name="upazilla_health_complex">উপজেলা স্বাস্থ্য কমপ্লেক্স</string>
     <string name="unsuccessful">ব্যার্থ</string>
     <string name="willing_to_visit_uhc">উপজেলা স্বাস্থ্য কমপ্লেক্সে যেতে রাজি কিনা?</string>
@@ -1869,7 +1872,7 @@
         <item>নরপ্লান্ট</item>
         <item>আই ইউ ডি  (গর্ভনিরোধক যন্ত্র)</item>
         <item>কনডম</item>
-        <item>মহিলা বন্ধ্যাকরণ</item>
+        <item>নারী বন্ধ্যাকরণ</item>
         <item>পুরুষ বন্ধ্যাকরণ</item>
         <item>কোনোটি নয়</item>
     </string-array>

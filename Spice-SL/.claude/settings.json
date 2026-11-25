@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./environment.properties)",
+      "Bash(cat *environment.properties*)",
+      "Bash(head *environment.properties*)",
+      "Bash(tail *environment.properties*)",
+      "Bash(less *environment.properties*)",
+      "Bash(grep *environment.properties*)",
+      "Read(./app/keystore/**)",
+      "Bash(cat *app/keystore*)",
+      "Bash(head *app/keystore*)",
+      "Bash(tail *app/keystore*)",
+      "Bash(less *app/keystore*)",
+      "Bash(grep *app/keystore*)",
+      "Bash(base64 *app/keystore*)",
+      "Bash(xxd *app/keystore*)",
+      "Bash(strings *app/keystore*)"
+    ]
+  }
+}

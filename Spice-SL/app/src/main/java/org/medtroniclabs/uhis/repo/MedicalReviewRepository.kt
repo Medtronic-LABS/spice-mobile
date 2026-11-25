@@ -25,6 +25,7 @@ import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
 import org.medtroniclabs.uhis.db.entity.DistrictEntity
 import org.medtroniclabs.uhis.db.entity.HealthFacilityEntity
 import org.medtroniclabs.uhis.db.entity.RiskClassificationModel
+import org.medtroniclabs.uhis.db.entity.VillageEntity
 import org.medtroniclabs.uhis.db.local.RoomHelper
 import org.medtroniclabs.uhis.model.LabTestListRequest
 import org.medtroniclabs.uhis.model.PatientDetailRequest
@@ -68,6 +69,8 @@ class MedicalReviewRepository @Inject constructor(
     suspend fun getAllChiefDoms(): List<ChiefDomEntity> = roomHelper.getAllChiefDoms()
 
     suspend fun getChiefDomsByDistrictId(districtId: Long): List<ChiefDomEntity> = roomHelper.getChiefDomsByDistrictId(districtId)
+
+    suspend fun getVillageById(villageId: Long): VillageEntity? = roomHelper.getVillageByID(villageId)
 
     suspend fun getDivisionList(countryId: Long) = roomHelper.getDivisions(countryId)
 
