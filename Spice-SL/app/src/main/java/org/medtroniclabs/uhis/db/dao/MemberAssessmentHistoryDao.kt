@@ -472,10 +472,14 @@ interface MemberAssessmentHistoryDao {
      * Elapsed time is whole seconds from delivery to the visit, using the UTC clock
      * prefix (first 19 characters) so a `+00:00` suffix does not drop the row. Delivery
      * is the `dateOfDelivery` on the latest pregnancy-outcome visit for the PNC visit's
-     * own episode, when that date is on or before the visit. Otherwise it is the latest
-     * such outcome date for the member on or before the visit.
-     * A visit at exactly 72 hours counts as within. Every other visit, including one
-     * with no usable delivery time, counts as after 72 hours.
+     * own episode, when that date is on or before the visit. A delivery on the same
+     * calendar day counts as on or before the visit even when its clock is later,
+     * because the visit date is often midnight. Otherwise it is the latest such
+     * outcome date for the member on or before the visit.
+     * When the visit and the delivery share a calendar day and the visit clock is
+     * earlier than the delivery clock, the gap is 0. A visit at exactly 72 hours
+     * counts as within. Every other visit, including one with no usable delivery
+     * time, counts as after 72 hours.
      *
      * The pregnancy behind the first-trimester count is the member's latest mother-side
      * episode, the one with the latest visit. Its last menstrual period and estimated
@@ -618,30 +622,46 @@ interface MemberAssessmentHistoryDao {
         ),
         pnc_visits AS (
             SELECT
-                (
-                    SELECT CAST(strftime('%s', substr(pnc.visitDate, 1, 19)) AS INTEGER)
-                        - CAST(strftime('%s', substr(COALESCE(
-                            (
-                                SELECT outcome.dateOfDelivery
-                                FROM episode_outcome AS outcome
-                                WHERE outcome.memberId = pnc.memberId
-                                  AND outcome.pregnancyEpisodeId = pnc.pregnancyEpisodeId
-                                  AND NULLIF(TRIM(outcome.dateOfDelivery), '') IS NOT NULL
-                                  AND substr(outcome.dateOfDelivery, 1, 19) <= substr(pnc.visitDate, 1, 19)
-                                LIMIT 1
-                            ),
-                            (
-                                SELECT outcome.dateOfDelivery
-                                FROM episode_outcome AS outcome
-                                WHERE outcome.memberId = pnc.memberId
-                                  AND NULLIF(TRIM(outcome.dateOfDelivery), '') IS NOT NULL
-                                  AND substr(outcome.dateOfDelivery, 1, 19) <= substr(pnc.visitDate, 1, 19)
-                                ORDER BY outcome.dateOfDelivery DESC
-                                LIMIT 1
-                            )
-                        ), 1, 19)) AS INTEGER)
-                ) AS elapsedSeconds
-            FROM pnc_visit_base AS pnc
+                CASE
+                    WHEN chosen.dateOfDelivery IS NULL THEN NULL
+                    WHEN substr(chosen.dateOfDelivery, 1, 10) = substr(chosen.visitDate, 1, 10)
+                        AND CAST(strftime('%s', substr(chosen.visitDate, 1, 19)) AS INTEGER)
+                            < CAST(strftime('%s', substr(chosen.dateOfDelivery, 1, 19)) AS INTEGER)
+                    THEN 0
+                    ELSE CAST(strftime('%s', substr(chosen.visitDate, 1, 19)) AS INTEGER)
+                        - CAST(strftime('%s', substr(chosen.dateOfDelivery, 1, 19)) AS INTEGER)
+                END AS elapsedSeconds
+            FROM (
+                SELECT
+                    pnc.visitDate AS visitDate,
+                    COALESCE(
+                        (
+                            SELECT outcome.dateOfDelivery
+                            FROM episode_outcome AS outcome
+                            WHERE outcome.memberId = pnc.memberId
+                              AND outcome.pregnancyEpisodeId = pnc.pregnancyEpisodeId
+                              AND NULLIF(TRIM(outcome.dateOfDelivery), '') IS NOT NULL
+                              AND (
+                                  substr(outcome.dateOfDelivery, 1, 10) = substr(pnc.visitDate, 1, 10)
+                                  OR substr(outcome.dateOfDelivery, 1, 19) <= substr(pnc.visitDate, 1, 19)
+                              )
+                            LIMIT 1
+                        ),
+                        (
+                            SELECT outcome.dateOfDelivery
+                            FROM episode_outcome AS outcome
+                            WHERE outcome.memberId = pnc.memberId
+                              AND NULLIF(TRIM(outcome.dateOfDelivery), '') IS NOT NULL
+                              AND (
+                                  substr(outcome.dateOfDelivery, 1, 10) = substr(pnc.visitDate, 1, 10)
+                                  OR substr(outcome.dateOfDelivery, 1, 19) <= substr(pnc.visitDate, 1, 19)
+                              )
+                            ORDER BY outcome.dateOfDelivery DESC
+                            LIMIT 1
+                        )
+                    ) AS dateOfDelivery
+                FROM pnc_visit_base AS pnc
+            ) AS chosen
         )
         SELECT
             COALESCE(
