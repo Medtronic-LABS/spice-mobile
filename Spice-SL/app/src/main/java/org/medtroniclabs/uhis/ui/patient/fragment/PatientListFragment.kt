@@ -202,6 +202,10 @@ class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientS
                 fragmentVm.loadedListVersion == activityVm.listCacheVersion
             if (!cacheValid) {
                 callPatientsAPI()
+            } else if (fragmentVm.isCallRegistered.value == true && isVisible) {
+                // Return from dialer with a valid list cache: skip full reload, but still check
+                // pending call-register so Call Results can show (isCallRegistered cleared below).
+                getPatientCallRegister()
             }
         } else {
             binding.llExactSearch.etPatientSearch.text
