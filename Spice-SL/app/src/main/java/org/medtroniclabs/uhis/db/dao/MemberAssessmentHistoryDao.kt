@@ -1,12 +1,12 @@
 package org.medtroniclabs.uhis.db.dao
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.RawQuery
 import androidx.room.Transaction
-import androidx.room.Update
 import androidx.sqlite.db.SupportSQLiteQuery
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.db.entity.EntitiesName.MEMBER_ASSESSMENT_HISTORY_ENTITY
@@ -32,8 +32,26 @@ interface MemberAssessmentHistoryDao {
     @RawQuery
     suspend fun insertOrReplaceBulk(query: SupportSQLiteQuery): Int
 
-    @Update(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun updateAssessmentHistory(assessmentHistory: MemberAssessmentHistoryEntity)
+    /**
+     * Sets only `nextFollowUpDate` on the row with [id]. Deliberately not a whole-entity `@Update`:
+     * the caller holds the row as it was at submit, and writing all of it back would undo anything
+     * the sync stamped on the row since, such as its encounterId or the server's copy of it.
+     */
+    @Query("UPDATE memberassessmenthistory SET nextFollowUpDate = :nextFollowUpDate WHERE id = :id")
+    suspend fun updateAssessmentHistoryNextFollowUpDate(
+        id: Long,
+        nextFollowUpDate: String?,
+    )
+
+    /**
+     * Sets only `referralFacilityType` on the row with [id]; see [updateAssessmentHistoryNextFollowUpDate]
+     * for why this is not a whole-entity update.
+     */
+    @Query("UPDATE memberassessmenthistory SET referralFacilityType = :referralFacilityType WHERE id = :id")
+    suspend fun updateAssessmentHistoryReferralFacilityType(
+        id: Long,
+        referralFacilityType: String?,
+    )
 
     @Query(
         """
@@ -43,6 +61,25 @@ interface MemberAssessmentHistoryDao {
         """,
     )
     suspend fun getAssessmentHistoryByEncounterId(encounterId: String): MemberAssessmentHistoryEntity?
+
+    /**
+     * The row created at submit time for the local assessment [localAssessmentId], if it is still
+     * there (a downloaded row that replaced it carries no local assessment id).
+     */
+    @Query("SELECT * FROM memberassessmenthistory WHERE localAssessmentId = :localAssessmentId LIMIT 1")
+    suspend fun getAssessmentHistoryByLocalAssessmentId(localAssessmentId: Long): MemberAssessmentHistoryEntity?
+
+    /**
+     * Stamps the backend [encounterId] on the row with [id], leaving every other column as it is.
+     */
+    @Query("UPDATE memberassessmenthistory SET encounterId = :encounterId WHERE id = :id")
+    suspend fun updateAssessmentHistoryEncounterId(
+        id: Long,
+        encounterId: String,
+    )
+
+    @Delete
+    suspend fun deleteAssessmentHistory(assessmentHistory: MemberAssessmentHistoryEntity)
 
     @Query(
         """
@@ -469,13 +506,16 @@ interface MemberAssessmentHistoryDao {
      * not unique beneficiaries. Together they equal every PNC visit that passes the
      * period, practitioner, and village filters.
      *
-     * Elapsed time is whole seconds from delivery to the visit, using the UTC clock
-     * prefix (first 19 characters) so a `+00:00` suffix does not drop the row. Delivery
-     * is the `dateOfDelivery` on the latest pregnancy-outcome visit for the PNC visit's
-     * own episode, when that date is on or before the visit. Otherwise it is the latest
-     * such outcome date for the member on or before the visit.
-     * A visit at exactly 72 hours counts as within. Every other visit, including one
-     * with no usable delivery time, counts as after 72 hours.
+     * A visit is within 72 hours when its local calendar day is the delivery day or
+     * one of the next 3 days. The local day is
+     * `date(datetime(substr(value, 1, 19), 'localtime'))`, the same conversion the
+     * period filter uses, so the phone timezone (Bangladesh, UTC+6, for an SK)
+     * decides the day. Delivery is the `dateOfDelivery` on the latest
+     * pregnancy-outcome visit for the PNC visit's own episode, when that local day
+     * is on or before the visit day. Otherwise it is the latest such outcome for
+     * the member whose delivery day is on or before the visit day. A visit with no
+     * usable delivery, or a visit more than 3 local days after delivery, counts as
+     * after 72 hours.
      *
      * The pregnancy behind the first-trimester count is the member's latest mother-side
      * episode, the one with the latest visit. Its last menstrual period and estimated
@@ -618,30 +658,36 @@ interface MemberAssessmentHistoryDao {
         ),
         pnc_visits AS (
             SELECT
-                (
-                    SELECT CAST(strftime('%s', substr(pnc.visitDate, 1, 19)) AS INTEGER)
-                        - CAST(strftime('%s', substr(COALESCE(
-                            (
-                                SELECT outcome.dateOfDelivery
-                                FROM episode_outcome AS outcome
-                                WHERE outcome.memberId = pnc.memberId
-                                  AND outcome.pregnancyEpisodeId = pnc.pregnancyEpisodeId
-                                  AND NULLIF(TRIM(outcome.dateOfDelivery), '') IS NOT NULL
-                                  AND substr(outcome.dateOfDelivery, 1, 19) <= substr(pnc.visitDate, 1, 19)
-                                LIMIT 1
-                            ),
-                            (
-                                SELECT outcome.dateOfDelivery
-                                FROM episode_outcome AS outcome
-                                WHERE outcome.memberId = pnc.memberId
-                                  AND NULLIF(TRIM(outcome.dateOfDelivery), '') IS NOT NULL
-                                  AND substr(outcome.dateOfDelivery, 1, 19) <= substr(pnc.visitDate, 1, 19)
-                                ORDER BY outcome.dateOfDelivery DESC
-                                LIMIT 1
-                            )
-                        ), 1, 19)) AS INTEGER)
-                ) AS elapsedSeconds
-            FROM pnc_visit_base AS pnc
+                pnc.visitDay AS visitDay,
+                date(datetime(substr(COALESCE(
+                    (
+                        SELECT outcome.dateOfDelivery
+                        FROM episode_outcome AS outcome
+                        WHERE outcome.memberId = pnc.memberId
+                          AND outcome.pregnancyEpisodeId = pnc.pregnancyEpisodeId
+                          AND NULLIF(TRIM(outcome.dateOfDelivery), '') IS NOT NULL
+                          AND date(datetime(substr(outcome.dateOfDelivery, 1, 19), 'localtime'))
+                              <= pnc.visitDay
+                        LIMIT 1
+                    ),
+                    (
+                        SELECT outcome.dateOfDelivery
+                        FROM episode_outcome AS outcome
+                        WHERE outcome.memberId = pnc.memberId
+                          AND NULLIF(TRIM(outcome.dateOfDelivery), '') IS NOT NULL
+                          AND date(datetime(substr(outcome.dateOfDelivery, 1, 19), 'localtime'))
+                              <= pnc.visitDay
+                        ORDER BY outcome.dateOfDelivery DESC
+                        LIMIT 1
+                    )
+                ), 1, 19), 'localtime')) AS deliveryDay
+            FROM (
+                SELECT
+                    memberId,
+                    pregnancyEpisodeId,
+                    date(datetime(substr(visitDate, 1, 19), 'localtime')) AS visitDay
+                FROM pnc_visit_base
+            ) AS pnc
         )
         SELECT
             COALESCE(
@@ -725,7 +771,9 @@ interface MemberAssessmentHistoryDao {
                 (
                     SELECT SUM(
                         CASE
-                            WHEN elapsedSeconds >= 0 AND elapsedSeconds <= (72 * 60 * 60) THEN 1
+                            WHEN deliveryDay IS NOT NULL
+                                AND visitDay BETWEEN deliveryDay AND date(deliveryDay, '+3 days')
+                            THEN 1
                             ELSE 0
                         END
                     )
@@ -737,9 +785,11 @@ interface MemberAssessmentHistoryDao {
                 (
                     SELECT SUM(
                         CASE
-                            WHEN elapsedSeconds IS NULL
-                                OR elapsedSeconds < 0
-                                OR elapsedSeconds > (72 * 60 * 60) THEN 1
+                            WHEN deliveryDay IS NULL
+                                OR visitDay IS NULL
+                                OR visitDay < deliveryDay
+                                OR visitDay > date(deliveryDay, '+3 days')
+                            THEN 1
                             ELSE 0
                         END
                     )
@@ -779,10 +829,6 @@ interface MemberAssessmentHistoryDao {
         memberId: Long,
         noOfDays: Int,
     )
-
-    @Transaction
-    @Query("DELETE FROM $MEMBER_ASSESSMENT_HISTORY_ENTITY WHERE id NOT IN (SELECT MIN(id) FROM $MEMBER_ASSESSMENT_HISTORY_ENTITY GROUP BY memberId, serviceProvided, visitDate, customStatus) AND date(datetime(visitDate, 'localtime')) >= :date")
-    suspend fun deleteDuplicateRecords(date: String)
 
     /**
      * This will return a recent service which occurred after a particular recent service

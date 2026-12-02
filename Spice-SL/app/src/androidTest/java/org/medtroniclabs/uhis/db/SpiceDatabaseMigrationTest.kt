@@ -25,6 +25,7 @@ import org.medtroniclabs.uhis.db.entity.EntitiesName.RX_BUDDY_FOLLOW_UP_ENTITY
 import org.medtroniclabs.uhis.db.entity.INDEX_MAH_MEMBER_SERVICE_VISIT
 import org.medtroniclabs.uhis.db.entity.INDEX_MAH_MEMBER_VISIT
 import org.medtroniclabs.uhis.db.entity.INDEX_MAH_PRACTITIONER_ID
+import org.medtroniclabs.uhis.db.entity.MAH_COLUMN_LOCAL_ASSESSMENT_ID
 import java.io.IOException
 
 /**
@@ -35,8 +36,9 @@ import java.io.IOException
  * unused PregnancyDetail columns, splitting childhood-visit tracking into its own table, and adding
  * the shasthyaShebikaId column to MemberAssessmentHistoryEntity and AssessmentEntity in
  * [SpiceDatabaseMigration.MIGRATION_11_12], dropping the tables for entities with no remaining
- * DAO usage in [SpiceDatabaseMigration.MIGRATION_12_13], and adding the ancBmi column to
- * PregnancyDetail in [SpiceDatabaseMigration.MIGRATION_13_14].
+ * DAO usage in [SpiceDatabaseMigration.MIGRATION_12_13], adding the ancBmi column to
+ * PregnancyDetail in [SpiceDatabaseMigration.MIGRATION_13_14], and adding the localAssessmentId
+ * column to MemberAssessmentHistoryEntity in [SpiceDatabaseMigration.MIGRATION_14_15].
  */
 @RunWith(AndroidJUnit4::class)
 class SpiceDatabaseMigrationTest {
@@ -441,6 +443,46 @@ class SpiceDatabaseMigrationTest {
             // Pre-existing rows start out NULL - PregnancyDetail is a materialized view over
             // assessment history, so ancBmi is filled in the next time that member is rebuilt.
             assertTrue("ancBmi should be NULL for rows that existed before the migration", cursor.isNull(3))
+        }
+
+        db.close()
+    }
+
+    @Test
+    @Throws(IOException::class)
+    fun migrate14To15_addsLocalAssessmentIdColumnAndKeepsExistingHistoryRows() {
+        helper.createDatabase(TEST_DB, 14).apply {
+            execSQL(
+                """
+                INSERT INTO $MEMBER_ASSESSMENT_HISTORY_ENTITY (
+                    id, memberFhirId, memberId, visitDate, serviceProvided, encounterId, latestVisit
+                ) VALUES (
+                    1, 'hhm-1', 1, '2026-02-01T10:15:30+00:00', 'ANC', '600000000401', 1
+                )
+                """.trimIndent(),
+            )
+            close()
+        }
+
+        val db =
+            helper.runMigrationsAndValidate(
+                TEST_DB,
+                15,
+                true,
+                SpiceDatabaseMigration.MIGRATION_14_15,
+            )
+
+        assertTrue(
+            "$MEMBER_ASSESSMENT_HISTORY_ENTITY should have $MAH_COLUMN_LOCAL_ASSESSMENT_ID",
+            hasColumn(db, MEMBER_ASSESSMENT_HISTORY_ENTITY, MAH_COLUMN_LOCAL_ASSESSMENT_ID),
+        )
+
+        db.query("SELECT visitDate, encounterId, $MAH_COLUMN_LOCAL_ASSESSMENT_ID FROM $MEMBER_ASSESSMENT_HISTORY_ENTITY WHERE id = 1").use { cursor ->
+            assertTrue("$MEMBER_ASSESSMENT_HISTORY_ENTITY row 1 should survive the migration", cursor.moveToFirst())
+            assertEquals("2026-02-01T10:15:30+00:00", cursor.getString(0))
+            assertEquals("600000000401", cursor.getString(1))
+            // Rows that existed before the migration have no link and keep using the fallback match.
+            assertTrue("$MAH_COLUMN_LOCAL_ASSESSMENT_ID should be NULL for existing rows", cursor.isNull(2))
         }
 
         db.close()

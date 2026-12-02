@@ -712,6 +712,14 @@ class OfflineSyncRepository @Inject constructor(
      * folds directly from the in-memory resolved list instead of re-reading this table - together
      * with sharing one `Gson` instance in [OfflineStatusTypeConverter][org.medtroniclabs.uhis.db.converters.OfflineStatusTypeConverter],
      * these took this phase from ~9.4s to ~2s for ~6000 rows on real hardware (UHIS-2678 investigation).
+     *
+     * The lookups, resolution and insert run in one transaction, whoever calls this. The sync
+     * download already wraps it in one; the member-details download does not. Keeping it atomic
+     * here means [linkAssessmentHistoryToEncounter], which runs in its own transaction, always
+     * lands wholly before or after it: before, the server row matches the stamped row by
+     * encounterId; after, the link step finds the server row and deletes the local copy. Neither
+     * order leaves two rows for one encounter. The unmatched-row diagnostic is logged after the
+     * commit.
      */
     private suspend fun saveAssessmentHistory(
         assessmentHistory: List<MemberAssessmentHistoryEntity>,
@@ -722,6 +730,22 @@ class OfflineSyncRepository @Inject constructor(
             .distinctBy(::assessmentHistoryDedupKey)
         if (filteredHistory.isEmpty()) return
 
+        val (resolved, existingCandidatesForFallback) = roomHelper.runInTransaction {
+            resolveAndInsertAssessmentHistory(filteredHistory, isFirstTimeSync)
+        }
+        reportUnmatchedHistoryBesideLocalRow(resolved, existingCandidatesForFallback)
+    }
+
+    /**
+     * The transactional part of [saveAssessmentHistory]: looks up existing rows, resolves
+     * [filteredHistory] against them and bulk-inserts the result.
+     *
+     * @return the resolved rows and the fallback candidates they were resolved against
+     */
+    private suspend fun resolveAndInsertAssessmentHistory(
+        filteredHistory: List<MemberAssessmentHistoryEntity>,
+        isFirstTimeSync: Boolean,
+    ): Pair<List<MemberAssessmentHistoryEntity>, List<MemberAssessmentHistoryEntity>> {
         val memberFhirIds = filteredHistory.mapNotNull { it.memberFhirId }.distinct()
         val memberIdByFhirId = roomHelper.getHouseholdMemberIdsByFhirIds(memberFhirIds)
 
@@ -753,6 +777,69 @@ class OfflineSyncRepository @Inject constructor(
         roomHelper.executeMemberAssessmentHistoryBulkInsert(queries)
 
         roomHelper.rebuildPregnancyAndChildDetailForHistory(resolved, isFirstTimeSync)
+
+        return resolved to existingCandidatesForFallback
+    }
+
+    /**
+     * Diagnostic for duplicate history entries: logs one analytics event when a downloaded row
+     * matched nothing locally (it was inserted as new), yet the same member already had a local row
+     * for that service that the server's copy has not replaced - a row that should normally have
+     * absorbed it. That is either a row with no encounterId, or a row created at submit (it still
+     * carries its `localAssessmentId`) whose stamped encounterId did not come down in this
+     * download, which is how a status fhirId that differs from the history encounterId would show
+     * for some service type. The
+     * event carries the number of such pairs and the first [MAX_UNMATCHED_HISTORY_RECORDS] of them
+     * (server row beside the local one), so the field that kept them apart (visitDate text, member,
+     * service) is visible without the device's database. The cap keeps the payload small after a
+     * long download outage; the count stays exact.
+     *
+     * Each downloaded row can trigger this at most once: only rows inserted as new by this save are
+     * checked, and a later download of the same server row matches it by encounterId. It can also
+     * fire without a duplicate, e.g. a server row from another device next to an unconfirmed local
+     * visit of the same service; the visit dates in the event tell them apart.
+     */
+    private suspend fun reportUnmatchedHistoryBesideLocalRow(
+        resolved: List<MemberAssessmentHistoryEntity>,
+        existingCandidatesForFallback: List<MemberAssessmentHistoryEntity>,
+    ) {
+        val downloadedEncounterIds = resolved.mapNotNullTo(HashSet()) { it.encounterId?.takeIf(String::isNotBlank) }
+        val unreplacedLocalRows = existingCandidatesForFallback.filter { local ->
+            local.encounterId.isNullOrBlank() ||
+                (local.localAssessmentId != null && local.encounterId !in downloadedEncounterIds)
+        }
+        if (unreplacedLocalRows.isEmpty()) return
+        val pairs = resolved
+            .filter { it.id == 0L }
+            .mapNotNull { row ->
+                unreplacedLocalRows
+                    .firstOrNull { local ->
+                        val sameMember = (row.memberFhirId != null && local.memberFhirId == row.memberFhirId) ||
+                            (row.memberId != null && local.memberId == row.memberId)
+                        sameMember && local.serviceProvided?.equals(row.serviceProvided, ignoreCase = true) == true
+                    }?.let { local -> row to local }
+            }
+        if (pairs.isEmpty()) return
+        val records = pairs.take(MAX_UNMATCHED_HISTORY_RECORDS).map { (server, local) ->
+            mapOf(
+                AnalyticsDefinedParams.HISTORY_SERVICE_PROVIDED to server.serviceProvided,
+                AnalyticsDefinedParams.HISTORY_SERVER_VISIT_DATE to server.visitDate,
+                AnalyticsDefinedParams.HISTORY_SERVER_ENCOUNTER_ID to server.encounterId,
+                AnalyticsDefinedParams.HISTORY_LOCAL_ID to local.id.toString(),
+                AnalyticsDefinedParams.HISTORY_LOCAL_MEMBER_ID to local.memberId?.toString(),
+                AnalyticsDefinedParams.HISTORY_LOCAL_VISIT_DATE to local.visitDate,
+                AnalyticsDefinedParams.HISTORY_LOCAL_ASSESSMENT_ID to local.localAssessmentId?.toString(),
+            )
+        }
+        Timber.tag(OFFLINE_SYNC_TAG).w("%d downloaded history rows matched no local row beside an unreplaced one: %s", pairs.size, records)
+        analyticsRepository.logEvent(
+            eventName = AnalyticsDefinedParams.ASSESSMENT_HISTORY_UNMATCHED_LOCAL_ROW,
+            isCompleted = false,
+            additionalParams = mapOf(
+                AnalyticsDefinedParams.HISTORY_UNMATCHED_COUNT to pairs.size.toString(),
+                AnalyticsDefinedParams.HISTORY_UNMATCHED_RECORDS to records,
+            ),
+        )
     }
 
     /**
@@ -1404,6 +1491,9 @@ class OfflineSyncRepository @Inject constructor(
         status: String,
     ): Boolean {
         val rowsChanged = updateFhirId(type, referenceId, fhirId, status)
+        if (rowsChanged > 0 && type == EntitiesName.ASSESSMENT && status == OfflineSyncStatus.Success.name && fhirId != null) {
+            referenceId.toLongOrNull()?.let { linkAssessmentHistoryToEncounter(it, fhirId) }
+        }
         if (rowsChanged == 0) {
             Timber.tag(OFFLINE_SYNC_TAG).w(
                 "requestId=%s: %s/%s -> %s matched no local row",
@@ -1414,6 +1504,80 @@ class OfflineSyncRepository @Inject constructor(
             )
         }
         return rowsChanged > 0
+    }
+
+    /**
+     * Ties the history row created at submit for [localAssessmentId] to its backend [encounterId]
+     * (the confirmed Assessment's fhirId), so the history download matches it by encounterId
+     * rather than by visitDate/serviceProvided, whose exact string match has let the server copy
+     * in as a second row.
+     *
+     * When the server copy has already been downloaded as a separate row, the local one is removed
+     * instead of being stamped, leaving the server row as the only one for this encounter; that
+     * deletion is reported as an analytics event once the transaction has committed. A failure here
+     * is logged and does not affect the status that was already applied: the row then falls back
+     * to the visitDate match, as before.
+     */
+    private suspend fun linkAssessmentHistoryToEncounter(
+        localAssessmentId: Long,
+        encounterId: String,
+    ) {
+        try {
+            val deleted = roomHelper.runInTransaction {
+                val local = roomHelper.getAssessmentHistoryByLocalAssessmentId(localAssessmentId) ?: return@runInTransaction null
+                val downloaded = roomHelper.getMemberAssessmentHistoryByEncounterId(encounterId)
+                when {
+                    downloaded == null -> {
+                        roomHelper.updateAssessmentHistoryEncounterId(local.id, encounterId)
+                        null
+                    }
+
+                    downloaded.id != local.id -> {
+                        roomHelper.deleteMemberAssessmentHistory(local)
+                        local to downloaded
+                    }
+
+                    else -> {
+                        null
+                    }
+                }
+            }
+            deleted?.let { (local, downloaded) -> reportLocalHistoryRowDeleted(local, downloaded) }
+        } catch (e: Exception) {
+            Timber.tag(OFFLINE_SYNC_TAG).w(e, "Could not link history of assessment %d to encounter %s", localAssessmentId, encounterId)
+        }
+    }
+
+    /**
+     * Reports that [local], the history row created at submit, was deleted because [downloaded],
+     * the server's copy of the same encounter, already existed as a separate row.
+     */
+    private suspend fun reportLocalHistoryRowDeleted(
+        local: MemberAssessmentHistoryEntity,
+        downloaded: MemberAssessmentHistoryEntity,
+    ) {
+        Timber.tag(OFFLINE_SYNC_TAG).w(
+            "Deleted local history %d (assessment %s, %s) - server row %d already held encounter %s (%s)",
+            local.id,
+            local.localAssessmentId,
+            local.visitDate,
+            downloaded.id,
+            downloaded.encounterId,
+            downloaded.visitDate,
+        )
+        analyticsRepository.logEvent(
+            eventName = AnalyticsDefinedParams.ASSESSMENT_HISTORY_LOCAL_ROW_DELETED,
+            isCompleted = true,
+            additionalParams = mapOf(
+                AnalyticsDefinedParams.HISTORY_SERVICE_PROVIDED to local.serviceProvided,
+                AnalyticsDefinedParams.HISTORY_SERVER_VISIT_DATE to downloaded.visitDate,
+                AnalyticsDefinedParams.HISTORY_SERVER_ENCOUNTER_ID to downloaded.encounterId,
+                AnalyticsDefinedParams.HISTORY_LOCAL_ID to local.id.toString(),
+                AnalyticsDefinedParams.HISTORY_LOCAL_MEMBER_ID to local.memberId?.toString(),
+                AnalyticsDefinedParams.HISTORY_LOCAL_VISIT_DATE to local.visitDate,
+                AnalyticsDefinedParams.HISTORY_LOCAL_ASSESSMENT_ID to local.localAssessmentId?.toString(),
+            ),
+        )
     }
 
     /**
@@ -1599,3 +1763,9 @@ private val entityLastSyncKeys = listOf(
  * Safe because the backend always uses the same padded ISO-8601 offset form, e.g. `2026-08-19T03:34:25+00:00`.
  */
 private fun minLastSyncTime(vararg times: String?): String? = times.mapNotNull { it?.takeIf(String::isNotBlank) }.minOrNull()
+
+/**
+ * Most server/local pairs one "Assessment History Unmatched Local Row" event carries; the event's
+ * count still reports all of them.
+ */
+private const val MAX_UNMATCHED_HISTORY_RECORDS = 10

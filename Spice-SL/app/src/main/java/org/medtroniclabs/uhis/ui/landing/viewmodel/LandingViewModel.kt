@@ -8,7 +8,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.medtroniclabs.uhis.appextensions.postLoading
-import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.UserProfile
 import org.medtroniclabs.uhis.data.ncd.NCDSupportRequest
 import org.medtroniclabs.uhis.db.entity.HealthFacilityEntity
@@ -65,19 +64,6 @@ class LandingViewModel @Inject constructor(
         viewModelScope.launch(dispatcherIO) {
             supportResponseMutableLiveData.postLoading()
             patientUpdateResponse.postValue(metaRepository.createSupportRequest(request))
-        }
-    }
-
-    /**
-     * Delete duplicate assessment history from May 1st, 2026,
-     * as we want to fix only for non-migrated data.
-     */
-    fun deleteDuplicateAssessmentHistory() {
-        viewModelScope.launch(dispatcherIO) {
-            if (!SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.DELETED_DUPLICATE_ASSESSMENT_HISTORY)) {
-                metaRepository.deleteDuplicateAssessmentHistory("2026-05-01")
-                SecuredPreference.putBoolean(SecuredPreference.EnvironmentKey.DELETED_DUPLICATE_ASSESSMENT_HISTORY, true)
-            }
         }
     }
 

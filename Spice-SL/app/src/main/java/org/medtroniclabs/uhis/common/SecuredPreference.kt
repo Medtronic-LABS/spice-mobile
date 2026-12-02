@@ -82,11 +82,6 @@ object SecuredPreference {
         PEER_SUPERVISOR_ID,
         BACKGROUNDTIMESTAMP,
 
-        /**
-         * Flag to store whether duplicate assessment history are deleted
-         */
-        DELETED_DUPLICATE_ASSESSMENT_HISTORY,
-
         DEFAULT_CHIEFDOM_ID_FOR_NURSE,
     }
 

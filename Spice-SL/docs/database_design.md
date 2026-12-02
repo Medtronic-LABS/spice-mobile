@@ -2,7 +2,7 @@
 
 Design reference for `SpiceDataBase` (`app/src/main/java/org/medtroniclabs/uhis/db/`)
 — the app's offline-first, SQLCipher-encrypted Room database. Reflects the
-schema as of **version 13** (34 active entities). See `SpiceDataBase.kt`'s
+schema as of **version 15** (34 active entities). See `SpiceDataBase.kt`'s
 `@Database` annotation for the authoritative, current entity list; this doc
 explains the *why* behind it.
 
@@ -42,7 +42,7 @@ Both extend `BaseEntity` for sync bookkeeping + `txnId`.
 | `AssessmentEntity` | `Assessment` | `householdMemberLocalId`, FHIR ids (`memberId`/`householdId`/`patientId`), `assessmentType`, `assessmentDetails`, `referralStatus`, `shasthyaShebikaId`. Indices: householdMemberLocalId, updated_at. |
 | `SignsAndSymptomsEntity` | `SymptomEntity` | `symptom` (name), `type`, `displayValue`, `displayOrder`, `category`. **Note**: shares the `SymptomEntity` table name with the unrelated `SymptomEntity` class below. |
 | `SymptomEntity` | `Symptom` | `symptom`, `type`, `cultureValue`, `displayOrder`. |
-| `MemberAssessmentHistoryEntity` | `MemberAssessmentHistory` | `memberFhirId`, `memberId`, `visitDate`, `serviceProvided`, `encounterId`, `referralStatus/FacilityType`, `practitionerId`, `observations`, `shasthyaShebikaId`. Indices: (memberId,visitDate), memberFhirId, practitionerId, (memberId,serviceProvided,visitDate), encounterId (added for sync performance, UHIS-2676). The standalone single-column `memberId`, `visitDate`, and `serviceProvided` indices were dropped in `MIGRATION_12_13` (UHIS-2678) as unused — every real lookup is already served by the leftmost prefix of the two composite indices, or filters through a column-wrapping expression a plain B-tree index can't seek through anyway. |
+| `MemberAssessmentHistoryEntity` | `MemberAssessmentHistory` | `memberFhirId`, `memberId`, `visitDate`, `serviceProvided`, `encounterId`, `referralStatus/FacilityType`, `practitionerId`, `observations`, `shasthyaShebikaId`, `localAssessmentId` (local `Assessment` id for rows created at submit; NULL for downloaded rows. Used to stamp the backend encounterId on the row once the upload is confirmed, UHIS-3705; not indexed). Indices: (memberId,visitDate), memberFhirId, practitionerId, (memberId,serviceProvided,visitDate), encounterId (added for sync performance, UHIS-2676). The standalone single-column `memberId`, `visitDate`, and `serviceProvided` indices were dropped in `MIGRATION_12_13` (UHIS-2678) as unused — every real lookup is already served by the leftmost prefix of the two composite indices, or filters through a column-wrapping expression a plain B-tree index can't seek through anyway. |
 | `DiagnosisEntity` | `diagnosis` | `diagnosis` (name), `type`, `gender`, `cultureValue`, `displayOrder`. |
 | `MentalHealthEntity` | `MentalHealthEntity` | `formInput`, keyed by `formType`. **Currently has zero DAO usage** (flagged in the most recent dead-code audit — see `docs/unused_dao_and_roomhelper_methods_analysis.md`); kept registered only because `FormGenerator.kt` still casts to it as a plain Kotlin type, independent of Room. |
 
@@ -186,6 +186,8 @@ A few things worth knowing when reading or extending it:
 | 10 → 11 | `MIGRATION_10_11` | Drops the unused `patientId` column from `FollowUp`. |
 | 11 → 12 | `MIGRATION_11_12` | Drops 10 unread columns from `PregnancyDetail`; splits childhood-visit fields into the new `ChildVisitDetail` table (with data backfill); adds `shasthyaShebikaId` to `MemberAssessmentHistoryEntity` and `AssessmentEntity`; adds a perf index on `encounterId` (UHIS-2676). |
 | 12 → 13 | `MIGRATION_12_13` | Drops ~30 tables for entities found to have zero remaining DAO usage — legacy RxBuddy/NCD-follow-up/examination/screening/community-profile/dosage-duration features whose DAOs and repository call-sites had already been removed. Documents a deliberate table-name collision: the dropped `DiagnosisEntity` table (backing the removed `DiseaseCategoryItems` class) is distinct from the still-active `DiagnosisEntity` class's own table, `diagnosis`. Also drops 3 unused single-column indices on `MemberAssessmentHistoryEntity` (`memberId` alone, `visitDate` alone, `serviceProvided` alone) found by a codebase-wide query audit (UHIS-2678) — each was one extra B-tree write per row on insert for no query benefit. |
+| 13 → 14 | `MIGRATION_13_14` | Adds `ancBmi` to `PregnancyDetail`. Existing rows start NULL and fill in on the member's next episode rebuild. |
+| 14 → 15 | `MIGRATION_14_15` | Adds `localAssessmentId` to `MemberAssessmentHistoryEntity` (UHIS-3705), linking a row created at submit to its local assessment so the confirmed upload's encounterId can be stamped on it. Existing rows start NULL and keep relying on the visitDate/serviceProvided fallback match. |
 
 See `SpiceDatabaseMigration.kt` for the full SQL and `SpiceDatabaseMigrationTest.kt`
-for instrumented coverage of migrations 9→10 through 12→13.
+for instrumented coverage of migrations 9→10 through 14→15.

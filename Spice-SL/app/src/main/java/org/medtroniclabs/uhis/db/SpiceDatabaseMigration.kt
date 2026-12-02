@@ -18,6 +18,7 @@ import org.medtroniclabs.uhis.db.entity.HH_COLUMN_MONTHLY_INCOME_RANGE
 import org.medtroniclabs.uhis.db.entity.INDEX_MAH_MEMBER_SERVICE_VISIT
 import org.medtroniclabs.uhis.db.entity.INDEX_MAH_MEMBER_VISIT
 import org.medtroniclabs.uhis.db.entity.INDEX_MAH_PRACTITIONER_ID
+import org.medtroniclabs.uhis.db.entity.MAH_COLUMN_LOCAL_ASSESSMENT_ID
 import org.medtroniclabs.uhis.db.entity.MAH_COLUMN_PRACTITIONER_ID
 import org.medtroniclabs.uhis.db.entity.MAH_COLUMN_REFERRAL_FACILITY_TYPE
 import org.medtroniclabs.uhis.db.entity.MAH_COLUMN_SHASTHYA_SHEBIKA_ID
@@ -360,6 +361,20 @@ object SpiceDatabaseMigration {
     val MIGRATION_13_14 = object : Migration(13, 14) {
         override fun migrate(db: SupportSQLiteDatabase) {
             db.execSQL("ALTER TABLE $PREGNANCY_DETAIL ADD COLUMN ancBmi REAL;")
+        }
+    }
+
+    /**
+     * Database migration from version 14 to 15.
+     *
+     * Adds `localAssessmentId` to [MEMBER_ASSESSMENT_HISTORY_ENTITY], linking a history row created
+     * at submit time to its local assessment so the backend encounter id can be stamped on it once
+     * the upload is confirmed. Existing rows start out NULL and keep relying on the
+     * visitDate/serviceProvided fallback match, as before.
+     */
+    val MIGRATION_14_15 = object : Migration(14, 15) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE $MEMBER_ASSESSMENT_HISTORY_ENTITY ADD COLUMN $MAH_COLUMN_LOCAL_ASSESSMENT_ID INTEGER;")
         }
     }
 }

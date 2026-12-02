@@ -202,6 +202,10 @@ class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientS
                 fragmentVm.loadedListVersion == activityVm.listCacheVersion
             if (!cacheValid) {
                 callPatientsAPI()
+            } else if (fragmentVm.isCallRegistered.value == true && isVisible) {
+                // Return from dialer with a valid list cache: skip full reload, but still check
+                // pending call-register so Call Results can show (isCallRegistered cleared below).
+                getPatientCallRegister()
             }
         } else {
             binding.llExactSearch.etPatientSearch.text
@@ -482,15 +486,21 @@ class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientS
                 visibility = View.GONE
                 checkListSize(false)
             } else {
-                visibility = View.VISIBLE
-                text =
-                    if (totPatients > 1) {
-                        getString(R.string.patients_found, totPatients)
-                    } else {
-                        getString(
-                            R.string.one_patient_found,
-                        )
-                    }
+                // The patient count is currently incorrect across affected roles/tabs, so hide it for now.
+                // Count display may be reintroduced in a future release.
+                if (isFollowUp()) {
+                    visibility = View.GONE
+                } else {
+                    visibility = View.VISIBLE
+                    text =
+                        if (totPatients > 1) {
+                            getString(R.string.patients_found, totPatients)
+                        } else {
+                            getString(
+                                R.string.one_patient_found,
+                            )
+                        }
+                }
                 checkListSize(true)
             }
         }

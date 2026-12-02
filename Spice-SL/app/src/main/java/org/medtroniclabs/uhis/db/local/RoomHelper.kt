@@ -575,6 +575,19 @@ interface RoomHelper {
 
     suspend fun getMemberAssessmentHistoryByEncounterId(encounterId: String): MemberAssessmentHistoryEntity?
 
+    suspend fun getAssessmentHistoryByLocalAssessmentId(localAssessmentId: Long): MemberAssessmentHistoryEntity?
+
+    suspend fun updateAssessmentHistoryEncounterId(
+        id: Long,
+        encounterId: String,
+    )
+
+    /**
+     * Deletes [assessmentHistory] and rebuilds its member's pregnancy/child detail, which is folded
+     * from the history rows.
+     */
+    suspend fun deleteMemberAssessmentHistory(assessmentHistory: MemberAssessmentHistoryEntity)
+
     suspend fun insertMemberAssessmentHistory(historyList: List<MemberAssessmentHistoryEntity>)
 
     /**
@@ -622,7 +635,23 @@ interface RoomHelper {
 
     suspend fun insertMemberAssessmentHistory(assessmentHistory: MemberAssessmentHistoryEntity): Long
 
-    suspend fun updateMemberAssessmentHistory(assessmentHistory: MemberAssessmentHistoryEntity)
+    /**
+     * Sets only `nextFollowUpDate` on the history row with [id]. No pregnancy/child detail rebuild:
+     * neither rebuilder reads this column.
+     */
+    suspend fun updateMemberAssessmentHistoryNextFollowUpDate(
+        id: Long,
+        nextFollowUpDate: String?,
+    )
+
+    /**
+     * Sets only `referralFacilityType` on the history row with [id]. No pregnancy/child detail
+     * rebuild: neither rebuilder reads this column.
+     */
+    suspend fun updateMemberAssessmentHistoryReferralFacilityType(
+        id: Long,
+        referralFacilityType: String?,
+    )
 
     suspend fun getLastServiceHistory(
         memberLocalId: Long,
@@ -648,8 +677,6 @@ interface RoomHelper {
         memberId: Long,
         noOfDays: Int,
     )
-
-    suspend fun deleteDuplicateAssessmentHistory(date: String)
 
     suspend fun getVillageList(selectedParent: Long): List<VillageEntity>
 
