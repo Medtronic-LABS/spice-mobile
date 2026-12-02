@@ -866,6 +866,19 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun getMemberAssessmentHistoryByEncounterId(encounterId: String): MemberAssessmentHistoryEntity? =
         memberAssessmentHistoryDao.getAssessmentHistoryByEncounterId(encounterId)
 
+    override suspend fun getAssessmentHistoryByLocalAssessmentId(localAssessmentId: Long): MemberAssessmentHistoryEntity? =
+        memberAssessmentHistoryDao.getAssessmentHistoryByLocalAssessmentId(localAssessmentId)
+
+    override suspend fun updateAssessmentHistoryEncounterId(
+        id: Long,
+        encounterId: String,
+    ) = memberAssessmentHistoryDao.updateAssessmentHistoryEncounterId(id, encounterId)
+
+    override suspend fun deleteMemberAssessmentHistory(assessmentHistory: MemberAssessmentHistoryEntity) {
+        memberAssessmentHistoryDao.deleteAssessmentHistory(assessmentHistory)
+        rebuildPregnancyAndChildDetailForHistory(listOf(assessmentHistory), isFirstTimeSync = false)
+    }
+
     override suspend fun getAssessmentHistoriesByEncounterIds(encounterIds: List<String>): Map<String, MemberAssessmentHistoryEntity> =
         if (encounterIds.isEmpty()) {
             emptyMap()
@@ -1049,10 +1062,15 @@ class RoomHelperImpl @Inject constructor(
         return id
     }
 
-    override suspend fun updateMemberAssessmentHistory(assessmentHistory: MemberAssessmentHistoryEntity) {
-        memberAssessmentHistoryDao.updateAssessmentHistory(assessmentHistory)
-        rebuildPregnancyAndChildDetailForHistory(listOf(assessmentHistory), isFirstTimeSync = false)
-    }
+    override suspend fun updateMemberAssessmentHistoryNextFollowUpDate(
+        id: Long,
+        nextFollowUpDate: String?,
+    ) = memberAssessmentHistoryDao.updateAssessmentHistoryNextFollowUpDate(id, nextFollowUpDate)
+
+    override suspend fun updateMemberAssessmentHistoryReferralFacilityType(
+        id: Long,
+        referralFacilityType: String?,
+    ) = memberAssessmentHistoryDao.updateAssessmentHistoryReferralFacilityType(id, referralFacilityType)
 
     /**
      * Rebuilds [PregnancyDetail]/[ChildVisitDetail] only for the members whose just-written history
@@ -1111,10 +1129,6 @@ class RoomHelperImpl @Inject constructor(
         memberId: Long,
         noOfDays: Int,
     ) = memberAssessmentHistoryDao.mutateDateByDays(memberId, noOfDays)
-
-    override suspend fun deleteDuplicateAssessmentHistory(date: String) {
-        memberAssessmentHistoryDao.deleteDuplicateRecords(date)
-    }
 
     override suspend fun getVillageList(selectedParent: Long): List<VillageEntity> = metaDataDAO.getVillagesByChiefDom(selectedParent)
 

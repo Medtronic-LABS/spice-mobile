@@ -65,11 +65,24 @@ data class MemberAssessmentHistoryEntity(
     val observations: MemberAssessmentObservations? = null,
     @ColumnInfo(name = MAH_COLUMN_SHASTHYA_SHEBIKA_ID)
     val shasthyaShebikaId: String? = null,
+    /**
+     * Local id of the [AssessmentEntity] this row was created for at submit time; NULL for every
+     * row downloaded from the server. When the upload of that assessment is confirmed, its backend
+     * id (the status response's `fhirId`, which is the history `encounterId`) is stamped onto this
+     * row through this link, so the later history download matches it by `encounterId` instead of
+     * the visitDate/serviceProvided fallback.
+     *
+     * Not indexed: it is only read once per confirmed assessment, and an index would add a B-tree
+     * write to every downloaded row (see the UHIS-2678 notes on the indices above).
+     */
+    @ColumnInfo(name = MAH_COLUMN_LOCAL_ASSESSMENT_ID)
+    val localAssessmentId: Long? = null,
 )
 
 const val MAH_COLUMN_PRACTITIONER_ID = "practitionerId"
 const val MAH_COLUMN_REFERRAL_FACILITY_TYPE = "referralFacilityType"
 const val MAH_COLUMN_SHASTHYA_SHEBIKA_ID = "shasthyaShebikaId"
+const val MAH_COLUMN_LOCAL_ASSESSMENT_ID = "localAssessmentId"
 const val INDEX_MAH_PRACTITIONER_ID = "idx_mah_practitioner_id"
 const val INDEX_MAH_MEMBER_VISIT = "idx_mah_member_visit"
 const val INDEX_MAH_MEMBER_SERVICE_VISIT = "idx_mah_member_service_visit"

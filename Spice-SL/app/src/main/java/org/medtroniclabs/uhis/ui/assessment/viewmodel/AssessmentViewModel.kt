@@ -296,6 +296,7 @@ class AssessmentViewModel @Inject constructor(
                         practitionerId = SecuredPreference.getUserFhirId(),
                         observations = AssessmentObservationUtils.buildMemberAssessmentObservations(assessmentMap, menuId, resolvedPregnancyEpisodeId),
                         shasthyaShebikaId = shasthyaShebikaId,
+                        localAssessmentId = it.id,
                     )
                     assessmentHistoryResultLiveData.postValue(assessmentRepository.saveAssessmentHistory(history))
                 }

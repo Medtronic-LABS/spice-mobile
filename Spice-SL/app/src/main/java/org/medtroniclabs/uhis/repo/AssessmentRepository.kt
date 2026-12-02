@@ -378,9 +378,7 @@ class AssessmentRepository @Inject constructor(
     ) {
         try {
             history?.let {
-                roomHelper.updateMemberAssessmentHistory(
-                    it.copy(referralFacilityType = referralFacilityType),
-                )
+                roomHelper.updateMemberAssessmentHistoryReferralFacilityType(it.id, referralFacilityType)
             }
         } catch (_: Exception) {
         }
@@ -393,7 +391,7 @@ class AssessmentRepository @Inject constructor(
         try {
             history?.let {
                 it.nextFollowUpDate = followUpDate
-                roomHelper.updateMemberAssessmentHistory(history)
+                roomHelper.updateMemberAssessmentHistoryNextFollowUpDate(it.id, followUpDate)
             }
         } catch (_: Exception) {
         }

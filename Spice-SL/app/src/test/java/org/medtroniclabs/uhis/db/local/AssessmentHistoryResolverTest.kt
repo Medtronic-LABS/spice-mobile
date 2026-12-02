@@ -126,6 +126,47 @@ class AssessmentHistoryResolverTest {
         assertNull(result.single().memberId)
     }
 
+    // visitDate compared as an instant.
+
+    private fun resolveAgainst(
+        incomingVisitDate: String,
+        existingVisitDate: String,
+    ) = AssessmentHistoryResolver
+        .resolve(
+            history = listOf(row(memberFhirId = "fhir-1", visitDate = incomingVisitDate, serviceProvided = "ANC")),
+            memberIdByFhirId = mapOf("fhir-1" to 42L),
+            existingByEncounterId = emptyMap(),
+            existingCandidatesForFallback = listOf(
+                row(memberFhirId = "fhir-1", visitDate = existingVisitDate, serviceProvided = "ANC", id = 7),
+            ),
+        ).single()
+
+    @Test
+    fun resolve_fallbackMatch_zuluAndZeroOffsetOfSameInstant_match() {
+        assertEquals(7L, resolveAgainst("2026-02-01T10:15:30Z", "2026-02-01T10:15:30+00:00").id)
+    }
+
+    @Test
+    fun resolve_fallbackMatch_sameInstantInAnotherOffset_matches() {
+        assertEquals(7L, resolveAgainst("2026-02-01T16:15:30+06:00", "2026-02-01T10:15:30+00:00").id)
+    }
+
+    @Test
+    fun resolve_fallbackMatch_fractionalSecondsOfSameSecond_match() {
+        assertEquals(7L, resolveAgainst("2026-02-01T10:15:30.123+00:00", "2026-02-01T10:15:30+00:00").id)
+    }
+
+    @Test
+    fun resolve_fallbackMatch_oneSecondApart_doesNotMatch() {
+        assertEquals(0L, resolveAgainst("2026-02-01T10:15:31+00:00", "2026-02-01T10:15:30+00:00").id)
+    }
+
+    @Test
+    fun resolve_fallbackMatch_unparseableVisitDate_stillMatchesByExactText() {
+        assertEquals(7L, resolveAgainst("01-02-2026 10:15", "01-02-2026 10:15").id)
+        assertEquals(0L, resolveAgainst("01-02-2026 10:15", "2026-02-01T10:15:00+00:00").id)
+    }
+
     // needsFallbackCandidate - UHIS-2701 regression coverage.
 
     @Test

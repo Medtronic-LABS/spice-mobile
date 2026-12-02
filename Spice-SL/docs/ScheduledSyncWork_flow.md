@@ -3,7 +3,8 @@
 Covers `ScheduledSyncWork.doWork()` together with the relevant parts of
 `OfflineSyncRepository` it calls into. Notification calls are omitted;
 analytics events are shown only where they carry information the flow
-itself does not (the request-id-superseded counter).
+itself does not (the request-id-superseded counter and the
+assessment-history diagnostics).
 
 ```
                               +----------------------+
@@ -191,6 +192,8 @@ Status check (OfflineSyncRepository.getSyncStatusForOffline)
                       log OFFLINE_SYNC_BATCH_     per entity -
                       UNKNOWN_TO_SERVER           - Success -> updateFhirId,
                                 |                   syncStatus = Success
+                                |                   (Assessment: also links its
+                                |                    history row - see Key points)
                                 v                 - Failed  -> updateFhirId
                       roomHelper.revertAllIn        (fhirId may be null),
                       ProgressToNetworkError()      syncStatus = Failed
@@ -231,6 +234,30 @@ Status check (OfflineSyncRepository.getSyncStatusForOffline)
     synced"). Terminal results that match no local row are counted and
     reported as `OFFLINE_SYNC_STATUS_NOT_APPLIED` — the shape of silent
     data loss.
+- **A confirmed Assessment links its history row.** When `applyEntityStatuses`
+  persists a `Success` for an Assessment, `linkAssessmentHistoryToEncounter`
+  looks up the history row created at submit (by `localAssessmentId`) and,
+  in one transaction:
+  - stamps the status response's `fhirId` on it as `encounterId`, when no
+    row holds that encounterId yet, so Step 3's history download matches it
+    by encounterId rather than by visitDate;
+  - deletes it, when the server's copy was already downloaded as a separate
+    row, and after the commit logs `Assessment History Local Row Deleted`
+    with both rows' ids and visit dates;
+  - does nothing when the server's copy has already replaced it.
+  A failure here is only logged; the status already applied stands. Within
+  one run of this worker the status check (Steps 1 and 2) always comes
+  before the download (Step 3), so the stamp case is the normal one. The
+  delete case needs the download to land first, e.g. through the manual
+  screen's "nothing to post" poller, which fetches without polling.
+- **Unmatched history is reported on download.** In Step 3, if a downloaded
+  history row matches no local row while the same member has a local row for
+  that service that its server copy has not replaced (no encounterId, or a
+  row created at submit whose stamped encounterId did not come down in this
+  download), one `Assessment History Unmatched Local
+  Row` event per download reports how many such server/local pairs there
+  were and lists the first 10. A downloaded row can trigger it only once,
+  since a later download of the same row matches it by encounterId.
 - **Clearing the request id is ownership-checked.** Both pollers go through
   `OfflineUtils.clearSyncRequestIdIfOwned(id)`, which clears
   `OFFLINE_SYNC_REQUEST_ID` only while it still holds the id that was

@@ -24,14 +24,14 @@ import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
  */
 object MemberAssessmentHistoryBulkInsertSql {
     /**
-     * Conservative chunk size for this entity's 18 columns: SQLite's default bound-parameter limit
-     * is 999, so 50 rows x 18 columns = 900 stays safely under that with margin for older/smaller
+     * Conservative chunk size for this entity's 19 columns: SQLite's default bound-parameter limit
+     * is 999, so 50 rows x 19 columns = 950 stays safely under that with margin for older/smaller
      * configured limits, while still cutting ~6000 rows down to ~120 statement executions instead
      * of one per row.
      */
     const val CHUNK_SIZE = 50
 
-    private const val COLUMN_COUNT = 18
+    private const val COLUMN_COUNT = 19
 
     private val converter = OfflineStatusTypeConverter()
 
@@ -77,7 +77,7 @@ object MemberAssessmentHistoryBulkInsertSql {
         val columnsSql = "id, memberFhirId, memberId, visitDate, serviceProvided, encounterId, " +
             "customStatus, latestVisit, referralStatus, referralFacilityType, referralReason, " +
             "nextFollowUpDate, serviceProvidedByName, serviceProvidedByRole, facilityName, " +
-            "practitionerId, observations, shasthyaShebikaId"
+            "practitionerId, observations, shasthyaShebikaId, localAssessmentId"
         val oneRowPlaceholders = "(${List(COLUMN_COUNT) { "?" }.joinToString(", ")})"
         val allRowsPlaceholders = List(chunk.size) { oneRowPlaceholders }.joinToString(", ")
         val sql = "INSERT OR REPLACE INTO $MEMBER_ASSESSMENT_HISTORY_ENTITY ($columnsSql) VALUES $allRowsPlaceholders"
@@ -102,6 +102,7 @@ object MemberAssessmentHistoryBulkInsertSql {
             args.add(row.practitionerId)
             args.add(json.observationsJson)
             args.add(row.shasthyaShebikaId)
+            args.add(row.localAssessmentId)
         }
         return SimpleSQLiteQuery(sql, args.toArray())
     }

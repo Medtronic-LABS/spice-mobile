@@ -126,10 +126,18 @@ class MemberAssessmentHistoryBulkInsertSqlTest {
         val program = RecordingProgram()
         query.bindTo(program)
 
-        // 18 columns per row - second row's `id` and `visitDate` start at index 19 and 22.
-        assertEquals(7L, program.bound[19])
-        assertEquals("fhir-b", program.bound[20])
-        assertEquals("2026-02-02T00:00:00+00:00", program.bound[22])
+        // 19 columns per row - second row's `id` and `visitDate` start at index 20 and 23.
+        assertEquals(7L, program.bound[20])
+        assertEquals("fhir-b", program.bound[21])
+        assertEquals("2026-02-02T00:00:00+00:00", program.bound[23])
+    }
+
+    @Test
+    fun buildQuery_localAssessmentId_bindsAsLastColumn() {
+        val program = RecordingProgram().also {
+            queriesFor(listOf(row().copy(localAssessmentId = 55L))).single().bindTo(it)
+        }
+        assertEquals(55L, program.bound[19])
     }
 
     @Test

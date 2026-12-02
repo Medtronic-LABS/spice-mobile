@@ -235,6 +235,29 @@ object AnalyticsDefinedParams {
     const val SYNC_ASSESSMENT_COUNT = "assessmentCount"
     const val SYNC_FOLLOW_UP_COUNT = "followUpCount"
 
+    // A downloaded assessment-history row matched no local row, while the same member already has
+    // a local row for that service that the server's copy has not replaced (no encounterId, or a
+    // stamped encounterId that did not come down) - the shape of a duplicate history entry.
+    // One event per download save: HISTORY_UNMATCHED_COUNT is the number of such pairs and
+    // HISTORY_UNMATCHED_RECORDS lists the first 10 (each keyed by the HISTORY_* fields below) so
+    // the differing field shows. No member identifier is sent; the server encounter id is enough
+    // to find the visit on the backend.
+    const val ASSESSMENT_HISTORY_UNMATCHED_LOCAL_ROW = "Assessment History Unmatched Local Row"
+    const val HISTORY_UNMATCHED_COUNT = "unmatchedHistoryCount"
+    const val HISTORY_UNMATCHED_RECORDS = "records"
+
+    // A confirmed assessment's local history row was deleted because the server's copy of the same
+    // encounter had already been downloaded as a separate row. Rare by design, so one event per
+    // deletion, carrying both rows' HISTORY_* fields.
+    const val ASSESSMENT_HISTORY_LOCAL_ROW_DELETED = "Assessment History Local Row Deleted"
+    const val HISTORY_SERVICE_PROVIDED = "serviceProvided"
+    const val HISTORY_SERVER_VISIT_DATE = "serverVisitDate"
+    const val HISTORY_SERVER_ENCOUNTER_ID = "serverEncounterId"
+    const val HISTORY_LOCAL_ID = "localHistoryId"
+    const val HISTORY_LOCAL_MEMBER_ID = "localMemberId"
+    const val HISTORY_LOCAL_VISIT_DATE = "localVisitDate"
+    const val HISTORY_LOCAL_ASSESSMENT_ID = "localAssessmentId"
+
     // Remote resync: the backend makes a user's devices delete part of their synced data and
     // download it again, optionally holding the login while the data is corrected (frozen)
     const val REMOTE_RESYNC_REQUESTED = "Remote Resync Requested"

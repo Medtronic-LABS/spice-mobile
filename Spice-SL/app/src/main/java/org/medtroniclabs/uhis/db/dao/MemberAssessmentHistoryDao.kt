@@ -1,12 +1,12 @@
 package org.medtroniclabs.uhis.db.dao
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.RawQuery
 import androidx.room.Transaction
-import androidx.room.Update
 import androidx.sqlite.db.SupportSQLiteQuery
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.db.entity.EntitiesName.MEMBER_ASSESSMENT_HISTORY_ENTITY
@@ -32,8 +32,26 @@ interface MemberAssessmentHistoryDao {
     @RawQuery
     suspend fun insertOrReplaceBulk(query: SupportSQLiteQuery): Int
 
-    @Update(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun updateAssessmentHistory(assessmentHistory: MemberAssessmentHistoryEntity)
+    /**
+     * Sets only `nextFollowUpDate` on the row with [id]. Deliberately not a whole-entity `@Update`:
+     * the caller holds the row as it was at submit, and writing all of it back would undo anything
+     * the sync stamped on the row since, such as its encounterId or the server's copy of it.
+     */
+    @Query("UPDATE memberassessmenthistory SET nextFollowUpDate = :nextFollowUpDate WHERE id = :id")
+    suspend fun updateAssessmentHistoryNextFollowUpDate(
+        id: Long,
+        nextFollowUpDate: String?,
+    )
+
+    /**
+     * Sets only `referralFacilityType` on the row with [id]; see [updateAssessmentHistoryNextFollowUpDate]
+     * for why this is not a whole-entity update.
+     */
+    @Query("UPDATE memberassessmenthistory SET referralFacilityType = :referralFacilityType WHERE id = :id")
+    suspend fun updateAssessmentHistoryReferralFacilityType(
+        id: Long,
+        referralFacilityType: String?,
+    )
 
     @Query(
         """
@@ -43,6 +61,25 @@ interface MemberAssessmentHistoryDao {
         """,
     )
     suspend fun getAssessmentHistoryByEncounterId(encounterId: String): MemberAssessmentHistoryEntity?
+
+    /**
+     * The row created at submit time for the local assessment [localAssessmentId], if it is still
+     * there (a downloaded row that replaced it carries no local assessment id).
+     */
+    @Query("SELECT * FROM memberassessmenthistory WHERE localAssessmentId = :localAssessmentId LIMIT 1")
+    suspend fun getAssessmentHistoryByLocalAssessmentId(localAssessmentId: Long): MemberAssessmentHistoryEntity?
+
+    /**
+     * Stamps the backend [encounterId] on the row with [id], leaving every other column as it is.
+     */
+    @Query("UPDATE memberassessmenthistory SET encounterId = :encounterId WHERE id = :id")
+    suspend fun updateAssessmentHistoryEncounterId(
+        id: Long,
+        encounterId: String,
+    )
+
+    @Delete
+    suspend fun deleteAssessmentHistory(assessmentHistory: MemberAssessmentHistoryEntity)
 
     @Query(
         """
@@ -799,10 +836,6 @@ interface MemberAssessmentHistoryDao {
         memberId: Long,
         noOfDays: Int,
     )
-
-    @Transaction
-    @Query("DELETE FROM $MEMBER_ASSESSMENT_HISTORY_ENTITY WHERE id NOT IN (SELECT MIN(id) FROM $MEMBER_ASSESSMENT_HISTORY_ENTITY GROUP BY memberId, serviceProvided, visitDate, customStatus) AND date(datetime(visitDate, 'localtime')) >= :date")
-    suspend fun deleteDuplicateRecords(date: String)
 
     /**
      * This will return a recent service which occurred after a particular recent service
