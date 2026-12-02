@@ -506,17 +506,16 @@ interface MemberAssessmentHistoryDao {
      * not unique beneficiaries. Together they equal every PNC visit that passes the
      * period, practitioner, and village filters.
      *
-     * Elapsed time is whole seconds from delivery to the visit, using the UTC clock
-     * prefix (first 19 characters) so a `+00:00` suffix does not drop the row. Delivery
-     * is the `dateOfDelivery` on the latest pregnancy-outcome visit for the PNC visit's
-     * own episode, when that date is on or before the visit. A delivery on the same
-     * calendar day counts as on or before the visit even when its clock is later,
-     * because the visit date is often midnight. Otherwise it is the latest such
-     * outcome date for the member on or before the visit.
-     * When the visit and the delivery share a calendar day and the visit clock is
-     * earlier than the delivery clock, the gap is 0. A visit at exactly 72 hours
-     * counts as within. Every other visit, including one with no usable delivery
-     * time, counts as after 72 hours.
+     * A visit is within 72 hours when its local calendar day is the delivery day or
+     * one of the next 3 days. The local day is
+     * `date(datetime(substr(value, 1, 19), 'localtime'))`, the same conversion the
+     * period filter uses, so the phone timezone (Bangladesh, UTC+6, for an SK)
+     * decides the day. Delivery is the `dateOfDelivery` on the latest
+     * pregnancy-outcome visit for the PNC visit's own episode, when that local day
+     * is on or before the visit day. Otherwise it is the latest such outcome for
+     * the member whose delivery day is on or before the visit day. A visit with no
+     * usable delivery, or a visit more than 3 local days after delivery, counts as
+     * after 72 hours.
      *
      * The pregnancy behind the first-trimester count is the member's latest mother-side
      * episode, the one with the latest visit. Its last menstrual period and estimated
@@ -659,46 +658,36 @@ interface MemberAssessmentHistoryDao {
         ),
         pnc_visits AS (
             SELECT
-                CASE
-                    WHEN chosen.dateOfDelivery IS NULL THEN NULL
-                    WHEN substr(chosen.dateOfDelivery, 1, 10) = substr(chosen.visitDate, 1, 10)
-                        AND CAST(strftime('%s', substr(chosen.visitDate, 1, 19)) AS INTEGER)
-                            < CAST(strftime('%s', substr(chosen.dateOfDelivery, 1, 19)) AS INTEGER)
-                    THEN 0
-                    ELSE CAST(strftime('%s', substr(chosen.visitDate, 1, 19)) AS INTEGER)
-                        - CAST(strftime('%s', substr(chosen.dateOfDelivery, 1, 19)) AS INTEGER)
-                END AS elapsedSeconds
+                pnc.visitDay AS visitDay,
+                date(datetime(substr(COALESCE(
+                    (
+                        SELECT outcome.dateOfDelivery
+                        FROM episode_outcome AS outcome
+                        WHERE outcome.memberId = pnc.memberId
+                          AND outcome.pregnancyEpisodeId = pnc.pregnancyEpisodeId
+                          AND NULLIF(TRIM(outcome.dateOfDelivery), '') IS NOT NULL
+                          AND date(datetime(substr(outcome.dateOfDelivery, 1, 19), 'localtime'))
+                              <= pnc.visitDay
+                        LIMIT 1
+                    ),
+                    (
+                        SELECT outcome.dateOfDelivery
+                        FROM episode_outcome AS outcome
+                        WHERE outcome.memberId = pnc.memberId
+                          AND NULLIF(TRIM(outcome.dateOfDelivery), '') IS NOT NULL
+                          AND date(datetime(substr(outcome.dateOfDelivery, 1, 19), 'localtime'))
+                              <= pnc.visitDay
+                        ORDER BY outcome.dateOfDelivery DESC
+                        LIMIT 1
+                    )
+                ), 1, 19), 'localtime')) AS deliveryDay
             FROM (
                 SELECT
-                    pnc.visitDate AS visitDate,
-                    COALESCE(
-                        (
-                            SELECT outcome.dateOfDelivery
-                            FROM episode_outcome AS outcome
-                            WHERE outcome.memberId = pnc.memberId
-                              AND outcome.pregnancyEpisodeId = pnc.pregnancyEpisodeId
-                              AND NULLIF(TRIM(outcome.dateOfDelivery), '') IS NOT NULL
-                              AND (
-                                  substr(outcome.dateOfDelivery, 1, 10) = substr(pnc.visitDate, 1, 10)
-                                  OR substr(outcome.dateOfDelivery, 1, 19) <= substr(pnc.visitDate, 1, 19)
-                              )
-                            LIMIT 1
-                        ),
-                        (
-                            SELECT outcome.dateOfDelivery
-                            FROM episode_outcome AS outcome
-                            WHERE outcome.memberId = pnc.memberId
-                              AND NULLIF(TRIM(outcome.dateOfDelivery), '') IS NOT NULL
-                              AND (
-                                  substr(outcome.dateOfDelivery, 1, 10) = substr(pnc.visitDate, 1, 10)
-                                  OR substr(outcome.dateOfDelivery, 1, 19) <= substr(pnc.visitDate, 1, 19)
-                              )
-                            ORDER BY outcome.dateOfDelivery DESC
-                            LIMIT 1
-                        )
-                    ) AS dateOfDelivery
-                FROM pnc_visit_base AS pnc
-            ) AS chosen
+                    memberId,
+                    pregnancyEpisodeId,
+                    date(datetime(substr(visitDate, 1, 19), 'localtime')) AS visitDay
+                FROM pnc_visit_base
+            ) AS pnc
         )
         SELECT
             COALESCE(
@@ -782,7 +771,9 @@ interface MemberAssessmentHistoryDao {
                 (
                     SELECT SUM(
                         CASE
-                            WHEN elapsedSeconds >= 0 AND elapsedSeconds <= (72 * 60 * 60) THEN 1
+                            WHEN deliveryDay IS NOT NULL
+                                AND visitDay BETWEEN deliveryDay AND date(deliveryDay, '+3 days')
+                            THEN 1
                             ELSE 0
                         END
                     )
@@ -794,9 +785,11 @@ interface MemberAssessmentHistoryDao {
                 (
                     SELECT SUM(
                         CASE
-                            WHEN elapsedSeconds IS NULL
-                                OR elapsedSeconds < 0
-                                OR elapsedSeconds > (72 * 60 * 60) THEN 1
+                            WHEN deliveryDay IS NULL
+                                OR visitDay IS NULL
+                                OR visitDay < deliveryDay
+                                OR visitDay > date(deliveryDay, '+3 days')
+                            THEN 1
                             ELSE 0
                         END
                     )
