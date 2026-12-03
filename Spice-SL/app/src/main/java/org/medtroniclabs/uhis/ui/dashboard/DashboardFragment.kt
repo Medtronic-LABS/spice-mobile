@@ -35,6 +35,13 @@ import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.dashboard.viewmodel.NCDDashBoardViewModel
 
+/**
+ * In-app dashboard of locally computed KPI cards.
+ *
+ * Each card's label, visibility rule and count calculation is documented in
+ * `docs/dashboard_kpi_calculation.md`. Update that doc whenever a card, its visibility,
+ * or the queries behind it change.
+ */
 @AndroidEntryPoint
 class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClickListener {
     private val viewModel: NCDDashBoardViewModel by activityViewModels()

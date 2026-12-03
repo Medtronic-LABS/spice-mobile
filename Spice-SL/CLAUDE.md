@@ -83,6 +83,12 @@ Assessment forms are rendered by `FormGenerator` from a server-supplied layout, 
 
 ANC, PNC and Childhood Visit are three workflows of the single `AssessmentRMNCHFragment`, selected by `viewModel.workflowName` — hence three docs for one file. Read the relevant doc before changing a form's visibility, status or mandatory logic, and update it when that logic changes. The docs cover rendering conditions only: submit-time gating (location checks, validation that blocks submission) and instruction dialogs are deliberately out of scope.
 
+## Dashboard KPI calculations
+
+`docs/dashboard_kpi_calculation.md` documents every card on the in-app dashboard (`ui/dashboard/DashboardFragment.kt`): its English label, who sees it, the filters that apply, and how its count is calculated. All counts are computed locally by `MemberAssessmentHistoryDao.getDashboardCounts`, `MemberAssessmentHistoryDao.getMaternalDashboardCounts`, `HouseholdDAO.getHouseholdRegisteredCount` and `HouseholdDAO.getMemberRegisteredCount`, called through `DashboardLocalRepository` and `RoomHelperImpl.getDashboardCounts`.
+
+When you change any of these, update the doc in the same change: a card's label or string, its visibility (role checks, workflow gates, `DashboardNcdKpiPolicy`), the date/SS/sub-village/practitioner filters, any of those queries, or a `customStatus` tag they match on.
+
 ## Working conventions
 
 - When adding fields to nested multi-level request DTOs, check with the user whether a new field belongs nested or top-level rather than assuming.

@@ -189,6 +189,8 @@ interface MemberAssessmentHistoryDao {
      * `1` = match encounter [MemberAssessmentHistoryEntity.shasthyaShebikaId] first; if missing,
      * fall back to selected SS villages vs member village (PO/FO).
      * `0` = village-based SS match only.
+     *
+     * Documented per card in `docs/dashboard_kpi_calculation.md`; update it when this query changes.
      */
     @Query(
         """
@@ -522,6 +524,8 @@ interface MemberAssessmentHistoryDao {
      * delivery date come from that episode's first pregnant-women profile visit, and
      * its delivery date from its latest pregnancy-outcome visit. Episodes are the
      * `pregnancyEpisodeId` stamped on those assessment rows.
+     *
+     * Documented per card in `docs/dashboard_kpi_calculation.md`; update it when this query changes.
      */
     @Query(
         """
