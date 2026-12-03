@@ -266,6 +266,11 @@
     <string name="dashboard_ncd_in_cataract_camp">ক্যাটারেক্ট ক্যাম্পে এনসিডি সেবা</string>
     <string name="dashboard_referred_for_operation">অপারেশনের জন্য রেফার</string>
     <string name="dashboard_glasses_sold">চশমা বিক্রয়</string>
+    <string name="dashboard_total_glass_sold">সর্বমোট চশমা বিক্রয়</string>
+    <string name="dashboard_presbyopia_positive">প্রেসবায়োপিয়া পজিটিভ</string>
+    <string name="dashboard_total_presbyopia_positive">সর্বমোট প্রেসবায়োপিয়া পজিটিভ</string>
+    <string name="dashboard_presbyopia_positive_ncd">প্রেসবায়োপিয়া পজিটিভ (এনসিডি)</string>
+    <string name="dashboard_presbyopia_positive_eye_care_only">প্রেসবায়োপিয়া পজিটিভ (শুধুমাত্র চক্ষু সেবা)</string>
     <string name="assessment_status_ncd_service_cataract_camp">ক্যাটারেক্ট ক্যাম্পে এনসিডি সেবা</string>
     <string name="assessment_status_referred_for_operation">অপারেশনের জন্য রেফার</string>
     <string name="assessment_status_glasses_sold">চশমা বিক্রয়</string>

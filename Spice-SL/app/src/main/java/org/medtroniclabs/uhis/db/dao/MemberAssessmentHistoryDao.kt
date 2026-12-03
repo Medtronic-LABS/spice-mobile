@@ -332,6 +332,40 @@ interface MemberAssessmentHistoryDao {
             ) AS glassesSoldCustomStatusCount,
             SUM(
                 CASE
+                    WHEN LOWER(h.serviceProvided) = 'ncd'
+                    AND h.customStatus IS NOT NULL
+                    AND (
+                        INSTR(h.customStatus, 'CATARACTS') > 0
+                        OR INSTR(h.customStatus, 'LECRIMAL_TEAR_DUCT_PROBLEM') > 0
+                        OR INSTR(h.customStatus, 'PTERYGIUM') > 0
+                        OR INSTR(h.customStatus, 'GLAUCOMA') > 0
+                        OR INSTR(h.customStatus, 'MYOPIA') > 0
+                        OR INSTR(h.customStatus, 'PRESBYOPIA') > 0
+                        OR INSTR(h.customStatus, 'OTHER_EYE_PROBLEM') > 0
+                    )
+                    THEN 1
+                    ELSE 0
+                END
+            ) AS ncdEyeScreeningCount,
+            -- Eye test outcome = Presbyopia, split by the service it was recorded in
+            SUM(
+                CASE
+                    WHEN LOWER(h.serviceProvided) = 'ncd'
+                    AND h.customStatus IS NOT NULL AND INSTR(h.customStatus, 'PRESBYOPIA') > 0
+                    THEN 1
+                    ELSE 0
+                END
+            ) AS presbyopiaNcdCount,
+            SUM(
+                CASE
+                    WHEN LOWER(h.serviceProvided) = 'eye_care'
+                    AND h.customStatus IS NOT NULL AND INSTR(h.customStatus, 'PRESBYOPIA') > 0
+                    THEN 1
+                    ELSE 0
+                END
+            ) AS presbyopiaEyeCareCount,
+            SUM(
+                CASE
                     WHEN LOWER(h.serviceProvided) = 'cataract'
                     AND h.customStatus IS NOT NULL
                     AND INSTR(h.customStatus, 'NCD_SERVICE_IN_CATARACT_CAMP') > 0

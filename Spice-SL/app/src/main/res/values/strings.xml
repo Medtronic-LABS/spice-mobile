@@ -269,6 +269,11 @@
     <string name="dashboard_ncd_in_cataract_camp">NCD Services in Cataract Camp</string>
     <string name="dashboard_referred_for_operation">Patients Referred for Operation</string>
     <string name="dashboard_glasses_sold">Glasses Sold</string>
+    <string name="dashboard_total_glass_sold">Total Glass Sold</string>
+    <string name="dashboard_presbyopia_positive">Presbyopia Positive</string>
+    <string name="dashboard_total_presbyopia_positive">Total Presbyopia Positive</string>
+    <string name="dashboard_presbyopia_positive_ncd">Presbyopia Positive (NCD)</string>
+    <string name="dashboard_presbyopia_positive_eye_care_only">Presbyopia Positive (Eye Care Only)</string>
     <string name="assessment_status_ncd_service_cataract_camp">NCD in Cataract Camp</string>
     <string name="assessment_status_referred_for_operation">Referred for operation</string>
     <string name="assessment_status_glasses_sold">Glasses sold</string>
