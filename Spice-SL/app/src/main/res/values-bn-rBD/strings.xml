@@ -263,6 +263,7 @@
     <string name="dashboard_total_ncd_services">সর্বমোট এনসিডি সেবা</string>
     <string name="dashboard_total_eye_screening">সর্বমোট চক্ষু পরীক্ষা</string>
     <string name="dashboard_cataract_screening">ক্যাটারেক্ট স্ক্রিনিং</string>
+    <string name="dashboard_cataract_identified">ছানি শনাক্ত</string>
     <string name="dashboard_ncd_in_cataract_camp">ক্যাটারেক্ট ক্যাম্পে এনসিডি সেবা</string>
     <string name="dashboard_referred_for_operation">অপারেশনের জন্য রেফার</string>
     <string name="dashboard_glasses_sold">চশমা বিক্রয়</string>

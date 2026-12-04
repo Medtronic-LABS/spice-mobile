@@ -367,6 +367,23 @@ interface MemberAssessmentHistoryDao {
             SUM(
                 CASE
                     WHEN LOWER(h.serviceProvided) = 'cataract'
+                    AND h.customStatus IS NOT NULL AND INSTR(h.customStatus, 'PRESBYOPIA') > 0
+                    THEN 1
+                    ELSE 0
+                END
+            ) AS presbyopiaCataractCount,
+            -- Eye disease type = Cataracts, recorded in Cataract Screening
+            SUM(
+                CASE
+                    WHEN LOWER(h.serviceProvided) = 'cataract'
+                    AND h.customStatus IS NOT NULL AND INSTR(h.customStatus, 'CATARACTS') > 0
+                    THEN 1
+                    ELSE 0
+                END
+            ) AS cataractIdentifiedCount,
+            SUM(
+                CASE
+                    WHEN LOWER(h.serviceProvided) = 'cataract'
                     AND h.customStatus IS NOT NULL
                     AND INSTR(h.customStatus, 'NCD_SERVICE_IN_CATARACT_CAMP') > 0
                     THEN 1

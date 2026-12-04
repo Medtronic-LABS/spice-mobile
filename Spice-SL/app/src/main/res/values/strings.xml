@@ -266,6 +266,7 @@
     <string name="dashboard_total_ncd_services">Total NCD Services</string>
     <string name="dashboard_total_eye_screening">Total Eye Screening</string>
     <string name="dashboard_cataract_screening">Cataract Screening</string>
+    <string name="dashboard_cataract_identified">Cataract Identified</string>
     <string name="dashboard_ncd_in_cataract_camp">NCD Services in Cataract Camp</string>
     <string name="dashboard_referred_for_operation">Patients Referred for Operation</string>
     <string name="dashboard_glasses_sold">Glasses Sold</string>

@@ -482,6 +482,8 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                         entity.eyeCareCount + entity.ncdEyeScreeningCount,
                     ),
                 )
+                // FO/PO also count presbyopia found in Cataract Screening. SK does not.
+                val presbyopiaCataractCount = if (isFoOrPoDashboard()) entity.presbyopiaCataractCount else 0
                 add(
                     dashboardCard(
                         DashboardConstants.CARD_TOTAL_PRESBYOPIA_POSITIVE,
@@ -490,7 +492,7 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                         } else {
                             R.string.dashboard_total_presbyopia_positive
                         },
-                        entity.presbyopiaNcdCount + entity.presbyopiaEyeCareCount,
+                        entity.presbyopiaNcdCount + entity.presbyopiaEyeCareCount + presbyopiaCataractCount,
                     ),
                 )
                 if (CommonUtils.isSk()) {
@@ -527,6 +529,13 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                         DashboardConstants.CARD_CATARACT_SCREENING,
                         R.string.dashboard_cataract_screening,
                         entity.cataractCount,
+                    ),
+                )
+                add(
+                    dashboardCard(
+                        DashboardConstants.CARD_CATARACT_IDENTIFIED,
+                        R.string.dashboard_cataract_identified,
+                        entity.cataractIdentifiedCount,
                     ),
                 )
                 add(

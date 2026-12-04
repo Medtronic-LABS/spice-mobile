@@ -37,9 +37,13 @@ All counts are computed **locally** from Room. Nothing comes from the backend at
 | NCD Follow-up Assessment | NCDs | NCD gate, NCD-360 only | NCD visits that are **not** the member's first NCD visit |
 | Total NCD Services | NCDs | NCD gate | NCD visits + cataract visits tagged `NCD_SERVICE_IN_CATARACT_CAMP` |
 | Linked to Care | NCDs | NCD gate, NCD-360 only | Unique members enrolled in the period whose latest NCD service before enrolment was by this user. See [details](#linked-to-care) |
-| Total Eye Screening | EYE | Eye-care gate | Visits with `serviceProvided = 'eye_care'` |
+| Total Eye Screening | EYE | Eye-care gate | Visits with `serviceProvided = 'eye_care'`, plus NCD visits whose `customStatus` has an eye-problem tag (`CATARACTS`, `LECRIMAL_TEAR_DUCT_PROBLEM`, `PTERYGIUM`, `GLAUCOMA`, `MYOPIA`, `PRESBYOPIA`, `OTHER_EYE_PROBLEM`) |
+| Presbyopia Positive (FO/PO) / Total Presbyopia Positive (other roles) | EYE | Eye-care gate | Visits whose `customStatus` contains `PRESBYOPIA`. FO/PO: NCD + Eye Care + Cataract visits. Other roles (SK): NCD + Eye Care visits only |
+| Presbyopia Positive (NCD) | EYE | SK, eye-care gate | NCD visits whose `customStatus` contains `PRESBYOPIA` |
+| Presbyopia Positive (Eye Care Only) | EYE | SK, eye-care gate | Eye-care visits whose `customStatus` contains `PRESBYOPIA` |
 | Glasses Sold | EYE | Eye-care gate | Visits of **any** service whose `customStatus` contains `GLASSES_SOLD` |
 | Cataract Screening | EYE | Cataract gate | Visits with `serviceProvided = 'cataract'` |
+| Cataract Identified | EYE | Cataract gate | Cataract visits whose `customStatus` contains `CATARACTS` (eye disease type = Cataracts) |
 | NCD Services in Cataract Camp | EYE | Cataract gate | Cataract visits tagged `NCD_SERVICE_IN_CATARACT_CAMP` |
 | Patients Referred for Operation | EYE | Cataract gate | Cataract visits tagged `REFERRED_FOR_OPERATION` |
 | CD Services | CD | SK | Visits with `serviceProvided = 'other_services'` |
@@ -62,8 +66,8 @@ Role checks are in `CommonUtils`. Workflow gates come from `MetaRepository.getCl
 | --- | --- |
 | SK RMNCH and CD cards, the Services/Demographic tabs, programme chips | `isSk() && !isFoOrPo()` |
 | NCD cards | FO/PO, or the user has the `NCD` clinical workflow |
-| Total Eye Screening, Glasses Sold | FO/PO, or the user has the eye-care workflow |
-| Cataract Screening, NCD in Cataract Camp, Referred for Operation | FO/PO, or the user has the cataract workflow |
+| Total Eye Screening, Presbyopia Positive, Glasses Sold | FO/PO, or the user has the eye-care workflow. The two split Presbyopia cards (NCD, Eye Care Only) show for SK only |
+| Cataract Screening, Cataract Identified, NCD in Cataract Camp, Referred for Operation | FO/PO, or the user has the cataract workflow |
 | NCD Screening, NCD Follow-up Assessment, Linked to Care | Hidden when the facility is **not** NCD-360 (`DashboardNcdKpiPolicy`). The ViewModel also passes `includeNcd360Kpis = 0` so the SQL skips them |
 | Filter button | Hidden for CHCP |
 
@@ -167,8 +171,10 @@ ANC visits whose `customStatus` contains `HIGH_RISK_PW`. `AssessmentStatusGenera
 
 `AssessmentStatusGenerator` writes these tags into `customStatus` when the assessment is saved:
 
-| Tag | Set when (form answer = Yes) | Used by |
+| Tag | Set when | Used by |
 | --- | --- | --- |
+| `CATARACTS` | Eye disease / eye test outcome = Cataracts, on NCD, eye-care or cataract | Total Eye Screening (NCD rows), Cataract Identified (cataract rows) |
+| `PRESBYOPIA` | Eye disease / eye test outcome = Presbyopia, on NCD, eye-care or cataract | Presbyopia Positive cards |
 | `GLASSES_SOLD` | "Have the glasses been sold" on eye-care or cataract | Glasses Sold |
 | `NCD_SERVICE_IN_CATARACT_CAMP` | "NCD service provided" on cataract | NCD in Cataract Camp, Total NCD Services, NCD Referred, Linked to Care |
 | `REFERRED_FOR_OPERATION` | "Patient referred for operation" on cataract | Patients Referred for Operation |

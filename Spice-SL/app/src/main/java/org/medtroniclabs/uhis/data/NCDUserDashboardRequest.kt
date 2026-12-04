@@ -53,6 +53,8 @@ data class NCDUserDashboardResponse(
     val ncdEyeScreeningCount: Int = 0,
     val presbyopiaNcdCount: Int = 0,
     val presbyopiaEyeCareCount: Int = 0,
+    val presbyopiaCataractCount: Int = 0,
+    val cataractIdentifiedCount: Int = 0,
     val ncdServicesInCataractCampCount: Int = 0,
     val patientsReferredForOperationCount: Int = 0,
     val otherServicesCount: Int = 0,

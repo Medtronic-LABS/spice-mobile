@@ -52,6 +52,8 @@ class DashboardLocalRepository @Inject constructor(
             ncdEyeScreeningCount = row.ncdEyeScreeningCount ?: 0,
             presbyopiaNcdCount = row.presbyopiaNcdCount ?: 0,
             presbyopiaEyeCareCount = row.presbyopiaEyeCareCount ?: 0,
+            presbyopiaCataractCount = row.presbyopiaCataractCount ?: 0,
+            cataractIdentifiedCount = row.cataractIdentifiedCount ?: 0,
             ncdServicesInCataractCampCount = row.ncdServicesInCataractCampCount ?: 0,
             patientsReferredForOperationCount = row.patientsReferredForOperationCount ?: 0,
             linkedToCareCount = row.linkedToCareCount ?: 0,
