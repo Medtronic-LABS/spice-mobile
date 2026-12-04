@@ -119,8 +119,9 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                 try {
                     if (connectivityManager.isNetworkAvailable()) {
                         enrollPatientLiveData.postLoading()
+                        // Build request once: add patientTrackId when referred, then validate or Proceed.
+                        var enrollmentReq = it
                         if ((patientTrackerId ?: 0) > 0) {
-                            var enrollmentReq = it
                             StringConverter.convertStringToMap(requestJson)?.let { map ->
                                 val reqMap = HashMap(map)
                                 reqMap[DefinedParams.PATIENT_TRACK_ID] = patientTrackerId
@@ -131,46 +132,38 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                                             StringConverter.getJsonObject(reqStr)
                                     }
                             }
+                        }
 
+                        if (isFromProceedEnrollment) {
+                            // Don't send the duplicate's id, patientId or isDuplicateNudge.
+                            // Those made register update the referred patient.
+                            isFromProceedEnrollment = false
                             proceedToCreatePatient(
                                 maxSequence,
                                 villageId,
                                 enrollmentReq,
                             )
-                        } else if (isFromProceedEnrollment) {
-                            isFromProceedEnrollment = false
-
-                            duplicationNudgeResponse.value?.data?.first?.let { map ->
-                                val id = map[DefinedParams.ID] as String
-                                val patientId = map[DefinedParams.PATIENT_REFERENCE] as String
-
-                                var enrollmentReq = it
-                                StringConverter.convertStringToMap(requestJson)?.let { map ->
-                                    val reqMap = HashMap(map)
-                                    reqMap[DefinedParams.ID] = id
-                                    reqMap[DefinedParams.PATIENT_ID] = patientId
-                                    reqMap[DefinedParams.IS_DUPLICATE_NUDGE] = true
-                                    StringConverter
-                                        .convertGivenMapToString(reqMap)
-                                        ?.let { reqStr ->
-                                            enrollmentReq =
-                                                StringConverter.getJsonObject(reqStr)
-                                        }
-                                }
-                                proceedToCreatePatient(
-                                    maxSequence,
-                                    villageId,
-                                    enrollmentReq,
-                                )
-                            }
+                        } else if (extractIdentityType(enrollmentReq).equals(DefinedParams.NA, ignoreCase = true)) {
+                            // "Not available" ID type: nothing to check, so create without validate.
+                            proceedToCreatePatient(
+                                maxSequence,
+                                villageId,
+                                enrollmentReq,
+                            )
                         } else {
-                            val validateResponse = onBoardingRepo.validatePatient(it)
+                            // Validate API needs the list member reference as a top-level `id`.
+                            // Copy the body so register does not get it.
+                            val validateBody = enrollmentReq.deepCopy()
+                            memberReference?.takeIf { ref -> ref.isNotBlank() }?.let { ref ->
+                                validateBody.addProperty(DefinedParams.ID, ref)
+                            }
+                            val validateResponse = onBoardingRepo.validatePatient(validateBody)
                             if (validateResponse.isSuccessful) {
                                 if (validateResponse.body()?.status == true) {
                                     proceedToCreatePatient(
                                         maxSequence,
                                         villageId,
-                                        it,
+                                        enrollmentReq,
                                     )
                                 } else {
                                     enrollPatientLiveData.postError()
@@ -457,6 +450,15 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    /**
+     * Reads identityType from bioData (grouped body) or the top level.
+     */
+    private fun extractIdentityType(request: JsonObject): String? {
+        val element = request.getAsJsonObject(DefinedParams.BIO_DATA)?.get(DefinedParams.IDENTITY_TYPE)
+            ?: request.get(DefinedParams.IDENTITY_TYPE)
+        return element?.takeIf { it.isJsonPrimitive }?.asString?.trim()
     }
 
     private fun ensurePhoneNumberCategoryIfMissing(request: JsonObject) {

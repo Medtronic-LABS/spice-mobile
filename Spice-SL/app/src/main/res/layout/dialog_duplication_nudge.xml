@@ -25,7 +25,7 @@
                 style="@style/Form_Header_Style"
                 android:layout_width="wrap_content"
                 android:padding="@dimen/_15sdp"
-                android:text="@string/duplicate_patient_found"
+                android:text="@string/duplicate_record_found"
                 android:textSize="@dimen/_16ssp"
                 app:layout_constraintBottom_toBottomOf="@+id/ivClose"
                 app:layout_constraintStart_toStartOf="parent"
@@ -72,7 +72,7 @@
                 android:id="@+id/ivInformation"
                 android:layout_width="26dp"
                 android:layout_height="26dp"
-                android:contentDescription="@string/duplicate_patient_found"
+                android:contentDescription="@string/duplicate_record_found"
                 app:layout_constraintBottom_toBottomOf="@id/tvMessage"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="@id/tvMessage" />

@@ -13,14 +13,16 @@ import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.postError
 import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.appextensions.postSuccess
+import org.medtroniclabs.uhis.common.AppConstants
 import org.medtroniclabs.uhis.common.EntityMapper
 import org.medtroniclabs.uhis.common.SecuredPreference
+import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.data.ErrorResponse
 import org.medtroniclabs.uhis.data.LocalSpinnerResponse
 import org.medtroniclabs.uhis.data.registration.QRCodeRequest
 import org.medtroniclabs.uhis.data.registration.QRCodeResponse
 import org.medtroniclabs.uhis.di.IoDispatcher
-import org.medtroniclabs.uhis.mappingkey.MemberRegistration
+import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.network.utils.DoesNetworkHaveInternet
@@ -28,6 +30,7 @@ import org.medtroniclabs.uhis.repo.HouseholdMemberRepository
 import org.medtroniclabs.uhis.repo.NCDPatientEditRepository
 import org.medtroniclabs.uhis.repo.OnBoardingRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
 import javax.inject.Inject
 
 @HiltViewModel
@@ -42,6 +45,12 @@ class NCDPatientEditViewModel @Inject constructor(
     var qrCodeValidationResult = MutableLiveData<Resource<QRCodeResponse>>()
     val unionListResponse = MutableLiveData<Resource<LocalSpinnerResponse>>()
     val villageListResponse = MutableLiveData<Resource<LocalSpinnerResponse>>()
+
+    /** ERROR + duplicate map from validate 409 → fragment shows [DuplicationNudgeDialog]. */
+    var duplicationNudgeResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
+
+    /** Set by dialog Proceed; next [ncdUpdatePatientDetail] skips validate and calls update. */
+    var isFromProceedDuplicate = false
 
     /**
      * Loads unions for the nurse's upazila. In this app a union is stored as village.
@@ -88,15 +97,108 @@ class NCDPatientEditViewModel @Inject constructor(
         }
     }
 
-    fun ncdUpdatePatientDetail(request: HashMap<String, Any>) {
+    /**
+     * Saves bio-data via patient/update.
+     * If National ID is new or changed (and the ID type is not "Not available"): validate-duplicate-nudge first
+     * (same API as enroll).
+     * Dialog Proceed sets [isFromProceedDuplicate] and re-submits the form (enroll-style).
+     */
+    fun ncdUpdatePatientDetail(
+        request: HashMap<String, Any>,
+        originalIdentityValue: String? = null,
+    ) {
         viewModelScope.launch(dispatcherIO) {
             updatePatientMap.postLoading()
-            setAnalyticsData(
-                eventName = AnalyticsDefinedParams.NCD_PATIENT_EDIT,
-                isCompleted = true,
-            )
-            updatePatientMap.postValue(repository.ncdUpdatePatientDetail(request))
+
+            // Proceed path: skip validate, update this patient only.
+            if (isFromProceedDuplicate) {
+                isFromProceedDuplicate = false
+                savePatientDetail(request)
+                return@launch
+            }
+
+            // Validate only when the ID type is not "Not available" and the NID is new or changed.
+            val newIdentity = extractBioDataValue(request, DefinedParams.IDENTITY_VALUE)
+            val needsValidate =
+                !extractBioDataValue(request, DefinedParams.IDENTITY_TYPE).equals(DefinedParams.NA, ignoreCase = true) &&
+                    !newIdentity.isNullOrBlank() &&
+                    !newIdentity.equals(originalIdentityValue?.trim().orEmpty(), ignoreCase = true)
+
+            // "Not available", or NID unchanged (or empty): save without validate.
+            if (!needsValidate) {
+                savePatientDetail(request)
+                return@launch
+            }
+
+            try {
+                // Same helpers enroll uses: map → JSON string → JsonObject.
+                val requestJson = StringConverter.convertGivenMapToString(request)
+                if (requestJson.isNullOrBlank()) {
+                    updatePatientMap.postValue(Resource(state = ResourceState.ERROR))
+                    return@launch
+                }
+                val validateBody = StringConverter.getJsonObject(requestJson)
+                // Validate API expects the member FHIR id as a top-level `id`. It is the same
+                // value already sent as memberReference. Added here so update body is unchanged.
+                (request[AssessmentDefinedParams.memberReference] as? String)
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { validateBody.addProperty(DefinedParams.ID, it) }
+                val validateResponse = onBoardingRepo.validatePatient(validateBody)
+                when {
+                    validateResponse.isSuccessful && validateResponse.body()?.status == true -> {
+                        savePatientDetail(request)
+                    }
+
+                    validateResponse.code() == AppConstants.CONFLICT_ERROR_CODE -> {
+                        // Open duplicate dialog; do not call update yet.
+                        val duplicateEntity =
+                            StringConverter.getDuplicatePatientMap(validateResponse.errorBody())
+                        duplicationNudgeResponse.postValue(
+                            Resource(state = ResourceState.ERROR, data = duplicateEntity),
+                        )
+                    }
+
+                    else -> {
+                        updatePatientMap.postValue(
+                            Resource(
+                                state = ResourceState.ERROR,
+                                message = getErrorMessage(validateResponse.errorBody()),
+                            ),
+                        )
+                    }
+                }
+            } catch (_: Exception) {
+                updatePatientMap.postValue(Resource(state = ResourceState.ERROR))
+            }
         }
+    }
+
+    /**
+     * Logs the analytics event and posts the bio-data to patient/update.
+     */
+    private suspend fun savePatientDetail(request: HashMap<String, Any>) {
+        setAnalyticsData(
+            eventName = AnalyticsDefinedParams.NCD_PATIENT_EDIT,
+            isCompleted = true,
+        )
+        updatePatientMap.postValue(repository.ncdUpdatePatientDetail(request))
+    }
+
+    /**
+     * Reads [key] (for example identityType or identityValue) from bioData in the grouped
+     * update body, or from the top-level map when bioData does not have it.
+     */
+    private fun extractBioDataValue(
+        request: HashMap<String, Any>,
+        key: String,
+    ): String? {
+        val fromBio =
+            (request[DefinedParams.BIO_DATA] as? Map<*, *>)
+                ?.get(key)
+                ?.toString()
+                ?.trim()
+        if (!fromBio.isNullOrBlank()) return fromBio
+        return request[key]?.toString()?.trim()
     }
 
     fun validateQRCode(

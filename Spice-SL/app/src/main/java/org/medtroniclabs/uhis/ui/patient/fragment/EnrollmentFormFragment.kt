@@ -213,10 +213,7 @@ class EnrollmentFormFragment : BaseFragment<FragmentEnrollmentFormBinding>(), Fo
                     resources.data.first.let { responseMap ->
                         val dialog =
                             DuplicationNudgeDialog.newInstance(
-                                StringConverter.convertGivenMapToString(
-                                    responseMap,
-                                ),
-                                isFromEnrollment = true,
+                                StringConverter.convertGivenMapToString(responseMap),
                             ) {
                                 viewModel.isFromProceedEnrollment = true
                                 formGenerator.formSubmitAction(binding.btnSubmit)
@@ -241,7 +238,6 @@ class EnrollmentFormFragment : BaseFragment<FragmentEnrollmentFormBinding>(), Fo
                 }
 
                 ResourceState.ERROR -> {
-                    hideLoading()
                     hideLoading()
                     binding.btnSubmit.isEnabled = true
                     val message = resourceState.message ?: getString(R.string.something_went_wrong_try_later)

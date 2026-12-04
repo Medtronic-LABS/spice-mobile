@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.view.Window
 import androidx.core.content.ContextCompat
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
+import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.setDialogPercent
 import org.medtroniclabs.uhis.appextensions.textOrHyphen
 import org.medtroniclabs.uhis.appextensions.visible
@@ -26,16 +27,13 @@ class DuplicationNudgeDialog(private val callback: () -> Unit) :
     companion object {
         const val TAG = "DuplicationNudgeDialog"
         const val PATIENT_INFO = "PatientInfo"
-        const val IS_FROM_ENROLLMENT = "isFromEnrollment"
 
         fun newInstance(
             patientInfo: String?,
-            isFromEnrollment: Boolean,
             callback: () -> Unit,
         ): DuplicationNudgeDialog {
             val args = Bundle()
             args.putString(PATIENT_INFO, patientInfo)
-            args.putBoolean(IS_FROM_ENROLLMENT, isFromEnrollment)
             val fragment = DuplicationNudgeDialog(callback)
             fragment.arguments = args
             return fragment
@@ -80,7 +78,7 @@ class DuplicationNudgeDialog(private val callback: () -> Unit) :
 
                     addView(
                         Pair(
-                            getIdentityLabel(map[DefinedParams.IDENTITY_TYPE] as String),
+                            getIdentityLabel(map[DefinedParams.IDENTITY_TYPE]?.toString()),
                             map[Screening.identityValue]?.toString().textOrHyphen(),
                         ),
                         if (patientId.isNullOrBlank()) {
@@ -96,7 +94,12 @@ class DuplicationNudgeDialog(private val callback: () -> Unit) :
                         },
                     )
 
-                    doEnrollment()
+                    // Show Edit only when the existing patient is ENROLLED.
+                    if (isExistingPatientRegistered(map)) {
+                        showRegisteredDuplicateOnly()
+                    } else {
+                        doEnrollment()
+                    }
 
                     btnEdit.safeClickListener(this@DuplicationNudgeDialog)
                     btnPrimary.safeClickListener(this@DuplicationNudgeDialog)
@@ -105,6 +108,12 @@ class DuplicationNudgeDialog(private val callback: () -> Unit) :
             }
         }
     }
+
+    /**
+     * True when the 409 entity's patientStatus is ENROLLED.
+     */
+    private fun isExistingPatientRegistered(map: Map<String, Any>): Boolean =
+        map[DefinedParams.PATIENT_STATUS]?.toString().equals(DefinedParams.ENROLLED, ignoreCase = true)
 
     private fun getIdentityLabel(identityType: String?): String =
         when {
@@ -135,6 +144,20 @@ class DuplicationNudgeDialog(private val callback: () -> Unit) :
             )
             primaryGroup.visible()
             btnPrimary.text = getString(org.medtroniclabs.uhis.R.string.proceed)
+        }
+    }
+
+    /**
+     * ENROLLED duplicate: show Edit only (hide Proceed / primary action).
+     */
+    private fun showRegisteredDuplicateOnly() {
+        binding.apply {
+            applyMessageStyle(
+                org.medtroniclabs.uhis.R.drawable.bg_warning_lite,
+                org.medtroniclabs.uhis.R.drawable.ic_warning,
+                org.medtroniclabs.uhis.R.string.patient_already_enrolled,
+            )
+            primaryGroup.gone()
         }
     }
 
