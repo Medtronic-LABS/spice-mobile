@@ -238,6 +238,9 @@ interface HouseholdDAO {
     /**
      * Returns count of households registered within optional date range and filtered by SS/Sub-village.
      * Date comparisons are based on household creation time only.
+     *
+     * Feeds the dashboard's Households Registered / Total Household cards; see
+     * `docs/dashboard_kpi_calculation.md` and update it when this query changes.
      */
     @Query(
         """
@@ -273,6 +276,10 @@ interface HouseholdDAO {
         subVillageIdsSize: Int,
     ): Int?
 
+    /**
+     * Feeds the dashboard's Total Member card; see `docs/dashboard_kpi_calculation.md` and update
+     * it when this query changes.
+     */
     @Query(
         """
         SELECT COUNT(hm.id)

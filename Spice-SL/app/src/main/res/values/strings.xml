@@ -266,9 +266,15 @@
     <string name="dashboard_total_ncd_services">Total NCD Services</string>
     <string name="dashboard_total_eye_screening">Total Eye Screening</string>
     <string name="dashboard_cataract_screening">Cataract Screening</string>
+    <string name="dashboard_cataract_identified">Cataract Identified</string>
     <string name="dashboard_ncd_in_cataract_camp">NCD Services in Cataract Camp</string>
     <string name="dashboard_referred_for_operation">Patients Referred for Operation</string>
     <string name="dashboard_glasses_sold">Glasses Sold</string>
+    <string name="dashboard_total_glass_sold">Total Glass Sold</string>
+    <string name="dashboard_presbyopia_positive">Presbyopia Positive</string>
+    <string name="dashboard_total_presbyopia_positive">Total Presbyopia Positive</string>
+    <string name="dashboard_presbyopia_positive_ncd">Presbyopia Positive (NCD)</string>
+    <string name="dashboard_presbyopia_positive_eye_care_only">Presbyopia Positive (Eye Care Only)</string>
     <string name="assessment_status_ncd_service_cataract_camp">NCD in Cataract Camp</string>
     <string name="assessment_status_referred_for_operation">Referred for operation</string>
     <string name="assessment_status_glasses_sold">Glasses sold</string>
@@ -1273,7 +1279,7 @@
     <string name="defaulters">Defaulters</string>
     <string name="LTFU">LTFU</string>
     <string name="overdue">Overdue</string>
-    <string name="duplicate_patient_not_registered">A duplicate patient with the mentioned details has been found. Would you like to override it with the information you entered?</string>
+    <string name="duplicate_patient_not_registered">A duplicate patient with the mentioned details has been found. Tap Proceed to register a new patient. The existing referred record will not be updated.</string>
     <string name="duplicate_patient_different_acct">A duplicate patient with the same details has been found at another health facility.</string>
     <string name="duplicate_patient_same_acct">A duplicate patient is found. Would you like to proceed with the assessment instead?</string>
 

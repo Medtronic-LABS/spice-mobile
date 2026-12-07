@@ -263,9 +263,15 @@
     <string name="dashboard_total_ncd_services">সর্বমোট এনসিডি সেবা</string>
     <string name="dashboard_total_eye_screening">সর্বমোট চক্ষু পরীক্ষা</string>
     <string name="dashboard_cataract_screening">ক্যাটারেক্ট স্ক্রিনিং</string>
+    <string name="dashboard_cataract_identified">ছানি শনাক্ত</string>
     <string name="dashboard_ncd_in_cataract_camp">ক্যাটারেক্ট ক্যাম্পে এনসিডি সেবা</string>
     <string name="dashboard_referred_for_operation">অপারেশনের জন্য রেফার</string>
     <string name="dashboard_glasses_sold">চশমা বিক্রয়</string>
+    <string name="dashboard_total_glass_sold">সর্বমোট চশমা বিক্রয়</string>
+    <string name="dashboard_presbyopia_positive">প্রেসবায়োপিয়া পজিটিভ</string>
+    <string name="dashboard_total_presbyopia_positive">সর্বমোট প্রেসবায়োপিয়া পজিটিভ</string>
+    <string name="dashboard_presbyopia_positive_ncd">প্রেসবায়োপিয়া পজিটিভ (এনসিডি)</string>
+    <string name="dashboard_presbyopia_positive_eye_care_only">প্রেসবায়োপিয়া পজিটিভ (শুধুমাত্র চক্ষু সেবা)</string>
     <string name="assessment_status_ncd_service_cataract_camp">ক্যাটারেক্ট ক্যাম্পে এনসিডি সেবা</string>
     <string name="assessment_status_referred_for_operation">অপারেশনের জন্য রেফার</string>
     <string name="assessment_status_glasses_sold">চশমা বিক্রয়</string>
@@ -1220,7 +1226,7 @@
     <string name="defaulters">Defaulters</string>
     <string name="LTFU">LTFU</string>
     <string name="overdue">Overdue</string>
-    <string name="duplicate_patient_not_registered">A duplicate patient with the mentioned details has been found. Would you like to override it with the information you entered?</string>
+    <string name="duplicate_patient_not_registered">A duplicate patient with the mentioned details has been found. Tap Proceed to register a new patient. The existing referred record will not be updated.</string>
     <string name="duplicate_patient_different_acct">A duplicate patient with the same details has been found at another health facility.</string>
     <string name="duplicate_patient_same_acct">A duplicate patient is found. Would you like to proceed with the assessment instead?</string>
     <string name="mental_health_disorder">Mental Health Disorder</string>

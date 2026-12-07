@@ -25,6 +25,7 @@ import org.medtroniclabs.uhis.common.EntityMapper
 import org.medtroniclabs.uhis.common.FormAutofill
 import org.medtroniclabs.uhis.common.RoleConstant
 import org.medtroniclabs.uhis.common.SecuredPreference
+import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.common.qrscanner.QRScanContract
 import org.medtroniclabs.uhis.common.qrscanner.QRScanResult
 import org.medtroniclabs.uhis.common.qrscanner.QRScannerActivity
@@ -50,6 +51,7 @@ import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
 import org.medtroniclabs.uhis.ui.dialog.GeneralSuccessDialog
 import org.medtroniclabs.uhis.ui.patient.UIConstants
+import org.medtroniclabs.uhis.ui.patient.fragment.DuplicationNudgeDialog
 import org.medtroniclabs.uhis.ui.patientEdit.NCDPatientEditActivity
 import org.medtroniclabs.uhis.ui.patientEdit.viewModel.NCDFormViewModel
 import org.medtroniclabs.uhis.ui.patientEdit.viewModel.NCDPatientEditViewModel
@@ -70,6 +72,9 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
     private var nurseLocationLoaded = false
     private var pendingUnionId: Long? = null
     private var pendingVillageId: Long? = null
+
+    /** National ID present when the form was opened; used to skip validate when unchanged. */
+    private var originalIdentityValue: String? = null
 
     override fun inflateBinding(
         inflater: LayoutInflater,
@@ -176,6 +181,29 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
                 ResourceState.SUCCESS -> {
                     hideProgress()
                     showSuccessDialog()
+                }
+            }
+        }
+
+        // Same duplicate dialog as enroll; Proceed re-submits form with isFromProceedDuplicate.
+        viewModel.duplicationNudgeResponse.observe(viewLifecycleOwner) { resources ->
+            if (resources.state == ResourceState.ERROR) {
+                hideProgress()
+                val responseMap = resources.data
+                if (responseMap != null) {
+                    val dialog =
+                        DuplicationNudgeDialog.newInstance(
+                            StringConverter.convertGivenMapToString(responseMap),
+                        ) {
+                            viewModel.isFromProceedDuplicate = true
+                            formGenerator.formSubmitAction(binding.actionButton)
+                        }
+                    dialog.show(childFragmentManager, DuplicationNudgeDialog.TAG)
+                } else {
+                    showErrorDialog(
+                        getString(R.string.error),
+                        resources.message ?: getString(R.string.something_went_wrong_try_later),
+                    )
                 }
             }
         }
@@ -355,16 +383,17 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
             map.putAll(groupResultByFamily(resultMap, serverData))
         }
         map[DefinedParams.HealthFacilityFhirId] = SecuredPreference.getOrganizationFhirId()
-        // memberReference = member FHIR id (data.id), patientReference = patient FHIR id
-        // (data.patientId). Prefer the loaded patient details (authoritative, matches the NCD
-        // medical-review flow); fall back to the intent extras only if the details are missing.
+        // memberReference = member FHIR id (details memberId), patientReference = patient FHIR id
+        // (details id). Both come from the loaded patient details. The view model reuses
+        // memberReference as the top-level `id` on the duplicate-NID validate call only.
         val memberReference = patientViewModel.getPatientMemberId()
         val patientReference = patientViewModel.getPatientFHIRId()
         memberReference?.let { map[AssessmentDefinedParams.memberReference] = it }
         patientReference?.let { map[AssessmentDefinedParams.patientReference] = it }
         map[DefinedParams.Provenance] = ProvenanceDto()
         if (connectivityManager.isNetworkAvailable()) {
-            viewModel.ncdUpdatePatientDetail(map)
+            // Pass the original NID so validate runs only if it changed.
+            viewModel.ncdUpdatePatientDetail(map, originalIdentityValue)
         } else {
             (activity as? BaseActivity)?.showErrorDialogue(
                 getString(R.string.error),
@@ -386,6 +415,8 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
      * Patient details API returns `houseHoldNumber`; the edit form field id is `houseNumber`.
      */
     private fun prefillPatientFields(model: PatientListRespModel) {
+        // Baseline for NID-change check on submit.
+        originalIdentityValue = model.identityValue?.trim()
         FormAutofill.start(requireContext(), formGenerator, model)
         prefillHouseNumber(model)
         prefillCommunityFields(model)

@@ -35,6 +35,13 @@ import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.dashboard.viewmodel.NCDDashBoardViewModel
 
+/**
+ * In-app dashboard of locally computed KPI cards.
+ *
+ * Each card's label, visibility rule and count calculation is documented in
+ * `docs/dashboard_kpi_calculation.md`. Update that doc whenever a card, its visibility,
+ * or the queries behind it change.
+ */
 @AndroidEntryPoint
 class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClickListener {
     private val viewModel: NCDDashBoardViewModel by activityViewModels()
@@ -467,17 +474,51 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
     private fun eyeCards(entity: NCDUserDashboardResponse): List<DashboardCardItem> =
         buildList {
             if (shouldShowEyeCareKpis()) {
+                // Eye Care visits plus NCD visits with an eye problem found.
                 add(
                     dashboardCard(
                         DashboardConstants.CARD_TOTAL_EYE_SCREENING,
                         R.string.dashboard_total_eye_screening,
-                        entity.eyeCareCount,
+                        entity.eyeCareCount + entity.ncdEyeScreeningCount,
                     ),
                 )
+                // FO/PO also count presbyopia found in Cataract Screening. SK does not.
+                val presbyopiaCataractCount = if (isFoOrPoDashboard()) entity.presbyopiaCataractCount else 0
+                add(
+                    dashboardCard(
+                        DashboardConstants.CARD_TOTAL_PRESBYOPIA_POSITIVE,
+                        if (isFoOrPoDashboard()) {
+                            R.string.dashboard_presbyopia_positive
+                        } else {
+                            R.string.dashboard_total_presbyopia_positive
+                        },
+                        entity.presbyopiaNcdCount + entity.presbyopiaEyeCareCount + presbyopiaCataractCount,
+                    ),
+                )
+                if (CommonUtils.isSk()) {
+                    add(
+                        dashboardCard(
+                            DashboardConstants.CARD_PRESBYOPIA_POSITIVE_NCD,
+                            R.string.dashboard_presbyopia_positive_ncd,
+                            entity.presbyopiaNcdCount,
+                        ),
+                    )
+                    add(
+                        dashboardCard(
+                            DashboardConstants.CARD_PRESBYOPIA_POSITIVE_EYE_CARE_ONLY,
+                            R.string.dashboard_presbyopia_positive_eye_care_only,
+                            entity.presbyopiaEyeCareCount,
+                        ),
+                    )
+                }
                 add(
                     dashboardCard(
                         DashboardConstants.CARD_GLASSES_SOLD,
-                        R.string.dashboard_glasses_sold,
+                        if (isFoOrPoDashboard()) {
+                            R.string.dashboard_glasses_sold
+                        } else {
+                            R.string.dashboard_total_glass_sold
+                        },
                         entity.glassesSoldCustomStatusCount,
                     ),
                 )
@@ -488,6 +529,13 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                         DashboardConstants.CARD_CATARACT_SCREENING,
                         R.string.dashboard_cataract_screening,
                         entity.cataractCount,
+                    ),
+                )
+                add(
+                    dashboardCard(
+                        DashboardConstants.CARD_CATARACT_IDENTIFIED,
+                        R.string.dashboard_cataract_identified,
+                        entity.cataractIdentifiedCount,
                     ),
                 )
                 add(

@@ -69,6 +69,12 @@ object DefinedParams {
     const val LTF = "LTF"
     const val ENROLLED = "ENROLLED"
 
+    /**
+     * Field on the validate-duplicate-nudge 409 entity.
+     * "ENROLLED" hides Proceed in the dialog.
+     */
+    const val PATIENT_STATUS = "patientStatus"
+
     const val BG = "BG"
     const val BP = "BP"
 
