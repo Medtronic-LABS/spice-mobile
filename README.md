@@ -285,3 +285,7 @@ File → Invalidate Caches and Restart
 ---
 
 **Note**: This application requires proper backend infrastructure and database setup. Ensure all prerequisites are met before attempting to run the application.
+
+## License
+
+Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
