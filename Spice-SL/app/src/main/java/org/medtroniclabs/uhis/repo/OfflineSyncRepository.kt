@@ -45,11 +45,10 @@ import org.medtroniclabs.uhis.db.entity.FollowUpCall
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
 import org.medtroniclabs.uhis.db.local.AssessmentHistoryResolver
 import org.medtroniclabs.uhis.db.local.MemberAssessmentHistoryBulkInsertSql
+import org.medtroniclabs.uhis.db.local.PregnancyDetailRebuilder
 import org.medtroniclabs.uhis.db.local.RoomHelper
 import org.medtroniclabs.uhis.network.ApiHelper
 import org.medtroniclabs.uhis.network.resource.Resource
-import org.medtroniclabs.uhis.ui.MenuConstants.PREGNANCY_OUTCOME
-import org.medtroniclabs.uhis.ui.MenuConstants.PREGNANT_WOMEN_PROFILE
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.ANC
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.CHILD_MENU
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.ChildHoodVisit
@@ -130,24 +129,22 @@ class OfflineSyncRepository @Inject constructor(
 
     /**
      * Episode the assessment belongs to, so the backend can attach it to the right pregnancy or
-     * childhood record: the child visit episode for a child visit, the pregnancy episode for the
-     * pregnancy menus, and null for every other assessment type.
+     * childhood record.
+     *
+     * Reads only the episode saved in this assessment's linked history. Missing history or a
+     * missing episode resolves to null; a newer member episode must never be substituted.
+     * Other assessment types send no episode id.
      */
     private suspend fun getPregnancyEpisodeId(entity: AssessmentDetails): String? {
-        val assessmentType = entity.assessmentType
-        return when {
-            CHILD_MENU.equals(assessmentType, true) -> {
-                roomHelper.getChildVisitDetailByPatientId(entity.householdMemberLocalId)?.episodeId
-            }
-
-            listOf(PREGNANT_WOMEN_PROFILE, PREGNANCY_OUTCOME, ANC, PNC_MOTHER_MENU).any { it.equals(assessmentType, true) } -> {
-                roomHelper.getPregnancyDetailByPatientId(entity.householdMemberLocalId)?.pregnancyEpisodeId
-            }
-
-            else -> {
-                null
-            }
-        }
+        val storedEpisodeId =
+            roomHelper
+                .getAssessmentHistoryByLocalAssessmentId(entity.id)
+                ?.observations
+                ?.pregnancyEpisodeId
+        return PregnancyDetailRebuilder.resolveUploadEpisodeId(
+            assessmentType = entity.assessmentType,
+            storedEpisodeId = storedEpisodeId,
+        )
     }
 
     /**

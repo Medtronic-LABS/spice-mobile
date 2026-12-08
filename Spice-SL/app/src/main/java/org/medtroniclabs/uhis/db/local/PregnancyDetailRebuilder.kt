@@ -34,6 +34,18 @@ object PregnancyDetailRebuilder {
     val CHILD_SERVICE_TYPES = setOf(RMNCH.CHILD_MENU)
 
     /**
+     * Episode to include in an assessment upload, taken only from that assessment's history.
+     * Missing or blank history episodes and unrelated services resolve to null.
+     */
+    fun resolveUploadEpisodeId(
+        assessmentType: String,
+        storedEpisodeId: String?,
+    ): String? {
+        if (!assessmentType.isType(MOTHER_SERVICE_TYPES) && !assessmentType.isType(CHILD_SERVICE_TYPES)) return null
+        return storedEpisodeId?.trim()?.takeIf { it.isNotEmpty() }
+    }
+
+    /**
      * Builds every [PregnancyDetail] row that should exist for one member from their mother-side
      * pregnancy history (any order - sorted internally by `visitDate`, then `id`).
      *

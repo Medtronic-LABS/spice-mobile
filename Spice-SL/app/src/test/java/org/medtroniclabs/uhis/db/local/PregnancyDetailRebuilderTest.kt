@@ -314,4 +314,75 @@ class PregnancyDetailRebuilderTest {
         assertTrue(PregnancyDetailRebuilder.rebuildMotherEpisodes(70L, "fhir-70", emptyList()).isEmpty())
         assertTrue(PregnancyDetailRebuilder.rebuildChildEpisodes(70L, emptyList()).isEmpty())
     }
+
+    @Test
+    fun `anc and outcome keep the episode they were saved with when a newer pregnancy exists`() {
+        assertEquals("episode-A", PregnancyDetailRebuilder.resolveUploadEpisodeId(RMNCH.ANC, storedEpisodeId = "episode-A"))
+        assertEquals(
+            "episode-A",
+            PregnancyDetailRebuilder.resolveUploadEpisodeId(MenuConstants.PREGNANCY_OUTCOME, storedEpisodeId = "episode-A"),
+        )
+        assertEquals(
+            "episode-A",
+            PregnancyDetailRebuilder.resolveUploadEpisodeId(RMNCH.PNC_MOTHER_MENU, storedEpisodeId = "episode-A"),
+        )
+    }
+
+    @Test
+    fun `new pw profile uploads with its own episode`() {
+        assertEquals(
+            "episode-B",
+            PregnancyDetailRebuilder.resolveUploadEpisodeId(MenuConstants.PREGNANT_WOMEN_PROFILE, storedEpisodeId = "episode-B"),
+        )
+    }
+
+    @Test
+    fun `child visit uploads with the episode it belongs to`() {
+        assertEquals(
+            "child-episode-A",
+            PregnancyDetailRebuilder.resolveUploadEpisodeId(RMNCH.CHILD_MENU, storedEpisodeId = "child-episode-A"),
+        )
+        assertEquals("child-episode-A", PregnancyDetailRebuilder.resolveUploadEpisodeId("CHILDHOOD_VISIT", storedEpisodeId = "child-episode-A"))
+    }
+
+    @Test
+    fun `missing or blank history episodes upload as null for every episode service`() {
+        listOf(
+            MenuConstants.PREGNANT_WOMEN_PROFILE,
+            RMNCH.ANC,
+            MenuConstants.PREGNANCY_OUTCOME,
+            RMNCH.PNC_MOTHER_MENU,
+            RMNCH.CHILD_MENU,
+        ).forEach { type ->
+            assertNull(PregnancyDetailRebuilder.resolveUploadEpisodeId(type, storedEpisodeId = null))
+            assertNull(PregnancyDetailRebuilder.resolveUploadEpisodeId(type, storedEpisodeId = "   "))
+        }
+    }
+
+    @Test
+    fun `a member with one episode uploads that episode`() {
+        assertEquals("episode-A", PregnancyDetailRebuilder.resolveUploadEpisodeId("PWPROFILE", storedEpisodeId = "episode-A"))
+        assertNull(PregnancyDetailRebuilder.resolveUploadEpisodeId("PWPROFILE", storedEpisodeId = null))
+    }
+
+    @Test
+    fun `assessment types unrelated to pregnancy or child visits send no episode id`() {
+        listOf(
+            MenuConstants.NCD_MENU_ID,
+            MenuConstants.FP_MENU_ID,
+            MenuConstants.CATARACT_MENU_ID,
+            MenuConstants.OTHER_SERVICES,
+            MenuConstants.EYE_CARE_MENU_ID,
+        ).forEach { type ->
+            assertNull(PregnancyDetailRebuilder.resolveUploadEpisodeId(type, storedEpisodeId = "episode-A"))
+        }
+    }
+
+    @Test
+    fun `stored episode id is trimmed and type matching ignores case`() {
+        assertEquals("episode-A", PregnancyDetailRebuilder.resolveUploadEpisodeId("  anc  ".trim(), storedEpisodeId = "  episode-A  "))
+        assertEquals("episode-A", PregnancyDetailRebuilder.resolveUploadEpisodeId("pregnancyOutcome", storedEpisodeId = "episode-A"))
+        assertEquals("episode-A", PregnancyDetailRebuilder.resolveUploadEpisodeId("pnc_mother", storedEpisodeId = "episode-A"))
+        assertNull(PregnancyDetailRebuilder.resolveUploadEpisodeId("ANC", storedEpisodeId = null))
+    }
 }
