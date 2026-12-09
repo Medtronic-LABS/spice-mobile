@@ -37,7 +37,7 @@ All counts are computed **locally** from Room. Nothing comes from the backend at
 | NCD Follow-up Assessment | NCDs | NCD gate, NCD-360 only | NCD visits that are **not** the member's first NCD visit |
 | Total NCD Services | NCDs | NCD gate | NCD visits + cataract visits tagged `NCD_SERVICE_IN_CATARACT_CAMP` |
 | Linked to Care | NCDs | NCD gate, NCD-360 only | Unique members enrolled in the period whose latest NCD service before enrolment was by this user. See [details](#linked-to-care) |
-| Total Eye Screening | EYE | Eye-care gate | Visits with `serviceProvided = 'eye_care'`, plus NCD visits whose `customStatus` has an eye-problem tag (`CATARACTS`, `LECRIMAL_TEAR_DUCT_PROBLEM`, `PTERYGIUM`, `GLAUCOMA`, `MYOPIA`, `PRESBYOPIA`, `OTHER_EYE_PROBLEM`) |
+| Total Eye Screening | EYE | Eye-care gate | Visits with `serviceProvided = 'eye_care'`, plus NCD visits with an eye screening (any answer, "No problem" included). See [details](#total-eye-screening-ncd-part) |
 | Presbyopia Positive (FO/PO) / Total Presbyopia Positive (other roles) | EYE | Eye-care gate | Visits whose `customStatus` contains `PRESBYOPIA`. FO/PO: NCD + Eye Care + Cataract visits. Other roles (SK): NCD + Eye Care visits only |
 | Presbyopia Positive (NCD) | EYE | SK, eye-care gate | NCD visits whose `customStatus` contains `PRESBYOPIA` |
 | Presbyopia Positive (Eye Care Only) | EYE | SK, eye-care gate | Eye-care visits whose `customStatus` contains `PRESBYOPIA` |
@@ -167,13 +167,24 @@ Example: delivery on 10 Nov at 23:00 local. Visits on 10, 11, 12 and 13 Nov coun
 
 ANC visits whose `customStatus` contains `HIGH_RISK_PW`. `AssessmentStatusGenerator` sets `HIGH_RISK_PW_EMERGENCY` (urgent) or `HIGH_RISK_PW_NON_EMERGENCY` on ANC, and the substring check matches both. The pregnant-women profile also sets `HIGH_RISK_PW`, but profile rows aren't counted because the query requires `anc`. The count is of visits: a high-risk woman with three ANC visits in the period counts three times.
 
+### Total Eye Screening (NCD part)
+
+An NCD visit counts as an eye screening when either of these holds:
+
+- **New visits:** `customStatus` contains `EYE_CARE_PROVIDED`. Every NCD save writes either `EYE_CARE_PROVIDED` (the eye care section was answered, whatever the answer) or `EYE_CARE_NOT_PROVIDED` (the section wasn't answered).
+- **Legacy visits** (saved before those markers existed, so they have neither): the row has an eye-problem tag (`CATARACTS`, `LECRIMAL_TEAR_DUCT_PROBLEM`, `PTERYGIUM`, `GLAUCOMA`, `MYOPIA`, `PRESBYOPIA`, `OTHER_EYE_PROBLEM`), **or** the member was 35 or older on the visit date and the visit's `serviceProvidedByRole` isn't CHCP. A blank role means an SK visit. This second part covers legacy "No problem" answers, which weren't stored on NCD. It relies on the eye section having been mandatory whenever it was shown, and on it being shown then only for members aged 35+ to non-CHCP users.
+
+The legacy rule describes the eye-section gate **as it was** before the markers existed. Don't change it when the gate in `NCDAssessmentFragment` changes: new visits are counted by marker and never reach the legacy branch. The age is checked in calendar years on the visit date, while the form used `DateUtils.calculateAge` at submit time, so the two can differ by a day around a 35th birthday.
+
 ### Status-tag KPIs
 
 `AssessmentStatusGenerator` writes these tags into `customStatus` when the assessment is saved:
 
 | Tag | Set when | Used by |
 | --- | --- | --- |
-| `CATARACTS` | Eye disease / eye test outcome = Cataracts, on NCD, eye-care or cataract | Total Eye Screening (NCD rows), Cataract Identified (cataract rows) |
+| `EYE_CARE_PROVIDED` | NCD visit whose eye care section was answered (any answer, "No problem" included). Never shown in history | Total Eye Screening (NCD rows) |
+| `EYE_CARE_NOT_PROVIDED` | NCD visit whose eye care section wasn't answered. Never shown in history | Total Eye Screening: excludes the row from the legacy inference |
+| `CATARACTS` | Eye disease / eye test outcome = Cataracts, on NCD, eye-care or cataract | Total Eye Screening (legacy NCD rows), Cataract Identified (cataract rows) |
 | `PRESBYOPIA` | Eye disease / eye test outcome = Presbyopia, on NCD, eye-care or cataract | Presbyopia Positive cards |
 | `GLASSES_SOLD` | "Have the glasses been sold" on eye-care or cataract | Glasses Sold |
 | `NCD_SERVICE_IN_CATARACT_CAMP` | "NCD service provided" on cataract | NCD in Cataract Camp, Total NCD Services, NCD Referred, Linked to Care |

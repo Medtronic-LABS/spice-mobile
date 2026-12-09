@@ -514,6 +514,13 @@ object AssessmentUtil {
                 context.getString(R.string.assessment_status_no_eye_problem)
             }
 
+            // Dashboard-only markers on NCD visits; blank so history text omits them.
+            AssessmentStatus.EYE_CARE_PROVIDED,
+            AssessmentStatus.EYE_CARE_NOT_PROVIDED,
+            -> {
+                ""
+            }
+
             AssessmentStatus.DEFAULT,
             -> {
                 status.uppercase(Locale.ENGLISH)

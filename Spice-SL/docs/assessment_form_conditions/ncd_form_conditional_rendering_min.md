@@ -79,6 +79,8 @@ The per-field sweep only runs when `formGenerator.getServerData()` is non-null; 
 `EYE_CARE` view is hidden inside that same block, so a null server data leaves the whole
 section visible.
 
+On save, `AssessmentStatusGenerator` writes `EYE_CARE_PROVIDED` to `customStatus` when the eye section has an answer, and `EYE_CARE_NOT_PROVIDED` otherwise. Total Eye Screening counts NCD visits by that marker. For visits saved before the marker existed, the dashboard infers screening from this gate as it was at the time (age ≥ 35, not CHCP). See `docs/dashboard_kpi_calculation.md`. Changing this gate needs no dashboard change.
+
 ---
 
 ## 4. New / worsening symptoms — driven by the checkbox dialog

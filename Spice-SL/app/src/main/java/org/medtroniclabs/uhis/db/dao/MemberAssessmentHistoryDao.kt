@@ -333,15 +333,37 @@ interface MemberAssessmentHistoryDao {
             SUM(
                 CASE
                     WHEN LOWER(h.serviceProvided) = 'ncd'
-                    AND h.customStatus IS NOT NULL
                     AND (
-                        INSTR(h.customStatus, 'CATARACTS') > 0
-                        OR INSTR(h.customStatus, 'LECRIMAL_TEAR_DUCT_PROBLEM') > 0
-                        OR INSTR(h.customStatus, 'PTERYGIUM') > 0
-                        OR INSTR(h.customStatus, 'GLAUCOMA') > 0
-                        OR INSTR(h.customStatus, 'MYOPIA') > 0
-                        OR INSTR(h.customStatus, 'PRESBYOPIA') > 0
-                        OR INSTR(h.customStatus, 'OTHER_EYE_PROBLEM') > 0
+                        -- New visits: explicit marker set whenever the eye section was answered
+                        INSTR(COALESCE(h.customStatus, ''), '"EYE_CARE_PROVIDED"') > 0
+                        OR (
+                            -- Legacy visits only (saved before the markers existed): no marker of either kind.
+                            -- This branch encodes the NCD eye-section gate AS IT WAS then (member >= 35 on the
+                            -- visit date, visit not by a CHCP; the section was mandatory when shown). Do NOT
+                            -- update it when the gate changes later: new visits are counted by marker.
+                            INSTR(COALESCE(h.customStatus, ''), '"EYE_CARE_PROVIDED"') = 0
+                            AND INSTR(COALESCE(h.customStatus, ''), '"EYE_CARE_NOT_PROVIDED"') = 0
+                            AND (
+                                INSTR(COALESCE(h.customStatus, ''), 'CATARACTS') > 0
+                                OR INSTR(COALESCE(h.customStatus, ''), 'LECRIMAL_TEAR_DUCT_PROBLEM') > 0
+                                OR INSTR(COALESCE(h.customStatus, ''), 'PTERYGIUM') > 0
+                                OR INSTR(COALESCE(h.customStatus, ''), 'GLAUCOMA') > 0
+                                OR INSTR(COALESCE(h.customStatus, ''), 'MYOPIA') > 0
+                                OR INSTR(COALESCE(h.customStatus, ''), 'PRESBYOPIA') > 0
+                                OR INSTR(COALESCE(h.customStatus, ''), 'OTHER_EYE_PROBLEM') > 0
+                                OR (
+                                    NULLIF(hm.date_of_birth, '') IS NOT NULL
+                                    AND date(substr(hm.date_of_birth, 1, 10), '+35 years')
+                                        <= date(datetime(h.visitDate, 'localtime'))
+                                    -- Blank role means the visit was by an SK
+                                    AND NOT (
+                                        UPPER(COALESCE(h.serviceProvidedByRole, '')) = 'CHCP'
+                                        OR INSTR(UPPER(COALESCE(h.serviceProvidedByRole, '')), 'COMMUNITY HEALTH CARE PROVIDER') > 0
+                                        OR INSTR(UPPER(COALESCE(h.serviceProvidedByRole, '')), 'COMMUNITY_HEALTH_CARE_PROVIDER') > 0
+                                    )
+                                )
+                            )
+                        )
                     )
                     THEN 1
                     ELSE 0
