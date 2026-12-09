@@ -52,7 +52,7 @@ class FollowUpViewModel @Inject constructor(
         }
 
     val referralDayLimitLiveData = MutableLiveData<Int>()
-    var screeningRetryAttempts: Int = 3
+    var screeningRetryAttempts: Int = FollowUpDefinedParams.DEFAULT_MAX_CALL_ATTEMPTS
         private set
     val addCallHistoryLiveData = MutableLiveData<Resource<Boolean>>()
 

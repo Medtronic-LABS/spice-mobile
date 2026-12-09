@@ -260,4 +260,44 @@ interface FollowUpDao {
 
     @Query("DELETE FROM FollowUp WHERE isCompleted = 1 AND syncStatus = :syncStatus")
     suspend fun deleteCompletedFollowUp(syncStatus: String = OfflineSyncStatus.Success.name)
+
+    /**
+     * Follow-ups of [type] for the given members, or for every member when [allMembers] is true
+     * ([memberIds] is then ignored). Used for the Tele Support calls made today, where [type] is
+     * the follow-up tab and members are keyed by patientTrackId.
+     */
+    @Query("SELECT * FROM FollowUp WHERE type = :type AND (:allMembers OR memberId IN (:memberIds))")
+    suspend fun getFollowUpsByMemberIds(
+        type: String,
+        memberIds: List<String>,
+        allMembers: Boolean,
+    ): List<FollowUp>
+
+    /**
+     * Deletes the follow-ups of [type] last called before [calledBefore] (epoch millis), and
+     * their calls.
+     */
+    @Transaction
+    suspend fun deleteFollowUpsCalledBefore(
+        type: String,
+        calledBefore: Long,
+    ) {
+        deleteFollowUpCallsOfFollowUpsCalledBefore(type, calledBefore)
+        deleteFollowUpsOnlyCalledBefore(type, calledBefore)
+    }
+
+    @Query(
+        "DELETE FROM FollowUpCall WHERE followUpId IN " +
+            "(SELECT referenceId FROM FollowUp WHERE type = :type AND (calledAt IS NULL OR calledAt < :calledBefore))",
+    )
+    suspend fun deleteFollowUpCallsOfFollowUpsCalledBefore(
+        type: String,
+        calledBefore: Long,
+    )
+
+    @Query("DELETE FROM FollowUp WHERE type = :type AND (calledAt IS NULL OR calledAt < :calledBefore)")
+    suspend fun deleteFollowUpsOnlyCalledBefore(
+        type: String,
+        calledBefore: Long,
+    )
 }

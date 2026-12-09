@@ -347,6 +347,28 @@ interface RoomHelper {
         history: FollowUpCall,
     )
 
+    /**
+     * Saves [followUp] (inserted, or replaced when its referenceId is set) and then [call]
+     * linked to it, in one transaction.
+     */
+    suspend fun saveFollowUpWithCall(
+        followUp: FollowUp,
+        call: FollowUpCall,
+    )
+
+    suspend fun getFollowUpsByMemberIds(
+        type: String,
+        memberIds: List<String>,
+        allMembers: Boolean,
+    ): List<FollowUp>
+
+    suspend fun getFollowUpCallsByFollowUpIds(followUpIds: List<Long>): List<FollowUpCall>
+
+    suspend fun deleteFollowUpsCalledBefore(
+        type: String,
+        calledBefore: Long,
+    )
+
     suspend fun deleteAllFollowUpCalls()
 
     suspend fun getFollowUpById(id: Long): FollowUp?

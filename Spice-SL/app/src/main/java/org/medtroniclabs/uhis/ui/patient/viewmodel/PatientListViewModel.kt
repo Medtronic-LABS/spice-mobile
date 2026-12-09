@@ -51,11 +51,13 @@ import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.repo.MedicalReviewRepository
 import org.medtroniclabs.uhis.repo.OnBoardingRepository
+import org.medtroniclabs.uhis.repo.TeleSupportCallRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
 import org.medtroniclabs.uhis.ui.patient.GetPatientsCount
 import org.medtroniclabs.uhis.ui.patient.LIST_LIMIT
 import org.medtroniclabs.uhis.ui.patient.PatientsDataSource
 import org.medtroniclabs.uhis.ui.patient.UIConstants
+import timber.log.Timber
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
@@ -81,6 +83,7 @@ class PatientListViewModel @Inject constructor(
     private val apiHelper: ApiHelper,
     private val medicalReviewRepo: MedicalReviewRepository,
     private val onBoardingRepo: OnBoardingRepository,
+    private val teleSupportCallRepo: TeleSupportCallRepository,
     @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
     private val isNonProd: Boolean,
 ) : BaseViewModel(dispatcherIO), GetPatientsCount {
@@ -136,6 +139,9 @@ class PatientListViewModel @Inject constructor(
     var mobile: String? = null
     var callType: String? = null
     var callId: Long? = null
+
+    /** Member of the call whose result is being submitted, from the call-register response. */
+    var callPatientTrackId: Long? = null
 
     var followUpType: String = ""
 
@@ -224,6 +230,7 @@ class PatientListViewModel @Inject constructor(
                     followUpType = if (origin == UIConstants.FOLLOW_UP) followUpType else null,
                     allUpazila = allUpazila,
                     allDistricts = allDistricts,
+                    teleSupportCallRepo = teleSupportCallRepo,
                 )
             },
         ).flow.cachedIn(viewModelScope)
@@ -479,6 +486,7 @@ class PatientListViewModel @Inject constructor(
                     val response = medicalReviewRepo.updatePatientCallRegister(request)
                     if (response.isSuccessful) {
                         response.body()?.let {
+                            recordTeleSupportCall(request, it.entity?.attempts)
                             statusUpdateResponse.postSuccess()
                         } ?: kotlin.run {
                             statusUpdateResponse.postError()
@@ -490,6 +498,28 @@ class PatientListViewModel @Inject constructor(
             } catch (_: Exception) {
                 statusUpdateResponse.postError()
             }
+        }
+    }
+
+    /**
+     * Keeps the submitted call on the device when the follow-up list v2 is on, so today's call
+     * shows on the list before the v2 data catches up. A failure here never fails the submit:
+     * the call is already saved on the server.
+     *
+     * @param attempts the member's total attempts including this call, from the PUT
+     * call-register response.
+     */
+    private suspend fun recordTeleSupportCall(
+        request: UpdatePatientCallRegister,
+        attempts: Int?,
+    ) {
+        val patientTrackId = callPatientTrackId ?: return
+        if (followUpType.isBlank()) return
+        if (!CommonUtils.isTeleSupportListUser() || !CommonUtils.isFollowUpListV2Enabled()) return
+        try {
+            teleSupportCallRepo.recordCall(followUpType, patientTrackId, attempts, request)
+        } catch (e: Exception) {
+            Timber.e(e, "Failed to store the Tele Support call locally")
         }
     }
 

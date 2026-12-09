@@ -48,13 +48,11 @@ class CallResultsDialogFragment : BaseDialogFragment<CallResultsDialogBinding>()
 
     companion object {
         const val TAG = "CallResultsDialogFragment"
-        private const val ARG_SELECTED_TAB = "selected_tab"
+        const val ARG_SELECTED_TAB = "selected_tab"
+        const val ARG_PATIENT_TRACK_ID = "patient_track_id"
 
-        fun newInstance(selectedTab: String): CallResultsDialogFragment {
+        fun newInstance(): CallResultsDialogFragment {
             val fragment = CallResultsDialogFragment()
-            val args = Bundle()
-            args.putString(ARG_SELECTED_TAB, selectedTab)
-            fragment.arguments = args
             return fragment
         }
     }
@@ -82,6 +80,8 @@ class CallResultsDialogFragment : BaseDialogFragment<CallResultsDialogBinding>()
                 mobile = bundle.getString(DefinedParams.PHONE_NUMBER)
                 callId = bundle.getLong(DefinedParams.id)
                 callType = bundle.getString(DefinedParams.CALL_TYPE)
+                followUpType = bundle.getString(ARG_SELECTED_TAB).orEmpty()
+                callPatientTrackId = bundle.getLong(ARG_PATIENT_TRACK_ID).takeIf { bundle.containsKey(ARG_PATIENT_TRACK_ID) }
             }
             if (bundle.containsKey(DefinedParams.CALL_START_TIME)) {
                 callStartTime = bundle.getLong(DefinedParams.CALL_START_TIME)
@@ -131,14 +131,17 @@ class CallResultsDialogFragment : BaseDialogFragment<CallResultsDialogBinding>()
         callViewModel.statusUpdateResponse.observe(viewLifecycleOwner) {
             when (it.state) {
                 ResourceState.SUCCESS -> {
+                    binding.llLoading.gone()
                     callRegisterInterface?.callRegisterStatus(true)
                     dismiss()
                 }
 
                 ResourceState.LOADING -> {
+                    binding.llLoading.visible()
                 }
 
                 ResourceState.ERROR -> {
+                    binding.llLoading.gone()
                 }
             }
         }

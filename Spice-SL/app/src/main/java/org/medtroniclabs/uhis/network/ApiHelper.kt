@@ -157,6 +157,8 @@ interface ApiHelper {
 
     suspend fun patientFollowUpList(request: PatientDataModel): APIResponse<ArrayList<PatientListResModel>>
 
+    suspend fun patientFollowUpListV2(request: PatientDataModel): APIResponse<ArrayList<PatientListResModel>>
+
     suspend fun searchPatientById(request: PatientDataModel): APIResponse<ArrayList<PatientListResModel>>
 
     suspend fun patientsList(request: PatientDataModel): APIResponse<ArrayList<PatientListResModel>>

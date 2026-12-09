@@ -23,6 +23,7 @@ import org.medtroniclabs.uhis.data.model.PatientDataModel
 import org.medtroniclabs.uhis.data.model.PatientDetailsFollowUp
 import org.medtroniclabs.uhis.data.model.PatientListResModel
 import org.medtroniclabs.uhis.data.model.RegisterCallRequest
+import org.medtroniclabs.uhis.data.model.RegisterCallResponse
 import org.medtroniclabs.uhis.data.model.RequestChangePassword
 import org.medtroniclabs.uhis.data.model.RequestMemberDetails
 import org.medtroniclabs.uhis.data.model.ResponseChangePassword
@@ -82,7 +83,6 @@ import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
-import org.medtroniclabs.uhis.data.model.RegisterCallResponse as ModelRegisterCallResponse
 
 interface ApiService {
     @POST("/auth-service/session")
@@ -266,6 +266,16 @@ interface ApiService {
         @Body request: PatientDataModel,
     ): APIResponse<ArrayList<PatientListResModel>>
 
+    /**
+     * Tele Support follow-up list from cfr-service, used when
+     * [org.medtroniclabs.uhis.data.FeatureFlag.FOLLOW_UP_LIST_V2] is on. Its data is current up to
+     * the previous day; calls made today are applied on the device.
+     */
+    @POST("/cfr-service/patient/followup-list")
+    suspend fun patientFollowUpListV2(
+        @Body request: PatientDataModel,
+    ): APIResponse<ArrayList<PatientListResModel>>
+
     @POST("/spice-service/patient/list")
     suspend fun patientList(
         @Body request: PatientDataModel,
@@ -359,10 +369,10 @@ interface ApiService {
     @POST("spice-service/call-register")
     suspend fun callRegister(
         @Body request: RegisterCallRequest,
-    ): Response<APIResponse<ModelRegisterCallResponse>>
+    ): Response<APIResponse<RegisterCallResponse>>
 
     @GET("spice-service/call-register")
-    suspend fun getCallRegister(): Response<APIResponse<ModelRegisterCallResponse>>
+    suspend fun getCallRegister(): Response<APIResponse<RegisterCallResponse>>
 
     @PUT("spice-service/call-register")
     suspend fun updateStatusCallRegister(

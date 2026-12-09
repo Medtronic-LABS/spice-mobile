@@ -569,6 +569,30 @@ class RoomHelperImpl @Inject constructor(
         followUpDao.insertFollowUp(followUp)
     }
 
+    override suspend fun saveFollowUpWithCall(
+        followUp: FollowUp,
+        call: FollowUpCall,
+    ) {
+        spiceDataBase.withTransaction {
+            val referenceId = followUpDao.insertFollowUp(followUp)
+            followUpCallsDao.insertFollowUpCall(call.copy(followUpId = referenceId))
+        }
+    }
+
+    override suspend fun getFollowUpsByMemberIds(
+        type: String,
+        memberIds: List<String>,
+        allMembers: Boolean,
+    ): List<FollowUp> = if (memberIds.isEmpty() && !allMembers) emptyList() else followUpDao.getFollowUpsByMemberIds(type, memberIds, allMembers)
+
+    override suspend fun getFollowUpCallsByFollowUpIds(followUpIds: List<Long>): List<FollowUpCall> =
+        if (followUpIds.isEmpty()) emptyList() else followUpCallsDao.getFollowUpCallsByFollowUpIds(followUpIds)
+
+    override suspend fun deleteFollowUpsCalledBefore(
+        type: String,
+        calledBefore: Long,
+    ) = followUpDao.deleteFollowUpsCalledBefore(type, calledBefore)
+
     override suspend fun getAllFollowUpRequests(): List<FollowUp> = followUpDao.getAllFollowUps()
 
     override suspend fun getAllFollowUpCalls(id: Long): List<FollowUpCall> = followUpCallsDao.getAllFollowUpCalls(id)

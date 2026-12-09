@@ -180,6 +180,9 @@ class ApiHelperImpl @Inject constructor(
 
     override suspend fun patientFollowUpList(request: PatientDataModel): APIResponse<ArrayList<PatientListResModel>> = apiService.patientFollowUpList(request)
 
+    override suspend fun patientFollowUpListV2(request: PatientDataModel): APIResponse<ArrayList<PatientListResModel>> =
+        apiService.patientFollowUpListV2(request)
+
     override suspend fun patientsList(request: PatientDataModel): APIResponse<ArrayList<PatientListResModel>> = apiService.patientList(request)
 
     override suspend fun validatePatient(request: JsonObject): Response<APIResponse<Boolean>> = apiService.validatePatient(request)

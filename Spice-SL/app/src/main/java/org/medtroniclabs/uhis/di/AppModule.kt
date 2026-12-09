@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.gson.Gson
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -150,6 +151,19 @@ object AppModule {
     @Singleton
     @Provides
     fun provideApiHelper(apiHelper: ApiHelperImpl): ApiHelper = apiHelper
+
+    /**
+     * The Gson for JSON kept inside the app. SpiceBaseApplication passes it to
+     * [SecuredPreference.build], and SecuredPreference uses it for everything it stores as JSON.
+     * Retrofit ([providesRetrofit]) keeps its own Gson, so a setting added here never changes
+     * API parsing.
+     */
+    @Singleton
+    @Provides
+    fun provideGson(): Gson =
+        Gson()
+            .newBuilder()
+            .create()
 
     @Singleton
     @Provides

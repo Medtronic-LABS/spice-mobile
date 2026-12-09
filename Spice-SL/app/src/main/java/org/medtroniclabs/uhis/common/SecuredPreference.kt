@@ -7,10 +7,13 @@ import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import org.medtroniclabs.uhis.data.FeatureFlag
 import org.medtroniclabs.uhis.data.IdentityType
 import org.medtroniclabs.uhis.data.LoginResponse
+import org.medtroniclabs.uhis.data.RemainingAttemptsCountByType
 import org.medtroniclabs.uhis.data.offlinesync.model.FollowUpCriteria
 import org.medtroniclabs.uhis.model.CulturePreference
+import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams
 import java.lang.reflect.Type
 
 object SecuredPreference {
@@ -88,6 +91,15 @@ object SecuredPreference {
         DELETED_DUPLICATE_ASSESSMENT_HISTORY,
 
         DEFAULT_CHIEFDOM_ID_FOR_NURSE,
+
+        /** Names of the [FeatureFlag]s enabled by the last user-data response. */
+        FEATURES,
+
+        /** Maximum call attempts per follow-up tab type, as JSON, from user-data `remainingAttemptsCountByType`. */
+        TELE_SUPPORT_MAX_ATTEMPTS_BY_TYPE,
+
+        /** Maximum call attempts for any follow-up tab that [TELE_SUPPORT_MAX_ATTEMPTS_BY_TYPE] misses, from user-data `remainingAttemptsCount`. */
+        TELE_SUPPORT_MAX_ATTEMPTS,
     }
 
     private const val DEFAULT_SUFFIX = "_preferences"
@@ -106,10 +118,15 @@ object SecuredPreference {
 
     var notificationIds: List<Int>? = null
 
+    // The app-wide Gson from Hilt, set by build().
+    private lateinit var gson: Gson
+
     fun build(
         mKey: String,
         context: Context,
+        gson: Gson,
     ) {
+        this.gson = gson
         initPrefs(context, mKey + DEFAULT_SUFFIX)
     }
 
@@ -491,7 +508,7 @@ object SecuredPreference {
         list: List<Long>,
     ) {
         preferences.edit {
-            val jsonString = Gson().toJson(list)
+            val jsonString = gson.toJson(list)
             putString(key, jsonString)
         }
     }
@@ -500,7 +517,7 @@ object SecuredPreference {
         val jsonString = preferences.getString(key, null)
         return if (jsonString != null) {
             val type = object : TypeToken<List<Long>>() {}.type
-            Gson().fromJson(jsonString, type)
+            gson.fromJson(jsonString, type)
         } else {
             emptyList()
         }
@@ -530,6 +547,9 @@ object SecuredPreference {
         val userFhirId = getString(EnvironmentKey.USER_FHIR_ID.name)
         val organizationFhirId = getString(EnvironmentKey.ORGANIZATION_FHIR_ID.name)
         val spiceUserId = getLong(EnvironmentKey.USER_ID.name)
+        // Kept so an offline login after a session expiry runs with the same feature flags.
+        // Only an online login reloads them from user-data.
+        val features = getStringArray(EnvironmentKey.FEATURES.name)
         try {
             preferences.edit { clear() }
         } catch (e: Exception) {
@@ -559,11 +579,58 @@ object SecuredPreference {
             putBoolean(EnvironmentKey.IS_COMMUNITY.name, community)
             putBoolean(EnvironmentKey.IS_NON_COMMUNITY.name, nonCommunity)
             putBoolean(EnvironmentKey.IS_TERMS_AND_CONDITIONS_APPROVED.name, isTermsAndConditionsApproved)
+            features?.let { saveStringArray(EnvironmentKey.FEATURES.name, it) }
         }
     }
 
+    /**
+     * Replaces the saved feature flags with [features], so a flag the response leaves out is
+     * turned off. Unknown values (null) are dropped.
+     */
+    fun putFeatures(features: List<FeatureFlag?>?) {
+        saveStringArray(
+            EnvironmentKey.FEATURES.name,
+            features.orEmpty().mapNotNull { it?.name }.toTypedArray(),
+        )
+    }
+
+    /**
+     * Whether the last user-data response enabled [flag].
+     */
+    fun isFeatureEnabled(flag: FeatureFlag): Boolean = getStringArray(EnvironmentKey.FEATURES.name)?.contains(flag.name) == true
+
+    /**
+     * Saves the maximum Tele Support call attempts from user-data: per follow-up tab type, and
+     * the single count used for a tab the per-type value misses. A null count is saved as 0,
+     * which reads back as missing.
+     */
+    fun putTeleSupportMaxAttempts(
+        maxAttemptsByType: RemainingAttemptsCountByType?,
+        maxAttempts: Int?,
+    ) {
+        putString(
+            EnvironmentKey.TELE_SUPPORT_MAX_ATTEMPTS_BY_TYPE.name,
+            maxAttemptsByType?.let { gson.toJson(it) },
+        )
+        putInt(EnvironmentKey.TELE_SUPPORT_MAX_ATTEMPTS.name, maxAttempts ?: 0)
+    }
+
+    /**
+     * Maximum Tele Support call attempts for the [followUpType] tab, as last sent by user-data.
+     * The first positive value of: that tab's `remainingAttemptsCountByType` value, then
+     * `remainingAttemptsCount`, then [FollowUpDefinedParams.DEFAULT_MAX_CALL_ATTEMPTS].
+     */
+    fun getTeleSupportMaxAttempts(followUpType: String): Int {
+        val maxAttemptsByType = getString(EnvironmentKey.TELE_SUPPORT_MAX_ATTEMPTS_BY_TYPE.name)?.let { json ->
+            runCatching { gson.fromJson(json, RemainingAttemptsCountByType::class.java) }.getOrNull()
+        }
+        return maxAttemptsByType?.forType(followUpType)?.takeIf { it > 0 }
+            ?: getInt(EnvironmentKey.TELE_SUPPORT_MAX_ATTEMPTS.name).takeIf { it > 0 }
+            ?: FollowUpDefinedParams.DEFAULT_MAX_CALL_ATTEMPTS
+    }
+
     fun putUserDetails(loginResponse: LoginResponse) {
-        val loginResponseString = Gson().toJson(loginResponse)
+        val loginResponseString = gson.toJson(loginResponse)
         putLong(EnvironmentKey.USER_ID.name, loginResponse.id)
         putString(EnvironmentKey.USER_RESPONSE.name, loginResponseString)
     }
@@ -572,21 +639,21 @@ object SecuredPreference {
         val userResponseString = getString(EnvironmentKey.USER_RESPONSE.name)
         val type: Type = object : TypeToken<LoginResponse>() {}.type
         return try {
-            Gson().fromJson(userResponseString, type)
+            gson.fromJson(userResponseString, type)
         } catch (e: Exception) {
             null
         }
     }
 
     fun putFollowUpCriteria(followUpCriteria: FollowUpCriteria) {
-        val followUpCriteriaString = Gson().toJson(followUpCriteria)
+        val followUpCriteriaString = gson.toJson(followUpCriteria)
         putString(EnvironmentKey.FOLLOW_UP_CRITERIA.name, followUpCriteriaString)
     }
 
     fun getFollowUpCriteria(): FollowUpCriteria? {
         val followUpCriteriaString = getString(EnvironmentKey.FOLLOW_UP_CRITERIA.name)
         val type: Type = object : TypeToken<FollowUpCriteria>() {}.type
-        return Gson().fromJson(followUpCriteriaString, type)
+        return gson.fromJson(followUpCriteriaString, type)
     }
 
     fun getUserId(): Long = cachedUserId ?: getLong(EnvironmentKey.USER_ID.name).also { cachedUserId = it }
@@ -602,14 +669,14 @@ object SecuredPreference {
     fun getTermsAndConditionsStatus(): Boolean = getBoolean(EnvironmentKey.IS_TERMS_AND_CONDITIONS_APPROVED.name)
 
     fun putIdentityTypes(types: List<IdentityType>) {
-        val typesString = Gson().toJson(types)
+        val typesString = gson.toJson(types)
         putString(EnvironmentKey.IDENTITY_TYPES.name, typesString)
     }
 
     fun getIdentityTypes(): List<IdentityType>? {
         val identityTypesString = getString(EnvironmentKey.IDENTITY_TYPES.name)
         val type: Type = object : TypeToken<List<IdentityType>>() {}.type
-        return Gson().fromJson(identityTypesString, type)
+        return gson.fromJson(identityTypesString, type)
     }
 
     fun logout(isNetworkAvailable: Boolean): Boolean {
@@ -644,7 +711,7 @@ object SecuredPreference {
     fun getTimeZoneId(): String? {
         getString(EnvironmentKey.USER_RESPONSE.name)?.let { userResponseString ->
             val type: Type = object : TypeToken<LoginResponse>() {}.type
-            val usersResponse = Gson().fromJson<LoginResponse>(userResponseString, type)
+            val usersResponse = gson.fromJson<LoginResponse>(userResponseString, type)
             return usersResponse.timezone?.offset
         }
         return null
@@ -675,7 +742,7 @@ object SecuredPreference {
     fun getCultureName() = getCulturePreference()?.name ?: DefinedParams.EN_LOCALE
 
     private fun saveCulturePreference(model: CulturePreference) {
-        val culture = Gson().toJson(model)
+        val culture = gson.toJson(model)
         putString(EnvironmentKey.USER_CULTURE.name, culture)
     }
 
@@ -697,14 +764,14 @@ object SecuredPreference {
             culture.isTranslationEnabled = enabled
             culture
         }
-        val cultureJson = Gson().toJson(toSave)
+        val cultureJson = gson.toJson(toSave)
         preferences.edit(commit = true) { putString(EnvironmentKey.USER_CULTURE.name, cultureJson) }
     }
 
     private fun getCulturePreference(): CulturePreference? {
         val userResponseString = getString(EnvironmentKey.USER_CULTURE.name)
         val type: Type = object : TypeToken<CulturePreference>() {}.type
-        return Gson().fromJson(userResponseString, type)
+        return gson.fromJson(userResponseString, type)
     }
 
     fun getCultureId() = getCulturePreference()?.cultureId ?: 0

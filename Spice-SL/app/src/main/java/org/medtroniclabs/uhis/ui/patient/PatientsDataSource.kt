@@ -13,6 +13,7 @@ import org.medtroniclabs.uhis.data.model.PatientListResModel
 import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
 import org.medtroniclabs.uhis.db.entity.DistrictEntity
 import org.medtroniclabs.uhis.network.ApiHelper
+import org.medtroniclabs.uhis.repo.TeleSupportCallRepository
 
 private const val PAGE_INDEX = 0
 const val LIST_LIMIT = 15
@@ -57,9 +58,35 @@ class PatientsDataSource(
     private val followUpType: String? = null,
     private val allUpazila: List<ChiefDomEntity> = emptyList(),
     private val allDistricts: List<DistrictEntity> = emptyList(),
+    private val teleSupportCallRepo: TeleSupportCallRepository,
 ) : PagingSource<Int, PatientListResModel>() {
+    /** Server rows fetched so far; the next request's skip. Rows dropped on the device still count. */
     private var loadedCount = 0
     private var totalCount = 0
+
+    /** Server rows dropped on the device because of today's calls (follow-up list v2 only). */
+    private var removedCount = 0
+
+    /**
+     * Follow-up list v2: members called today who match the call filters, taken once when the
+     * load starts and sent on every page, so every page queries the same set on the server.
+     */
+    private var todayCalledPatientTrackIds: List<Long>? = null
+
+    /**
+     * Follow-up list v2: for Nurse, Health Educator and Telecounsellor, the Tele Support tabs load
+     * from cfr-service, and today's calls stored on the device are applied to each page.
+     */
+    private val isFollowUpListV2 =
+        isTelesupportMenuSupported() &&
+            CommonUtils.isFollowUpListV2Enabled()
+
+    private suspend fun followUpList(request: PatientDataModel): APIResponse<ArrayList<PatientListResModel>> =
+        if (isFollowUpListV2) {
+            apiHelper.patientFollowUpListV2(request)
+        } else {
+            apiHelper.patientFollowUpList(request)
+        }
 
     override fun getRefreshKey(state: PagingState<Int, PatientListResModel>): Int? =
         state.anchorPosition?.let { anchorPosition ->
@@ -138,7 +165,103 @@ class PatientsDataSource(
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, PatientListResModel> {
         val pageIndex = params.key ?: PAGE_INDEX
         return try {
-            val response: APIResponse<ArrayList<PatientListResModel>>
+            // Today's calls are stored under the tab they were made from, so v2 needs the tab type.
+            val v2FollowUpType = followUpType?.takeIf { isFollowUpListV2 && it.isNotBlank() }
+            val patientList = if (v2FollowUpType != null) {
+                loadFollowUpListV2Page(v2FollowUpType)
+            } else {
+                loadServerPage()
+            }
+            // nextKey follows the server rows fetched, not the rows shown.
+            LoadResult.Page(
+                data = patientList,
+                prevKey = if (pageIndex > PAGE_INDEX) pageIndex - 1 else null,
+                nextKey = if (loadedCount < totalCount) pageIndex + 1 else null,
+            )
+        } catch (e: Exception) {
+            LoadResult.Error(e)
+        }
+    }
+
+    /**
+     * Loads the next server page as it is. The count is posted on the first page only.
+     */
+    private suspend fun loadServerPage(): List<PatientListResModel> {
+        val isFirstLoad = loadedCount == 0
+        val serverPage = fetchNextServerPage()
+        if (isFirstLoad) {
+            getPatientsCount.patientsCount(totalCount.toString())
+        }
+        return serverPage
+    }
+
+    /**
+     * Loads the next page of the follow-up list v2 for the [followUpType] tab.
+     *
+     * The server data is current only up to the previous day, so the calls made today from this
+     * tab, stored on the device, are applied to each server page before it is shown.
+     */
+    private suspend fun loadFollowUpListV2Page(followUpType: String): List<PatientListResModel> {
+        // Calls stored on earlier days are already in the server data: delete them once, when the
+        // list starts loading.
+        if (loadedCount == 0) {
+            teleSupportCallRepo.deleteCallsBeforeToday(followUpType)
+            // The server filters on yesterday's data, so a member whose call today makes them
+            // match the call filters is sent by id; the server returns them in its usual order.
+            todayCalledPatientTrackIds = teleSupportCallRepo.getTodayCalledIdsMatching(followUpType, searchModel.patientFilter)
+        }
+
+        var patientList: List<PatientListResModel>
+        do {
+            val skip = loadedCount
+            val serverPage = fetchNextServerPage()
+
+            // Members called today get their updated attempts. Those deceased, reported as a wrong
+            // number, out of attempts, or no longer matching the call filters (the server filtered
+            // on yesterday's data) are dropped and counted in removedCount. Members who now match
+            // the call filters came back from the server through todayCalledPatientTrackIds.
+            // If this fails, loadedCount goes back so a retry fetches the same page.
+            val result = try {
+                teleSupportCallRepo.applyTodayCalls(followUpType, serverPage, searchModel.patientFilter)
+            } catch (e: Exception) {
+                loadedCount = skip
+                throw e
+            }
+            removedCount += result.removedCount
+            patientList = result.items
+
+            // A page emptied by today's calls loads the next one: Paging doesn't append after an
+            // empty page by itself.
+        } while (patientList.isEmpty() && serverPage.isNotEmpty() && loadedCount < totalCount)
+
+        // The count shown leaves out the dropped rows. It is posted on every page, since each page
+        // can drop more rows.
+        getPatientsCount.patientsCount((totalCount - removedCount).coerceAtLeast(0).toString())
+        return patientList
+    }
+
+    /**
+     * Fetches the next server page and updates [totalCount] and [loadedCount].
+     *
+     * [loadedCount] counts every server row, including rows the device drops later, so no server
+     * row is fetched twice or skipped.
+     */
+    private suspend fun fetchNextServerPage(): List<PatientListResModel> {
+        val response = fetchPage()
+        response.totalCount?.let { count ->
+            totalCount = count
+        }
+        val serverPage: List<PatientListResModel> = response.entityList ?: ArrayList()
+        loadedCount += serverPage.size
+        return serverPage
+    }
+
+    /**
+     * Fetches the server page starting at [loadedCount], so each call returns the next page.
+     */
+    private suspend fun fetchPage(): APIResponse<ArrayList<PatientListResModel>> {
+        val response: APIResponse<ArrayList<PatientListResModel>>
+        run {
             /*
              * Please make sure you are confident before making any changes
              * on the following request construction.
@@ -158,7 +281,7 @@ class PatientsDataSource(
                         medicineDispense = medicineDispenseForSearch(),
                     )
                     when {
-                        isFollowUp -> apiHelper.patientFollowUpList(request)
+                        isFollowUp -> followUpList(request)
                         else -> apiHelper.searchPatientById(request)
                     }
                 }
@@ -195,8 +318,9 @@ class PatientsDataSource(
                         villageId = searchModel.patientFilter?.subVillageId,
                         referredSite = searchModel.patientFilter?.referredSite,
                         remainingAttempts = searchModel.patientFilter?.remainingAttempts,
+                        todayCalledPatientTrackIds = todayCalledPatientTrackIds,
                     )
-                    apiHelper.patientFollowUpList(payLoad)
+                    followUpList(payLoad)
                 }
 
                 isExactSearch -> {
@@ -226,21 +350,7 @@ class PatientsDataSource(
                 }
             }
             // Request construction - Ends
-            val patientList: ArrayList<PatientListResModel> = response.entityList ?: ArrayList()
-            response.totalCount?.let { count ->
-                totalCount = count
-            }
-            if (loadedCount == 0) {
-                getPatientsCount.patientsCount(totalCount.toString())
-            }
-            loadedCount += patientList.size
-            LoadResult.Page(
-                data = patientList,
-                prevKey = if (pageIndex > PAGE_INDEX) pageIndex - 1 else null,
-                nextKey = if (loadedCount < totalCount) pageIndex + 1 else null,
-            )
-        } catch (e: Exception) {
-            LoadResult.Error(e)
         }
+        return response
     }
 }
