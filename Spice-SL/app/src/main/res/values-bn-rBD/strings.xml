@@ -589,6 +589,7 @@
     <string name="my_patients">আমার রোগী</string>
     <string name="something_went_wrong">কিছু ভুল হয়েছে</string>
     <string name="last_synced_at">সর্বশেষ সিঙ্ক: </string>
+    <string name="last_sync_stale_warning">আপনার ডেটা সম্প্রতি সিঙ্ক হয়নি। অনুগ্রহ করে আপনার ডেটা সিঙ্ক করার চেষ্টা করুন।</string>
     <string name="cut_offs_for_fast_breathing">দ্রুত শ্বাসের জন্য কাট-অফ</string>
     <string name="instructions_to_calculate_n_breathing_rate">শ্বাসের হার গণনার নির্দেশনা</string>
     <string name="_2_to_11_months">2 to 11 Months</string>
