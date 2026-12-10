@@ -1,16 +1,17 @@
 package org.medtroniclabs.uhis.offlinesync
 
 import android.content.Context
+import android.util.Log
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
+import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.delay
 import org.medtroniclabs.uhis.app.analytics.db.AnalyticsRepository
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
-import org.medtroniclabs.uhis.appextensions.hideNotification
-import org.medtroniclabs.uhis.appextensions.showNotification
+import org.medtroniclabs.uhis.appextensions.getSyncForegroundInfo
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineConstant
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncGate
@@ -43,6 +44,8 @@ class ScheduledSyncWork @AssistedInject constructor(
      */
     override suspend fun doWork(): Result = syncGate.tryRun { runSync() } ?: skipRun()
 
+    override suspend fun getForegroundInfo(): ForegroundInfo = applicationContext.getSyncForegroundInfo()
+
     /**
      * Reports a skipped run and completes successfully, so the unique lane reaches a terminal
      * state immediately instead of holding it with a retry.
@@ -56,20 +59,22 @@ class ScheduledSyncWork @AssistedInject constructor(
     }
 
     private suspend fun runSync(): Result {
-        val context = applicationContext
-        context.showNotification()
+        try {
+            setForeground(getForegroundInfo())
+        } catch (exception: IllegalStateException) {
+            // Android 12+ may reject foreground service starts while the app is in the background.
+            Log.w("ScheduledSyncWork", "Unable to start foreground sync; continuing as a normal worker", exception)
+        }
         analyticsRepository.logEvent(AnalyticsDefinedParams.SCHEDULED_SYNC_STARTED)
 
         // 1. Update status for old request Id
         if (!getSyncStatus()) {
-            context.hideNotification()
             logScheduledSyncFailure("getSyncStatus")
             return Result.failure()
         }
 
         // 2. Post Local changes and Get Status
         if (!postLocalChanges()) {
-            context.hideNotification()
             logScheduledSyncFailure("postLocalChanges")
             return Result.failure()
         }
@@ -77,7 +82,6 @@ class ScheduledSyncWork @AssistedInject constructor(
         delay(fetchDelay.milliseconds)
 
         // 3. Fetch Sync data with last synced at
-        context.hideNotification()
         return if (fetchSyncedData()) {
             analyticsRepository.logEvent(AnalyticsDefinedParams.SCHEDULED_SYNC_SUCCESS)
             Result.success()

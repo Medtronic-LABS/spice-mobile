@@ -261,6 +261,13 @@ object AssessmentStatusGenerator {
                 val ncdMap = map[MenuConstants.NCD_MENU_ID] as Map<*, *>
                 val eyeCareMap = ncdMap[EYE_CARE] as? Map<*, *>
                 addEyeProblemStatuses(statusList, eyeCareMap, skipNoProblem = true)
+                statusList.add(
+                    if (extractEyeProblemIds(eyeCareMap).isNotEmpty()) {
+                        AssessmentStatus.EYE_CARE_PROVIDED
+                    } else {
+                        AssessmentStatus.EYE_CARE_NOT_PROVIDED
+                    },
+                )
                 addGlassPowerToken(extraTokens, eyeCareMap)
                 if (YES.equals(eyeCareMap?.get(ID_HAVE_THE_GLASSES_BEEN_SOLD)?.toString(), true)) {
                     statusList.add(AssessmentStatus.GLASSES_SOLD)

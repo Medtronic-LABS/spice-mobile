@@ -474,7 +474,7 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
     private fun eyeCards(entity: NCDUserDashboardResponse): List<DashboardCardItem> =
         buildList {
             if (shouldShowEyeCareKpis()) {
-                // Eye Care visits plus NCD visits with an eye problem found.
+                // Eye Care visits plus NCD visits with an eye screening (see docs/dashboard_kpi_calculation.md).
                 add(
                     dashboardCard(
                         DashboardConstants.CARD_TOTAL_EYE_SCREENING,

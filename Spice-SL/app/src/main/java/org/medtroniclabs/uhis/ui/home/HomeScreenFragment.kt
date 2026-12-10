@@ -2,23 +2,39 @@ package org.medtroniclabs.uhis.ui.home
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.google.android.flexbox.JustifyContent
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
+import org.medtroniclabs.uhis.appextensions.WORKER_UNIQUE_NAME
+import org.medtroniclabs.uhis.appextensions.gone
+import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.CommonUtils
+import org.medtroniclabs.uhis.common.DateUtils
+import org.medtroniclabs.uhis.common.DateUtils.DATE_TIME_DISPLAY_FORMAT
 import org.medtroniclabs.uhis.common.DefinedParams
+import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.model.PatientFilterByDivisionDistrictUpazila
 import org.medtroniclabs.uhis.databinding.FragmentHomeScreenBinding
 import org.medtroniclabs.uhis.db.entity.MenuEntity
@@ -50,6 +66,9 @@ class HomeScreenFragment : BaseFragment<FragmentHomeScreenBinding>(), MenuSelect
         fun newInstance(): HomeScreenFragment = HomeScreenFragment()
     }
 
+    /** Tracks whether background sync is running so last-sync UI can stay hidden with the landing banner. */
+    private var isBackgroundSyncRunning: Boolean = false
+
     override fun inflateBinding(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -64,11 +83,13 @@ class HomeScreenFragment : BaseFragment<FragmentHomeScreenBinding>(), MenuSelect
             initTeleSupportLocationPrompt()
         }
         attachObservers()
+        observeBackgroundSyncStatus()
         viewModel.getMenus()
     }
 
     override fun onResume() {
         super.onResume()
+        bindLastSyncedStatus()
         isDeeplink(arguments?.getBoolean(DefinedParams.IS_DEEP_LINK, false))
     }
 
@@ -91,6 +112,80 @@ class HomeScreenFragment : BaseFragment<FragmentHomeScreenBinding>(), MenuSelect
                 }
             }
         }
+    }
+
+    /**
+     * Hide last-sync UI while the existing landing sync banner is showing.
+     */
+    private fun observeBackgroundSyncStatus() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                WorkManager
+                    .getInstance(requireContext())
+                    .getWorkInfosForUniqueWorkFlow(WORKER_UNIQUE_NAME)
+                    .collect { workInfos ->
+                        isBackgroundSyncRunning =
+                            workInfos.isNotEmpty() && workInfos[0].state == WorkInfo.State.RUNNING
+                        if (isBackgroundSyncRunning) {
+                            binding.tvLastSynced.gone()
+                        } else {
+                            bindLastSyncedStatus()
+                        }
+                    }
+            }
+        }
+    }
+
+    /**
+     * Shows last successful sync (same pref/format as dashboard and offline sync).
+     * Warns only after a first sync older than [R.integer.last_sync_stale_threshold_ms]
+     * (flavor-specific via resource overrides).
+     * Hidden while the background sync worker is running (landing banner covers that state).
+     */
+    private fun bindLastSyncedStatus() {
+        if (isBackgroundSyncRunning) {
+            binding.tvLastSynced.gone()
+            return
+        }
+
+        val lastSyncedRaw =
+            SecuredPreference.getString(SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED.name)
+        val lastSyncedMillis = DateUtils.convertToTimestamp(lastSyncedRaw)
+        val formattedDateTime =
+            lastSyncedMillis
+                ?.let { DateUtils.formatDateToDisplayFormat(it, DATE_TIME_DISPLAY_FORMAT) }
+                ?: "--"
+        val label = getString(R.string.last_synced_at) + formattedDateTime
+
+        // No warning until there has been at least one successful sync.
+        val showWarning =
+            lastSyncedMillis != null &&
+                (System.currentTimeMillis() - lastSyncedMillis) >=
+                resources.getInteger(R.integer.last_sync_stale_threshold_ms).toLong()
+
+        binding.tvLastSynced.apply {
+            text = if (showWarning) {
+                buildLastSyncedTextWithWarning(label)
+            } else {
+                label
+            }
+            visible()
+        }
+    }
+
+    /**
+     * Builds last-sync label plus stale warning on one TextView (warning in error color).
+     */
+    private fun buildLastSyncedTextWithWarning(lastSyncedLabel: String): CharSequence {
+        val warning = getString(R.string.last_sync_stale_warning)
+        return SpannableStringBuilder()
+            .append(lastSyncedLabel)
+            .append('\n')
+            .append(
+                warning,
+                ForegroundColorSpan(ContextCompat.getColor(requireContext(), R.color.a_red_error)),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+            )
     }
 
     private fun setAdapterViews(menuEntity: List<MenuEntity>) {

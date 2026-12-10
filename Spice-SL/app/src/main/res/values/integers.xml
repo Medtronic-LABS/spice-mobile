@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home last-sync stale warning threshold (production default: 5 days). -->
+    <integer name="last_sync_stale_threshold_ms">432000000</integer>
+</resources>

@@ -588,6 +588,7 @@
     <string name="my_patients">My Patients</string>
     <string name="something_went_wrong">Something went wrong</string>
     <string name="last_synced_at">Last Synced At: </string>
+    <string name="last_sync_stale_warning">Your data has not been synced recently. Please try to sync your data.</string>
     <string name="cut_offs_for_fast_breathing">Cut-offs for fast breathing</string>
     <string name="instructions_to_calculate_n_breathing_rate">Instructions to calculate breathing rate</string>
     <string name="_2_to_11_months">2 to 11 Months</string>

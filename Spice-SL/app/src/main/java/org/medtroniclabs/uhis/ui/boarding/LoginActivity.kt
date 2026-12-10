@@ -355,7 +355,7 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
 
     private fun checkNotificationPermission() {
         if (Build.VERSION.SDK_INT > 32) {
-            if (!shouldShowRequestPermissionRationale("")) {
+            if (!shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
                 requestPermissionLauncher.launch(
                     arrayOf(
                         Manifest.permission.POST_NOTIFICATIONS,

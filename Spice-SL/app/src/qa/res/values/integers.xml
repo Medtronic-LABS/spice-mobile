@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home last-sync stale warning: 10 minutes for easier testing. -->
+    <integer name="last_sync_stale_threshold_ms">600000</integer>
+</resources>

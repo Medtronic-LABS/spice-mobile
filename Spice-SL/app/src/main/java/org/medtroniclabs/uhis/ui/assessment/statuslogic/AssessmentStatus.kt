@@ -132,5 +132,17 @@ enum class AssessmentStatus {
     /** Eye problem: no problem. */
     NO_EYE_PROBLEM,
 
+    /**
+     * NCD visit whose eye care section was answered (any answer, "No problem" included).
+     * Counted by Total Eye Screening; never shown in history.
+     */
+    EYE_CARE_PROVIDED,
+
+    /**
+     * NCD visit whose eye care section was not answered (hidden for the member's age or the user's role).
+     * Marks the row as tagged so the dashboard's legacy inference skips it; never shown in history.
+     */
+    EYE_CARE_NOT_PROVIDED,
+
     DEFAULT,
 }
