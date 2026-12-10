@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.location.LocationManager
@@ -18,6 +19,7 @@ import androidx.core.graphics.toColorInt
 import androidx.core.net.toUri
 import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
+import androidx.work.ForegroundInfo
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
@@ -96,10 +98,10 @@ fun Context.cancelAllWorker() {
     workManager.cancelUniqueWork(WORKER_UNIQUE_NAME_GET_STATUS) // Status pollers started from OfflineSyncActivity
 }
 
-fun Context.showNotification(
+fun Context.getSyncForegroundInfo(
     title: String = "Background Task",
     message: String = "Syncing Offline data",
-) {
+): ForegroundInfo {
     val notificationManager = this.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     val channelId = "worker_channel"
 
@@ -114,9 +116,14 @@ fun Context.showNotification(
         .setContentText(message)
         .setSmallIcon(R.mipmap.ic_launcher_foreground)
         .setColor("#EA078E".toColorInt())
+        .setOngoing(true)
         .build()
 
-    notificationManager.notify(NOTIFICATION_ID, notification)
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        ForegroundInfo(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+    } else {
+        ForegroundInfo(NOTIFICATION_ID, notification)
+    }
 }
 
 fun Context.hideNotification() {
