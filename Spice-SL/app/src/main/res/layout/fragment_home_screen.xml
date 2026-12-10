@@ -34,6 +34,7 @@
                 android:paddingBottom="@dimen/_8sdp"
                 android:textColor="@color/grey_black"
                 android:textSize="@dimen/_16ssp"
+                android:visibility="gone"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"/>
