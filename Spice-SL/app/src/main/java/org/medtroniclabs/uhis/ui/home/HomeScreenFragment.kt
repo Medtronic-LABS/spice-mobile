@@ -83,13 +83,18 @@ class HomeScreenFragment : BaseFragment<FragmentHomeScreenBinding>(), MenuSelect
             initTeleSupportLocationPrompt()
         }
         attachObservers()
-        observeBackgroundSyncStatus()
+        // Last-sync status is for offline roles only (CHW/SK, FO/PO, CHCP).
+        if (CommonUtils.offlineUsers()) {
+            observeBackgroundSyncStatus()
+        }
         viewModel.getMenus()
     }
 
     override fun onResume() {
         super.onResume()
-        bindLastSyncedStatus()
+        if (CommonUtils.offlineUsers()) {
+            bindLastSyncedStatus()
+        }
         isDeeplink(arguments?.getBoolean(DefinedParams.IS_DEEP_LINK, false))
     }
 
@@ -138,6 +143,7 @@ class HomeScreenFragment : BaseFragment<FragmentHomeScreenBinding>(), MenuSelect
 
     /**
      * Shows last successful sync (same pref/format as dashboard and offline sync).
+     * Callers gate on [CommonUtils.offlineUsers] so Nurse/HE/TC never reach here.
      * Warns only after a first sync older than [R.integer.last_sync_stale_threshold_ms]
      * (flavor-specific via resource overrides).
      * Hidden while the background sync worker is running (landing banner covers that state).
