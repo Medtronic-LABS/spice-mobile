@@ -424,6 +424,7 @@ class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientS
                             bundle.putString(CommonDefinedParams.PHONE_NUMBER, resourceState.data.phoneNumber)
                             bundle.putString(CommonDefinedParams.CALL_TYPE, resourceState.data.callType)
                             bundle.putLong(CallResultsDialogFragment.ARG_PATIENT_TRACK_ID, resourceState.data.patientTrackId)
+                            bundle.putString(CallResultsDialogFragment.ARG_ENCOUNTER_ID, resourceState.data.encounterId)
                             bundle.putString(CommonDefinedParams.PATIENT_HISTORY, getPatientHistoryDetail())
                             fragmentVm.callStartTime?.let { startTime ->
                                 bundle.putLong(CommonDefinedParams.CALL_START_TIME, startTime)
@@ -611,6 +612,7 @@ class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientS
         if (hasTelephonyFeature()) {
             item.id?.let {
                 shouldShowPatientHistory = false
+                activityVm.callUpazilaId = item.upazilaId
                 fragmentVm.getTCPatientDetails(
                     ctx = requireContext(),
                     patientTrackId = it,
@@ -896,7 +898,7 @@ class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientS
     }
 
     private fun getPatientCallRegister() {
-        fragmentVm.getPatientCallRegister(requireContext())
+        fragmentVm.getPatientCallRegister(requireContext(), activityVm.callUpazilaId)
     }
 
     /**

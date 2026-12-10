@@ -13,7 +13,15 @@ class TeleSupportCallRulesTest {
     private fun card(
         id: Long,
         retryAttempts: Int? = 0,
-    ) = PatientListResModel(id = id, initialReview = false, firstName = "Rahima", lastName = "Begum", retryAttempts = retryAttempts)
+        encounterId: String? = "enc-$id",
+    ) = PatientListResModel(
+        id = id,
+        initialReview = false,
+        firstName = "Rahima",
+        lastName = "Begum",
+        retryAttempts = retryAttempts,
+        encounterId = encounterId,
+    )
 
     private fun call(
         id: Long,
@@ -21,7 +29,8 @@ class TeleSupportCallRulesTest {
         status: FollowUpCallStatus? = FollowUpCallStatus.UNSUCCESSFUL,
         deceased: Boolean = false,
         wrongNumber: Boolean = false,
-    ) = id.toString() to TeleSupportCallState(id.toString(), total, status, deceased, wrongNumber)
+        encounterId: String? = "enc-$id",
+    ) = TeleSupportCallState(id.toString(), encounterId, total, status, deceased, wrongNumber)
 
     @Test
     fun `server total is used as is, otherwise today's stored total plus this call`() {
@@ -78,7 +87,7 @@ class TeleSupportCallRulesTest {
     fun `called member gets remaining attempts after today's calls`() {
         val result = applyTeleSupportCalls(
             page = listOf(card(1, retryAttempts = 3), card(2, retryAttempts = 0)),
-            calls = mapOf(call(1, total = 1, status = FollowUpCallStatus.SUCCESSFUL)),
+            calls = listOf(call(1, total = 1, status = FollowUpCallStatus.SUCCESSFUL)),
             filter = null,
             maxAttempts = 3,
         )
@@ -92,7 +101,7 @@ class TeleSupportCallRulesTest {
     fun `called member's call button is enabled even if the server still shows a call open`() {
         val result = applyTeleSupportCalls(
             page = listOf(card(1).copy(callInitiated = true), card(2).copy(callInitiated = true)),
-            calls = mapOf(call(1, total = 1, status = FollowUpCallStatus.SUCCESSFUL)),
+            calls = listOf(call(1, total = 1, status = FollowUpCallStatus.SUCCESSFUL)),
             filter = null,
             maxAttempts = 3,
         )
@@ -104,7 +113,7 @@ class TeleSupportCallRulesTest {
     fun `exhausted, deceased and filtered-out members are dropped`() {
         val result = applyTeleSupportCalls(
             page = listOf(card(1), card(2), card(3), card(4)),
-            calls = mapOf(
+            calls = listOf(
                 call(1, total = 3),
                 call(2, total = 1, deceased = true),
                 call(3, total = 1),
@@ -120,7 +129,7 @@ class TeleSupportCallRulesTest {
     fun `wrong number members are dropped even with attempts left`() {
         val result = applyTeleSupportCalls(
             page = listOf(card(1), card(2)),
-            calls = mapOf(call(1, total = 1, wrongNumber = true)),
+            calls = listOf(call(1, total = 1, wrongNumber = true)),
             filter = null,
             maxAttempts = 3,
         )
@@ -132,12 +141,24 @@ class TeleSupportCallRulesTest {
     fun `members not in the page are never added`() {
         val result = applyTeleSupportCalls(
             page = listOf(card(1)),
-            calls = mapOf(call(9, total = 1)),
+            calls = listOf(call(9, total = 1)),
             filter = null,
             maxAttempts = 3,
         )
         assertEquals(listOf(1L), result.items.map { it.id })
         assertEquals(0, result.removedCount)
+    }
+
+    @Test
+    fun `a call applies only to the card of its encounter`() {
+        val result = applyTeleSupportCalls(
+            page = listOf(card(1, retryAttempts = 3, encounterId = "enc-new")),
+            calls = listOf(call(1, total = 3, encounterId = "enc-old")),
+            filter = null,
+            maxAttempts = 3,
+        )
+        assertEquals(0, result.removedCount)
+        assertEquals(card(1, retryAttempts = 3, encounterId = "enc-new"), result.items.single())
     }
 
     @Test
@@ -152,12 +173,13 @@ class TeleSupportCallRulesTest {
 
     @Test
     fun `called ids sent are the members who match the call filters on the device`() {
-        val calls = mapOf(
+        val calls = listOf(
             call(900004269197, total = 1),
             call(2, total = 2),
             call(3, total = 3),
             call(4, total = 1, deceased = true),
             call(5, total = 1, wrongNumber = true),
+            call(900004269197, total = 1, encounterId = "enc-other"),
         )
         assertEquals(
             listOf(900004269197L),

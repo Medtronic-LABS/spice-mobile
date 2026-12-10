@@ -372,7 +372,9 @@ interface ApiService {
     ): Response<APIResponse<RegisterCallResponse>>
 
     @GET("spice-service/call-register")
-    suspend fun getCallRegister(): Response<APIResponse<RegisterCallResponse>>
+    suspend fun getCallRegister(
+        @Query("upazilaId") upazilaId: Long?,
+    ): Response<APIResponse<RegisterCallResponse>>
 
     @PUT("spice-service/call-register")
     suspend fun updateStatusCallRegister(

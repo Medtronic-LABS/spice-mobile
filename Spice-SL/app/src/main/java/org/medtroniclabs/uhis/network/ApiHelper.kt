@@ -205,7 +205,7 @@ interface ApiHelper {
         @Body request: RegisterCallRequest,
     ): Response<APIResponse<ModelRegisterCallResponse>>
 
-    suspend fun getCallRegister(): Response<APIResponse<ModelRegisterCallResponse>>
+    suspend fun getCallRegister(upazilaId: Long?): Response<APIResponse<ModelRegisterCallResponse>>
 
     suspend fun updateStatusCallRegister(
         @Body request: UpdatePatientCallRegister,

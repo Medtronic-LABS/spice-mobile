@@ -234,7 +234,7 @@ class ApiHelperImpl @Inject constructor(
 
     override suspend fun callRegister(request: RegisterCallRequest) = apiService.callRegister(request)
 
-    override suspend fun getCallRegister() = apiService.getCallRegister()
+    override suspend fun getCallRegister(upazilaId: Long?) = apiService.getCallRegister(upazilaId)
 
     override suspend fun updateStatusCallRegister(request: UpdatePatientCallRegister) = apiService.updateStatusCallRegister(request)
 

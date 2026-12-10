@@ -118,7 +118,7 @@ class MedicalReviewRepository @Inject constructor(
 
     suspend fun createPatientVisit(request: PatientVisitRequest) = apiHelper.createPatientVisit(request)
 
-    suspend fun getPatientCallRegister(): Response<APIResponse<RegisterCallResponse>> = apiHelper.getCallRegister()
+    suspend fun getPatientCallRegister(upazilaId: Long?): Response<APIResponse<RegisterCallResponse>> = apiHelper.getCallRegister(upazilaId)
 
     suspend fun updatePatientCallRegister(request: UpdatePatientCallRegister): Response<APIResponse<UpdatePatientCallRegister>> =
         apiHelper.updateStatusCallRegister(request)

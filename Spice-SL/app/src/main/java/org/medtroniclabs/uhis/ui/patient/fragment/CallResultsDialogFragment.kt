@@ -11,6 +11,7 @@ import android.widget.AdapterView
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doOnTextChanged
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
@@ -39,6 +40,12 @@ import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientListViewModel
 @AndroidEntryPoint
 class CallResultsDialogFragment : BaseDialogFragment<CallResultsDialogBinding>(), View.OnClickListener {
     private val callViewModel: PatientListViewModel by viewModels()
+
+    /**
+     * The host Tele Support screen's view model, which holds the upazila the call-register
+     * requests send.
+     */
+    private val activityVm: PatientListViewModel by activityViewModels()
     private var callRegisterInterface: CallRegisterInterface? = null
     private var ccSpinnerAdapter: CustomSpinnerAdapter? = null
     private var spUnsuccessfulReasonAdapter: CustomSpinnerAdapter? = null
@@ -50,6 +57,7 @@ class CallResultsDialogFragment : BaseDialogFragment<CallResultsDialogBinding>()
         const val TAG = "CallResultsDialogFragment"
         const val ARG_SELECTED_TAB = "selected_tab"
         const val ARG_PATIENT_TRACK_ID = "patient_track_id"
+        const val ARG_ENCOUNTER_ID = "encounter_id"
 
         fun newInstance(): CallResultsDialogFragment {
             val fragment = CallResultsDialogFragment()
@@ -82,6 +90,7 @@ class CallResultsDialogFragment : BaseDialogFragment<CallResultsDialogBinding>()
                 callType = bundle.getString(DefinedParams.CALL_TYPE)
                 followUpType = bundle.getString(ARG_SELECTED_TAB).orEmpty()
                 callPatientTrackId = bundle.getLong(ARG_PATIENT_TRACK_ID).takeIf { bundle.containsKey(ARG_PATIENT_TRACK_ID) }
+                callEncounterId = bundle.getString(ARG_ENCOUNTER_ID)
             }
             if (bundle.containsKey(DefinedParams.CALL_START_TIME)) {
                 callStartTime = bundle.getLong(DefinedParams.CALL_START_TIME)
@@ -484,6 +493,7 @@ class CallResultsDialogFragment : BaseDialogFragment<CallResultsDialogBinding>()
                         ignoreCase = true,
                     ) == true,
                     duration = totalTimeTaken,
+                    upazilaId = activityVm.callUpazilaId,
                 ),
             )
         }

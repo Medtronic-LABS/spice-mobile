@@ -20,6 +20,7 @@ import org.medtroniclabs.uhis.data.model.PatientListResModel
 import org.medtroniclabs.uhis.databinding.BdListItemPatientBinding
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
+import org.medtroniclabs.uhis.formgeneration.utility.FormFieldValidator
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
 import org.medtroniclabs.uhis.ui.patient.PatientSelectionListener
 import org.medtroniclabs.uhis.ui.patient.UIConstants
@@ -74,7 +75,7 @@ class PatientsListAdapter(
                             text = it.toString()
                         }
                     } ?: kotlin.run { binding.ivRecentAttemptCount.visibility = View.GONE }
-                    val callButtonEnabled = !item.phoneNumber.isNullOrBlank() && item.phoneNumber != "0" && !item.callInitiated
+                    val callButtonEnabled = FormFieldValidator.isCallableMobileNumber(item.phoneNumber) && !item.callInitiated
                     binding.callContainer.isEnabled = callButtonEnabled
                     binding.tvCallBtn.isEnabled = callButtonEnabled
                 } else {

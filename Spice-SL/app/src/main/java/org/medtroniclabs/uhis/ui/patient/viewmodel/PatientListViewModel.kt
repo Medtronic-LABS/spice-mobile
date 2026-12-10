@@ -143,6 +143,11 @@ class PatientListViewModel @Inject constructor(
     /** Member of the call whose result is being submitted, from the call-register response. */
     var callPatientTrackId: Long? = null
 
+    /**
+     * Encounter of the call whose result is being submitted, from the call-register response.
+     */
+    var callEncounterId: String? = null
+
     var followUpType: String = ""
 
     var isCallRegistered = MutableLiveData(false)
@@ -452,12 +457,15 @@ class PatientListViewModel @Inject constructor(
         }
     }
 
-    fun getPatientCallRegister(context: Context) {
+    fun getPatientCallRegister(
+        context: Context,
+        upazilaId: Long?,
+    ) {
         viewModelScope.launch(dispatcherIO) {
             try {
                 if (connectivityManager.isNetworkAvailable()) {
                     getPatientRegisterResponse.postLoading()
-                    val response = medicalReviewRepo.getPatientCallRegister()
+                    val response = medicalReviewRepo.getPatientCallRegister(upazilaId)
                     if (response.isSuccessful) {
                         getPatientRegisterResponse.postSuccess(response.body()?.entity)
                     } else {
@@ -514,10 +522,9 @@ class PatientListViewModel @Inject constructor(
         attempts: Int?,
     ) {
         val patientTrackId = callPatientTrackId ?: return
-        if (followUpType.isBlank()) return
         if (!CommonUtils.isTeleSupportListUser() || !CommonUtils.isFollowUpListV2Enabled()) return
         try {
-            teleSupportCallRepo.recordCall(followUpType, patientTrackId, attempts, request)
+            teleSupportCallRepo.recordCall(request.callType.orEmpty(), patientTrackId, callEncounterId, attempts, request)
         } catch (e: Exception) {
             Timber.e(e, "Failed to store the Tele Support call locally")
         }
@@ -596,6 +603,13 @@ class PatientListViewModel @Inject constructor(
     }
 
     fun ownUpazilaId(): Long = SecuredPreference.getLong(SecuredPreference.EnvironmentKey.DEFAULT_CHIEFDOM_ID_FOR_NURSE.name)
+
+    /**
+     * The upazila sent on the call-register requests (POST, GET and PUT): the upazilaId of the
+     * card the last call was started from. Kept on the activity's view model only, so it is null
+     * again after the app restarts.
+     */
+    var callUpazilaId: Long? = null
 
     /**
      * The "Searching in" upazila held in [filter], else the Nurse's own.

@@ -16,10 +16,12 @@ import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams
 import javax.inject.Inject
 
 /**
- * A member's Tele Support calls made today, as stored on the device.
+ * Tele Support calls made today for one follow-up (encounter) of a member, as stored on the
+ * device. [encounterId] comes from GET call-register.
  */
 data class TeleSupportCallState(
     val memberId: String,
+    val encounterId: String?,
     val totalAttempts: Int,
     val latestStatus: FollowUpCallStatus?,
     val isDeceased: Boolean,
@@ -39,8 +41,9 @@ data class TeleSupportOverlayResult(
  * FollowUp/FollowUpCall tables, and applies them to the follow-up list v2 response, whose data
  * is current only up to the previous day.
  *
- * A row's type is the follow-up tab the call was made from (e.g. `SCREENED`, `OVERDUE`). Rows are
- * keyed by patientTrackId, saved as synced so offline sync never uploads them, and deleted once
+ * A row's type is the follow-up tab the call was made from (e.g. `OVERDUE`, `MISSED_VISIT`). Rows
+ * are keyed by that type and the card's encounterId, since a member can be on more than one tab
+ * or come back to a tab with a new encounter. Rows are saved as synced so offline sync never uploads them, and deleted once
  * their Bangladesh day has passed.
  */
 class TeleSupportCallRepository @Inject constructor(
@@ -51,6 +54,7 @@ class TeleSupportCallRepository @Inject constructor(
      *
      * @param followUpType the follow-up tab the call was made from.
      * @param patientTrackId the member, from the call-register response.
+     * @param encounterId the encounter the call was made for, from GET call-register.
      * @param serverTotalAttempts the member's total attempts including this call, from the PUT
      * call-register response. Null when the backend didn't send it; today's stored total plus
      * this call is used then.
@@ -59,6 +63,7 @@ class TeleSupportCallRepository @Inject constructor(
     suspend fun recordCall(
         followUpType: String,
         patientTrackId: Long,
+        encounterId: String?,
         serverTotalAttempts: Int?,
         request: UpdatePatientCallRegister,
         nowMillis: Long = System.currentTimeMillis(),
@@ -66,7 +71,10 @@ class TeleSupportCallRepository @Inject constructor(
         val memberId = patientTrackId.toString()
         val existing = roomHelper
             .getFollowUpsByMemberIds(followUpType, listOf(memberId), allMembers = false)
-            .firstOrNull { it.calledAt?.let { calledAt -> DateUtils.isTodayInBangladesh(calledAt, nowMillis) } == true }
+            .firstOrNull {
+                it.encounterId == encounterId &&
+                    it.calledAt?.let { calledAt -> DateUtils.isTodayInBangladesh(calledAt, nowMillis) } == true
+            }
         val totalAttempts = totalAttemptsAfterCall(serverTotalAttempts, existing?.attempts)
         val status = callStatusOf(request.status)
         val isDeceased = existing?.patientStatus == FollowUpDefinedParams.PATIENT_STATUS_DECEASED || isDeceasedReason(request.reason)
@@ -76,7 +84,7 @@ class TeleSupportCallRepository @Inject constructor(
             id = request.callRegisterId,
             householdId = null,
             memberId = memberId,
-            encounterId = null,
+            encounterId = encounterId,
             patientStatus = if (isDeceased) FollowUpDefinedParams.PATIENT_STATUS_DECEASED else null,
             reason = null,
             attempts = totalAttempts,
@@ -120,25 +128,26 @@ class TeleSupportCallRepository @Inject constructor(
 
     /**
      * Today's stored calls from the [followUpType] tab for [memberIds] (patientTrackIds), or for
-     * every member when [allMembers] is true, keyed by member.
+     * every member when [allMembers] is true: one per follow-up (encounter) called.
      */
     suspend fun getTodayCalls(
         followUpType: String,
         memberIds: List<String>,
         nowMillis: Long = System.currentTimeMillis(),
         allMembers: Boolean = false,
-    ): Map<String, TeleSupportCallState> {
+    ): List<TeleSupportCallState> {
         val followUps = roomHelper
             .getFollowUpsByMemberIds(followUpType, memberIds.distinct(), allMembers)
             .filter { it.calledAt?.let { calledAt -> DateUtils.isTodayInBangladesh(calledAt, nowMillis) } == true }
-        if (followUps.isEmpty()) return emptyMap()
+        if (followUps.isEmpty()) return emptyList()
         val latestCallByFollowUp = roomHelper
             .getFollowUpCallsByFollowUpIds(followUps.map { it.referenceId })
             .groupBy { it.followUpId }
             .mapValues { (_, calls) -> calls.maxByOrNull { it.id } }
-        return followUps.associate { followUp ->
-            followUp.memberId to TeleSupportCallState(
+        return followUps.map { followUp ->
+            TeleSupportCallState(
                 memberId = followUp.memberId,
+                encounterId = followUp.encounterId,
                 totalAttempts = followUp.attempts,
                 latestStatus = latestCallByFollowUp[followUp.referenceId]?.status,
                 isDeceased = followUp.patientStatus == FollowUpDefinedParams.PATIENT_STATUS_DECEASED,
@@ -189,17 +198,19 @@ internal fun hasCallFilter(filter: FilterModel?): Boolean =
 /**
  * IDs of the members in [calls] the list would keep: not deceased, not a wrong number, with
  * attempts left, and matching [filter]'s call filters. Same rules as [applyTeleSupportCalls].
+ * A member called for more than one encounter is listed once.
  */
 internal fun todayCalledIdsMatching(
-    calls: Map<String, TeleSupportCallState>,
+    calls: List<TeleSupportCallState>,
     filter: FilterModel?,
     maxAttempts: Int,
 ): List<Long> =
-    calls.values
+    calls
         .filter { call ->
             val remaining = remainingAttempts(call.totalAttempts, maxAttempts)
             !call.isDeceased && !call.isWrongNumber && remaining > 0 && matchesCallFilters(remaining, call.latestStatus, filter)
         }.mapNotNull { it.memberId.toLongOrNull() }
+        .distinct()
 
 /**
  * Total attempts after the call just made. [serverTotalAttempts] comes from the PUT
@@ -249,7 +260,8 @@ internal fun matchesCallFilters(
 }
 
 /**
- * Applies [calls] (keyed by patientTrackId) to [page]:
+ * Applies [calls] to [page]. A card takes the call stored for its encounterId.
+ *
  * - a called member's [PatientListResModel.retryAttempts] (shown as remaining attempts) becomes
  *   [maxAttempts] minus today's total attempts, and its [PatientListResModel.callInitiated] is
  *   cleared: today's call is finished, and the server's flag can still show a call that was open
@@ -262,14 +274,15 @@ internal fun matchesCallFilters(
  */
 internal fun applyTeleSupportCalls(
     page: List<PatientListResModel>,
-    calls: Map<String, TeleSupportCallState>,
+    calls: List<TeleSupportCallState>,
     filter: FilterModel?,
     maxAttempts: Int,
 ): TeleSupportOverlayResult {
     if (calls.isEmpty()) return TeleSupportOverlayResult(page, 0)
+    val byEncounter = calls.filter { it.encounterId != null }.associateBy { it.encounterId }
     var removed = 0
     val items = page.mapNotNull { item ->
-        val call = item.id?.let { calls[it.toString()] } ?: return@mapNotNull item
+        val call = item.encounterId?.let { byEncounter[it] } ?: return@mapNotNull item
         val remaining = remainingAttempts(call.totalAttempts, maxAttempts)
         if (call.isDeceased || call.isWrongNumber || remaining == 0 || !matchesCallFilters(remaining, call.latestStatus, filter)) {
             removed++
