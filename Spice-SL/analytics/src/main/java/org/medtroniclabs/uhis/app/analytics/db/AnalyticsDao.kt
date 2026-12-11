@@ -15,7 +15,7 @@ interface AnalyticsDao {
 
     // Bounded on purpose: the table is unbounded otherwise, so a backlogged device would load
     // every row into memory and serialize the lot into one upload. Whatever is left over goes
-    // out on the next run, 15 minutes later.
+    // out on the next run.
     @Query("SELECT * FROM analytics ORDER BY id ASC LIMIT :limit")
     suspend fun getAllAnalytics(limit: Int): List<Analytics>
 

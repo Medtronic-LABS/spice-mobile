@@ -16,6 +16,7 @@ import okhttp3.RequestBody.Companion.asRequestBody
 import org.medtroniclabs.uhis.app.analytics.auth.AuthTokenProvider
 import org.medtroniclabs.uhis.app.analytics.auth.LastSyncDateProvider
 import org.medtroniclabs.uhis.app.analytics.db.AnalyticsRepository
+import org.medtroniclabs.uhis.app.analytics.model.Analytics
 import org.medtroniclabs.uhis.app.analytics.model.AnalyticsData
 import org.medtroniclabs.uhis.app.analytics.model.AnalyticsDetail
 import org.medtroniclabs.uhis.app.analytics.model.AnalyticsEvent
@@ -26,6 +27,11 @@ import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
 import timber.log.Timber
 import java.io.File
 import java.io.FileOutputStream
+import java.text.ParseException
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
+import java.util.zip.GZIPOutputStream
 
 @HiltWorker
 class UploadWorker @AssistedInject constructor(
@@ -64,7 +70,11 @@ class UploadWorker @AssistedInject constructor(
         role: String,
     ): Pair<AnalyticsData, List<Long>>? {
         val list = repository.getAllAnalytics()
-        if (list.isEmpty()) return null
+        // A new file is written only for a large enough batch, or when the oldest event is stale.
+        // Below that, rows stay in the DB. Leftover files are still uploaded by the caller.
+        // Upload Log sets FORCE_UPLOAD so a small recent batch is still written.
+        val forceUpload = inputData.getBoolean(AnalyticsDefinedParams.FORCE_UPLOAD, false)
+        if (list.isEmpty() || (!forceUpload && !shouldCreateNewReport(list))) return null
 
         val lastSyncDate = lastSyncDateProvider.getLastSyncDate().ifBlank { "--" }
         val householdsLastSyncDate = lastSyncDateProvider.getHouseholdsLastSyncDate().ifBlank { "--" }
@@ -92,9 +102,8 @@ class UploadWorker @AssistedInject constructor(
         return AnalyticsData(userAnalytics = analyticsDetail) to list.map { it.id }
     }
 
-    // Generating & Saving the json file of analytics data in local, then uploading any pending
-    // files. Returns true if every pending file ended up uploaded, false if any failed - the
-    // caller uses this to tell WorkManager whether to retry the whole run.
+    // Generating and saving the gzipped analytics file, then uploading any pending files.
+    // Returns true if every pending file ended up uploaded, false if any failed.
     private suspend fun generateAnalyticsReport(
         baseUrl: String?,
         authorizationToken: String,
@@ -110,9 +119,7 @@ class UploadWorker @AssistedInject constructor(
         getAllAnalyticsData(userId, role)?.let { (analyticsData, ids) ->
             try {
                 val fileName = AnalyticsUtils.getAnalyticsFileName(analyticsData.userAnalytics.userId)
-                FileOutputStream(File(analyticsDirectory(), fileName)).use { outputStream ->
-                    outputStream.write(Gson().toJson(analyticsData).toByteArray())
-                }
+                writeGzippedReport(File(analyticsDirectory(), fileName), analyticsData)
 
                 Timber.tag("Analytics").d("Base URL : $baseUrl")
                 Timber.tag("Analytics").d("Build Config : $buildType")
@@ -136,7 +143,42 @@ class UploadWorker @AssistedInject constructor(
         return allUploaded && drained
     }
 
-    // While extracting file from local Directory filtering based on userid
+    private fun shouldCreateNewReport(events: List<Analytics>): Boolean =
+        events.size >= AnalyticsDefinedParams.MIN_EVENTS_BEFORE_UPLOAD ||
+            isOldestEventStale(events)
+
+    /**
+     * True when the oldest waiting row is at least one hour old.
+     * A blank or unreadable [Analytics.createdAt] does not force a file on its own.
+     */
+    private fun isOldestEventStale(events: List<Analytics>): Boolean {
+        val oldest = events.minByOrNull { it.id } ?: return false
+        val createdAtMillis = parseCreatedAtUtcMillis(oldest.createdAt) ?: return false
+        return System.currentTimeMillis() - createdAtMillis >=
+            AnalyticsDefinedParams.MAX_EVENT_AGE_BEFORE_UPLOAD_MS
+    }
+
+    private fun parseCreatedAtUtcMillis(createdAt: String): Long? {
+        if (createdAt.isBlank()) return null
+        return try {
+            val format = SimpleDateFormat(AnalyticsDefinedParams.YYYYMMDDHHMMSS, Locale.ENGLISH)
+            format.timeZone = TimeZone.getTimeZone("UTC")
+            format.isLenient = false
+            format.parse(createdAt)?.time
+        } catch (_: ParseException) {
+            null
+        }
+    }
+
+    private fun writeGzippedReport(
+        file: File,
+        analyticsData: AnalyticsData,
+    ) {
+        GZIPOutputStream(FileOutputStream(file)).use { gzipStream ->
+            gzipStream.write(Gson().toJson(analyticsData).toByteArray(Charsets.UTF_8))
+        }
+    }
+
     private suspend fun uploadFileFilter(apiService: ApiService): Boolean {
         val filteredList = listFilesInDirectory()
         Timber.tag("Analytics").d("Total Logs files count : %s", filteredList.size)
@@ -169,12 +211,20 @@ class UploadWorker @AssistedInject constructor(
         }
     }
 
-    private fun prepareFilePart(file: File): MultipartBody.Part =
-        MultipartBody.Part.createFormData(
+    private fun prepareFilePart(file: File): MultipartBody.Part {
+        // Backend picks gzip by the .json.gz filename; content type stays accurate for both
+        // new gzipped reports and any leftover plain .json files from older builds.
+        val mediaType = if (file.name.endsWith(".gz", ignoreCase = true)) {
+            "application/gzip"
+        } else {
+            "application/json"
+        }.toMediaTypeOrNull()
+        return MultipartBody.Part.createFormData(
             "file",
             file.name,
-            file.asRequestBody("application/json".toMediaTypeOrNull()),
+            file.asRequestBody(mediaType),
         )
+    }
 
     private fun initializeApiService(
         baseUrl: String,

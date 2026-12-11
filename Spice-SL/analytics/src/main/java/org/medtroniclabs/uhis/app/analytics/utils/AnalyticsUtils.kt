@@ -21,10 +21,14 @@ import java.util.concurrent.TimeUnit
 
 object AnalyticsUtils {
     private val uploadWorkConstraints: Constraints
-        get() = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+        get() = Constraints
+            .Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .setRequiresBatteryNotLow(true)
+            .build()
 
-    // UPDATE: refreshes the full spec (interval, constraints, inputData incl. auth token) of an
-    // existing registration on every app open - without interrupting a run/backoff wait already
+    // UPDATE: refreshes the full spec (interval, constraints, inputData) of an existing
+    // registration on every app open - without interrupting a run/backoff wait already
     // in flight, and without needing a manual cancel step. Falls back to inserting fresh if
     // nothing is registered yet.
     fun schedulePeriodicUploadWork(
@@ -32,8 +36,10 @@ object AnalyticsUtils {
         inputData: Data,
     ) {
         val periodicRequest =
-            PeriodicWorkRequestBuilder<UploadWorker>(15, TimeUnit.MINUTES)
-                .setInputData(inputData)
+            PeriodicWorkRequestBuilder<UploadWorker>(
+                AnalyticsDefinedParams.PERIODIC_UPLOAD_INTERVAL_HOURS,
+                TimeUnit.HOURS,
+            ).setInputData(inputData)
                 .setInitialDelay(0, TimeUnit.SECONDS)
                 .setConstraints(uploadWorkConstraints)
                 .build()
@@ -48,19 +54,37 @@ object AnalyticsUtils {
 
     // KEEP: if a flush is already pending/running (e.g. rapid background/foreground switches),
     // this just no-ops instead of stacking up redundant upload attempts.
+    // The initial delay lets those short trips share one run. The worker still decides
+    // whether the waiting events are worth a new file.
+    // immediate is the non-prod Upload Log tap: no delay, and it replaces a pending flush.
     fun enqueueOneTimeUploadWork(
         context: Context,
         inputData: Data,
+        immediate: Boolean = false,
     ) {
-        val uploadWorkRequest = OneTimeWorkRequest
+        val requestData = if (immediate) {
+            Data
+                .Builder()
+                .putAll(inputData)
+                .putBoolean(AnalyticsDefinedParams.FORCE_UPLOAD, true)
+                .build()
+        } else {
+            inputData
+        }
+        val requestBuilder = OneTimeWorkRequest
             .Builder(UploadWorker::class.java)
-            .setInputData(inputData)
+            .setInputData(requestData)
             .setConstraints(uploadWorkConstraints)
-            .build()
+        if (!immediate) {
+            requestBuilder.setInitialDelay(
+                AnalyticsDefinedParams.ONE_TIME_UPLOAD_INITIAL_DELAY_MINUTES,
+                TimeUnit.MINUTES,
+            )
+        }
         WorkManager.getInstance(context).enqueueUniqueWork(
             AnalyticsDefinedParams.UPLOAD_WORKER_FLUSH_NAME,
-            ExistingWorkPolicy.KEEP,
-            uploadWorkRequest,
+            if (immediate) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP,
+            requestBuilder.build(),
         )
     }
 
@@ -97,16 +121,9 @@ object AnalyticsUtils {
     }
 
     fun getAnalyticsFileName(ids: String): String {
-        val strBuilder = StringBuilder()
-        val currentTime = System.currentTimeMillis()
         val dateFormat = SimpleDateFormat("yyyy_MM_dd_HH_mm_ss", Locale.ENGLISH)
         dateFormat.timeZone = TimeZone.getTimeZone("UTC")
-        strBuilder.append(dateFormat.format(currentTime))
-        strBuilder.append("_")
-        strBuilder.append(ids)
-        strBuilder.append("_")
-        strBuilder.append("analytics.json")
-        return strBuilder.toString()
+        return "${dateFormat.format(System.currentTimeMillis())}_${ids}_analytics.json.gz"
     }
 
     fun createEventParameter(

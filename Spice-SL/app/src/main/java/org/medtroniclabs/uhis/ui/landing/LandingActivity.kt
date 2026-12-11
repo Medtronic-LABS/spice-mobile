@@ -37,7 +37,9 @@ import com.google.android.play.core.install.model.UpdateAvailability
 import com.google.android.play.core.ktx.requestAppUpdateInfo
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.medtroniclabs.uhis.BuildConfig
 import org.medtroniclabs.uhis.R
@@ -368,7 +370,24 @@ class LandingActivity :
     private fun onClickUploadLog() {
         if (viewModel.isNonProdEnv()) {
             binding.uploadLog.setOnClickListener {
-                AnalyticsUtils.enqueueOneTimeUploadWork(this, analyticsInputDataFactory.build())
+                viewModel.launch {
+                    val hasLogs = viewModel.analyticsRepository.getAllAnalytics().isNotEmpty()
+                    withContext(Dispatchers.Main) {
+                        if (hasLogs) {
+                            AnalyticsUtils.enqueueOneTimeUploadWork(
+                                this@LandingActivity,
+                                analyticsInputDataFactory.build(),
+                                immediate = true,
+                            )
+                        }
+                        Toast
+                            .makeText(
+                                this@LandingActivity,
+                                if (hasLogs) R.string.analytics_upload_log_started else R.string.analytics_upload_log_empty,
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                    }
+                }
             }
         } else {
             binding.uploadLog.gone()

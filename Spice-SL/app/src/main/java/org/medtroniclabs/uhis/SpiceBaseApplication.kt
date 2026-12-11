@@ -178,7 +178,7 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
         })
     }
 
-    // Opportunistic flush so queued events reach the server sooner than the 15-min periodic
+    // Opportunistic flush so queued events reach the server sooner than the 4-hour periodic
     // worker would - additive to it, not a replacement (see AnalyticsUtils.enqueueOneTimeUploadWork's
     // KEEP policy, which no-ops if a flush is already pending/running).
     private fun flushAnalyticsIfLoggedIn() {
