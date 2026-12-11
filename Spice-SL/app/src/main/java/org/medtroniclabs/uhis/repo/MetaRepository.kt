@@ -181,6 +181,8 @@ class MetaRepository @Inject constructor(
                             saveConsentForm(consentForm)
                             saveFhirId(userProfile.fhirId, defaultHealthFacility, changeFacility)
                             saveUserProfileDetailsInDb(userProfile)
+                            SecuredPreference.putFeatures(features)
+                            SecuredPreference.putTeleSupportMaxAttempts(remainingAttemptsCountByType, remainingAttemptsCount)
                             appTypes?.forEach {
                                 when (it) {
                                     DefinedParams.COMMUNITY -> SecuredPreference.putBoolean(

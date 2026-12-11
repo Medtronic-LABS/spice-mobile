@@ -25,6 +25,9 @@ data class PatientDataModel(
     val callStatus: String? = null,
     val patientType: String? = null,
     var status: String? = null,
+    // Follow-up list v2 only: members called today in this tab who match the call filters. The
+    // server returns them even when its data from yesterday doesn't match those filters.
+    val todayCalledPatientTrackIds: List<Long>? = null,
 )
 
 @Parcelize

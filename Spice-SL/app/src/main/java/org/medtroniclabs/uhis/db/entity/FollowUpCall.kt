@@ -16,6 +16,39 @@ import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.ui.assessment.utils.AssessmentUtil
 import java.util.Locale
 
+/**
+ * One call made for a [FollowUp], either on this device or downloaded by offline sync.
+ *
+ * A call made on the device starts with [isSynced] false and is uploaded with its follow-up. It is
+ * marked synced only when the backend sends it back in a later download, not when it is uploaded.
+ * Tele Support calls (follow-up list v2) are saved as synced, so they are never uploaded.
+ *
+ * @property id Local primary key.
+ * @property followUpId The follow-up this call belongs to. For server follow-ups, the backend id
+ * ([FollowUp.id]); a downloaded call takes it from [callRegisterId]. For Tele Support calls, the
+ * local [FollowUp.referenceId], because a Tele Support row's [FollowUp.id] changes with every call.
+ * @property callDate When the call was made, as `yyyy-MM-dd'T'HH:mm:ssZZZZZ`
+ * ([DATE_FORMAT_yyyyMMddHHmmssZZZZZ]).
+ * @property duration Call length in minutes. Null when the call wasn't timed.
+ * @property attempts The follow-up's total attempts, including this call.
+ * @property status The call's outcome.
+ * @property callType The call category, e.g. `MISSED_VISIT`.
+ * @property isWillingToVisitUHC Whether the member agreed to visit the health centre. Null when not
+ * asked.
+ * @property reason The reason picked for the call's outcome. Null for Tele Support calls.
+ * @property otherReason Free-text reason, when "other" was picked. Null for Tele Support calls.
+ * @property wrongNumber True when the number was reported as wrong.
+ * @property isSynced True once the backend has the call. Offline sync uploads only calls where this
+ * is false.
+ * @property latitude Device location when the call was recorded. 0 when not known.
+ * @property longitude Device location when the call was recorded. 0 when not known.
+ * @property calledByUserId The user who made the call. Together with [followUpId] and [callDate],
+ * it matches a downloaded call to one already on the device.
+ * @property calledByUserFullName The caller's name, shown in the call history.
+ * @property calledByUserRole The caller's role, shown in the call history.
+ * @property callRegisterId The backend follow-up id, sent with each downloaded call. Not stored: a
+ * downloaded call that isn't on the device yet gets it as its [followUpId].
+ */
 @Entity(tableName = FOLLOW_UP_CALL)
 data class FollowUpCall(
     @PrimaryKey(autoGenerate = true)

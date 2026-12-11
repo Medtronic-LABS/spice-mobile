@@ -1,6 +1,7 @@
 package org.medtroniclabs.uhis.data
 
 import com.google.gson.annotations.SerializedName
+import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.data.model.ShasthyaKormi
 import org.medtroniclabs.uhis.data.model.ShasthyaShebika
 import org.medtroniclabs.uhis.data.model.SubVillage
@@ -39,7 +40,36 @@ data class MetaDataResponse(
     val medicationInstructions: List<String>? = null,
     val shasthyaShebikas: List<ShasthyaShebika>? = null,
     val shasthyaKormis: List<ShasthyaKormi>? = null,
+    val features: List<FeatureFlag?>? = null,
+    val remainingAttemptsCountByType: RemainingAttemptsCountByType? = null,
 )
+
+/**
+ * Maximum Tele Support call attempts per follow-up tab, from user-data. A missing or
+ * non-positive value falls back to [MetaDataResponse.remainingAttemptsCount], then to the default
+ * ([org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams.DEFAULT_MAX_CALL_ATTEMPTS]).
+ *
+ * The JSON keys are the tab types the app sends to the follow-up list API, so they must change
+ * together with them.
+ */
+data class RemainingAttemptsCountByType(
+    @SerializedName(DefinedParams.SCREENED) val screened: Int? = null,
+    @SerializedName(DefinedParams.OVERDUE) val overdue: Int? = null,
+    @SerializedName(DefinedParams.MISSEDVISIT) val missedVisit: Int? = null,
+    @SerializedName(DefinedParams.LTF) val ltf: Int? = null,
+) {
+    /**
+     * The value for [followUpType] (a tab type, e.g. `SCREENED`), or null when it isn't one.
+     */
+    fun forType(followUpType: String): Int? =
+        when (followUpType) {
+            DefinedParams.SCREENED -> screened
+            DefinedParams.OVERDUE -> overdue
+            DefinedParams.MISSEDVISIT -> missedVisit
+            DefinedParams.LTF -> ltf
+            else -> null
+        }
+}
 
 data class Designation(
     val name: String? = null,

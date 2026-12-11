@@ -35,6 +35,7 @@ import org.medtroniclabs.uhis.common.RoleConstant.PO
 import org.medtroniclabs.uhis.common.RoleConstant.SHASTIYA_KORMI
 import org.medtroniclabs.uhis.common.RoleConstant.TECHNICAL_TELECOUNSELOR
 import org.medtroniclabs.uhis.data.ErrorResponse
+import org.medtroniclabs.uhis.data.FeatureFlag
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams.GONE
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams.VISIBLE
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams.WEEK
@@ -1251,6 +1252,19 @@ object CommonUtils {
         SecuredPreference.getUserDetails()?.roles?.any { role ->
             role.name == TECHNICAL_TELECOUNSELOR || role.name == NON_TECHNICAL_TELECOUNSELOR
         } ?: false
+
+    /**
+     * Roles whose Tele Support tabs are the online follow-up list (Nurse, Health Educator,
+     * Telecounsellor).
+     */
+    fun isTeleSupportListUser(): Boolean = isHealthEducator() || isNurse() || isTeleCounselor()
+
+    /**
+     * Whether the backend enabled the v2 (cfr-service) Tele Support follow-up list, with calls
+     * made today applied from the device. Checks the flag only; callers decide which users it
+     * applies to.
+     */
+    fun isFollowUpListV2Enabled(): Boolean = SecuredPreference.isFeatureEnabled(FeatureFlag.FOLLOW_UP_LIST_V2)
 
     fun isCHCP(): Boolean {
         val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }

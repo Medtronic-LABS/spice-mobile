@@ -10,4 +10,5 @@ data class RegisterCallResponse(
     val gender: String,
     val age: Long,
     val unionId: Long,
+    val encounterId: String? = null,
 )

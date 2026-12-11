@@ -11,4 +11,7 @@ data class UpdatePatientCallRegister(
     val otherReason: String? = null,
     val wrongNumber: Boolean = false,
     var callDate: String? = null,
+    val upazilaId: Long? = null,
+    // Response only: the member's total attempts, including this call. Never sent (null).
+    val attempts: Int? = null,
 )
