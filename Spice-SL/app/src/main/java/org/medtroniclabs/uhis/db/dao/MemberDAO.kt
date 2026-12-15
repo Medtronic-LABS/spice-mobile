@@ -163,17 +163,42 @@ interface MemberDAO {
     suspend fun deleteAllHouseholdMembers()
 
     /**
-     * Removes one member row after history / pregnancy / child links have been remapped onto
-     * the status referenceId row. Used when a download duplicate already holds the same fhir_id.
+     * Removes one member row after local-id child links have been remapped onto the status
+     * referenceId row. Used when a download duplicate already holds the same fhir_id.
      */
     @Query("DELETE FROM HouseholdMember WHERE id = :id")
     suspend fun deleteMemberById(id: Long): Int
+
+    /**
+     * Points guardian / mother local-id links from a duplicate member onto the row we keep.
+     */
+    @Query(
+        """
+        UPDATE HouseholdMember
+        SET guardian_hh_member_id = CASE
+                WHEN guardian_hh_member_id = :fromMemberId THEN :toMemberId
+                ELSE guardian_hh_member_id
+            END,
+            motherReferenceId = CASE
+                WHEN motherReferenceId = :fromMemberId THEN :toMemberId
+                ELSE motherReferenceId
+            END
+        WHERE guardian_hh_member_id = :fromMemberId OR motherReferenceId = :fromMemberId
+        """,
+    )
+    suspend fun remapMemberLocalIdReferences(
+        fromMemberId: Long,
+        toMemberId: Long,
+    ): Int
 
     @Query("SELECT patient_id FROM HouseholdMember WHERE fhir_id =:fhirId")
     suspend fun getPatientIdByFhirId(fhirId: String): String?
 
     @Query("SELECT patient_id FROM HouseholdMember WHERE id =:id")
     suspend fun getPatientIdById(id: Long): String
+
+    @Query("SELECT * FROM HouseholdMember WHERE id = :id LIMIT 1")
+    suspend fun getMemberByIdOrNull(id: Long): HouseholdMemberEntity?
 
     @Query("SELECT * FROM HouseholdMember WHERE fhir_id = :fhirId LIMIT 1")
     suspend fun getByUniqueField(fhirId: String): HouseholdMemberEntity?
@@ -200,45 +225,72 @@ interface MemberDAO {
     ): HouseholdMemberEntity?
 
     /**
-     * Resolves unstamped locals for exact (created_by, created_at) pairs from [candidates].
-     * One lookup per distinct pair so we never cross-match unrelated creators and timestamps.
+     * All unstamped locals in one shot. Callers match exact (created_by, created_at) pairs in
+     * memory so list/bulk download never runs one query per member.
      */
-    suspend fun getUnstampedByCreatorAndCreatedAtPairs(
-        candidates: List<HouseholdMemberEntity>,
-    ): Map<Pair<Long, Long>, HouseholdMemberEntity> =
-        candidates
-            .map { it.createdBy to it.createdAt }
-            .distinct()
-            .mapNotNull { (createdBy, createdAt) ->
-                getUnstampedByCreatorAndCreatedAt(createdBy, createdAt)
-                    ?.let { (createdBy to createdAt) to it }
-            }.toMap()
+    @Query("SELECT * FROM HouseholdMember WHERE fhir_id IS NULL")
+    suspend fun getAllUnstamped(): List<HouseholdMemberEntity>
+
+    /**
+     * Stamps server fhir id only. Leaves sync_status and every other local column unchanged so a
+     * NotSynced edit keeps its pending work while history/status can still join on fhir_id.
+     */
+    @Query("UPDATE HouseholdMember SET fhir_id = :fhirId WHERE id = :id")
+    suspend fun updateFhirIdOnly(
+        id: Long,
+        fhirId: String,
+    ): Int
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMembers(memberEntities: List<HouseholdMemberEntity>): List<Long>
 
-    // Merges a backend member into the local row. Keeps the local copy if it's NotSynced.
+    /**
+     * Builds the BE merge row for an existing local member. Keeps the local household_id when the
+     * match was by unstamped (created_by, created_at), so a duplicate household insert on the same
+     * download cannot pull the member onto the wrong household.
+     */
+    private fun mergeDownloadedMember(
+        entity: HouseholdMemberEntity,
+        existingEntity: HouseholdMemberEntity,
+        matchedByUnstampedPair: Boolean,
+    ): HouseholdMemberEntity {
+        val entityToInsert = entity.copy(id = existingEntity.id)
+        entityToInsert.sync_status = existingEntity.sync_status
+        entityToInsert.fhirId = entity.fhirId
+        entityToInsert.createdAt = entity.createdAt
+        entityToInsert.updatedAt = entity.updatedAt
+        // copy() only clones data-class ctor fields; BaseEntity.createdBy resets to the
+        // logged-in user. Re-apply BE createdBySpiceUserId so re-sync updates keep the creator.
+        entityToInsert.createdBy = entity.createdBy
+        if (matchedByUnstampedPair) {
+            entityToInsert.householdId = existingEntity.householdId
+        }
+        return entityToInsert
+    }
+
+    // Merges a backend member into the local row. Keeps the local copy if it's NotSynced, but
+    // still stamps fhir_id so later history in the same download can resolve the member.
     @Transaction
     suspend fun insertOrUpdateFromBE(entity: HouseholdMemberEntity): Long {
-        val existingEntity = entity.fhirId?.let { fhirId ->
-            getByUniqueField(fhirId)
-                ?: getUnstampedByCreatorAndCreatedAt(entity.createdBy, entity.createdAt)
+        val fhirId = entity.fhirId
+        if (fhirId == null) {
+            entity.sync_status = OfflineSyncStatus.Success
+            return insertMember(entity)
         }
-        if (existingEntity?.sync_status != OfflineSyncStatus.NotSynced) {
-            val entityToInsert = existingEntity?.let {
-                entity.copy(id = it.id)
-            } ?: entity
-            entityToInsert.sync_status = existingEntity?.sync_status ?: OfflineSyncStatus.Success
-            entityToInsert.fhirId = entity.fhirId
-            entityToInsert.createdAt = entity.createdAt
-            entityToInsert.updatedAt = entity.updatedAt
-            // copy() only clones data-class ctor fields; BaseEntity.createdBy resets to the
-            // logged-in user. Re-apply BE createdBySpiceUserId so re-sync updates keep the creator.
-            entityToInsert.createdBy = entity.createdBy
-            return insertMember(entityToInsert)
-        } else {
+        val existingByFhirId = getByUniqueField(fhirId)
+        val existingEntity = existingByFhirId
+            ?: getUnstampedByCreatorAndCreatedAt(entity.createdBy, entity.createdAt)
+        val matchedByUnstampedPair = existingByFhirId == null && existingEntity != null
+
+        if (existingEntity == null) {
+            entity.sync_status = OfflineSyncStatus.Success
+            return insertMember(entity)
+        }
+        if (existingEntity.sync_status == OfflineSyncStatus.NotSynced) {
+            updateFhirIdOnly(existingEntity.id, fhirId)
             return existingEntity.id
         }
+        return insertMember(mergeDownloadedMember(entity, existingEntity, matchedByUnstampedPair))
     }
 
     // Batch counterpart of insertOrUpdateFromBE - resolves every entity against a single
@@ -249,33 +301,49 @@ interface MemberDAO {
         if (entities.isEmpty()) return emptyList()
         val fhirIds = entities.mapNotNull { it.fhirId }
         val existingByFhirId = if (fhirIds.isEmpty()) emptyMap() else getByUniqueFields(fhirIds).associateBy { it.fhirId }
-        val unstampedCandidates = entities.mapNotNull { entity ->
-            entity.fhirId?.takeIf { existingByFhirId[it] == null }?.let { entity }
+        val needsUnstampedLookup = entities.any { entity ->
+            entity.fhirId != null && existingByFhirId[entity.fhirId] == null
         }
-        val unstampedByCreatorAndCreatedAt = getUnstampedByCreatorAndCreatedAtPairs(unstampedCandidates)
+        val unstampedByCreatorAndCreatedAt =
+            if (needsUnstampedLookup) {
+                getAllUnstamped().associateBy { it.createdBy to it.createdAt }
+            } else {
+                emptyMap()
+            }
 
         val results = arrayOfNulls<Long>(entities.size)
         val toInsert = mutableListOf<HouseholdMemberEntity>()
         val toInsertIndices = mutableListOf<Int>()
 
         entities.forEachIndexed { index, entity ->
-            val existingEntity = entity.fhirId?.let { fhirId ->
-                existingByFhirId[fhirId]
-                    ?: unstampedByCreatorAndCreatedAt[entity.createdBy to entity.createdAt]
-            }
-            if (existingEntity?.sync_status != OfflineSyncStatus.NotSynced) {
-                val entityToInsert = existingEntity?.let { entity.copy(id = it.id) } ?: entity
-                entityToInsert.sync_status = existingEntity?.sync_status ?: OfflineSyncStatus.Success
-                entityToInsert.fhirId = entity.fhirId
-                entityToInsert.createdAt = entity.createdAt
-                entityToInsert.updatedAt = entity.updatedAt
-                // copy() only clones data-class ctor fields; BaseEntity.createdBy resets to the
-                // logged-in user. Re-apply BE createdBySpiceUserId so re-sync updates keep the creator.
-                entityToInsert.createdBy = entity.createdBy
-                toInsert.add(entityToInsert)
+            val fhirId = entity.fhirId
+            if (fhirId == null) {
+                entity.sync_status = OfflineSyncStatus.Success
+                toInsert.add(entity)
                 toInsertIndices.add(index)
-            } else {
-                results[index] = existingEntity.id
+                return@forEachIndexed
+            }
+            val existingByFhir = existingByFhirId[fhirId]
+            val existingEntity = existingByFhir
+                ?: unstampedByCreatorAndCreatedAt[entity.createdBy to entity.createdAt]
+            val matchedByUnstampedPair = existingByFhir == null && existingEntity != null
+
+            when {
+                existingEntity == null -> {
+                    entity.sync_status = OfflineSyncStatus.Success
+                    toInsert.add(entity)
+                    toInsertIndices.add(index)
+                }
+
+                existingEntity.sync_status == OfflineSyncStatus.NotSynced -> {
+                    updateFhirIdOnly(existingEntity.id, fhirId)
+                    results[index] = existingEntity.id
+                }
+
+                else -> {
+                    toInsert.add(mergeDownloadedMember(entity, existingEntity, matchedByUnstampedPair))
+                    toInsertIndices.add(index)
+                }
             }
         }
 
@@ -300,29 +368,42 @@ interface MemberDAO {
 
         val fhirIds = entities.mapNotNull { it.fhirId }
         val existingByFhirId = if (fhirIds.isEmpty()) emptyMap() else getByUniqueFields(fhirIds).associateBy { it.fhirId }
-        val unstampedCandidates = entities.mapNotNull { entity ->
-            entity.fhirId?.takeIf { existingByFhirId[it] == null }?.let { entity }
+        val needsUnstampedLookup = entities.any { entity ->
+            entity.fhirId != null && existingByFhirId[entity.fhirId] == null
         }
-        val unstampedByCreatorAndCreatedAt = getUnstampedByCreatorAndCreatedAtPairs(unstampedCandidates)
-
-        val toInsert = entities.mapNotNull { entity ->
-            val existingEntity = entity.fhirId?.let { fhirId ->
-                existingByFhirId[fhirId]
-                    ?: unstampedByCreatorAndCreatedAt[entity.createdBy to entity.createdAt]
-            }
-            if (existingEntity?.sync_status != OfflineSyncStatus.NotSynced) {
-                val entityToInsert = existingEntity?.let { entity.copy(id = it.id) } ?: entity
-                entityToInsert.sync_status = existingEntity?.sync_status ?: OfflineSyncStatus.Success
-                entityToInsert.fhirId = entity.fhirId
-                entityToInsert.createdAt = entity.createdAt
-                entityToInsert.updatedAt = entity.updatedAt
-                // copy() only clones data-class ctor fields; BaseEntity.createdBy resets to the
-                // logged-in user. Re-apply BE createdBySpiceUserId so re-sync updates keep the creator.
-                entityToInsert.createdBy = entity.createdBy
-                entityToInsert
+        val unstampedByCreatorAndCreatedAt =
+            if (needsUnstampedLookup) {
+                getAllUnstamped().associateBy { it.createdBy to it.createdAt }
             } else {
-                // Local unsynced edit exists - keep it, matching insertOrUpdateFromBE's behavior.
-                null
+                emptyMap()
+            }
+
+        val toInsert = mutableListOf<HouseholdMemberEntity>()
+        entities.forEach { entity ->
+            val fhirId = entity.fhirId
+            if (fhirId == null) {
+                entity.sync_status = OfflineSyncStatus.Success
+                toInsert.add(entity)
+                return@forEach
+            }
+            val existingByFhir = existingByFhirId[fhirId]
+            val existingEntity = existingByFhir
+                ?: unstampedByCreatorAndCreatedAt[entity.createdBy to entity.createdAt]
+            val matchedByUnstampedPair = existingByFhir == null && existingEntity != null
+
+            when {
+                existingEntity == null -> {
+                    entity.sync_status = OfflineSyncStatus.Success
+                    toInsert.add(entity)
+                }
+
+                existingEntity.sync_status == OfflineSyncStatus.NotSynced -> {
+                    updateFhirIdOnly(existingEntity.id, fhirId)
+                }
+
+                else -> {
+                    toInsert.add(mergeDownloadedMember(entity, existingEntity, matchedByUnstampedPair))
+                }
             }
         }
         if (toInsert.isEmpty()) return
@@ -392,6 +473,30 @@ interface MemberDAO {
         updatedAt: Long = System.currentTimeMillis(),
         txnId: String,
     )
+
+    /**
+     * Copies a NotSynced local edit (e.g. marked deceased) from a deleted download duplicate
+     * onto the status referenceId row we keep. Only the edit fields — not a full row replace.
+     */
+    @Query(
+        """
+        UPDATE HouseholdMember
+        SET isActive = :isActive,
+            deceasedReason = :deceasedReason,
+            sync_status = :syncStatus,
+            updated_at = :updatedAt,
+            txnId = :txnId
+        WHERE id = :id
+        """,
+    )
+    suspend fun carryNotSyncedMemberEdit(
+        id: Long,
+        isActive: Boolean,
+        deceasedReason: String?,
+        syncStatus: OfflineSyncStatus,
+        updatedAt: Long,
+        txnId: String?,
+    ): Int
 
     @Query("UPDATE householdmember SET phone_number = :phoneNumber, sync_status =:syncStatus, updated_at =:updatedAt, txnId =:txnId WHERE household_id = :householdId AND is_house_hold_head = 1")
     suspend fun updatePhoneNumberForHouseholdHead(

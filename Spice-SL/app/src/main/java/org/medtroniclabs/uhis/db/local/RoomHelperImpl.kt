@@ -372,38 +372,67 @@ class RoomHelperImpl @Inject constructor(
 
     /**
      * Stamps member fhir id from status. If another local row already holds that fhir id
-     * (download duplicate), remap history / pregnancy / child onto the status referenceId
-     * row, delete the duplicate, then stamp — so UNIQUE does not fire and the batch can
-     * finish polling.
+     * (download duplicate), remap local-id child links onto the status referenceId row,
+     * delete the duplicate, then stamp — so UNIQUE does not fire and the batch can finish
+     * polling.
      */
     private suspend fun stampHouseholdMemberFhirId(
         localId: Long,
         fhirId: String?,
         status: String,
     ): Int {
-        if (!fhirId.isNullOrBlank()) {
-            val other = memberDAO.getByUniqueField(fhirId)
-            if (other != null && other.id != localId) {
-                val rowsChanged = spiceDataBase.withTransaction {
-                    memberAssessmentHistoryDao.remapMemberId(other.id, localId)
-                    pregnancyDetailDao.remapHouseholdMemberLocalId(other.id, localId)
-                    childVisitDetailDao.remapHouseholdMemberLocalId(other.id, localId)
-                    memberDAO.deleteMemberById(other.id)
-                    memberDAO.updateMemberFhirId(localId, fhirId, status)
-                }
-                analyticsRepository.logEvent(
-                    eventName = AnalyticsDefinedParams.OFFLINE_SYNC_MEMBER_FHIR_DUPLICATE_RESOLVED,
-                    isCompleted = true,
-                    additionalParams = mapOf(
-                        AnalyticsDefinedParams.SYNC_LOCAL_REFERENCE_ID to localId.toString(),
-                        AnalyticsDefinedParams.SYNC_DUPLICATE_MEMBER_ID to other.id.toString(),
-                        AnalyticsDefinedParams.SYNC_FHIR_ID to fhirId,
-                    ),
-                )
-                return rowsChanged
-            }
+        if (fhirId.isNullOrBlank()) {
+            return memberDAO.updateMemberFhirId(localId, fhirId, status)
         }
-        return memberDAO.updateMemberFhirId(localId, fhirId, status)
+
+        var deletedDuplicateId: Long? = null
+        val rowsChanged = spiceDataBase.withTransaction {
+            val other = memberDAO.getByUniqueField(fhirId)
+            if (other == null || other.id == localId) {
+                return@withTransaction memberDAO.updateMemberFhirId(localId, fhirId, status)
+            }
+            // Never delete the fhir holder if the status referenceId row is already gone.
+            if (memberDAO.getMemberByIdOrNull(localId) == null) {
+                return@withTransaction 0
+            }
+
+            memberAssessmentHistoryDao.remapMemberId(other.id, localId)
+            assessmentDAO.remapHouseholdMemberLocalId(other.id, localId)
+            pregnancyDetailDao.remapHouseholdMemberLocalId(other.id, localId)
+            childVisitDetailDao.remapHouseholdMemberLocalId(other.id, localId)
+            memberDAO.remapMemberLocalIdReferences(other.id, localId)
+
+            val duplicateNotSynced = other.sync_status == OfflineSyncStatus.NotSynced
+            memberDAO.deleteMemberById(other.id)
+            deletedDuplicateId = other.id
+
+            // If the duplicate is NotSynced (e.g. marked deceased), carry that edit onto the row
+            // we keep. Field update only — not a full-row replace.
+            if (duplicateNotSynced) {
+                memberDAO.carryNotSyncedMemberEdit(
+                    id = localId,
+                    isActive = other.isActive,
+                    deceasedReason = other.deceasedReason,
+                    syncStatus = OfflineSyncStatus.NotSynced,
+                    updatedAt = other.updatedAt,
+                    txnId = other.txnId,
+                )
+            }
+            memberDAO.updateMemberFhirId(localId, fhirId, status)
+        }
+
+        deletedDuplicateId?.let { duplicateId ->
+            analyticsRepository.logEvent(
+                eventName = AnalyticsDefinedParams.OFFLINE_SYNC_MEMBER_FHIR_DUPLICATE_RESOLVED,
+                isCompleted = true,
+                additionalParams = mapOf(
+                    AnalyticsDefinedParams.SYNC_LOCAL_REFERENCE_ID to localId.toString(),
+                    AnalyticsDefinedParams.SYNC_DUPLICATE_MEMBER_ID to duplicateId.toString(),
+                    AnalyticsDefinedParams.SYNC_FHIR_ID to fhirId,
+                ),
+            )
+        }
+        return rowsChanged
     }
 
     override fun getFilteredHouseholdsLiveData(
