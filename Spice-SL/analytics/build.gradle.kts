@@ -62,7 +62,7 @@ dependencies {
     ksp("androidx.room:room-compiler:$roomVersion")
     androidTestImplementation("androidx.room:room-testing:$roomVersion")
 
-    implementation("com.google.code.gson:gson:2.10.1")
+    implementation("com.google.code.gson:gson:2.11.0")
 
     // Align with app (work-runtime-ktx is empty since 2.10)
     implementation("androidx.work:work-runtime:2.11.2")

@@ -312,14 +312,6 @@ dependencies {
     implementation("com.google.android.play:app-update:2.1.0")
     implementation("com.google.android.play:app-update-ktx:2.1.0")
 
-    // NCD
-    implementation("io.github.mrherintsoahasina:flextools:1.0.3") {
-        exclude(group = "com.google.android", module = "flexbox")
-    }
-
-    // Charts
-    implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
-
     // Loading progress
     implementation("com.github.ybq:Android-SpinKit:1.4.0")
 
@@ -342,8 +334,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-collections-immutable:0.4.0")
 
     implementation("io.github.g00fy2.quickie:quickie-bundled:1.11.0")
-
-    implementation("com.google.accompanist:accompanist-themeadapter-material3:0.28.0")
 
     // Debug / Test for Compose
     debugImplementation("androidx.compose.ui:ui-tooling")
