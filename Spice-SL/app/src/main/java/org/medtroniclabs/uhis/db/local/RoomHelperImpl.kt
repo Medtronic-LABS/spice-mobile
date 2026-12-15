@@ -342,7 +342,7 @@ class RoomHelperImpl @Inject constructor(
             }
 
             EntitiesName.HOUSEHOLD_MEMBER -> {
-                memberDAO.updateMemberFhirId(localId, fhirId, status)
+                stampHouseholdMemberFhirId(localId, fhirId, status)
             }
 
             EntitiesName.ASSESSMENT -> {
@@ -365,6 +365,28 @@ class RoomHelperImpl @Inject constructor(
                 0
             }
         }
+    }
+
+    /**
+     * Stamps member fhir id from status. If another local row already holds that fhir id
+     * (download duplicate), delete it first so the status referenceId row can take ownership
+     * without hitting UNIQUE and leaving the batch polling forever.
+     */
+    private suspend fun stampHouseholdMemberFhirId(
+        localId: Long,
+        fhirId: String?,
+        status: String,
+    ): Int {
+        if (!fhirId.isNullOrBlank()) {
+            val other = memberDAO.getByUniqueField(fhirId)
+            if (other != null && other.id != localId) {
+                return spiceDataBase.withTransaction {
+                    memberDAO.deleteMemberById(other.id)
+                    memberDAO.updateMemberFhirId(localId, fhirId, status)
+                }
+            }
+        }
+        return memberDAO.updateMemberFhirId(localId, fhirId, status)
     }
 
     override fun getFilteredHouseholdsLiveData(

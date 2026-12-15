@@ -162,6 +162,13 @@ interface MemberDAO {
     @Query("DELETE FROM HouseholdMember")
     suspend fun deleteAllHouseholdMembers()
 
+    /**
+     * Removes one member row. Used when a download duplicate already holds the same
+     * fhir_id and the status stamp path needs the referenceId row to take ownership.
+     */
+    @Query("DELETE FROM HouseholdMember WHERE id = :id")
+    suspend fun deleteMemberById(id: Long): Int
+
     @Query("SELECT patient_id FROM HouseholdMember WHERE fhir_id =:fhirId")
     suspend fun getPatientIdByFhirId(fhirId: String): String?
 
@@ -176,17 +183,38 @@ interface MemberDAO {
 
     /**
      * Locally created members stay unstamped (`fhir_id` null) until status applies the server id.
-     * Downloads echo the device [HouseholdMemberEntity.createdAt], so that value is how we adopt
-     * the local row instead of inserting a duplicate when fhir_id has not landed yet.
+     * Downloads echo device [HouseholdMemberEntity.createdAt] and creator (`created_by` /
+     * createdBySpiceUserId), so that pair is how we adopt the local row instead of inserting a
+     * duplicate when fhir_id has not landed yet.
      */
-    @Query("SELECT * FROM HouseholdMember WHERE fhir_id IS NULL AND created_at = :createdAt LIMIT 1")
-    suspend fun getUnstampedByCreatedAt(createdAt: Long): HouseholdMemberEntity?
+    @Query(
+        """
+        SELECT * FROM HouseholdMember
+        WHERE fhir_id IS NULL AND created_by = :createdBy AND created_at = :createdAt
+        LIMIT 1
+        """,
+    )
+    suspend fun getUnstampedByCreatorAndCreatedAt(
+        createdBy: Long,
+        createdAt: Long,
+    ): HouseholdMemberEntity?
 
     /**
-     * Batch form of [getUnstampedByCreatedAt].
+     * Batch form of [getUnstampedByCreatorAndCreatedAt]. Callers filter to the exact
+     * (created_by, created_at) pair in memory.
      */
-    @Query("SELECT * FROM HouseholdMember WHERE fhir_id IS NULL AND created_at IN (:createdAts)")
-    suspend fun getUnstampedByCreatedAts(createdAts: List<Long>): List<HouseholdMemberEntity>
+    @Query(
+        """
+        SELECT * FROM HouseholdMember
+        WHERE fhir_id IS NULL
+          AND created_by IN (:createdBys)
+          AND created_at IN (:createdAts)
+        """,
+    )
+    suspend fun getUnstampedByCreatorsAndCreatedAts(
+        createdBys: List<Long>,
+        createdAts: List<Long>,
+    ): List<HouseholdMemberEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMembers(memberEntities: List<HouseholdMemberEntity>): List<Long>
@@ -195,7 +223,8 @@ interface MemberDAO {
     @Transaction
     suspend fun insertOrUpdateFromBE(entity: HouseholdMemberEntity): Long {
         val existingEntity = entity.fhirId?.let { fhirId ->
-            getByUniqueField(fhirId) ?: getUnstampedByCreatedAt(entity.createdAt)
+            getByUniqueField(fhirId)
+                ?: getUnstampedByCreatorAndCreatedAt(entity.createdBy, entity.createdAt)
         }
         if (existingEntity?.sync_status != OfflineSyncStatus.NotSynced) {
             val entityToInsert = existingEntity?.let {
@@ -222,15 +251,17 @@ interface MemberDAO {
         if (entities.isEmpty()) return emptyList()
         val fhirIds = entities.mapNotNull { it.fhirId }
         val existingByFhirId = if (fhirIds.isEmpty()) emptyMap() else getByUniqueFields(fhirIds).associateBy { it.fhirId }
-        val createdAts = entities
-            .mapNotNull { entity ->
-                entity.fhirId?.takeIf { existingByFhirId[it] == null }?.let { entity.createdAt }
-            }.distinct()
-        val unstampedByCreatedAt =
-            if (createdAts.isEmpty()) {
+        val unstampedCandidates = entities.mapNotNull { entity ->
+            entity.fhirId?.takeIf { existingByFhirId[it] == null }?.let { entity }
+        }
+        val unstampedByCreatorAndCreatedAt =
+            if (unstampedCandidates.isEmpty()) {
                 emptyMap()
             } else {
-                getUnstampedByCreatedAts(createdAts).associateBy { it.createdAt }
+                getUnstampedByCreatorsAndCreatedAts(
+                    createdBys = unstampedCandidates.map { it.createdBy }.distinct(),
+                    createdAts = unstampedCandidates.map { it.createdAt }.distinct(),
+                ).associateBy { it.createdBy to it.createdAt }
             }
 
         val results = arrayOfNulls<Long>(entities.size)
@@ -239,7 +270,8 @@ interface MemberDAO {
 
         entities.forEachIndexed { index, entity ->
             val existingEntity = entity.fhirId?.let { fhirId ->
-                existingByFhirId[fhirId] ?: unstampedByCreatedAt[entity.createdAt]
+                existingByFhirId[fhirId]
+                    ?: unstampedByCreatorAndCreatedAt[entity.createdBy to entity.createdAt]
             }
             if (existingEntity?.sync_status != OfflineSyncStatus.NotSynced) {
                 val entityToInsert = existingEntity?.let { entity.copy(id = it.id) } ?: entity
@@ -278,20 +310,23 @@ interface MemberDAO {
 
         val fhirIds = entities.mapNotNull { it.fhirId }
         val existingByFhirId = if (fhirIds.isEmpty()) emptyMap() else getByUniqueFields(fhirIds).associateBy { it.fhirId }
-        val createdAts = entities
-            .mapNotNull { entity ->
-                entity.fhirId?.takeIf { existingByFhirId[it] == null }?.let { entity.createdAt }
-            }.distinct()
-        val unstampedByCreatedAt =
-            if (createdAts.isEmpty()) {
+        val unstampedCandidates = entities.mapNotNull { entity ->
+            entity.fhirId?.takeIf { existingByFhirId[it] == null }?.let { entity }
+        }
+        val unstampedByCreatorAndCreatedAt =
+            if (unstampedCandidates.isEmpty()) {
                 emptyMap()
             } else {
-                getUnstampedByCreatedAts(createdAts).associateBy { it.createdAt }
+                getUnstampedByCreatorsAndCreatedAts(
+                    createdBys = unstampedCandidates.map { it.createdBy }.distinct(),
+                    createdAts = unstampedCandidates.map { it.createdAt }.distinct(),
+                ).associateBy { it.createdBy to it.createdAt }
             }
 
         val toInsert = entities.mapNotNull { entity ->
             val existingEntity = entity.fhirId?.let { fhirId ->
-                existingByFhirId[fhirId] ?: unstampedByCreatedAt[entity.createdAt]
+                existingByFhirId[fhirId]
+                    ?: unstampedByCreatorAndCreatedAt[entity.createdBy to entity.createdAt]
             }
             if (existingEntity?.sync_status != OfflineSyncStatus.NotSynced) {
                 val entityToInsert = existingEntity?.let { entity.copy(id = it.id) } ?: entity
