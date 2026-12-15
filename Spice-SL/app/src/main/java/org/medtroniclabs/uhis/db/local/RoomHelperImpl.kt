@@ -7,6 +7,8 @@ import androidx.room.withTransaction
 import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.medtroniclabs.uhis.app.analytics.db.AnalyticsRepository
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.FollowUpPatientModel
 import org.medtroniclabs.uhis.data.offlinesync.model.AssessmentDetails
@@ -93,6 +95,7 @@ class RoomHelperImpl @Inject constructor(
     private val memberAssessmentHistoryDao: MemberAssessmentHistoryDao,
     private val childVisitDetailDao: ChildVisitDetailDao,
     private val spiceDataBase: SpiceDataBase,
+    private val analyticsRepository: AnalyticsRepository,
 ) : RoomHelper {
     /**
      * Runs [block] as one Room transaction, so a caller making several separate DAO calls (e.g. a
@@ -369,8 +372,9 @@ class RoomHelperImpl @Inject constructor(
 
     /**
      * Stamps member fhir id from status. If another local row already holds that fhir id
-     * (download duplicate), delete it first so the status referenceId row can take ownership
-     * without hitting UNIQUE and leaving the batch polling forever.
+     * (download duplicate), remap history / pregnancy / child onto the status referenceId
+     * row, delete the duplicate, then stamp — so UNIQUE does not fire and the batch can
+     * finish polling.
      */
     private suspend fun stampHouseholdMemberFhirId(
         localId: Long,
@@ -380,10 +384,23 @@ class RoomHelperImpl @Inject constructor(
         if (!fhirId.isNullOrBlank()) {
             val other = memberDAO.getByUniqueField(fhirId)
             if (other != null && other.id != localId) {
-                return spiceDataBase.withTransaction {
+                val rowsChanged = spiceDataBase.withTransaction {
+                    memberAssessmentHistoryDao.remapMemberId(other.id, localId)
+                    pregnancyDetailDao.remapHouseholdMemberLocalId(other.id, localId)
+                    childVisitDetailDao.remapHouseholdMemberLocalId(other.id, localId)
                     memberDAO.deleteMemberById(other.id)
                     memberDAO.updateMemberFhirId(localId, fhirId, status)
                 }
+                analyticsRepository.logEvent(
+                    eventName = AnalyticsDefinedParams.OFFLINE_SYNC_MEMBER_FHIR_DUPLICATE_RESOLVED,
+                    isCompleted = true,
+                    additionalParams = mapOf(
+                        AnalyticsDefinedParams.SYNC_LOCAL_REFERENCE_ID to localId.toString(),
+                        AnalyticsDefinedParams.SYNC_DUPLICATE_MEMBER_ID to other.id.toString(),
+                        AnalyticsDefinedParams.SYNC_FHIR_ID to fhirId,
+                    ),
+                )
+                return rowsChanged
             }
         }
         return memberDAO.updateMemberFhirId(localId, fhirId, status)

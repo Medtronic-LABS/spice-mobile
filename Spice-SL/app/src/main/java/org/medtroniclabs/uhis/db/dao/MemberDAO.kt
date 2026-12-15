@@ -163,8 +163,8 @@ interface MemberDAO {
     suspend fun deleteAllHouseholdMembers()
 
     /**
-     * Removes one member row. Used when a download duplicate already holds the same
-     * fhir_id and the status stamp path needs the referenceId row to take ownership.
+     * Removes one member row after history / pregnancy / child links have been remapped onto
+     * the status referenceId row. Used when a download duplicate already holds the same fhir_id.
      */
     @Query("DELETE FROM HouseholdMember WHERE id = :id")
     suspend fun deleteMemberById(id: Long): Int
@@ -200,21 +200,19 @@ interface MemberDAO {
     ): HouseholdMemberEntity?
 
     /**
-     * Batch form of [getUnstampedByCreatorAndCreatedAt]. Callers filter to the exact
-     * (created_by, created_at) pair in memory.
+     * Resolves unstamped locals for exact (created_by, created_at) pairs from [candidates].
+     * One lookup per distinct pair so we never cross-match unrelated creators and timestamps.
      */
-    @Query(
-        """
-        SELECT * FROM HouseholdMember
-        WHERE fhir_id IS NULL
-          AND created_by IN (:createdBys)
-          AND created_at IN (:createdAts)
-        """,
-    )
-    suspend fun getUnstampedByCreatorsAndCreatedAts(
-        createdBys: List<Long>,
-        createdAts: List<Long>,
-    ): List<HouseholdMemberEntity>
+    suspend fun getUnstampedByCreatorAndCreatedAtPairs(
+        candidates: List<HouseholdMemberEntity>,
+    ): Map<Pair<Long, Long>, HouseholdMemberEntity> =
+        candidates
+            .map { it.createdBy to it.createdAt }
+            .distinct()
+            .mapNotNull { (createdBy, createdAt) ->
+                getUnstampedByCreatorAndCreatedAt(createdBy, createdAt)
+                    ?.let { (createdBy to createdAt) to it }
+            }.toMap()
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMembers(memberEntities: List<HouseholdMemberEntity>): List<Long>
@@ -254,15 +252,7 @@ interface MemberDAO {
         val unstampedCandidates = entities.mapNotNull { entity ->
             entity.fhirId?.takeIf { existingByFhirId[it] == null }?.let { entity }
         }
-        val unstampedByCreatorAndCreatedAt =
-            if (unstampedCandidates.isEmpty()) {
-                emptyMap()
-            } else {
-                getUnstampedByCreatorsAndCreatedAts(
-                    createdBys = unstampedCandidates.map { it.createdBy }.distinct(),
-                    createdAts = unstampedCandidates.map { it.createdAt }.distinct(),
-                ).associateBy { it.createdBy to it.createdAt }
-            }
+        val unstampedByCreatorAndCreatedAt = getUnstampedByCreatorAndCreatedAtPairs(unstampedCandidates)
 
         val results = arrayOfNulls<Long>(entities.size)
         val toInsert = mutableListOf<HouseholdMemberEntity>()
@@ -313,15 +303,7 @@ interface MemberDAO {
         val unstampedCandidates = entities.mapNotNull { entity ->
             entity.fhirId?.takeIf { existingByFhirId[it] == null }?.let { entity }
         }
-        val unstampedByCreatorAndCreatedAt =
-            if (unstampedCandidates.isEmpty()) {
-                emptyMap()
-            } else {
-                getUnstampedByCreatorsAndCreatedAts(
-                    createdBys = unstampedCandidates.map { it.createdBy }.distinct(),
-                    createdAts = unstampedCandidates.map { it.createdAt }.distinct(),
-                ).associateBy { it.createdBy to it.createdAt }
-            }
+        val unstampedByCreatorAndCreatedAt = getUnstampedByCreatorAndCreatedAtPairs(unstampedCandidates)
 
         val toInsert = entities.mapNotNull { entity ->
             val existingEntity = entity.fhirId?.let { fhirId ->
