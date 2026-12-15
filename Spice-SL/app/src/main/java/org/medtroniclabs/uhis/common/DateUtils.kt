@@ -901,6 +901,40 @@ object DateUtils {
         return inputTime.isBefore(currentTime) || inputTime.equals(currentTime)
     }
 
+    /**
+     * Bangladesh time. Tele Support "today" checks use it whatever the device timezone is.
+     */
+    val BANGLADESH_ZONE: ZoneId = ZoneId.of("Asia/Dhaka")
+
+    /**
+     * Epoch millis of the start of the day containing [nowMillis], in Bangladesh time.
+     */
+    fun startOfDayInBangladeshMillis(nowMillis: Long = System.currentTimeMillis()): Long =
+        java.time.Instant
+            .ofEpochMilli(nowMillis)
+            .atZone(BANGLADESH_ZONE)
+            .toLocalDate()
+            .atStartOfDay(BANGLADESH_ZONE)
+            .toInstant()
+            .toEpochMilli()
+
+    /**
+     * Whether [millis] falls on the same Bangladesh calendar day as [nowMillis].
+     */
+    fun isTodayInBangladesh(
+        millis: Long,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): Boolean {
+        val start = startOfDayInBangladeshMillis(nowMillis)
+        val end = java.time.Instant
+            .ofEpochMilli(start)
+            .atZone(BANGLADESH_ZONE)
+            .plusDays(1)
+            .toInstant()
+            .toEpochMilli()
+        return millis in start until end
+    }
+
     fun getTodayDateInMilliseconds(): Long {
         val calendar = Calendar.getInstance()
 

@@ -400,6 +400,7 @@
         <item name="android:windowSoftInputMode">adjustResize</item>
         <item name="android:windowActivityTransitions">true</item>
         <item name="bottomSheetStyle">@style/AppModalStyle</item>
+        <item name="android:listChoiceIndicatorMultiple">@drawable/checkbox_button_fallback</item>
     </style>
 
     <style name="AppModalStyle" parent="Widget.Design.BottomSheet.Modal">
@@ -489,6 +490,7 @@
         <item name="android:windowNoTitle">true</item>
         <item name="android:backgroundDimEnabled">true</item>
         <item name="colorPrimaryDark">@android:color/transparent</item>
+        <item name="android:listChoiceIndicatorMultiple">@drawable/checkbox_button_fallback</item>
     </style>
 
     <style name="TextStyle_Regular_16_Size" parent="TextStyle_Regular_12">

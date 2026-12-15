@@ -414,7 +414,7 @@ class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientS
                         hideLoading()
                         val existingDialog = childFragmentManager.findFragmentByTag(CallResultsDialogFragment.TAG)
                         if (existingDialog == null) {
-                            val callResultsDialogFragment = CallResultsDialogFragment.newInstance(fragmentVm.followUpType)
+                            val callResultsDialogFragment = CallResultsDialogFragment.newInstance()
                             val bundle = Bundle()
                             val fullName = listOfNotNull(resourceState.data.firstName, resourceState.data.lastName).joinToString(" ")
                             bundle.putLong(CommonDefinedParams.id, resourceState.data.id)
@@ -423,10 +423,13 @@ class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientS
                             bundle.putString(CommonDefinedParams.GENDER, resourceState.data.gender)
                             bundle.putString(CommonDefinedParams.PHONE_NUMBER, resourceState.data.phoneNumber)
                             bundle.putString(CommonDefinedParams.CALL_TYPE, resourceState.data.callType)
+                            bundle.putLong(CallResultsDialogFragment.ARG_PATIENT_TRACK_ID, resourceState.data.patientTrackId)
+                            bundle.putString(CallResultsDialogFragment.ARG_ENCOUNTER_ID, resourceState.data.encounterId)
                             bundle.putString(CommonDefinedParams.PATIENT_HISTORY, getPatientHistoryDetail())
                             fragmentVm.callStartTime?.let { startTime ->
                                 bundle.putLong(CommonDefinedParams.CALL_START_TIME, startTime)
                             }
+                            bundle.putString(CallResultsDialogFragment.ARG_SELECTED_TAB, fragmentVm.followUpType)
                             callResultsDialogFragment.arguments = bundle
                             callResultsDialogFragment.show(childFragmentManager, CallResultsDialogFragment.TAG)
                         }
@@ -609,6 +612,7 @@ class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientS
         if (hasTelephonyFeature()) {
             item.id?.let {
                 shouldShowPatientHistory = false
+                activityVm.callUpazilaId = item.upazilaId
                 fragmentVm.getTCPatientDetails(
                     ctx = requireContext(),
                     patientTrackId = it,
@@ -894,7 +898,7 @@ class PatientListFragment : BaseFragment<FragmentPatientListBinding>(), PatientS
     }
 
     private fun getPatientCallRegister() {
-        fragmentVm.getPatientCallRegister(requireContext())
+        fragmentVm.getPatientCallRegister(requireContext(), activityVm.callUpazilaId)
     }
 
     /**

@@ -9,6 +9,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import com.google.gson.Gson
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +39,9 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
 
     @Inject
     lateinit var analyticsRepository: AnalyticsRepository
+
+    @Inject
+    lateinit var gson: Gson
 
     @Inject
     lateinit var analyticsInputDataFactory: AnalyticsInputDataFactory
@@ -174,7 +178,7 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
         })
     }
 
-    // Opportunistic flush so queued events reach the server sooner than the 15-min periodic
+    // Opportunistic flush so queued events reach the server sooner than the 4-hour periodic
     // worker would - additive to it, not a replacement (see AnalyticsUtils.enqueueOneTimeUploadWork's
     // KEEP policy, which no-ops if a flush is already pending/running).
     private fun flushAnalyticsIfLoggedIn() {
@@ -218,7 +222,7 @@ class SpiceBaseApplication : Application(), Configuration.Provider {
      */
     private fun initPreference() {
         SecuredPreference
-            .build(packageName, applicationContext)
+            .build(packageName, applicationContext, gson)
     }
 
     /**

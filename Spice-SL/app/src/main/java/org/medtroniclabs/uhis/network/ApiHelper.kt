@@ -157,6 +157,8 @@ interface ApiHelper {
 
     suspend fun patientFollowUpList(request: PatientDataModel): APIResponse<ArrayList<PatientListResModel>>
 
+    suspend fun patientFollowUpListV2(request: PatientDataModel): APIResponse<ArrayList<PatientListResModel>>
+
     suspend fun searchPatientById(request: PatientDataModel): APIResponse<ArrayList<PatientListResModel>>
 
     suspend fun patientsList(request: PatientDataModel): APIResponse<ArrayList<PatientListResModel>>
@@ -203,7 +205,7 @@ interface ApiHelper {
         @Body request: RegisterCallRequest,
     ): Response<APIResponse<ModelRegisterCallResponse>>
 
-    suspend fun getCallRegister(): Response<APIResponse<ModelRegisterCallResponse>>
+    suspend fun getCallRegister(upazilaId: Long?): Response<APIResponse<ModelRegisterCallResponse>>
 
     suspend fun updateStatusCallRegister(
         @Body request: UpdatePatientCallRegister,

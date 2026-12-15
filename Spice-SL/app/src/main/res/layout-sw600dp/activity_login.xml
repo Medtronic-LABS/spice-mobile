@@ -117,18 +117,6 @@
                     android:visibility="gone" />
 
 
-                <androidx.appcompat.widget.LinearLayoutCompat
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <CheckBox
-                        android:id="@+id/checkboxRememberMe"
-                        style="@style/CheckBox_Style"
-                        android:text="@string/remember_me"
-                        android:visibility="gone" />
-
-                </androidx.appcompat.widget.LinearLayoutCompat>
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/btnLogin"

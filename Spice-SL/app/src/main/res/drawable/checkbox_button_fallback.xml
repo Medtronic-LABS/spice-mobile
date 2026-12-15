@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    App-owned fallback for android:listChoiceIndicatorMultiple.
+    Some Android 11 device ROMs ship a broken framework btn_check_material_anim
+    (missing res/anim/btn_checkbox_to_checked_icon_null_animation.xml), which crashes
+    every CheckBox at inflation. Pointing the theme here keeps the framework drawable
+    from ever being loaded; AppCompat's buttonCompat still draws the usual checkbox.
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_checkbox_checked_medium_blue" android:state_checked="true" />
+    <item android:drawable="@drawable/ic_checkbox_unchecked_medium_blue" />
+</selector>

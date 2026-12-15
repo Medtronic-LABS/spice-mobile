@@ -10,7 +10,16 @@ object FollowUpDefinedParams {
     const val FU_TYPE_HH_VISIT = "HH_VISIT"
     const val FU_TYPE_REFERRED = "REFERRED"
     const val FU_TYPE_MEDICAL_REVIEW = "MEDICAL_REVIEW"
+
+    /** [org.medtroniclabs.uhis.db.entity.FollowUp.patientStatus] of a member reported dead on a call. */
+    const val PATIENT_STATUS_DECEASED = "DECEASED"
     const val FU_ENCOUNTER_TYPE_RMNCH = "RMNCH"
+
+    /**
+     * Maximum call attempts per follow-up when the backend sends none: the SK/CHCP follow-up
+     * screening retry attempts, and the Tele Support max attempts per tab.
+     */
+    const val DEFAULT_MAX_CALL_ATTEMPTS = 3
 
     const val WRONG_NUMBER = "WRONG_NUMBER"
 

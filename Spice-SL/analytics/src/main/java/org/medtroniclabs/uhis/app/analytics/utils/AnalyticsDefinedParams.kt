@@ -7,6 +7,7 @@ object AnalyticsDefinedParams {
     const val AUTHORIZATION = "Authorization"
     const val USER_ID = "userId"
     const val ROLE = "role"
+    const val FORCE_UPLOAD = "forceUpload"
     const val START_DATE = "startDate"
     const val START_TIME = "startTime"
     const val SCREEN = "Screen"
@@ -285,9 +286,27 @@ object AnalyticsDefinedParams {
     // Upload drain limits (UHIS-3045). Module-internal - they describe how the local store is
     // emptied, which is not part of the API :app consumes.
     //
-    // MAX_EVENTS_PER_UPLOAD caps how many events one upload carries; with 15-minute runs this is
+    // MAX_EVENTS_PER_UPLOAD caps how many events one upload carries; with infrequent runs this is
     // far more headroom than a normal device needs, and it only bites on a long-offline backlog.
     // DELETE_BATCH_SIZE stays comfortably under SQLite's 999 bind-variable limit on API <= 30.
     internal const val MAX_EVENTS_PER_UPLOAD = 5000
     internal const val DELETE_BATCH_SIZE = 500
+
+    /**
+     * Delay before a one-time upload starts. With KEEP, later enqueues in this window
+     * do not stack another upload.
+     */
+    internal const val ONE_TIME_UPLOAD_INITIAL_DELAY_MINUTES = 10L
+
+    /** Periodic analytics upload interval. */
+    internal const val PERIODIC_UPLOAD_INTERVAL_HOURS = 4L
+
+    /**
+     * Skip writing a new report file until enough events are waiting, unless the oldest row
+     * has been sitting longer than [MAX_EVENT_AGE_BEFORE_UPLOAD_MS].
+     */
+    internal const val MIN_EVENTS_BEFORE_UPLOAD = 100
+
+    /** Age of the oldest waiting event that forces a new report even below [MIN_EVENTS_BEFORE_UPLOAD]. */
+    internal const val MAX_EVENT_AGE_BEFORE_UPLOAD_MS = 60L * 60L * 1000L
 }
