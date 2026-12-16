@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:tint="?attr/colorControlNormal"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+    <!-- The center is transparent so a button tint only colors the outline. -->
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M23,7H9C7.9,7 7,7.9 7,9V23C7,24.1 7.9,25 9,25H23C24.1,25 25,24.1 25,23V9C25,7.9 24.1,7 23,7Z M9,9H23V23H9Z" />
+</vector>
