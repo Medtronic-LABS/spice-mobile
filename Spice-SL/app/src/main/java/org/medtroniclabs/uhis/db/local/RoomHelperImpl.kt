@@ -392,7 +392,8 @@ class RoomHelperImpl @Inject constructor(
                 return@withTransaction memberDAO.updateMemberFhirId(localId, fhirId, status)
             }
             // Never delete the fhir holder if the status referenceId row is already gone.
-            if (memberDAO.getMemberByIdOrNull(localId) == null) {
+            val kept = memberDAO.getMemberByIdOrNull(localId)
+            if (kept == null) {
                 return@withTransaction 0
             }
 
@@ -402,22 +403,16 @@ class RoomHelperImpl @Inject constructor(
             childVisitDetailDao.remapHouseholdMemberLocalId(other.id, localId)
             memberDAO.remapMemberLocalIdReferences(other.id, localId)
 
-            val duplicateNotSynced = other.sync_status == OfflineSyncStatus.NotSynced
+            // Server patient id lives on the download duplicate. Keep it when the status row
+            // has none, before that duplicate is deleted.
+            other.patientId?.takeIf { it.isNotBlank() && kept.patientId.isNullOrBlank() }?.let { serverPatientId ->
+                memberDAO.copyPatientIdIfEmpty(localId, serverPatientId)
+            }
+
+            carryDuplicateMemberEdit(kept, other)
             memberDAO.deleteMemberById(other.id)
             deletedDuplicateId = other.id
 
-            // If the duplicate is NotSynced (e.g. marked deceased), carry that edit onto the row
-            // we keep. Field update only — not a full-row replace.
-            if (duplicateNotSynced) {
-                memberDAO.carryNotSyncedMemberEdit(
-                    id = localId,
-                    isActive = other.isActive,
-                    deceasedReason = other.deceasedReason,
-                    syncStatus = OfflineSyncStatus.NotSynced,
-                    updatedAt = other.updatedAt,
-                    txnId = other.txnId,
-                )
-            }
             memberDAO.updateMemberFhirId(localId, fhirId, status)
         }
 
@@ -433,6 +428,49 @@ class RoomHelperImpl @Inject constructor(
             )
         }
         return rowsChanged
+    }
+
+    /**
+     * Copies a NotSynced edit from the download duplicate onto the row we keep.
+     *
+     * A death already on the kept row stays dead. If both rows are NotSynced, the newer
+     * updatedAt supplies the other fields. If only the duplicate is NotSynced, its
+     * user-editable fields are copied. Household linkage is left on the kept row.
+     */
+    private suspend fun carryDuplicateMemberEdit(
+        kept: HouseholdMemberEntity,
+        duplicate: HouseholdMemberEntity,
+    ) {
+        if (duplicate.sync_status != OfflineSyncStatus.NotSynced) return
+        val bothNotSynced = kept.sync_status == OfflineSyncStatus.NotSynced
+        if (bothNotSynced && kept.updatedAt > duplicate.updatedAt) return
+
+        val keptDeceased = !kept.isActive
+        val duplicateDeceased = !duplicate.isActive
+        memberDAO.carryMemberEdit(
+            id = kept.id,
+            name = duplicate.name,
+            phoneNumber = duplicate.phoneNumber,
+            phoneNumberCategory = duplicate.phoneNumberCategory,
+            dateOfBirth = duplicate.dateOfBirth,
+            gender = duplicate.gender,
+            isActive = if (keptDeceased) false else duplicate.isActive,
+            deceasedReason = if (keptDeceased && !duplicateDeceased) kept.deceasedReason else duplicate.deceasedReason,
+            motherReferenceId = duplicate.motherReferenceId,
+            latitude = duplicate.latitude,
+            longitude = duplicate.longitude,
+            idType = duplicate.idType,
+            nationalId = duplicate.nationalId,
+            isHouseholdHead = duplicate.isHouseholdHead,
+            guardianId = duplicate.guardianId,
+            guardianFhirId = duplicate.guardianFhirId,
+            maritalStatus = duplicate.maritalStatus,
+            disability = duplicate.disability,
+            qrCode = duplicate.qrCode,
+            syncStatus = OfflineSyncStatus.NotSynced,
+            updatedAt = duplicate.updatedAt,
+            txnId = duplicate.txnId,
+        )
     }
 
     override fun getFilteredHouseholdsLiveData(

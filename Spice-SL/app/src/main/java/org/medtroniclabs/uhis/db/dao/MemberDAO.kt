@@ -170,6 +170,23 @@ interface MemberDAO {
     suspend fun deleteMemberById(id: Long): Int
 
     /**
+     * Copies the server patient id from a download duplicate onto the row we keep, only when
+     * that row has none yet. The duplicate is the only local copy of the id the server assigned.
+     */
+    @Query(
+        """
+        UPDATE HouseholdMember
+        SET patient_id = :patientId
+        WHERE id = :id
+            AND (patient_id IS NULL OR patient_id = '')
+        """,
+    )
+    suspend fun copyPatientIdIfEmpty(
+        id: Long,
+        patientId: String,
+    ): Int
+
+    /**
      * Points guardian / mother local-id links from a duplicate member onto the row we keep.
      */
     @Query(
@@ -197,6 +214,11 @@ interface MemberDAO {
     @Query("SELECT patient_id FROM HouseholdMember WHERE id =:id")
     suspend fun getPatientIdById(id: Long): String
 
+    /**
+     * Loads one member by local id, or null when that row is already gone. Status stamp uses this
+     * inside the transaction so a missing referenceId row is not followed by deleting the only
+     * remaining copy.
+     */
     @Query("SELECT * FROM HouseholdMember WHERE id = :id LIMIT 1")
     suspend fun getMemberByIdOrNull(id: Long): HouseholdMemberEntity?
 
@@ -475,24 +497,57 @@ interface MemberDAO {
     )
 
     /**
-     * Copies a NotSynced local edit (e.g. marked deceased) from a deleted download duplicate
-     * onto the status referenceId row we keep. Only the edit fields — not a full row replace.
+     * Copies one member's user-editable fields onto the row we keep. Death flags are already
+     * resolved by the caller so a recorded death is not turned active again. Household linkage
+     * is not touched.
      */
     @Query(
         """
         UPDATE HouseholdMember
-        SET isActive = :isActive,
+        SET name = :name,
+            phone_number = :phoneNumber,
+            phone_number_category = :phoneNumberCategory,
+            date_of_birth = :dateOfBirth,
+            gender = :gender,
+            isActive = :isActive,
             deceasedReason = :deceasedReason,
+            motherReferenceId = :motherReferenceId,
+            latitude = :latitude,
+            longitude = :longitude,
+            id_type = :idType,
+            national_id = :nationalId,
+            is_house_hold_head = :isHouseholdHead,
+            guardian_hh_member_id = :guardianId,
+            guardian_hh_member_fhir_id = :guardianFhirId,
+            marital_status = :maritalStatus,
+            disability = :disability,
+            qr_code = :qrCode,
             sync_status = :syncStatus,
             updated_at = :updatedAt,
             txnId = :txnId
         WHERE id = :id
         """,
     )
-    suspend fun carryNotSyncedMemberEdit(
+    suspend fun carryMemberEdit(
         id: Long,
+        name: String,
+        phoneNumber: String?,
+        phoneNumberCategory: String?,
+        dateOfBirth: String,
+        gender: String,
         isActive: Boolean,
         deceasedReason: String?,
+        motherReferenceId: Long?,
+        latitude: Double,
+        longitude: Double,
+        idType: String,
+        nationalId: String?,
+        isHouseholdHead: Boolean,
+        guardianId: Long?,
+        guardianFhirId: String?,
+        maritalStatus: String?,
+        disability: String?,
+        qrCode: String?,
         syncStatus: OfflineSyncStatus,
         updatedAt: Long,
         txnId: String?,
