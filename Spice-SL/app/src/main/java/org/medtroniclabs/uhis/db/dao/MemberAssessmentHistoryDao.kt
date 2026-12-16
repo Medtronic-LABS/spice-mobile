@@ -78,6 +78,16 @@ interface MemberAssessmentHistoryDao {
         encounterId: String,
     )
 
+    /**
+     * Moves history rows from a duplicate member local id onto the row we keep before that
+     * duplicate is deleted during status stamp recovery.
+     */
+    @Query("UPDATE memberassessmenthistory SET memberId = :toMemberId WHERE memberId = :fromMemberId")
+    suspend fun remapMemberId(
+        fromMemberId: Long,
+        toMemberId: Long,
+    ): Int
+
     @Delete
     suspend fun deleteAssessmentHistory(assessmentHistory: MemberAssessmentHistoryEntity)
 
