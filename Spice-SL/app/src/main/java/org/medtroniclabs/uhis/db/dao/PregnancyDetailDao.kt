@@ -33,22 +33,6 @@ interface PregnancyDetailDao {
     @Query("DELETE FROM PregnancyDetail WHERE householdMemberLocalId = :hhmLocalId")
     suspend fun updatePregnancyAnc(hhmLocalId: Long)
 
-    /**
-     * Moves pregnancy rows from a duplicate member local id onto the row we keep before that
-     * duplicate is deleted during status stamp recovery.
-     */
-    @Query(
-        """
-        UPDATE PregnancyDetail
-        SET householdMemberLocalId = :toMemberId
-        WHERE householdMemberLocalId = :fromMemberId
-        """,
-    )
-    suspend fun remapHouseholdMemberLocalId(
-        fromMemberId: Long,
-        toMemberId: Long,
-    ): Int
-
     @Query("SELECT ancVisitNo as visitCount FROM PregnancyDetail WHERE householdMemberLocalId=:hhmLocalId ORDER BY CASE WHEN ancVisitNo IS NULL THEN 0 ELSE 1 END DESC, ancVisitNo DESC, id DESC Limit 1")
     suspend fun getAncDetail(hhmLocalId: Long): MemberClinicalEntity?
 

@@ -54,20 +54,4 @@ interface ChildVisitDetailDao {
 
     @Query("DELETE FROM ChildVisitDetail")
     suspend fun deleteAllChildVisitDetails()
-
-    /**
-     * Moves child-visit rows from a duplicate member local id onto the row we keep before that
-     * duplicate is deleted during status stamp recovery.
-     */
-    @Query(
-        """
-        UPDATE ChildVisitDetail
-        SET householdMemberLocalId = :toMemberId
-        WHERE householdMemberLocalId = :fromMemberId
-        """,
-    )
-    suspend fun remapHouseholdMemberLocalId(
-        fromMemberId: Long,
-        toMemberId: Long,
-    ): Int
 }

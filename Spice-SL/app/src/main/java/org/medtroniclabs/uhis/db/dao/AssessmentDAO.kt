@@ -80,22 +80,6 @@ interface AssessmentDAO {
     )
 
     /**
-     * Moves assessments from a duplicate member local id onto the row we keep before that
-     * duplicate is deleted during status stamp recovery.
-     */
-    @Query(
-        """
-        UPDATE Assessment
-        SET householdMemberLocalId = :toMemberId
-        WHERE householdMemberLocalId = :fromMemberId
-        """,
-    )
-    suspend fun remapHouseholdMemberLocalId(
-        fromMemberId: Long,
-        toMemberId: Long,
-    ): Int
-
-    /**
      * Stamps the backend id onto an assessment once the sync status check confirms it.
      *
      * Assessments are the entity this matters most for: they are never downloaded back, so

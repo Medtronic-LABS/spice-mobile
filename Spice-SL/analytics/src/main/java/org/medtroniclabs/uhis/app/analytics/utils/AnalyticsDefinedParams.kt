@@ -223,13 +223,6 @@ object AnalyticsDefinedParams {
     const val OFFLINE_SYNC_BATCH_UNKNOWN_TO_SERVER = "Offline Sync Batch Unknown To Server"
     const val OFFLINE_SYNC_STATUS_NOT_APPLIED = "Offline Sync Status Results Not Applied"
 
-    // Status stamp found another local member already holding the same fhir id (download
-    // duplicate), remapped child links, deleted that row, then stamped the status referenceId.
-    const val OFFLINE_SYNC_MEMBER_FHIR_DUPLICATE_RESOLVED = "Offline Sync Member Fhir Duplicate Resolved"
-    const val SYNC_LOCAL_REFERENCE_ID = "localReferenceId"
-    const val SYNC_DUPLICATE_MEMBER_ID = "duplicateMemberId"
-    const val SYNC_FHIR_ID = "fhirId"
-
     const val SYNC_STAGE = "stage"
     const val SYNC_MODE = "syncMode"
     const val SYNC_REQUEST_ID = "requestId"
