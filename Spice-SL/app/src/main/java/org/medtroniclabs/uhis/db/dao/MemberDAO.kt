@@ -290,39 +290,59 @@ interface MemberDAO {
         return entityToInsert
     }
 
-    // Merges a backend member into the local row. Keeps the local copy if it's NotSynced, but
-    // still stamps fhir_id so later history in the same download can resolve the member.
+    /**
+     * Merges one downloaded member into the local row.
+     *
+     * A null fhir id, or no local match, is stored as Success.
+     * The server fhir id is matched first. If that row is missing, an unstamped local is matched
+     * by createdBy and createdAt.
+     * A NotSynced match keeps its edits and only receives the fhir id, so later history in the
+     * same download can still find the member.
+     * Any other match is replaced with the downloaded row. An unstamped-pair match keeps the
+     * local household id.
+     */
     @Transaction
     suspend fun insertOrUpdateFromBE(entity: HouseholdMemberEntity): Long {
         val fhirId = entity.fhirId
+        // No server id yet. Save the row as already synced.
         if (fhirId == null) {
             entity.sync_status = OfflineSyncStatus.Success
             return insertMember(entity)
         }
+        // Use the row that already has this fhir id. If none, take the unstamped local
+        // with the same createdBy and createdAt.
         val existingByFhirId = getByUniqueField(fhirId)
         val existingEntity = existingByFhirId
             ?: getUnstampedByCreatorAndCreatedAt(entity.createdBy, entity.createdAt)
         val matchedByUnstampedPair = existingByFhirId == null && existingEntity != null
 
+        // Nothing local to update. Save the download as already synced.
         if (existingEntity == null) {
             entity.sync_status = OfflineSyncStatus.Success
             return insertMember(entity)
         }
+        // Keep the pending edit. Write only the fhir id so later history can find this member.
         if (existingEntity.sync_status == OfflineSyncStatus.NotSynced) {
             updateFhirIdOnly(existingEntity.id, fhirId)
             return existingEntity.id
         }
+        // Replace with the download. An unstamped-pair match keeps the local household id.
         return insertMember(mergeDownloadedMember(entity, existingEntity, matchedByUnstampedPair))
     }
 
-    // Batch counterpart of insertOrUpdateFromBE - resolves every entity against a single
-    // existing-rows lookup, then writes all inserts/updates in one statement instead of one
-    // DB round trip per member (matters once initial-download sizes reach thousands of members).
+    /**
+     * Merges a downloaded member list and returns each local id, in the same order.
+     *
+     * Uses the same rules as [insertOrUpdateFromBE]. Unstamped locals are loaded once and
+     * matched in memory by createdBy and createdAt, so this does not query once per member.
+     * New and merged rows are inserted together. A NotSynced match only gets its fhir id.
+     */
     @Transaction
     suspend fun insertOrUpdateFromBE(entities: List<HouseholdMemberEntity>): List<Long> {
         if (entities.isEmpty()) return emptyList()
         val fhirIds = entities.mapNotNull { it.fhirId }
         val existingByFhirId = if (fhirIds.isEmpty()) emptyMap() else getByUniqueFields(fhirIds).associateBy { it.fhirId }
+        // One load of every unstamped local, then match createdBy and createdAt in memory.
         val needsUnstampedLookup = entities.any { entity ->
             entity.fhirId != null && existingByFhirId[entity.fhirId] == null
         }
@@ -339,29 +359,35 @@ interface MemberDAO {
 
         entities.forEachIndexed { index, entity ->
             val fhirId = entity.fhirId
+            // No server id yet. Save the row as already synced.
             if (fhirId == null) {
                 entity.sync_status = OfflineSyncStatus.Success
                 toInsert.add(entity)
                 toInsertIndices.add(index)
                 return@forEachIndexed
             }
+            // Use the row that already has this fhir id. If none, take the unstamped local
+            // with the same createdBy and createdAt.
             val existingByFhir = existingByFhirId[fhirId]
             val existingEntity = existingByFhir
                 ?: unstampedByCreatorAndCreatedAt[entity.createdBy to entity.createdAt]
             val matchedByUnstampedPair = existingByFhir == null && existingEntity != null
 
             when {
+                // Nothing local to update. Save the download as already synced.
                 existingEntity == null -> {
                     entity.sync_status = OfflineSyncStatus.Success
                     toInsert.add(entity)
                     toInsertIndices.add(index)
                 }
 
+                // Keep the pending edit. Write only the fhir id.
                 existingEntity.sync_status == OfflineSyncStatus.NotSynced -> {
                     updateFhirIdOnly(existingEntity.id, fhirId)
                     results[index] = existingEntity.id
                 }
 
+                // Replace with the download. An unstamped-pair match keeps the local household id.
                 else -> {
                     toInsert.add(mergeDownloadedMember(entity, existingEntity, matchedByUnstampedPair))
                     toInsertIndices.add(index)
@@ -378,11 +404,14 @@ interface MemberDAO {
     }
 
     /**
-     * Bulk counterpart of [insertOrUpdateFromBE] for the one caller (first-time sync's
-     * `insertHouseholdMembers`) that never reads the returned ids - same resolve logic, but writes
-     * via chunked multi-row `INSERT OR REPLACE` ([HouseholdMemberBulkInsertSql]) instead of Room's
-     * per-row `@Insert` adapter, which measured 2054ms for 4642 rows (UHIS-2678 investigation, the
-     * same per-row-statement cost already fixed for MemberAssessmentHistory).
+     * Merges a downloaded member list when the caller does not need the local ids.
+     *
+     * Uses the same rules as [insertOrUpdateFromBE]. Unstamped locals are loaded once and
+     * matched in memory by createdBy and createdAt.
+     * New and merged rows are written with chunked INSERT OR REPLACE
+     * ([HouseholdMemberBulkInsertSql]). A NotSynced match only gets its fhir id.
+     *
+     * First-time sync calls this from insertHouseholdMembers.
      */
     @Transaction
     suspend fun insertOrUpdateFromBEBulk(entities: List<HouseholdMemberEntity>) {
@@ -390,6 +419,7 @@ interface MemberDAO {
 
         val fhirIds = entities.mapNotNull { it.fhirId }
         val existingByFhirId = if (fhirIds.isEmpty()) emptyMap() else getByUniqueFields(fhirIds).associateBy { it.fhirId }
+        // One load of every unstamped local, then match createdBy and createdAt in memory.
         val needsUnstampedLookup = entities.any { entity ->
             entity.fhirId != null && existingByFhirId[entity.fhirId] == null
         }
@@ -403,26 +433,32 @@ interface MemberDAO {
         val toInsert = mutableListOf<HouseholdMemberEntity>()
         entities.forEach { entity ->
             val fhirId = entity.fhirId
+            // No server id yet. Save the row as already synced.
             if (fhirId == null) {
                 entity.sync_status = OfflineSyncStatus.Success
                 toInsert.add(entity)
                 return@forEach
             }
+            // Use the row that already has this fhir id. If none, take the unstamped local
+            // with the same createdBy and createdAt.
             val existingByFhir = existingByFhirId[fhirId]
             val existingEntity = existingByFhir
                 ?: unstampedByCreatorAndCreatedAt[entity.createdBy to entity.createdAt]
             val matchedByUnstampedPair = existingByFhir == null && existingEntity != null
 
             when {
+                // Nothing local to update. Save the download as already synced.
                 existingEntity == null -> {
                     entity.sync_status = OfflineSyncStatus.Success
                     toInsert.add(entity)
                 }
 
+                // Keep the pending edit. Write only the fhir id.
                 existingEntity.sync_status == OfflineSyncStatus.NotSynced -> {
                     updateFhirIdOnly(existingEntity.id, fhirId)
                 }
 
+                // Replace with the download. An unstamped-pair match keeps the local household id.
                 else -> {
                     toInsert.add(mergeDownloadedMember(entity, existingEntity, matchedByUnstampedPair))
                 }
