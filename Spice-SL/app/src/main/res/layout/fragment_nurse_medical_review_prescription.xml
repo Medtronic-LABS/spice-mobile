@@ -36,12 +36,11 @@
             app:layout_constraintStart_toStartOf="@id/viewCardBG"
             app:layout_constraintTop_toTopOf="@id/viewCardBG" />
 
-        <com.github.ybq.android.spinkit.SpinKitView
+        <com.google.android.material.progressindicator.CircularProgressIndicator
             android:id="@+id/CenterProgress"
-            style="@style/SpinKitView.Large.Circle"
+            style="@style/LoadingIndicator"
             android:layout_width="wrap_content"
             android:layout_height="@dimen/_112sdp"
-            app:SpinKit_Color="@color/medium_blue"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"

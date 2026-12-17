@@ -1,7 +1,6 @@
 package org.medtroniclabs.uhis.common
 
 import android.content.Context
-import org.joda.time.PeriodType
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.data.model.CalendarPeriod
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
@@ -9,11 +8,13 @@ import org.medtroniclabs.uhis.mappingkey.Screening.TODAY
 import org.medtroniclabs.uhis.mappingkey.Screening.YESTERDAY
 import java.text.ParseException
 import java.text.SimpleDateFormat
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.OffsetDateTime
 import java.time.Period
+import java.time.YearMonth
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
@@ -39,6 +40,8 @@ data class AgeOrDobDisplay(
     enum class AgeOrDobUnit { DAY, MONTH, YEAR }
 }
 
+// Existing date format constant names preserve pattern case (M = month, m = minute).
+@Suppress("ktlint:standard:property-naming")
 object DateUtils {
     const val DATE_ddMMyyyy = "dd/MM/yyyy"
     const val DATE_FORMAT_ddMMyyyy = "dd-MM-yyyy"
@@ -350,10 +353,24 @@ object DateUtils {
         return null
     }
 
-    fun calculateAgeInMonths(startDate: Date): Int {
-        val endDate = Calendar.getInstance().time
-        val period = org.joda.time.Period(startDate.time, endDate.time, PeriodType.months())
-        return period.months
+    /**
+     * Counts complete calendar months in the device zone, including time of day.
+     * A month anniversary clamps to the last day of a shorter month. Compare local
+     * clock times so daylight saving changes do not alter the anniversary.
+     */
+    fun calculateAgeInMonths(
+        startDate: Date,
+        endDate: Date = Calendar.getInstance().time,
+    ): Int {
+        if (startDate.after(endDate)) return -calculateAgeInMonths(endDate, startDate)
+
+        val zone = ZoneId.systemDefault()
+        val start = Instant.ofEpochMilli(startDate.time).atZone(zone).toLocalDateTime()
+        val end = Instant.ofEpochMilli(endDate.time).atZone(zone).toLocalDateTime()
+        val months = ChronoUnit.MONTHS.between(YearMonth.from(start), YearMonth.from(end))
+        // Within one month the result is zero, even if a DST overlap moves the clock back.
+        val incompleteMonth = months > 0 && start.plusMonths(months).isAfter(end)
+        return Math.toIntExact(if (incompleteMonth) months - 1 else months)
     }
 
     fun getTomorrowDate(): Long {

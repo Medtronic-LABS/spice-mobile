@@ -683,4 +683,16 @@
         <item name="android:textStyle">normal</item>
     </style>
 
+    <style name="LoadingIndicator" parent="Widget.MaterialComponents.CircularProgressIndicator">
+        <item name="android:indeterminate">true</item>
+        <!-- Material measures its own size: keep the 112dp loading area around the 76dp circle. -->
+        <item name="android:paddingTop">@dimen/_18sdp</item>
+        <item name="android:paddingBottom">@dimen/_18sdp</item>
+        <item name="indicatorColor">@color/medium_blue</item>
+        <item name="indicatorSize">76dp</item>
+        <item name="indicatorInset">0dp</item>
+        <item name="trackThickness">4dp</item>
+        <item name="trackColor">@android:color/transparent</item>
+    </style>
+
 </resources>

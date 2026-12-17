@@ -278,7 +278,6 @@ dependencies {
     implementation("com.airbnb.android:lottie:6.5.0")
 
     implementation("com.jakewharton.timber:timber:5.0.1")
-    implementation("joda-time:joda-time:2.12.5")
 
     // Firebase
     implementation(platform("com.google.firebase:firebase-bom:33.4.0"))
@@ -311,9 +310,6 @@ dependencies {
     // In-app update
     implementation("com.google.android.play:app-update:2.1.0")
     implementation("com.google.android.play:app-update-ktx:2.1.0")
-
-    // Loading progress
-    implementation("com.github.ybq:Android-SpinKit:1.4.0")
 
     // Compose BOM + libs
     val composeBom = platform("androidx.compose:compose-bom:2024.10.01")
