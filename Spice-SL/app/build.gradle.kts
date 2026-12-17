@@ -29,8 +29,8 @@ android {
         applicationId = "org.medtroniclabs.uhis"
         minSdk = 24
         targetSdk = 37
-        versionCode = 48
-        versionName = "1.11.0"
+        versionCode = 49
+        versionName = "1.11.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled = true
         resValue("color", "toolbar_color", "#2514BE")
