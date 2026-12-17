@@ -11,6 +11,7 @@ import org.medtroniclabs.uhis.formgeneration.model.FormLayout
  * A row with conditions is included only when every condition matches.
  * A row with no condition is always included.
  * Two matching rows with the same title stay one row.
+ * A blank title is matched on the message text, so a different message on that card still shows.
  * Included rows are marked visible so the form draws them.
  *
  * Saved answers are grouped by family, the same way [org.medtroniclabs.uhis.formgeneration.ui.FormResultComposer]
@@ -44,6 +45,12 @@ fun resolveSummaryLayouts(
 
 /**
  * Splits one card's rows into matched conditions and always-shown rows.
+ *
+ * Rows with the same title stay one row, such as fasting and random "Blood glucose".
+ *
+ * A blank title is matched on the message text. Nutritional Counseling needs this when
+ * hemoglobin is normal and blood sugar is low: the food message and the low sugar line
+ * both have no title, so matching on the title alone would drop the low sugar line.
  */
 private fun rowsForCard(
     rows: List<FormLayout>,
@@ -55,8 +62,12 @@ private fun rowsForCard(
             val conditions = item.condition
             conditions.isNullOrEmpty() ||
                 conditions.all { it.matches(answerValue(it.targetId, answers, answerLayouts)) }
-        }.distinctBy { it.title }
-        .sortedBy { it.orderId ?: Int.MAX_VALUE }
+        }
+        // Same title stays one row. A blank title is compared by its message, so two
+        // different messages both show, and the same message still stays one row.
+        .distinctBy { item ->
+            if (item.title.isBlank()) item.instructions else item.title
+        }.sortedBy { it.orderId ?: Int.MAX_VALUE }
     return matched
 }
 

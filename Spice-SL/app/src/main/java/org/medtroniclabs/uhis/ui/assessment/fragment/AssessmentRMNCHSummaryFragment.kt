@@ -280,7 +280,9 @@ class AssessmentRMNCHSummaryFragment : BaseFragment<FragmentRmnchSummaryBinding>
     /**
      * Draws ANC counselling into [R.id.llForm] from the summary form.
      *
-     * Nutrition counselling is one card in that form. Matching rows are drawn with the other sections.
+     * Nutrition counselling is one card in that form.
+     * The food message is shown when hemoglobin is normal.
+     * The card stays hidden when no row matches, which covers anemia.
      */
     private fun bindAncInstructions(ancMap: Map<*, *>?) {
         val summaryLayouts = viewModel.summaryFormLayoutsLiveData.value
