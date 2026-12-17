@@ -7,6 +7,8 @@ import androidx.room.withTransaction
 import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.medtroniclabs.uhis.app.analytics.db.AnalyticsRepository
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.FollowUpPatientModel
 import org.medtroniclabs.uhis.data.offlinesync.model.AssessmentDetails
@@ -93,6 +95,7 @@ class RoomHelperImpl @Inject constructor(
     private val memberAssessmentHistoryDao: MemberAssessmentHistoryDao,
     private val childVisitDetailDao: ChildVisitDetailDao,
     private val spiceDataBase: SpiceDataBase,
+    private val analyticsRepository: AnalyticsRepository,
 ) : RoomHelper {
     /**
      * Runs [block] as one Room transaction, so a caller making several separate DAO calls (e.g. a
@@ -342,7 +345,7 @@ class RoomHelperImpl @Inject constructor(
             }
 
             EntitiesName.HOUSEHOLD_MEMBER -> {
-                memberDAO.updateMemberFhirId(localId, fhirId, status)
+                stampHouseholdMemberFhirId(localId, fhirId, status)
             }
 
             EntitiesName.ASSESSMENT -> {
@@ -365,6 +368,109 @@ class RoomHelperImpl @Inject constructor(
                 0
             }
         }
+    }
+
+    /**
+     * Stamps member fhir id from status. If another local row already holds that fhir id
+     * (download duplicate), remap local-id child links onto the status referenceId row,
+     * delete the duplicate, then stamp — so UNIQUE does not fire and the batch can finish
+     * polling.
+     */
+    private suspend fun stampHouseholdMemberFhirId(
+        localId: Long,
+        fhirId: String?,
+        status: String,
+    ): Int {
+        if (fhirId.isNullOrBlank()) {
+            return memberDAO.updateMemberFhirId(localId, fhirId, status)
+        }
+
+        var deletedDuplicateId: Long? = null
+        val rowsChanged = spiceDataBase.withTransaction {
+            val other = memberDAO.getByUniqueField(fhirId)
+            if (other == null || other.id == localId) {
+                return@withTransaction memberDAO.updateMemberFhirId(localId, fhirId, status)
+            }
+            // Never delete the fhir holder if the status referenceId row is already gone.
+            val kept = memberDAO.getMemberByIdOrNull(localId)
+            if (kept == null) {
+                return@withTransaction 0
+            }
+
+            memberAssessmentHistoryDao.remapMemberId(other.id, localId)
+            assessmentDAO.remapHouseholdMemberLocalId(other.id, localId)
+            pregnancyDetailDao.remapHouseholdMemberLocalId(other.id, localId)
+            childVisitDetailDao.remapHouseholdMemberLocalId(other.id, localId)
+            memberDAO.remapMemberLocalIdReferences(other.id, localId)
+
+            // Server patient id lives on the download duplicate. Keep it when the status row
+            // has none, before that duplicate is deleted.
+            other.patientId?.takeIf { it.isNotBlank() && kept.patientId.isNullOrBlank() }?.let { serverPatientId ->
+                memberDAO.copyPatientIdIfEmpty(localId, serverPatientId)
+            }
+
+            carryDuplicateMemberEdit(kept, other)
+            memberDAO.deleteMemberById(other.id)
+            deletedDuplicateId = other.id
+
+            memberDAO.updateMemberFhirId(localId, fhirId, status)
+        }
+
+        deletedDuplicateId?.let { duplicateId ->
+            analyticsRepository.logEvent(
+                eventName = AnalyticsDefinedParams.OFFLINE_SYNC_MEMBER_FHIR_DUPLICATE_RESOLVED,
+                isCompleted = true,
+                additionalParams = mapOf(
+                    AnalyticsDefinedParams.SYNC_LOCAL_REFERENCE_ID to localId.toString(),
+                    AnalyticsDefinedParams.SYNC_DUPLICATE_MEMBER_ID to duplicateId.toString(),
+                    AnalyticsDefinedParams.SYNC_FHIR_ID to fhirId,
+                ),
+            )
+        }
+        return rowsChanged
+    }
+
+    /**
+     * Copies a NotSynced edit from the download duplicate onto the row we keep.
+     *
+     * A death already on the kept row stays dead. If both rows are NotSynced, the newer
+     * updatedAt supplies the other fields. If only the duplicate is NotSynced, its
+     * user-editable fields are copied. Household linkage is left on the kept row.
+     */
+    private suspend fun carryDuplicateMemberEdit(
+        kept: HouseholdMemberEntity,
+        duplicate: HouseholdMemberEntity,
+    ) {
+        if (duplicate.sync_status != OfflineSyncStatus.NotSynced) return
+        val bothNotSynced = kept.sync_status == OfflineSyncStatus.NotSynced
+        if (bothNotSynced && kept.updatedAt > duplicate.updatedAt) return
+
+        val keptDeceased = !kept.isActive
+        val duplicateDeceased = !duplicate.isActive
+        memberDAO.carryMemberEdit(
+            id = kept.id,
+            name = duplicate.name,
+            phoneNumber = duplicate.phoneNumber,
+            phoneNumberCategory = duplicate.phoneNumberCategory,
+            dateOfBirth = duplicate.dateOfBirth,
+            gender = duplicate.gender,
+            isActive = if (keptDeceased) false else duplicate.isActive,
+            deceasedReason = if (keptDeceased && !duplicateDeceased) kept.deceasedReason else duplicate.deceasedReason,
+            motherReferenceId = duplicate.motherReferenceId,
+            latitude = duplicate.latitude,
+            longitude = duplicate.longitude,
+            idType = duplicate.idType,
+            nationalId = duplicate.nationalId,
+            isHouseholdHead = duplicate.isHouseholdHead,
+            guardianId = duplicate.guardianId,
+            guardianFhirId = duplicate.guardianFhirId,
+            maritalStatus = duplicate.maritalStatus,
+            disability = duplicate.disability,
+            qrCode = duplicate.qrCode,
+            syncStatus = OfflineSyncStatus.NotSynced,
+            updatedAt = duplicate.updatedAt,
+            txnId = duplicate.txnId,
+        )
     }
 
     override fun getFilteredHouseholdsLiveData(
