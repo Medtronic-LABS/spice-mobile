@@ -133,7 +133,6 @@ class MemberSearchViewModel @Inject constructor(
         staticFilters.add(ServiceStaticFilter.NCD_SERVICES)
         staticFilters.add(ServiceStaticFilter.CATARACT_SCREENING)
         staticFilters.add(ServiceStaticFilter.EYE_SCREENING)
-        staticFilters.add(ServiceStaticFilter.OTHER_SERVICES)
     }
 
     /**
