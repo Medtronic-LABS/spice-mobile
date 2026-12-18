@@ -100,7 +100,7 @@ interface MemberDAO {
     @Query(
         "SELECT hhm.*, hh.fhir_id as household_fhir_id, hh.village_id as village_id, ve.name as village_name, hh.sub_village_id as sub_village_id, sv.name as sub_village_name FROM HouseHoldMember AS hhm " +
             "INNER JOIN Household as hh ON hh.id = hhm.household_id " +
-            "INNER JOIN VillageEntity AS ve ON hh.village_id = ve.id " +
+            "LEFT JOIN VillageEntity AS ve ON hh.village_id = ve.id " +
             "LEFT JOIN SubVillageEntity AS sv ON hh.sub_village_id = sv.id " +
             "WHERE hhm.id NOT IN (:memberIds) AND (hh.fhir_id IS NULL OR hhm.fhir_id IS NULL) AND hhm.household_id = :houseHoldId AND hhm.sync_status IN (:status)",
     )
