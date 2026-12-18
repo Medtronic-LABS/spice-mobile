@@ -75,8 +75,8 @@ enum class PNCSupplementation(val value: String, val cultureValue: String) {
  * Anemia level
  */
 enum class AnemiaLevel {
-    Moderate, // if Hb<10
-    Severe, // if Hb <8
-    Mild, // if Hb <11
+    Moderate, // if Hb >= 7 and Hb < 10
+    Severe, // if Hb < 7
+    Mild, // if Hb >= 10 and Hb < 11
     None,
 }

@@ -38,7 +38,7 @@ Visit numbers are 1-based: `pncVisitNo + 1` for the current PNC visit, while
 | `ID_FAMILY_PLANNING_METHODS` | Gap | value is `None` |
 | `ID_POSTPARTUM_DANGER_SIGNS` | High Risk | list non-empty **and** first entry is not `None` |
 | `ID_ECLAMPSIA`, `ID_KNOWN_HTN`, `ID_GDM_PATIENT`, `ID_DM_PATIENT` | High Risk | value is yes |
-| `ID_HEMOGLOBIN` | Severe / Moderate / Mild Anemia | value `> 0`, below the severe, moderate, then mild threshold |
+| `ID_HEMOGLOBIN` | Severe / Moderate / Mild Anemia | value `> 0`; Severe if Hb &lt; 7; Moderate if Hb &lt; 10; Mild if Hb &lt; 11. Same bands for form status, referral, and summary counseling |
 | `ID_TEMPERATURE` | High Fever / Fever | `>=` high threshold / within the fever range |
 | `ID_PULSE` | Abnormal | above high **or** below low threshold |
 | `ID_URINARY_BILIRUBIN` | High Risk | value is present |
@@ -190,7 +190,7 @@ Unlike ANC, PNC has no full-sweep equivalent of `updateAllFieldStatuses()`.
 | `ID_FAMILY_PLANNING_METHODS` | Gap | value is `None` |
 | `ID_POSTPARTUM_DANGER_SIGNS` | High Risk | the list is non-empty **and** its first entry is not `None` |
 | `ID_ECLAMPSIA`, `ID_KNOWN_HTN`, `ID_GDM_PATIENT`, `ID_DM_PATIENT` | High Risk | value is yes |
-| `ID_HEMOGLOBIN` | Severe / Moderate / Mild Anemia | value `> 0`, then below the severe, moderate, then mild threshold in that order |
+| `ID_HEMOGLOBIN` | Severe / Moderate / Mild Anemia | value `> 0`; Severe if Hb &lt; 7; Moderate if Hb &lt; 10; Mild if Hb &lt; 11. Same bands for form status, referral, and summary counseling |
 | `ID_TEMPERATURE` | High Fever / Fever | shares the ANC temperature evaluator |
 | `ID_PULSE` | Abnormal | shares the ANC pulse evaluator |
 | `ID_URINARY_BILIRUBIN` | High Risk | value is `present` |

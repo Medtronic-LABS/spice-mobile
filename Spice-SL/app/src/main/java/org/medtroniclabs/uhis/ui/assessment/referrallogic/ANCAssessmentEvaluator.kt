@@ -335,7 +335,7 @@ object ANCAssessmentEvaluator {
             conditions.add(ANCUrgentReferrals.ABNORMAL_PULSE.value + "::" + ANCUrgentReferrals.ABNORMAL_PULSE.cultureValue)
         }
 
-        // 6. Severe Anemia <8g/dl
+        // 6. Severe Anemia - Hb < 7 g/dl
         val hemoglobin =
             (getValueFromNestedMap(resultMap, AssessmentDefinedParams.HEMOGLOBIN) as? Number)?.toDouble()?.takeIf { it > 0.0 }
         if (hemoglobin != null && hemoglobin < AssessmentDefinedParams.HEMOGLOBIN_SEVERE_ANEMIA_THRESHOLD) {
@@ -376,7 +376,7 @@ object ANCAssessmentEvaluator {
             conditions.add(ANCNonUrgentReferrals.HIGH_RISK_PREGNANCY.value + "::" + ANCNonUrgentReferrals.HIGH_RISK_PREGNANCY.cultureValue)
         }
 
-        // 2. Moderate Anemia (Hb-<10)
+        // 2. Moderate Anemia - Hb 7 to < 10
         val hemoglobin =
             (getValueFromNestedMap(resultMap, AssessmentDefinedParams.HEMOGLOBIN) as? Number)?.toDouble()?.takeIf { it > 0.0 }
         if (hemoglobin != null &&

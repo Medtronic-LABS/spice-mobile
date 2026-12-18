@@ -1618,7 +1618,8 @@ class AssessmentRMNCHFragment :
     }
 
     /**
-     * 7. Hemoglobin - "Moderate Anemia" if Hb<10, "Severe Anemia" if Hb <8
+     * Hemoglobin form status. Same bands as referral and summary counseling:
+     * Severe if Hb &lt; 7, Moderate if Hb &lt; 10, Mild if Hb &lt; 11.
      */
     private fun evaluateHemoglobinStatus(value: Any?): Pair<String?, String?>? {
         val hb = (value as? Number)?.toDouble() ?: return null
