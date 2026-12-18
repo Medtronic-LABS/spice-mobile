@@ -2,6 +2,7 @@ package org.medtroniclabs.uhis.network
 
 import com.google.gson.JsonObject
 import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import org.medtroniclabs.uhis.data.APIResponse
 import org.medtroniclabs.uhis.data.DispensePrescriptionRequest
@@ -60,6 +61,7 @@ import org.medtroniclabs.uhis.data.registration.UpdatePrescribedFacilityRequest
 import org.medtroniclabs.uhis.data.registration.UserDashboardRequest
 import org.medtroniclabs.uhis.data.registration.UserDashboardResponse
 import org.medtroniclabs.uhis.data.resource.RequestAllEntities
+import org.medtroniclabs.uhis.data.support.SupportDataResponse
 import org.medtroniclabs.uhis.data.telesupport.TCPatientDetailsResponse
 import org.medtroniclabs.uhis.data.transfer.TransferMemberListItem
 import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
@@ -154,6 +156,8 @@ interface ApiHelper {
     suspend fun cultureLocaleUpdate(request: CultureLocaleModel): Response<APIResponse<HashMap<String, Any>>>
 
     suspend fun createSupportRequest(request: NCDSupportRequest): Response<APIResponse<String>>
+
+    suspend fun sendAppDataToSupport(body: RequestBody): Response<APIResponse<SupportDataResponse>>
 
     suspend fun patientFollowUpList(request: PatientDataModel): APIResponse<ArrayList<PatientListResModel>>
 

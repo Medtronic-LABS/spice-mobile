@@ -1425,6 +1425,17 @@
 
     <string name="support_label">Kindly share your challenges with the UHIS application below</string>
     <string name="support" translatable="false">Support</string>
+    <string name="include_app_data">Include app data (recommended)</string>
+    <string name="include_app_data_hint">Helps the support team find the problem. Includes records not yet synced. This can be a large upload, so use Wi-Fi if you can.</string>
+    <string name="send">Send</string>
+    <string name="preparing_app_data">Preparing app data…</string>
+    <string name="sending_app_data">Sending app data… %1$d%%</string>
+    <string name="sending_support_request">Sending your request…</string>
+    <string name="support_data_sent">Your request was sent to the support team. Your ticket reference is %1$s.</string>
+    <string name="support_data_sent_no_ref">Your request was sent to the support team.</string>
+    <string name="support_data_upload_failed">Could not send your request. Please check your internet connection and try again.</string>
+    <string name="support_data_too_large">The app data is too large to send. Do you want to send your request without it?</string>
+    <string name="support_data_prepare_failed">Could not prepare app data. Please try again.</string>
     <string name="comment" translatable="false">Comment</string>
     <string name="description" translatable="false">Description</string>
     <string name="uom" translatable="false">UOM</string>

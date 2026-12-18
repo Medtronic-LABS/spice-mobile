@@ -1266,6 +1266,11 @@ object CommonUtils {
      */
     fun isFollowUpListV2Enabled(): Boolean = SecuredPreference.isFeatureEnabled(FeatureFlag.FOLLOW_UP_LIST_V2)
 
+    /**
+     * Whether the backend enabled sending a copy of the app data from the Support dialog.
+     */
+    fun isSendAppDataToSupportEnabled(): Boolean = SecuredPreference.isFeatureEnabled(FeatureFlag.SEND_APP_DATA_TO_SUPPORT)
+
     fun isCHCP(): Boolean {
         val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
         if (userRole != null) {

@@ -48,6 +48,7 @@ import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
 import org.medtroniclabs.uhis.appextensions.WORKER_UNIQUE_NAME
 import org.medtroniclabs.uhis.appextensions.cancelAllWorker
+import org.medtroniclabs.uhis.appextensions.collectOnLifecycle
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.isVisible
 import org.medtroniclabs.uhis.appextensions.openPlayStore
@@ -80,6 +81,9 @@ import org.medtroniclabs.uhis.ui.landing.viewmodel.LandingViewModel
 import org.medtroniclabs.uhis.ui.landing.viewmodel.LanguagePreferenceViewModel
 import org.medtroniclabs.uhis.ui.services.ServicesActivity
 import org.medtroniclabs.uhis.ui.startup.SqlCipherRecoveryActivity
+import org.medtroniclabs.uhis.ui.support.SupportDataProgressDialogFragment
+import org.medtroniclabs.uhis.ui.support.SupportDataState
+import org.medtroniclabs.uhis.ui.support.SupportDataViewModel
 import java.util.UUID
 import javax.inject.Inject
 import kotlin.system.exitProcess
@@ -97,6 +101,7 @@ class LandingActivity :
 
     private val viewModel: LandingViewModel by viewModels()
     private val languageViewModel: LanguagePreferenceViewModel by viewModels()
+    private val supportDataViewModel: SupportDataViewModel by viewModels()
 
     @Inject
     lateinit var appUpdateManager: AppUpdateManager
@@ -207,6 +212,7 @@ class LandingActivity :
     }
 
     private fun attachObserver() {
+        supportDataViewModel.state.collectOnLifecycle(this) { onSupportDataState(it) }
         viewModel.patientUpdateResponse.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
@@ -585,6 +591,66 @@ class LandingActivity :
         return true
     }
 
+    /**
+     * Shows the support request step for [state]: progress while preparing or
+     * uploading, then the result or retry dialog.
+     */
+    private fun onSupportDataState(state: SupportDataState) {
+        if (state is SupportDataState.Preparing || state is SupportDataState.Uploading) {
+            if (supportFragmentManager.findFragmentByTag(SupportDataProgressDialogFragment.TAG) == null) {
+                // Now, not queued: the next state can be collected before a queued show runs, and
+                // would then not find this dialog to dismiss, or show a second one.
+                SupportDataProgressDialogFragment.newInstance().showNow(supportFragmentManager, SupportDataProgressDialogFragment.TAG)
+            }
+            return
+        }
+        (supportFragmentManager.findFragmentByTag(SupportDataProgressDialogFragment.TAG) as? SupportDataProgressDialogFragment)
+            ?.dismissAllowingStateLoss()
+        when (state) {
+            is SupportDataState.Sent -> {
+                supportDataViewModel.onResultShown()
+                showErrorDialogue(
+                    title = getString(R.string.support),
+                    message = state.ticketRef?.let { getString(R.string.support_data_sent, it) }
+                        ?: getString(R.string.support_data_sent_no_ref),
+                ) {}
+            }
+
+            is SupportDataState.UploadFailed -> {
+                showErrorDialogue(
+                    title = getString(R.string.support),
+                    message = state.message ?: getString(R.string.support_data_upload_failed),
+                    isNegativeButtonNeed = true,
+                    positiveButtonName = getString(R.string.retry),
+                ) { isPositive ->
+                    if (isPositive) supportDataViewModel.retry() else supportDataViewModel.discard()
+                }
+            }
+
+            SupportDataState.PrepareFailed -> {
+                supportDataViewModel.onResultShown()
+                showErrorDialogue(
+                    title = getString(R.string.support),
+                    message = getString(R.string.support_data_prepare_failed),
+                ) {}
+            }
+
+            SupportDataState.AppDataTooLarge -> {
+                showErrorDialogue(
+                    title = getString(R.string.support),
+                    message = getString(R.string.support_data_too_large),
+                    isNegativeButtonNeed = true,
+                    positiveButtonName = getString(R.string.send),
+                ) { isPositive ->
+                    if (isPositive) supportDataViewModel.sendWithoutAppData() else supportDataViewModel.discard()
+                }
+            }
+
+            else -> {
+            }
+        }
+    }
+
     private fun launchSupportDialogFragment() {
         binding.drawerLayout.closeDrawer(GravityCompat.START)
         val supportDialogFragment =
@@ -882,9 +948,16 @@ class LandingActivity :
         }
     }
 
-    override fun onSubmitClicked(message: String?) {
+    override fun onSubmitClicked(
+        message: String?,
+        includeAppData: Boolean,
+    ) {
         if (connectivityManager.isNetworkAvailable()) {
             message?.let {
+                if (CommonUtils.isSendAppDataToSupportEnabled()) {
+                    supportDataViewModel.send(it, includeAppData)
+                    return
+                }
                 viewModel.isSupport = true
                 val request =
                     NCDSupportRequest(

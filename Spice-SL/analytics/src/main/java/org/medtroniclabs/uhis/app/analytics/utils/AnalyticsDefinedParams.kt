@@ -139,6 +139,17 @@ object AnalyticsDefinedParams {
     const val SUPPORT_DIALOG = "Support Dialog"
     const val SUPPORT_DIALOG_SUBMIT = "Support Dialog Submit Triggered"
     const val SUPPORT_DIALOG_CLOSE = "Support Dialog Close Triggered"
+
+    // "true" or "false" on the submit and upload failed events: whether app data was included.
+    const val SUPPORT_DATA_INCLUDED = "appDataIncluded"
+
+    // One per failed support request attempt, with the bundle size (none without app data) and the
+    // HTTP code (none when there was no response, or the bundle was too large to upload), so
+    // oversized bundles can be found.
+    const val SUPPORT_APP_DATA_UPLOAD_FAILED = "Support App Data Upload Failed"
+    const val SUPPORT_DATA_REQUEST_ID = "requestId"
+    const val SUPPORT_DATA_SIZE_BYTES = "sizeBytes"
+    const val SUPPORT_DATA_HTTP_CODE = "httpCode"
     const val TELE_SUPPORT_PATIENT_DIALOG = "Tele Support Patient Detail Dialog"
     const val TELE_SUPPORT_PATIENT_DIALOG_CALL = "Tele Support Patient Detail Dialog Call Triggered"
     const val TELE_SUPPORT_PATIENT_DIALOG_CLOSE = "Tele Support Patient Detail Dialog Close Triggered"

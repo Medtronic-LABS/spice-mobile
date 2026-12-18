@@ -12,4 +12,10 @@ enum class FeatureFlag {
      * today applied from the device.
      */
     FOLLOW_UP_LIST_V2,
+
+    /**
+     * The Support dialog sends a multipart `/user-service/user/support` request, with a copy of
+     * the device's app data unless the health worker unchecks it. Off, it posts the existing JSON support request.
+     */
+    SEND_APP_DATA_TO_SUPPORT,
 }

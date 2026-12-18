@@ -57,10 +57,16 @@ Key packages under `app/src/main/java/org/medtroniclabs/uhis/`:
 - `formgeneration/` — a dynamic form engine (`FormGenerator`, `DiagnosisGenerator`, `ExaminationGenerator`, listeners/config/model) that renders assessment questionnaires from configuration rather than hand-built layouts per form; most new assessment screens are built by composing this rather than raw views.
 - `offlinesync/` — WorkManager-based background sync (`ScheduledSyncWork`, `GetSyncStatusWorker`), backed by `repo/OfflineSyncRepository` and `data/offlinesync/`.
 - `di/` — Hilt modules (`AppModule`, `SecuredPreferenceAuthTokenProvider`).
-- `toggle/` — the `LabeledSwitch` on/off UI widget (`ToggleableView`, `OnToggledListener`). Not feature flags; the app has no feature-flag mechanism.
+- `toggle/` — the `LabeledSwitch` on/off UI widget (`ToggleableView`, `OnToggledListener`). Not feature flags; see Feature flags below.
 - `model/`, `data/` — DTOs/domain models, grouped by feature, mirroring the `ui/`/`repo/` split.
 
 The `:analytics` module is intentionally decoupled: it has its own Room database/schema and its own Retrofit client, and is consumed by `:app` purely through `AnalyticsRepository` (injected via Hilt) — don't reach into its internals from `:app` beyond that repository API.
+
+## Feature flags
+
+The backend enables flags per user through the `features` list in the user-data response. `data/FeatureFlag.kt` lists the flags the app knows; unknown values are ignored. `MetaRepository` saves them with `SecuredPreference.putFeatures()`, and code checks one with `SecuredPreference.isFeatureEnabled(flag)`, usually through a named helper in `CommonUtils` (e.g. `isFollowUpListV2Enabled()`).
+
+Flags reload only at an online login. An offline login keeps the last saved values, so a flag changed on the backend does not reach the device until the user next logs in online.
 
 ## Assessment form conditional rendering
 
@@ -93,5 +99,6 @@ When you change any of these, update the doc in the same change: a card's label 
 
 - When adding fields to nested multi-level request DTOs, check with the user whether a new field belongs nested or top-level rather than assuming.
 - Use multi-line KDoc blocks (`/**` / ` * ...` / ` */` on separate lines) for doc comments on Kotlin methods, not the single-line `/** ... */` form, even for a short one-sentence description.
+- Every ViewModel in `:app` extends `ui/BaseViewModel`, never androidx `ViewModel` directly. Take the dispatcher as `@param:IoDispatcher override var dispatcherIO: CoroutineDispatcher` and pass it up with `: BaseViewModel(dispatcherIO)`. The base class provides the shared analytics calls (`setUserJourney`, `setAnalyticsData`) and lifecycle logging.
 - Not every screen needs a discrete analytics click event — some gaps in `docs/ANALYTICS_SCREEN_MAP.md` are deliberate (e.g. screens that delegate journey-tracking to a parent, or admin/rarely-used screens). Don't add events there speculatively. When you do add, rename, or remove screen-level analytics events while working on a screen, update `docs/ANALYTICS_SCREEN_MAP.md` to match.
 - Room schemas for both modules are exported to `app/schemas/` and `analytics/schemas/` (via `ksp { arg("room.schemaLocation", ...) }`) and packaged into `androidTest` assets — keep migrations/schema exports in sync when changing entities.
