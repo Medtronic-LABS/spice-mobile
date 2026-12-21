@@ -37,6 +37,15 @@ object AnalyticsDefinedParams {
     const val EDIT_NEW_MEMBER = "Edit Member"
     const val EDIT_EXTERNAL_MEMBER = "Edit External Member"
     const val END_TIME = "endTime"
+
+    /** IANA zone id captured when the event is saved, such as `Asia/Kolkata`. */
+    const val DEVICE_TIME_ZONE = "deviceTimeZone"
+
+    /**
+     * Minutes east of UTC at save time.
+     * India is `330`. New York standard time is `-300`.
+     */
+    const val UTC_OFFSET_MINUTES = "utcOffsetMinutes"
     const val EVENT_TYPE = "eventType"
     const val IS_COMPLETED = "isCompleted"
     const val USER_JOURNEY = "userJourney"

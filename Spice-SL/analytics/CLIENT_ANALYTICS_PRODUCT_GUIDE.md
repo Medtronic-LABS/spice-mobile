@@ -92,32 +92,36 @@ The following payload illustrates the current contract with representative busin
         "eventId": "8f14e45f-ceea-467e-adde-6a05a75c1b2f",
         "eventType": "assessmentCreation",
         "parameter": {
-          "startTime": "2026-08-11 10:00:00",
-          "endTime": "2026-08-11 10:02:15",
+          "startTime": "2026-08-11 04:30:00",
+          "endTime": "2026-08-11 04:32:15",
           "eventType": "rmnchAssessment",
           "isCompleted": "true",
           "exitReason": null,
           "apiId": null,
           "sessionId": "45aec0cf-6b26-4d56-a546-e69dfd9bfe0c",
-          "userJourney": null
+          "userJourney": null,
+          "deviceTimeZone": "Asia/Kolkata",
+          "utcOffsetMinutes": 330
         },
-        "createdAt": "2026-08-11T10:02:15+00:00",
+        "createdAt": "2026-08-11 04:32:15",
         "sessionId": "45aec0cf-6b26-4d56-a546-e69dfd9bfe0c"
       },
       {
         "eventId": "cc780534-7736-427c-b4f9-200f2fcdfb3a",
         "eventType": "sessionTracking",
         "parameter": {
-          "startTime": "2026-08-12 12:21:46",
-          "endTime": "2026-08-12 12:21:46",
+          "startTime": "2026-08-12 06:51:46",
+          "endTime": null,
           "eventType": null,
           "isCompleted": null,
           "exitReason": null,
           "apiId": null,
           "sessionId": "cc780534-7736-427c-b4f9-200f2fcdfb3a",
-          "userJourney": "HOME"
+          "userJourney": "HOME",
+          "deviceTimeZone": "Asia/Kolkata",
+          "utcOffsetMinutes": 330
         },
-        "createdAt": "2026-08-12T12:21:46+00:00",
+        "createdAt": "2026-08-12 06:51:46",
         "sessionId": "cc780534-7736-427c-b4f9-200f2fcdfb3a"
       }
     ]
@@ -141,16 +145,24 @@ The following payload illustrates the current contract with representative busin
 | `analytics[].eventId` | A stable identifier generated once when the event was first recorded on the device — intended as a future deduplication key if the same report is ever received more than once |
 | `analytics[].eventType` | The event or journey-step name (business events use their own name; journey steps use `sessionTracking`) |
 | `analytics[].parameter` | The event-specific payload — for business events, workflow details; for journey steps, the step name |
-| `analytics[].createdAt` | UTC timestamp the record was created on the device |
+| `analytics[].createdAt` | UTC time the record was created on the device, `2026-09-01 07:59:18` |
 | `analytics[].sessionId` | Session ID active when the record was created |
-| `parameter.startTime`, `parameter.endTime` | Event timestamps used to estimate workflow duration (device-local time) |
+| `parameter.startTime`, `parameter.endTime` | UTC workflow times, same shape as `createdAt`. A journey step may leave `endTime` null |
+| `parameter.deviceTimeZone` | IANA zone id captured when the event was saved, such as `Asia/Kolkata` |
+| `parameter.utcOffsetMinutes` | Minutes east of UTC at that same moment. India is `330`. New York standard time is `-300` |
 | `parameter.isCompleted` | Whether the workflow was completed (business events only) |
 | `parameter.exitReason` | Reason an incomplete workflow was left, when supplied |
 | `parameter.userJourney` | For a journey-step record: the step name as a plain string. User ID and role aren't repeated here — the device has one logged-in user at a time, and that identity is already carried once at the report level (`userAnalytics.userId`/`role`) |
 
 Multiple business events of the same type appear as separate entries in `analytics[]`, each with its own `eventId` — they are not grouped into an array under a shared key.
 
-Event and journey timestamps use device-local formatted time inside `parameter`, while `createdAt` and the report-level last-sync fields (`lastSyncDate`, `householdsLastSyncDate`, `membersLastSyncDate`, `pregnancyInfoLastSyncDate`, `followUpsLastSyncDate`) use UTC with an offset (`2026-08-19T03:34:25+00:00`). The receiving platform should normalize timestamps before calculating durations or comparing events across time zones, and should group `analytics[]` entries by `sessionId` if it needs to reconstruct an ordered journey.
+New events store `createdAt`, `startTime`, and `endTime` as UTC in `yyyy-MM-dd HH:mm:ss` (`2026-09-01 07:59:18`). In the sample, `04:30` UTC is 10:00 in `Asia/Kolkata`. `deviceTimeZone` and `utcOffsetMinutes` are captured once, when the event is saved. A later change of the phone zone does not rewrite them. A positive offset is east of UTC.
+
+Report-level last-sync fields (`lastSyncDate`, `householdsLastSyncDate`, `membersLastSyncDate`, `pregnancyInfoLastSyncDate`, `followUpsLastSyncDate`) stay in offset form (`2026-08-19T03:34:25+00:00`).
+
+Rows saved before this change can appear in the same file. An old `createdAt` of `yyyy-MM-dd HH:mm:ss` is also UTC. An old `startTime` or `endTime` of that same shape is the phone's wall clock with no zone, so it must not be shifted by `+05:30`. Digits that are not ASCII, including Bengali digits, cannot be read. The app uploads those rows as they were saved. The backend marks rows it already stored when it sees non-ASCII digits or rows without `deviceTimeZone` / `utcOffsetMinutes`.
+
+The receiving platform should normalize timestamps before calculating durations or comparing events across time zones, and should group `analytics[]` entries by `sessionId` if it needs to reconstruct an ordered journey.
 
 ## 4. Report delivery
 

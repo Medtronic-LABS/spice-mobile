@@ -99,7 +99,7 @@ abstract class BaseActivity : SpiceRootActivity(), ImeInset {
             false,
             imeInset = this,
         )
-        AppAnalyticDetail.startDateTime = AnalyticsUtils.getCurrentDateTimeInLocalTime()
+        AppAnalyticDetail.startDateTime = AnalyticsUtils.getCurrentDateTimeInUTC()
         setListener()
     }
 

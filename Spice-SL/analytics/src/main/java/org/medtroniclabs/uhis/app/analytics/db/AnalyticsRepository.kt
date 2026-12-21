@@ -42,7 +42,7 @@ class AnalyticsRepository(private val ctx: Context) {
         isCompleted: Boolean = true,
         additionalParams: Map<String, Any?> = emptyMap(),
     ): Long {
-        val startTime = AppAnalyticDetail.startDateTime.ifEmpty { AnalyticsUtils.getCurrentDateTimeInLocalTime() }
+        val startTime = AppAnalyticDetail.startDateTime.ifEmpty { AnalyticsUtils.getCurrentDateTimeInUTC() }
         val parameter = AnalyticsUtils.createEventParameter(
             startTime = startTime,
             isCompleted = isCompleted.toString(),
