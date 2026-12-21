@@ -29,8 +29,7 @@ class NCDPrescriptionRefillAdapter :
             pos: Int,
             model: DispensePrescriptionResponse,
         ) {
-            binding.tvMedicationName.text = model.medicationName.textOrHyphen()
-            binding.tvDosage.text = model.dosageUnitValue?.let { getDosageValue(it, model.dosageUnitName) }
+            binding.tvMedicationName.text = getMedicationNameWithDosage(model)
             binding.tvFrequency.text = model.dosageFrequencyName.textOrHyphen()
             binding.tvMedicationPrescribedDays.text = model.dispenseRemainingDays.toString()
             binding.ivFormType.setImageDrawable(
@@ -165,10 +164,19 @@ class NCDPrescriptionRefillAdapter :
         return null
     }
 
-    fun getDosageValue(
-        dosageUnitValue: String,
-        dosageUnitName: String?,
-    ) = dosageUnitValue + (dosageUnitName ?: "")
+    /**
+     * Medication name, followed by its dosage when one was saved, e.g. "Amlodipine – 5 mg".
+     * Older prescriptions saved dosage and unit separately; newer ones carry them in the name.
+     */
+    private fun getMedicationNameWithDosage(model: DispensePrescriptionResponse): String {
+        val dosage =
+            listOfNotNull(
+                model.dosageUnitValue?.takeIf { it.isNotBlank() },
+                model.dosageUnitName?.takeIf { it.isNotBlank() },
+            ).joinToString(" ")
+        val name = model.medicationName.textOrHyphen()
+        return if (dosage.isNotEmpty()) "$name – $dosage" else name
+    }
 
     override fun getItemCount(): Int = list.size
 
