@@ -5,6 +5,7 @@ import android.graphics.Color
 import android.view.View
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.text.bold
 import androidx.core.text.buildSpannedString
 import androidx.core.text.color
 import androidx.core.text.italic
@@ -85,6 +86,36 @@ object AssessmentUtil {
         resultMap[BP_LOG] = bpLogs
 
         return Pair(finalSys, finalDia)
+    }
+
+    /**
+     * Averages the valid BP readings from the live (in-progress) form result map.
+     * Read-only: unlike [calculateAverageBloodPressure] it never mutates the map.
+     */
+    fun peekAverageBloodPressure(resultMap: HashMap<String, Any>): Pair<Int, Int> {
+        val readings = (resultMap[BP_LOG_DETAILS] as? List<*>).orEmpty().mapNotNull { entry ->
+            val sys = getSystolicValue(entry)
+            val dia = getDiastolicValue(entry)
+            if (sys > 0 && dia > 0) sys to dia else null
+        }
+        if (readings.isEmpty()) return Pair(0, 0)
+        return Pair(
+            readings.map { it.first }.average().roundToInt(),
+            readings.map { it.second }.average().roundToInt(),
+        )
+    }
+
+    /**
+     * Reads unit, type and value of blood glucose from the live (in-progress) form result map.
+     * Read-only: unlike [addDateAndTimeForGlucose] it never mutates the map.
+     * Returns nulls when no valid glucose value is entered.
+     */
+    fun peekGlucose(resultMap: HashMap<String, Any>): Triple<String?, String?, Double?> {
+        val value = resultMap[Screening.BloodGlucoseID]?.toString()?.toDoubleOrNull()
+        if (value == null || value <= 0.0) return Triple(null, null, null)
+        val unit = resultMap[Screening.GlucoseUnit] as? String ?: MMOLL
+        val type = (resultMap[Screening.Glucose_Type] as? String) ?: FBS
+        return Triple(unit, type, value)
     }
 
     private fun getSystolicValue(map: Any?): Double = (map as? BPModel)?.systolic ?: 0.0
@@ -749,6 +780,7 @@ object AssessmentUtil {
         statusTextCulture: String? = null,
         textLabelFieldIds: List<String> = emptyList(),
         previousValue: String? = null,
+        boldStatus: Boolean = false,
     ) {
         val tag = if (fieldId in textLabelFieldIds) {
             // For TextLabel, the title TextView is tagged with just the fieldId
@@ -804,7 +836,11 @@ object AssessmentUtil {
                 // Append status
                 if (!displayStatus.isNullOrBlank()) {
                     color(Color.RED) {
-                        append(" ($displayStatus)")
+                        if (boldStatus) {
+                            bold { append(" ($displayStatus)") }
+                        } else {
+                            append(" ($displayStatus)")
+                        }
                     }
                 }
             }

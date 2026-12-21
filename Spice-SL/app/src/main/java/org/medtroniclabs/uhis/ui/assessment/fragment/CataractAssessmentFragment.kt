@@ -31,12 +31,14 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.NCD_SERVICE_
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.YES
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.ReferralResultGenerator
 import org.medtroniclabs.uhis.ui.assessment.utils.AssessmentUtil
+import org.medtroniclabs.uhis.ui.assessment.utils.BpBgHighRiskHighlighter
 import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseRegistrationViewModel
 
 @AndroidEntryPoint
 class CataractAssessmentFragment() : BaseFragment<FragmentAssessmentBinding>(), FormEventListener {
     private lateinit var formGenerator: FormGenerator
+    private lateinit var bpBgHighlighter: BpBgHighRiskHighlighter
     private val viewModel: AssessmentViewModel by activityViewModels()
     private val householdRegistrationViewModel: HouseRegistrationViewModel by activityViewModels()
 
@@ -86,8 +88,13 @@ class CataractAssessmentFragment() : BaseFragment<FragmentAssessmentBinding>(), 
                 Screening.Weight, Screening.Height -> {
                     viewModel.renderBMIValue(requireContext(), formGenerator, map)
                 }
+
+                else -> {
+                    bpBgHighlighter.onValueChanged(id, map)
+                }
             }
         }
+        bpBgHighlighter = BpBgHighRiskHighlighter(requireContext(), formGenerator, isTranslationEnabled)
     }
 
     private fun setListeners() {
@@ -232,6 +239,9 @@ class CataractAssessmentFragment() : BaseFragment<FragmentAssessmentBinding>(), 
 
     override fun onRenderingComplete() {
         viewLifecycleOwner.lifecycleScope.launch {
+            // Cataract submit never uses the NCD risk algorithm, so useNcdRiskAlgorithm stays false;
+            // a follow-up visit only switches glucose to the follow-up thresholds, as on submit.
+            bpBgHighlighter.isFollowUpVisit = viewModel.getLastServiceHistory(MenuConstants.CATARACT_MENU_ID) != null
             prefillHeightAndWeightFromObservations()
         }
     }

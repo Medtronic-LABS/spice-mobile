@@ -890,6 +890,7 @@
     <string name="error_message_spinner">সঠিক অপশন নির্বাচন করুন</string>
     <string name="comma_symbol" translatable="false">, </string>
     <string name="average_bp_text">গড় রক্তচাপ</string>
+    <string name="average_bp_label">গড় রক্তচাপ -</string>
     <string name="bg_with_type">রক্তের গ্লুকোজ (%1$s)</string>
     <string name="pregnancy_signs">গর্ভাবস্থার বিপদ লক্ষণ</string>
     <string name="gestational_period">গর্ভাবস্থার বয়স</string>

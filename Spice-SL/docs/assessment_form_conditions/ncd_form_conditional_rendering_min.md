@@ -27,6 +27,9 @@ built. Sections are shown and hidden by tag: `formGenerator.getViewByTag(<id> + 
 | What | When |
 | --- | --- |
 | BMI recalculated | `Height` or `Weight` changes |
+| Average BP line under the readings (`bpLogDetails`) | shown once Reading 1 is complete (systolic and diastolic): "Average BP - sys/dia", the rounded mean of the complete readings (Reading 1 alone, or Reading 1 and 2), the same value as the summary page. Hidden while no reading is complete. Re-evaluated on every BP reading edit |
+| `(High Risk)` on the Average BP line + red BP input boxes | the rounded average meets the first-visit referral threshold (systolic `>= 140` or diastolic `>= 90`): the value and `(High Risk)` turn red, and the boxes of the high column(s) get a red border on every complete reading. On follow-up visits `(High Risk)` also shows when the NCD risk-algorithm result for the average is non-green, with no red box. Cleared as soon as the average no longer meets the threshold |
+| Red "(High Risk)" status on the blood glucose title + red border on its input (`glucose`) | glucose value meets the referral threshold for its unit/type (follow-up visits use the NCD risk-algorithm glucose result, symptoms ignored). Cleared when it no longer meets it. Independent of BP, so both can show |
 | Height/weight prefilled, height read-only | rendering completes **and** service history returns a pair (height non-null makes it read-only) |
 | SK spinner populated | user is FO/PO and the cache descriptor is a String |
 | SS spinner populated | same guards **and** an SK is already selected |

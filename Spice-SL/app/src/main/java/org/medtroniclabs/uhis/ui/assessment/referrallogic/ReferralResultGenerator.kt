@@ -647,9 +647,7 @@ class ReferralResultGenerator {
             referredReasonList.add(ReferredReason.SYMPTOMS)
         }
 
-        if (bpResult.first >= UpperLimitSystolic ||
-            bpResult.second >= UpperLimitDiastolic
-        ) {
+        if (isBpReferralRequired(bpResult)) {
             referredReasonList.add(ReferredReason.bloodPressure)
         }
 
@@ -725,7 +723,27 @@ class ReferralResultGenerator {
         }
     }
 
-    private fun isBloodGlucoseReferralRequired(
+    /**
+     * Returns true when the averaged blood pressure meets the NCD referral threshold
+     * (systolic >= [UpperLimitSystolic] or diastolic >= [UpperLimitDiastolic]).
+     */
+    fun isBpReferralRequired(bpResult: Pair<Int, Int>): Boolean = bpResult.first >= UpperLimitSystolic || bpResult.second >= UpperLimitDiastolic
+
+    /**
+     * Returns true when a single systolic reading meets the NCD referral threshold.
+     */
+    fun isSystolicHigh(systolic: Double?): Boolean = systolic != null && systolic >= UpperLimitSystolic
+
+    /**
+     * Returns true when a single diastolic reading meets the NCD referral threshold.
+     */
+    fun isDiastolicHigh(diastolic: Double?): Boolean = diastolic != null && diastolic >= UpperLimitDiastolic
+
+    /**
+     * Returns true when the blood glucose reading meets the NCD referral threshold
+     * for its unit and type.
+     */
+    fun isBloodGlucoseReferralRequired(
         bgResult: Triple<String?, String?, Double?>,
         isFollowUpVisit: Boolean,
     ): Boolean {

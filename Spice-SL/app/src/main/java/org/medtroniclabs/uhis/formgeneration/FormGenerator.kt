@@ -199,8 +199,8 @@ class FormGenerator(
     private val infoSuffix = DefinedParams.INFORMATION
     private val infoSuffixText = AssessmentDefinedParams.infoSuffixText
     private val generateNationalIdSuffix = "generateNationalId"
-    private val diastolicSuffix = "DiastolicSuffix"
-    private val systolicSuffix = "SystolicSuffix"
+    val diastolicSuffix = "DiastolicSuffix"
+    val systolicSuffix = "SystolicSuffix"
     private val pulseSuffix = "PulseSuffix"
     val lastMealTypeMeridiem = Screening.lastMealTypeMeridiem
     val lastMealTypeDateSuffix = Screening.lastMealTypeDateSuffix
@@ -825,6 +825,7 @@ class FormGenerator(
             binding.root.tag = id + rootSuffix
             binding.tvErrorMessage.tag = id + errorSuffix
             binding.tvInstructionBloodPressure.tag = id + titleSuffix
+            binding.tvAverageBp.tag = id + AssessmentDefinedParams.BP_AVERAGE_SUFFIX
             "${0}-$diastolicSuffix".also { binding.etDiastolicOne.tag = it }
             "${0}-$systolicSuffix".also { binding.etSystolicOne.tag = it }
             "${0}-$pulseSuffix".also { binding.etPulseOne.tag = it }
@@ -999,6 +1000,7 @@ class FormGenerator(
         }
 
         validateInputs(bpFieldId)
+        callback?.invoke(resultHashMap, bpFieldId)
     }
 
     private fun createTimeView(formLayout: FormLayout) {

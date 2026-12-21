@@ -503,6 +503,7 @@ object AssessmentDefinedParams {
 
     const val BP_LOG = "bpLog"
     const val BP_LOG_DETAILS = "bpLogDetails"
+    const val BP_AVERAGE_SUFFIX = "BpAverage"
     const val AVG_BLOOD_PRESSURE = "avgBloodPressure"
 
     const val CVD_RISK = "cvdRisk"

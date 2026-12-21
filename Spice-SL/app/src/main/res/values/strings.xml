@@ -908,6 +908,7 @@
     <string name="error_message_spinner">Please select a valid option</string>
     <string name="comma_symbol" translatable="false">,&#160;</string>
     <string name="average_bp_text">Average Blood Pressure</string>
+    <string name="average_bp_label">Average BP -</string>
     <string name="bg_with_type">Blood Glucose (%1$s)</string>
     <string name="pregnancy_signs">Pregnancy Danger Signs</string>
     <string name="gestational_period">Gestational Age</string>
