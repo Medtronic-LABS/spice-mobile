@@ -34,6 +34,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled = true
         resValue("color", "toolbar_color", "#2514BE")
+        // Off while the backend cannot send the password reset SMS.
+        buildConfigField("boolean", "FORGOT_PASSWORD_ENABLED", "false")
     }
 
     lint {
