@@ -218,7 +218,7 @@ interface MetaDataDAO {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertDosageFrequencyList(list: ArrayList<DosageFrequency>)
 
-    @Query("SELECT * FROM dosage_frequency_entity ")
+    @Query("SELECT * FROM dosage_frequency_entity ORDER BY displayOrder")
     suspend fun getDosageFrequencyList(): List<DosageFrequency>
 
     @Query("DELETE FROM dosage_frequency_entity")
