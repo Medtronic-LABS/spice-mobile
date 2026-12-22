@@ -42,6 +42,7 @@ data class HouseHold(
     @ColumnInfo(name = "updated_at")
     val updatedAt: Long? = null,
     val version: String? = null,
+    val formVersion: Long? = null,
     val lastUpdated: String? = null,
     @ColumnInfo("disability_persons_count")
     var disabilityPersonsCount: Int? = null,
@@ -84,6 +85,7 @@ data class HouseHold(
             latitude = this.latitude,
             longitude = this.longitude,
             version = this.version,
+            formVersion = this.formVersion,
             lastUpdated = this.lastUpdated,
             disabilityPersonsCount = this.disabilityPersonsCount,
             householdHeadOccupation = this.householdHeadOccupation,

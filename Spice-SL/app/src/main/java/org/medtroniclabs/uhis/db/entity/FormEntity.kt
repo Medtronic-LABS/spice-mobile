@@ -11,4 +11,6 @@ data class FormEntity(
     val formType: String,
     val workflowName: String? = null,
     val clinicalWorkflowId: Long? = null,
+    /** Version supplied by the server; the publication API must issue positive revision numbers. */
+    val version: Long? = null,
 )

@@ -94,6 +94,9 @@ interface ApiService {
     @POST("/spice-service/static-data/user-data")
     suspend fun getMetaDataInformation(): Response<APIResponse<MetaDataResponse>>
 
+    @GET("/spice-service/static-data/config-version")
+    suspend fun getConfigVersion(): Response<APIResponse<Long>>
+
     @POST("/spice-service/static-data/form-data")
     suspend fun getForms(
         @Body formRequest: FormRequest,

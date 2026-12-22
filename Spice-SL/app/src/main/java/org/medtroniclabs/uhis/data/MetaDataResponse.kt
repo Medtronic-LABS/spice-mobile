@@ -1,5 +1,6 @@
 package org.medtroniclabs.uhis.data
 
+import com.google.gson.JsonObject
 import com.google.gson.annotations.SerializedName
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.data.model.ShasthyaKormi
@@ -42,6 +43,8 @@ data class MetaDataResponse(
     val shasthyaKormis: List<ShasthyaKormi>? = null,
     val features: List<FeatureFlag?>? = null,
     val remainingAttemptsCountByType: RemainingAttemptsCountByType? = null,
+    // Omitted by the server while its config-version flag is off.
+    val configVersion: Long? = null,
 )
 
 /**
@@ -115,6 +118,12 @@ data class ClinicalWorkflow(
     val deleted: Boolean? = false,
     val displayOrder: Int,
     val conditions: ArrayList<ClinicalWorkflowCondition>? = null,
+)
+
+data class WorkflowManifest(
+    val clinicalWorkflowId: Long,
+    val manifest: JsonObject? = null,
+    val manifestVersion: Int? = null,
 )
 
 data class ClinicalWorkflowCondition(
@@ -226,6 +235,8 @@ data class FormRequest(
 data class FormResponse(
     val formData: List<FormData>? = null,
     val clinicalTools: List<ClinicalWorkflow>? = null,
+    val workflowManifests: List<WorkflowManifest>? = null,
+    val riskBands: JsonObject? = null,
     val id: Long,
     val enrollment: NcdFormData? = null,
     val screening: NcdFormData? = null,
@@ -257,6 +268,7 @@ data class FormData(
     val formType: String,
     val workflowName: String? = null,
     val clinicalWorkflowId: Long? = null,
+    val version: Long? = null,
 )
 
 data class FormMetaRequest(

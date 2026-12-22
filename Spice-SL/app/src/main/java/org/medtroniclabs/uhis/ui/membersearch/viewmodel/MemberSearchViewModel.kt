@@ -34,6 +34,8 @@ import org.medtroniclabs.uhis.ui.BaseFilterViewModel
 import org.medtroniclabs.uhis.ui.membersearch.datasource.MemberSearchDataSource
 import org.medtroniclabs.uhis.ui.membersearch.model.MemberSearchListItem
 import org.medtroniclabs.uhis.ui.membersearch.model.MemberSearchParams
+import org.medtroniclabs.uhis.ui.services.ServiceFilterGating
+import org.medtroniclabs.uhis.workflow.WorkflowRegistry
 import timber.log.Timber
 import javax.inject.Inject
 import kotlin.time.measureTimedValue
@@ -102,6 +104,7 @@ class MemberSearchViewModel @Inject constructor(
     val membersFlow: Flow<PagingData<MemberSearchListItem>> =
         searchParams
             .flatMapLatest { params ->
+                metaRepository.ensureWorkflowRegistry()
                 Pager(
                     config = PagingConfig(pageSize = LIST_LIMIT),
                     pagingSourceFactory = {
@@ -114,11 +117,12 @@ class MemberSearchViewModel @Inject constructor(
             }
 
     init {
-        initializeAllowedDropdown()
         observeSearch { query ->
             updateFilter(search = query)
         }
         viewModelScope.launch(dispatcherIO) {
+            metaRepository.ensureWorkflowRegistry()
+            initializeAllowedDropdown()
             searchParams.collectLatest { params ->
                 refreshStaticFilterCounts(params)
             }
@@ -129,10 +133,7 @@ class MemberSearchViewModel @Inject constructor(
      * Populates [staticFilters] with FO/PO member-type options shown in the dropdown.
      */
     private fun initializeAllowedDropdown() {
-        staticFilters.add(ServiceStaticFilter.ALL_MEMBERS)
-        staticFilters.add(ServiceStaticFilter.NCD_SERVICES)
-        staticFilters.add(ServiceStaticFilter.CATARACT_SCREENING)
-        staticFilters.add(ServiceStaticFilter.EYE_SCREENING)
+        staticFilters.addAll(ServiceFilterGating.forMemberSearch(WorkflowRegistry.enabledCapabilities(), WorkflowRegistry.usesManifests()))
     }
 
     /**

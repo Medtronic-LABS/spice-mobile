@@ -5,6 +5,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowConditionEntity
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowEntity
@@ -59,6 +60,13 @@ interface MetaDataDAO {
     @Query("DELETE FROM MenuEntity")
     suspend fun deleteAllMenus()
 
+    /** Delete + insert in one Room transaction so an interrupted re-pull never leaves the menu empty. */
+    @Transaction
+    suspend fun replaceMenus(menus: List<MenuEntity>) {
+        deleteAllMenus()
+        menus.forEach { insertMenus(it) }
+    }
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertUserProfileDetails(userProfileEntity: UserProfileEntity)
 
@@ -74,6 +82,27 @@ interface MetaDataDAO {
     @Query("DELETE FROM ClinicalWorkflowEntity")
     suspend fun deleteAllClinicalWorkflow()
 
+    /** Delete + insert in one Room transaction so a failed insert rolls the delete back. */
+    @Transaction
+    suspend fun replaceClinicalWorkflows(
+        workflows: List<ClinicalWorkflowEntity>,
+        conditions: List<ClinicalWorkflowConditionEntity>,
+    ) {
+        deleteAllClinicalWorkflow()
+        deleteClinicalWorkflowConditions()
+        saveClinicalWorkflows(workflows)
+        insertClinicalWorkflowConditions(conditions)
+    }
+
+    @Transaction
+    suspend fun replaceForms(forms: List<FormEntity>) {
+        deleteAllForms()
+        saveForms(forms)
+    }
+
+    @Query("SELECT * FROM FormEntity WHERE formType = :formType LIMIT 1")
+    suspend fun getFormEntityOrNull(formType: String): FormEntity?
+
     @Query("SELECT id FROM ClinicalWorkflowEntity")
     suspend fun getAllClinicalWorkflowIds(): List<Int>
 
@@ -83,10 +112,10 @@ interface MetaDataDAO {
     @Query("DELETE FROM FormEntity")
     suspend fun deleteAllForms()
 
-    @Query("SELECT formInput FROM FormEntity where formType =:formType")
+    @Query("SELECT * FROM FormEntity where formType =:formType")
     suspend fun getFormData(
         formType: String,
-    ): String
+    ): FormEntity
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSymptoms(symptomEntity: List<SignsAndSymptomsEntity>)

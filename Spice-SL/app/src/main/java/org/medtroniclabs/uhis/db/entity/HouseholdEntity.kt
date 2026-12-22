@@ -42,6 +42,8 @@ data class HouseholdEntity(
     @ColumnInfo("longitude")
     var longitude: Double = 0.0,
     val version: String? = null,
+    /** Version of the registration form displayed for this local save; unknown for legacy/bundled forms. */
+    var formVersion: Long? = null,
     val lastUpdated: String? = null,
     @ColumnInfo("disability_persons_count")
     var disabilityPersonsCount: Int? = null,

@@ -3,6 +3,8 @@ package org.medtroniclabs.uhis.repo
 import org.medtroniclabs.uhis.data.ClinicalWorkflow
 import org.medtroniclabs.uhis.data.Menu
 import org.medtroniclabs.uhis.ui.MenuConstants
+import org.medtroniclabs.uhis.workflow.WorkflowCapabilities
+import org.medtroniclabs.uhis.workflow.WorkflowRole
 
 /**
  * Applies role-based visibility rules before clinical workflows are persisted locally.
@@ -20,8 +22,15 @@ internal object WorkflowMenuPolicy {
         isSk: Boolean,
         isFoOrPo: Boolean,
         isChcp: Boolean,
+        capabilities: WorkflowCapabilities? = null,
     ): Boolean =
         when {
+            // NCD_360 is a facility marker, never a tile, whatever any manifest says.
+            clinicalWorkflow.isNCD360() -> false
+
+            // The manifest says which roles get the tile. Without one (an older server) the rules below apply.
+            capabilities != null -> WorkflowRole.of(isSk, isFoOrPo, isChcp) in capabilities.tileRoles
+
             // Cataract workflows are restricted to Field/Program Organizers.
             clinicalWorkflow.matches(MenuConstants.CATARACT_MENU_ID) && !isFoOrPo -> false
 

@@ -2,6 +2,7 @@ package org.medtroniclabs.uhis.ui.assessment.rmnch
 
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.db.entity.PregnancyDetail
+import org.medtroniclabs.uhis.workflow.VisitRules
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -10,8 +11,8 @@ import java.time.ZoneId
  * Keeps service-recipient SQL filters and RMNCH workflow menu gating aligned.
  */
 object PregnancyCohortRules {
-    const val OVERDUE_GRACE_DAYS = 45L
-    const val POSTNATAL_WINDOW_DAYS = 42L
+    val OVERDUE_GRACE_DAYS: Long get() = VisitRules.overdueGraceDays
+    val POSTNATAL_WINDOW_DAYS: Long get() = VisitRules.postnatalWindowDays
 
     /**
      * Ongoing, unclosed pregnancy: has an LMP, no delivery/abortion recorded yet,

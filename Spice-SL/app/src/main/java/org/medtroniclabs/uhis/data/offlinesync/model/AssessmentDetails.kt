@@ -21,4 +21,5 @@ data class AssessmentDetails(
     var longitude: Double = 0.0,
     val txnId: String? = null,
     val shasthyaShebikaId: String? = null,
+    val version: Long? = null,
 )

@@ -299,6 +299,17 @@ object AnalyticsDefinedParams {
     const val RESYNC_FAILED_ROWS_DROPPED = "failedRowsDropped"
     const val RESYNC_UPLOAD_RESOLVED = "uploadResolved"
 
+    // Server-driven clinical config. One event when a phone stores a config version, one per process
+    // while it keeps that version, and one per form when the server copy is missing or unsafe and the
+    // bundled copy is used. The version stays in ConfigVersionStore as well; these events are what
+    // leaves the device.
+    const val CONFIG_VERSION_APPLIED = "Config Version Applied"
+    const val CONFIG_VERSION_IN_USE = "Config Version In Use"
+    const val FORM_BUNDLED_FALLBACK = "Form Bundled Fallback"
+    const val FORM_KEY = "formKey"
+    const val FORM_FALLBACK_REASON = "fallbackReason"
+    const val APPLIED_CONFIG_VERSION = "appliedConfigVersion"
+
     const val DEVICE_SYSTEM_INFO = "device_system_info"
     const val TOTAL_DEVICE_STORAGE = "totalDeviceStorage"
     const val AVAILABLE_DEVICE_STORAGE = "availableDeviceStorage"

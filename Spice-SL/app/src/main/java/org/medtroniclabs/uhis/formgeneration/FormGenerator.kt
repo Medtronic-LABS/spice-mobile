@@ -105,6 +105,7 @@ import org.medtroniclabs.uhis.formgeneration.config.DefinedParams.VISIBLE
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams.WEEK_KEY
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams.YEAR_KEY
 import org.medtroniclabs.uhis.formgeneration.config.EditTextOptionType
+import org.medtroniclabs.uhis.formgeneration.config.ViewType
 import org.medtroniclabs.uhis.formgeneration.config.ViewType.VIEW_INFORMATION_LABEL
 import org.medtroniclabs.uhis.formgeneration.config.ViewType.VIEW_TYPE_DIALOG_CHECKBOX
 import org.medtroniclabs.uhis.formgeneration.config.ViewType.VIEW_TYPE_EXPANDABLE_INSTRUCTION
@@ -245,7 +246,19 @@ class FormGenerator(
         )
     }
 
-    fun populateViews(serverData: List<FormLayout>) {
+    /**
+     * Drops fields whose view type this app version cannot render, so a newer server config does
+     * not crash an older app.
+     */
+    private fun withoutUnknownViewTypes(layouts: List<FormLayout>): List<FormLayout> =
+        layouts.filter {
+            (it.viewType in ViewType.KNOWN).also { known ->
+                if (!known) Timber.w("Skipping field id=\"${it.id}\" with unknown viewType=\"${it.viewType}\"")
+            }
+        }
+
+    fun populateViews(allLayouts: List<FormLayout>) {
+        val serverData = withoutUnknownViewTypes(allLayouts)
         this.serverData = serverData
         parentLayout.removeAllViews()
         serverData.forEach { formLayout ->
@@ -287,7 +300,7 @@ class FormGenerator(
                 binding.etUserInput.hint = if (translate) hintCulture ?: it else it
             }
             binding.tvErrorMessage.tag = id + errorSuffix
-            binding.tvTitle.text = if (translate) titleCulture ?: title else title
+            binding.tvTitle.text = translateTitle(titleCulture, title, translate)
             binding.tvTitle.tag = id + titleSuffix
 
             binding.etUserInputHolder.safeClickListener {
@@ -333,11 +346,7 @@ class FormGenerator(
             setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.llFamilyRoot.tag = id
-            if (translate) {
-                binding.cardTitle.text = titleCulture ?: title
-            } else {
-                binding.cardTitle.text = title
-            }
+            binding.cardTitle.text = translateTitle(titleCulture, title, translate)
             if (parentLayout.findViewWithTag<LinearLayout>(id) == null) {
                 parentLayout.addView(binding.root)
             }
@@ -852,7 +861,7 @@ class FormGenerator(
                     instructionsCulture?.let {
                         listener.onInstructionClicked(
                             id = id,
-                            title = titleCulture ?: title,
+                            title = translateTitle(titleCulture, title, translate),
                             informationList = it,
                             description = getString(R.string.bp_measure),
                         )
@@ -1944,11 +1953,7 @@ class FormGenerator(
         formLayout.apply {
             binding.root.tag = id + rootSuffix
             binding.tvTitle.tag = id
-            if (translate) {
-                binding.tvTitle.text = titleCulture ?: title
-            } else {
-                binding.tvTitle.text = title
-            }
+            binding.tvTitle.text = translateTitle(titleCulture, title, translate)
             if (displayAsterisk) {
                 binding.tvTitle.markMandatory()
             } else {
@@ -2007,11 +2012,7 @@ class FormGenerator(
                 }
             }
             binding.tvErrorMessage.tag = id + errorSuffix
-            if (translate) {
-                binding.tvTitle.text = titleCulture ?: title
-            } else {
-                binding.tvTitle.text = title
-            }
+            binding.tvTitle.text = translateTitle(titleCulture, title, translate)
             binding.tvTitle.tag = id + titleSuffix
 
             binding.etUserInputHolder.safeClickListener {
@@ -4867,9 +4868,10 @@ class FormGenerator(
     }
 
     fun populateEditableViews(
-        serverData: List<FormLayout>,
+        allLayouts: List<FormLayout>,
         mentalHealthEditList: java.util.ArrayList<Map<String, Any>>? = null,
     ) {
+        val serverData = withoutUnknownViewTypes(allLayouts)
         this.serverData =
             serverData.filter { it.viewType != VIEW_TYPE_FORM_CARD_FAMILY && it.isEditable }
         this.mentalHealthEditList = mentalHealthEditList?.let {

@@ -1,5 +1,7 @@
 package org.medtroniclabs.uhis.ui.assessment.referrallogic
 
+import org.medtroniclabs.uhis.common.RiskBands
+
 /**
  * Red risk algorithm applied for NCD 2nd visit onwards.
  *
@@ -47,24 +49,27 @@ object NCDReferralColorEvaluator {
         val yellowPriority: YellowPriority? = null,
     )
 
+    /**
+     * The thresholds come from [RiskBands] (the server's, else the values this app had before they became data).
+     */
     private object Thresholds {
         const val MGDL_TO_MMOL = 18.0182
-        const val HYPOGLYCEMIA_MMOL = 3.9
-        const val DIABETES_RED_MMOL = 27.8
-        const val DIABETES_ORANGE_LOW_MMOL = 16.7
-        const val DIABETES_YELLOW_HIGH_MMOL = 13.9
-        const val FBS_YELLOW_LOW_MMOL = 7.0
-        const val RBS_GREEN_HIGH_MMOL = 9.9
-        const val LOW_GLUCOSE_BAND_HIGH_MMOL = 4.5
+        val HYPOGLYCEMIA_MMOL get() = RiskBands.glucose("hypoglycemia")
+        val DIABETES_RED_MMOL get() = RiskBands.glucose("highAbove")
+        val DIABETES_ORANGE_LOW_MMOL get() = RiskBands.glucose("higherModerateFrom")
+        val DIABETES_YELLOW_HIGH_MMOL get() = RiskBands.glucose("moderateFrom")
+        val FBS_YELLOW_LOW_MMOL get() = RiskBands.glucose("appFbsRaisedFrom")
+        val RBS_GREEN_HIGH_MMOL get() = RiskBands.glucose("appRbsRaisedAbove")
+        val LOW_GLUCOSE_BAND_HIGH_MMOL get() = RiskBands.glucose("appLowBandTo")
 
-        const val BP_CRISIS_SYSTOLIC = 180
-        const val BP_CRISIS_DIASTOLIC = 110
-        const val BP_HYPOTENSION_SYSTOLIC = 90
-        const val BP_HYPOTENSION_DIASTOLIC = 60
-        const val BP_YELLOW_LOWER_SYSTOLIC_MAX = 159
-        const val BP_YELLOW_LOWER_DIASTOLIC_MAX = 99
-        const val BP_NORMAL_SYSTOLIC_MAX = 140
-        const val BP_NORMAL_DIASTOLIC_MAX = 90
+        val BP_CRISIS_SYSTOLIC get() = RiskBands.bp("crisisSystolic")
+        val BP_CRISIS_DIASTOLIC get() = RiskBands.bp("crisisDiastolic")
+        val BP_HYPOTENSION_SYSTOLIC get() = RiskBands.bp("hypotensionSystolic")
+        val BP_HYPOTENSION_DIASTOLIC get() = RiskBands.bp("hypotensionDiastolic")
+        val BP_YELLOW_LOWER_SYSTOLIC_MAX get() = RiskBands.bp("highSystolic") - 1
+        val BP_YELLOW_LOWER_DIASTOLIC_MAX get() = RiskBands.bp("highDiastolic") - 1
+        val BP_NORMAL_SYSTOLIC_MAX get() = RiskBands.bp("raisedSystolic")
+        val BP_NORMAL_DIASTOLIC_MAX get() = RiskBands.bp("raisedDiastolic")
     }
 
     private object Colors {

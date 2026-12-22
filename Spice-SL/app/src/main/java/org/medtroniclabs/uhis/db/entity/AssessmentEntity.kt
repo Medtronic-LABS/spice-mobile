@@ -36,6 +36,8 @@ data class AssessmentEntity(
     var txnId: String? = null,
     @ColumnInfo(name = ASSESSMENT_COLUMN_SHASTHYA_SHEBIKA_ID)
     val shasthyaShebikaId: String? = null,
+    /** Server version of the form this assessment was captured on; null for a bundled or legacy form. */
+    val version: Long? = null,
 ) : BaseEntity()
 
 const val ASSESSMENT_COLUMN_SHASTHYA_SHEBIKA_ID = "shasthyaShebikaId"

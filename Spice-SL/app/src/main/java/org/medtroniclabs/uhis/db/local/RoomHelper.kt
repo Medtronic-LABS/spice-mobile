@@ -189,6 +189,8 @@ interface RoomHelper {
 
     suspend fun deleteAllMenus()
 
+    suspend fun replaceMenus(menus: List<MenuEntity>)
+
     suspend fun saveUserProfileDetails(userProfileEntity: UserProfileEntity)
 
     suspend fun deleteAllUserProfileDetails()
@@ -205,7 +207,19 @@ interface RoomHelper {
 
     suspend fun deleteAllForms()
 
-    suspend fun getFormData(formType: String): String
+    suspend fun replaceForms(forms: List<FormEntity>)
+
+    suspend fun replaceClinicalWorkflows(
+        workflows: List<ClinicalWorkflowEntity>,
+        conditions: List<ClinicalWorkflowConditionEntity>,
+    )
+
+    suspend fun getFormData(formType: String): FormEntity
+
+    /**
+     * Returns the server copy of a form, or null when none is stored.
+     */
+    suspend fun getFormEntityOrNull(formType: String): FormEntity?
 
     suspend fun insertSymptoms(symptomEntity: List<SignsAndSymptomsEntity>)
 

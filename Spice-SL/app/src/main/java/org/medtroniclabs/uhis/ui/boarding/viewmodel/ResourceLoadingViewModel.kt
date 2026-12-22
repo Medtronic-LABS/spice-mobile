@@ -75,6 +75,7 @@ class ResourceLoadingViewModel @Inject constructor(
                 metaRepository.getMetaDataInformation(
                     changeFacility,
                     onSyncProgress,
+                    storeLocationData = true,
                 ),
             )
         }

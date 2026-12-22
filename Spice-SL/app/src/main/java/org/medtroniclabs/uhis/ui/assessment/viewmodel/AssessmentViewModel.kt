@@ -205,6 +205,7 @@ class AssessmentViewModel @Inject constructor(
             return
         }
         viewModelScope.launch(dispatcherIO) {
+            metaRepository.ensureWorkflowRegistry()
             memberDetailsLiveData.postLoading()
             memberDetailsLiveData.postValue(
                 memberRegistrationRepository.getAssessmentMemberDetails(
@@ -225,9 +226,13 @@ class AssessmentViewModel @Inject constructor(
             return
         }
 
+        // Save the displayed version even if a config refresh has replaced the cached form.
+        val displayedFormVersion = formLayoutsLiveData.value?.data?.version
+
         viewModelScope.launch(dispatcherIO) {
             var assessmentPersisted = false
             try {
+                metaRepository.ensureWorkflowRegistry()
                 val memberDetails = memberDetailsLiveData.value?.data
                 if (memberDetails == null) {
                     assessmentSaveStarted.set(false)
@@ -265,6 +270,7 @@ class AssessmentViewModel @Inject constructor(
                     assessmentHoursMagnitude,
                     assessmentMinutesMagnitude,
                     shasthyaShebikaId = shasthyaShebikaId,
+                    version = displayedFormVersion,
                 )
                 // Once the row exists, a later history or side-effect error must not allow a second insert.
                 assessmentPersisted = assessmentResult.isSuccess()
@@ -484,23 +490,21 @@ class AssessmentViewModel @Inject constructor(
         if (menuId == RMNCH.CHILD_MENU.uppercase(Locale.getDefault())) {
             memberDetailsLiveData.value?.data?.dateOfBirth?.let {
                 DateUtils.calculateAgeInMonths(it)?.let { pair ->
-                    if (pair.first <= RMNCH.childHoodVisitMaxMonth) {
-                        RMNCH
-                            .calculateNextChildHoodVisitDate(
-                                age = pair.first,
-                                birthDate = pair.second,
-                            )?.let { visitDate ->
-                                otherDetails[AssessmentDefinedParams.NextFollowupDate] =
-                                    DateUtils.convertDateTimeToDate(
-                                        DateUtils.getDateStringFromDate(
-                                            visitDate,
-                                            DateUtils.DATE_ddMMyyyy,
-                                        ),
+                    RMNCH
+                        .calculateNextChildHoodVisitDate(
+                            age = pair.first,
+                            birthDate = pair.second,
+                        )?.let { visitDate ->
+                            otherDetails[AssessmentDefinedParams.NextFollowupDate] =
+                                DateUtils.convertDateTimeToDate(
+                                    DateUtils.getDateStringFromDate(
+                                        visitDate,
                                         DateUtils.DATE_ddMMyyyy,
-                                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                                    )
-                            }
-                    }
+                                    ),
+                                    DateUtils.DATE_ddMMyyyy,
+                                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                                )
+                        }
                 }
             }
         }
@@ -789,20 +793,19 @@ class AssessmentViewModel @Inject constructor(
         formType: String,
         tbType: String? = null,
     ) {
-        viewModelScope.launch(dispatcherIO) {
-            formLayoutsLiveData.postLoading()
-            val formData = assessmentRepository.getFormData(formType, tbType)
-            applyBdCampFieldVisibility(formData, formType)
-            formLayoutsLiveData.postValue(formData)
+        // After Submit, keep the forms the visit was filled with, even if the screen is recreated.
+        if (assessmentSaveStarted.get()) {
+            return
         }
-    }
 
-    /**
-     * Loads summary counselling rules for the open assessment.
-     */
-    fun getSummaryFormData(formType: String) {
         viewModelScope.launch(dispatcherIO) {
-            summaryFormLayoutsLiveData.postValue(assessmentRepository.getSummaryFormData(formType))
+            metaRepository.ensureWorkflowRegistry()
+            formLayoutsLiveData.postLoading()
+            // The counselling form is loaded here too, so the summary screen does not read a newer one.
+            val (formData, summaryData) = assessmentRepository.getFormWithSummary(formType, tbType)
+            applyBdCampFieldVisibility(formData, formType)
+            summaryFormLayoutsLiveData.postValue(summaryData)
+            formLayoutsLiveData.postValue(formData)
         }
     }
 
@@ -888,6 +891,7 @@ class AssessmentViewModel @Inject constructor(
         hhmLocalId: Long,
     ) {
         viewModelScope.launch(dispatcherIO) {
+            metaRepository.ensureWorkflowRegistry()
             memberClinicalLiveData.postValue(
                 memberRegistrationRepository.getPatientVisitCountByType(
                     type,
@@ -899,6 +903,7 @@ class AssessmentViewModel @Inject constructor(
 
     fun getPregnancyDetailInformation() {
         viewModelScope.launch(dispatcherIO) {
+            metaRepository.ensureWorkflowRegistry()
             memberDetailsLiveData.value?.data?.let { detail ->
                 pregnancyDetailLiveData.postValue(
                     memberRegistrationRepository.getPregnancyDetailByPatientId(detail.id),
@@ -909,6 +914,7 @@ class AssessmentViewModel @Inject constructor(
 
     fun getChildVisitDetailInformation() {
         viewModelScope.launch(dispatcherIO) {
+            metaRepository.ensureWorkflowRegistry()
             memberDetailsLiveData.value?.data?.let { detail ->
                 childVisitDetailLiveData.postValue(
                     memberRegistrationRepository.getChildVisitDetailByPatientId(detail.id),

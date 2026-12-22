@@ -99,6 +99,8 @@ when LMP is unavailable or parsing throws.
 | `GROUP_DANGER_SIGNS_RISK_IDENTIFICATION` | any of the three danger-sign fields is shown |
 | `ULTRASOUND`, `ANC_FROM_MEDICAL_DOCTOR` | age is non-null **and** `>= 28` weeks |
 
+**Server-editable (UHIS-3411).** For the fields in the gestational-age rows (edema, fundal height, folic acid, IFA, calcium, the three danger-sign fields, ultrasound, ANC-from-doctor), a `contextRule` on the form field replaces the rule in the table above: `{"context":"gestationalWeeks", greaterThan / greaterThanOrEqual / lessThan / lessThanOrEqual, "whenUnknown":"show"|"hide"}`. A field without one, or with another context, keeps the rule in the table. The visit-number rows and the danger-sign group row stay in code.
+
 A null gestational age is **not** neutral: it shows BMI, folic acid, IFA, calcium and
 danger-signs-12, and hides edema, fundal height, ultrasound and ANC-from-doctor.
 

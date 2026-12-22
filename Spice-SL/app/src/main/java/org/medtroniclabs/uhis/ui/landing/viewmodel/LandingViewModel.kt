@@ -16,6 +16,7 @@ import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.network.SingleLiveEvent
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.repo.AssessmentRepository
+import org.medtroniclabs.uhis.repo.ConfigRefreshResult
 import org.medtroniclabs.uhis.repo.MetaRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
 import javax.inject.Inject
@@ -86,6 +87,16 @@ class LandingViewModel @Inject constructor(
         withContext(dispatcherIO) {
             metaRepository.checkAppVersion()
         }
+
+    /** App-foreground config version check; swallows all failures. */
+    fun refreshConfigIfVersionChanged() {
+        viewModelScope.launch(dispatcherIO) {
+            // The Home screen loads its menu once; after a real re-pull, reload it quietly (no spinner) so the change shows.
+            if (metaRepository.refreshConfigIfVersionChanged() == ConfigRefreshResult.REFRESHED) {
+                menuListLiveData.postValue(metaRepository.getMenu())
+            }
+        }
+    }
 
     fun isNonProdEnv() = isNonProd
 }

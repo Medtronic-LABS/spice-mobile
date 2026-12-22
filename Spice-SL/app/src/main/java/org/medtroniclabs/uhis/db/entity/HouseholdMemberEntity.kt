@@ -56,6 +56,8 @@ data class HouseholdMemberEntity(
     var patientId: String? = null,
     var isActive: Boolean = true,
     val version: String? = null,
+    /** Version of the registration form displayed for this local save; unknown for legacy/bundled forms. */
+    var formVersion: Long? = null,
     val lastUpdated: String? = null,
     var motherReferenceId: Long? = null,
     var deceasedReason: String? = null,

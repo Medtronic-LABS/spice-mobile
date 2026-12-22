@@ -135,6 +135,8 @@ interface ApiHelper {
 
     suspend fun checkAppVersion(): Response<APIResponse<Boolean>>
 
+    suspend fun getConfigVersion(): Response<APIResponse<Long>>
+
     suspend fun bpLogList(request: BPBGListModel): Response<APIResponse<BPBGListModel>>
 
     suspend fun glucoseLogList(request: BPBGListModel): Response<APIResponse<BPBGListModel>>

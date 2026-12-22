@@ -67,6 +67,9 @@ class ScheduledSyncWork @AssistedInject constructor(
         }
         analyticsRepository.logEvent(AnalyticsDefinedParams.SCHEDULED_SYNC_STARTED)
 
+        // 0. Config version check (no-op unless server sends a differing configVersion; never throws)
+        metaRepository.refreshConfigIfVersionChanged()
+
         // 1. Update status for old request Id
         if (!getSyncStatus()) {
             logScheduledSyncFailure("getSyncStatus")

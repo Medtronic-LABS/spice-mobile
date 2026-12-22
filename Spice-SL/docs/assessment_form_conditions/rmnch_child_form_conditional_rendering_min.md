@@ -73,6 +73,8 @@ The branches are `if` / `else if`, so exactly one applies:
 | `0`–`3` | `HOURS_BREAST_FEED_AFTER_BIRTH` | — |
 | `4`–`6` | **none** — no branch matches | — |
 
+**Server-editable (UHIS-3411).** A `contextRule` on a field of the child form (`{"context":"ageMonths", greaterThan / greaterThanOrEqual / lessThan / lessThanOrEqual}`) is applied after the branches below and decides whether that field is shown, for the seven fields in the table (`childFeedLast24Hrs`, `hrsBreastFed`, `monthAdditionalFeedGiven`, `childBreastFeeding`, `additionalFood24Hrs`, `receivedVaccine`, `dewormingMedicine`). A field without one keeps the behaviour in the table.
+
 Ages 4 to 6 months fall through every branch (`> 6` is false, `<= 3` is false), so no field
 is toggled and the layout renders as configured. Only the `> 18` branch hides anything; the
 others show fields without hiding the ones belonging to other age bands.

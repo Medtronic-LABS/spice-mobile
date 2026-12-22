@@ -34,7 +34,6 @@ import org.medtroniclabs.uhis.mappingkey.HouseHoldRegistration.SHASTHYA_KORMI_ID
 import org.medtroniclabs.uhis.mappingkey.HouseHoldRegistration.SHASTHYA_SHEBIKA_ID
 import org.medtroniclabs.uhis.model.AssessmentSummaryModel
 import org.medtroniclabs.uhis.ui.BaseFragment
-import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.assessment.AssessmentCommonUtils
 import org.medtroniclabs.uhis.ui.assessment.AssessmentCommonUtils.findValueByKey
 import org.medtroniclabs.uhis.ui.assessment.AssessmentCommonUtils.getSpinnerDisplayValue
@@ -104,7 +103,6 @@ class NCDAssessmentSummaryFragment : BaseFragment<FragmentBdNcdSummaryBinding>()
                 bindImportantCounselling()
             }
         }
-        viewModel.getSummaryFormData(MenuConstants.NCD_MENU_ID)
         initView()
         attachObservers()
     }

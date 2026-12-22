@@ -108,7 +108,7 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
                 IDENTITY_TYPE_FIELD -> onIdentityTypeSelected(map[id] as? String)
             }
         }
-        ncdFormViewModel.getFormFromAsset(requireContext(), REGISTRATION_FORM_ASSET)
+        ncdFormViewModel.getRegistrationForm(requireContext())
     }
 
     private fun attachObserver() {
@@ -431,7 +431,7 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
 
     /**
      * Generic [FormAutofill] only handles plain string EditText/Spinner and string single-selections.
-     * The community edit form ([REGISTRATION_FORM_ASSET]) also carries field types that need explicit
+     * The community edit form (`registration`) also carries field types that need explicit
      * prefill: the Date of Birth ([ViewType.VIEW_TYPE_FORM_AGE_OR_DOB]), numeric height/weight, and the
      * boolean Yes/No single-selections (smoking). This fills those from the patient details.
      */
@@ -686,7 +686,6 @@ class NCDPatientEditFragment : BaseFragment<FragmentNcdPatientEditBinding>(), Fo
 
     companion object {
         const val TAG = "NCDPatientEditFragment"
-        private const val REGISTRATION_FORM_ASSET = "registration.json"
         private const val DOB_FIELD = "dateOfBirth"
         private const val GENDER_FIELD = "gender"
         private const val IS_PREGNANT_FIELD = "isPregnant"

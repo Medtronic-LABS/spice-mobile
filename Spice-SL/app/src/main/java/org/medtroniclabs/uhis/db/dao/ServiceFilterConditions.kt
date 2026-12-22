@@ -4,6 +4,7 @@ import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.RoleConstant
 import org.medtroniclabs.uhis.mappingkey.MemberRegistration
 import org.medtroniclabs.uhis.model.services.ServiceStaticFilter
+import org.medtroniclabs.uhis.workflow.VisitRules
 
 /**
  * SQL condition and query fragments for service member filters.
@@ -38,18 +39,20 @@ object ServiceFilterConditions {
         """.trimIndent()
 
     /** Latest pregnancy is ongoing: valid LMP, no delivery/abortion; EDD not more than [PregnancyCohortRules.OVERDUE_GRACE_DAYS] overdue. */
-    const val ACTIVE_PREGNANCY =
-        "lp.lastMenstrualPeriod IS NOT NULL AND lp.lastMenstrualPeriod != '' " +
-            "AND (lp.dateOfDelivery IS NULL OR lp.dateOfDelivery = '') " +
-            "AND (lp.estimatedDeliveryDate IS NULL OR substr(lp.estimatedDeliveryDate, 1, 10) > date('now', '-45 days')) " +
-            "AND (lp.typeOfAbortion IS NULL OR lp.typeOfAbortion = '')"
+    val ACTIVE_PREGNANCY: String
+        get() =
+            "lp.lastMenstrualPeriod IS NOT NULL AND lp.lastMenstrualPeriod != '' " +
+                "AND (lp.dateOfDelivery IS NULL OR lp.dateOfDelivery = '') " +
+                "AND (lp.estimatedDeliveryDate IS NULL OR substr(lp.estimatedDeliveryDate, 1, 10) > date('now', '-${VisitRules.overdueGraceDays} days')) " +
+                "AND (lp.typeOfAbortion IS NULL OR lp.typeOfAbortion = '')"
 
-    const val HIGH_RISK_PREGNANT =
-        "$ACTIVE_PREGNANCY AND lp.highRiskPregnantWoman IS NOT NULL AND lp.highRiskPregnantWoman != ''"
+    val HIGH_RISK_PREGNANT: String
+        get() = "$ACTIVE_PREGNANCY AND lp.highRiskPregnantWoman IS NOT NULL AND lp.highRiskPregnantWoman != ''"
 
-    const val POSTNATAL =
-        "lp.dateOfDelivery IS NOT NULL AND lp.dateOfDelivery != '' " +
-            "AND substr(lp.dateOfDelivery, 1, 10) >= date('now', '-42 days')"
+    val POSTNATAL: String
+        get() =
+            "lp.dateOfDelivery IS NOT NULL AND lp.dateOfDelivery != '' " +
+                "AND substr(lp.dateOfDelivery, 1, 10) >= date('now', '-${VisitRules.postnatalWindowDays} days')"
 
     private const val AWAITING_DELIVERY =
         "(lp.dateOfDelivery IS NULL OR lp.dateOfDelivery = '') " +
@@ -60,11 +63,12 @@ object ServiceFilterConditions {
         "$AWAITING_DELIVERY " +
             "AND substr(lp.estimatedDeliveryDate, 1, 10) BETWEEN date('now') AND date('now', '+30 days')"
 
-    /** Past-due delivery within 45 days after EDD (day after EDD through EDD + 45 days). */
-    const val PENDING_DELIVERY =
-        "$AWAITING_DELIVERY " +
-            "AND substr(lp.estimatedDeliveryDate, 1, 10) < date('now') " +
-            "AND substr(lp.estimatedDeliveryDate, 1, 10) > date('now', '-45 days')"
+    /** Past-due delivery within the overdue grace after EDD (day after EDD through EDD + [VisitRules.overdueGraceDays] days). */
+    val PENDING_DELIVERY: String
+        get() =
+            "$AWAITING_DELIVERY " +
+                "AND substr(lp.estimatedDeliveryDate, 1, 10) < date('now') " +
+                "AND substr(lp.estimatedDeliveryDate, 1, 10) > date('now', '-${VisitRules.overdueGraceDays} days')"
 
     const val CHILDREN_UNDER_TWO = "substr(hhm.date_of_birth, 1, 10) > date('now', '-2 years')"
 
@@ -97,7 +101,8 @@ object ServiceFilterConditions {
         AND substr(hhm.date_of_birth, 1, 10) >= date('now', '-${MemberRegistration.MAX_AGE_PREGNANCY} years')
         """.trimIndent()
 
-    val FAMILY_PLANNING_ELIGIBLE = "$FAMILY_PLANNING_BASE AND NOT ($ACTIVE_PREGNANCY)"
+    val FAMILY_PLANNING_ELIGIBLE: String
+        get() = "$FAMILY_PLANNING_BASE AND NOT ($ACTIVE_PREGNANCY)"
 
     const val HAS_NCD_SERVICE_HISTORY = """
         EXISTS (

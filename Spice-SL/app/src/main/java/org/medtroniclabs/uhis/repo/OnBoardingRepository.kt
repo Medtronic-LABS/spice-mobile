@@ -37,7 +37,7 @@ class OnBoardingRepository @Inject constructor(
                 }
 
                 else -> {
-                    roomHelper.getFormData(formType)
+                    roomHelper.getFormData(formType).formInput
                 }
             }
             val formFieldsType = object : TypeToken<FormResponse>() {}.type

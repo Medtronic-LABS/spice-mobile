@@ -7,8 +7,10 @@ import org.medtroniclabs.uhis.db.entity.ASSESSMENT_COLUMN_SHASTHYA_SHEBIKA_ID
 import org.medtroniclabs.uhis.db.entity.COLUMN_TXN_ID
 import org.medtroniclabs.uhis.db.entity.EntitiesName.ASSESSMENT
 import org.medtroniclabs.uhis.db.entity.EntitiesName.CHILD_VISIT_DETAIL
+import org.medtroniclabs.uhis.db.entity.EntitiesName.CLINICAL_WORKFLOW_ENTITY
 import org.medtroniclabs.uhis.db.entity.EntitiesName.FOLLOW_UP
 import org.medtroniclabs.uhis.db.entity.EntitiesName.FOLLOW_UP_CALL
+import org.medtroniclabs.uhis.db.entity.EntitiesName.FORM_ENTITY
 import org.medtroniclabs.uhis.db.entity.EntitiesName.HOUSEHOLD
 import org.medtroniclabs.uhis.db.entity.EntitiesName.HOUSEHOLD_MEMBER
 import org.medtroniclabs.uhis.db.entity.EntitiesName.MEMBER_ASSESSMENT_HISTORY_ENTITY
@@ -371,10 +373,22 @@ object SpiceDatabaseMigration {
      * at submit time to its local assessment so the backend encounter id can be stamped on it once
      * the upload is confirmed. Existing rows start out NULL and keep relying on the
      * visitDate/serviceProvided fallback match, as before.
+     *
+     * Also adds the workflow manifest (JSON text and its version) to [CLINICAL_WORKFLOW_ENTITY], the
+     * server form version to [FORM_ENTITY], and the captured form version to [ASSESSMENT]. Config
+     * columns start NULL and are filled by the next config pull. Existing assessments keep a NULL
+     * version because their original form version is unknown. Household/member formVersion is separate
+     * from their existing FHIR record version and likewise remains NULL for existing records.
      */
     val MIGRATION_14_15 = object : Migration(14, 15) {
         override fun migrate(db: SupportSQLiteDatabase) {
             db.execSQL("ALTER TABLE $MEMBER_ASSESSMENT_HISTORY_ENTITY ADD COLUMN $MAH_COLUMN_LOCAL_ASSESSMENT_ID INTEGER;")
+            db.execSQL("ALTER TABLE $CLINICAL_WORKFLOW_ENTITY ADD COLUMN manifest TEXT;")
+            db.execSQL("ALTER TABLE $CLINICAL_WORKFLOW_ENTITY ADD COLUMN manifestVersion INTEGER;")
+            db.execSQL("ALTER TABLE $FORM_ENTITY ADD COLUMN version INTEGER;")
+            db.execSQL("ALTER TABLE $ASSESSMENT ADD COLUMN version INTEGER;")
+            db.execSQL("ALTER TABLE $HOUSEHOLD ADD COLUMN formVersion INTEGER;")
+            db.execSQL("ALTER TABLE $HOUSEHOLD_MEMBER ADD COLUMN formVersion INTEGER;")
         }
     }
 }

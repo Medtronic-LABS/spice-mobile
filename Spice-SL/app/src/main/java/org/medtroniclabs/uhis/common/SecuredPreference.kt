@@ -78,6 +78,15 @@ object SecuredPreference {
          * `saveClinicalWorkflowsInDb` in `MetaRepository`.
          */
         IS_NCD_360_ENABLED,
+
+        /**
+         * True when the last forms pull carried a workflow manifest list (even an empty one). Lets a cold start
+         * rebuild the registry from Room and still tell "no workflow enabled" from "older server".
+         */
+        WORKFLOW_MANIFESTS_PROVIDED,
+
+        /** Last server config version fully applied (forms/workflows/menus/manifests). Absent until the server sends one. */
+        APPLIED_CONFIG_VERSION,
         IS_TERMS_AND_CONDITIONS_APPROVED,
         LINKED_VILLAGE_IDS,
         USER_CULTURE,
@@ -518,7 +527,12 @@ object SecuredPreference {
         }
     }
 
-    fun clear(context: Context) {
+    fun clear(context: Context) =
+        clearWithFallback {
+            context.getSharedPreferences("SecuredPreference", Context.MODE_PRIVATE).edit { clear() }
+        }
+
+    internal fun clearWithFallback(clearFallback: () -> Unit) {
         val username = getString(EnvironmentKey.USERNAME.name)
         val phoneNumber = getString(EnvironmentKey.PHONE_NUMBER.name)
         val password = getString(EnvironmentKey.PASSWORD.name)
@@ -545,12 +559,17 @@ object SecuredPreference {
         // Kept so an offline login after a session expiry runs with the same feature flags.
         // Only an online login reloads them from user-data.
         val features = getStringArray(EnvironmentKey.FEATURES.name)
+        val riskBands = getString(RiskBands.PREFERENCE_KEY)
+        val appliedConfigVersion = if (contains(EnvironmentKey.APPLIED_CONFIG_VERSION.name)) {
+            getLong(EnvironmentKey.APPLIED_CONFIG_VERSION.name)
+        } else {
+            null
+        }
+        val manifestsProvided = getBoolean(EnvironmentKey.WORKFLOW_MANIFESTS_PROVIDED.name)
         try {
             preferences.edit { clear() }
         } catch (e: Exception) {
-            val sharedPreferences =
-                context.getSharedPreferences("SecuredPreference", Context.MODE_PRIVATE)
-            sharedPreferences.edit { clear() }
+            clearFallback()
         } finally {
             putString(EnvironmentKey.USERNAME.name, username)
             putString(EnvironmentKey.PHONE_NUMBER.name, phoneNumber)
@@ -575,6 +594,9 @@ object SecuredPreference {
             putBoolean(EnvironmentKey.IS_NON_COMMUNITY.name, nonCommunity)
             putBoolean(EnvironmentKey.IS_TERMS_AND_CONDITIONS_APPROVED.name, isTermsAndConditionsApproved)
             features?.let { saveStringArray(EnvironmentKey.FEATURES.name, it) }
+            putString(RiskBands.PREFERENCE_KEY, riskBands)
+            appliedConfigVersion?.let { putLong(EnvironmentKey.APPLIED_CONFIG_VERSION.name, it) }
+            putBoolean(EnvironmentKey.WORKFLOW_MANIFESTS_PROVIDED.name, manifestsProvided)
         }
     }
 

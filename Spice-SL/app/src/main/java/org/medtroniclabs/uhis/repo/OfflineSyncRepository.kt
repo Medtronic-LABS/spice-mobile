@@ -163,6 +163,7 @@ class OfflineSyncRepository @Inject constructor(
                 shasthyaShebikaId = entity.shasthyaShebikaId,
                 assessmentType = entity.assessmentType,
                 assessmentDetails = assessmentDetail,
+                version = entity.version,
                 patientStatus = entity.referralStatus,
                 referredReasons = entity.referredReason?.filter { it.isNotBlank() }?.joinToString(", "),
                 summary = entity.otherDetails?.let { JsonParser.parseString(it) },

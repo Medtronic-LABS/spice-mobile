@@ -801,6 +801,7 @@ class LandingActivity :
     override fun onResume() {
         super.onResume()
         resumeInProgressAppUpdateIfAny()
+        viewModel.refreshConfigIfVersionChanged()
     }
 
     // Individual fragments handle their own journey

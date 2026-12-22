@@ -14,8 +14,10 @@ import org.junit.runner.RunWith
 import org.medtroniclabs.uhis.db.entity.COLUMN_TXN_ID
 import org.medtroniclabs.uhis.db.entity.EntitiesName.ASSESSMENT
 import org.medtroniclabs.uhis.db.entity.EntitiesName.CHILD_VISIT_DETAIL
+import org.medtroniclabs.uhis.db.entity.EntitiesName.CLINICAL_WORKFLOW_ENTITY
 import org.medtroniclabs.uhis.db.entity.EntitiesName.COMMUNITY_PROFILE
 import org.medtroniclabs.uhis.db.entity.EntitiesName.FOLLOW_UP
+import org.medtroniclabs.uhis.db.entity.EntitiesName.FORM_ENTITY
 import org.medtroniclabs.uhis.db.entity.EntitiesName.HOUSEHOLD
 import org.medtroniclabs.uhis.db.entity.EntitiesName.HOUSEHOLD_MEMBER
 import org.medtroniclabs.uhis.db.entity.EntitiesName.MEMBER_ASSESSMENT_HISTORY_ENTITY
@@ -38,7 +40,8 @@ import java.io.IOException
  * [SpiceDatabaseMigration.MIGRATION_11_12], dropping the tables for entities with no remaining
  * DAO usage in [SpiceDatabaseMigration.MIGRATION_12_13], adding the ancBmi column to
  * PregnancyDetail in [SpiceDatabaseMigration.MIGRATION_13_14], and adding the localAssessmentId
- * column to MemberAssessmentHistoryEntity in [SpiceDatabaseMigration.MIGRATION_14_15].
+ * column to MemberAssessmentHistoryEntity, the manifest columns to ClinicalWorkflowEntity and the
+ * version columns to FormEntity and Assessment in [SpiceDatabaseMigration.MIGRATION_14_15].
  */
 @RunWith(AndroidJUnit4::class)
 class SpiceDatabaseMigrationTest {
@@ -450,8 +453,49 @@ class SpiceDatabaseMigrationTest {
 
     @Test
     @Throws(IOException::class)
-    fun migrate14To15_addsLocalAssessmentIdColumnAndKeepsExistingHistoryRows() {
+    fun migrate14To15_addsHistoryLinkAndVersionColumnsAndPreservesUnsyncedData() {
         helper.createDatabase(TEST_DB, 14).apply {
+            execSQL(
+                """
+                INSERT INTO $HOUSEHOLD (
+                    id, name, village_id, no_of_people, latitude, longitude, version, txnId,
+                    sync_status, created_by, updated_at, created_at
+                ) VALUES (1, 'QA household', 10, 2, 0, 0, 'record-v7', 'household-txn', 'NotSynced', 1, 1000, 1000)
+                """.trimIndent(),
+            )
+            execSQL(
+                """
+                INSERT INTO $HOUSEHOLD_MEMBER (
+                    id, name, date_of_birth, gender, isActive, latitude, longitude,
+                    id_type, is_house_hold_head, household_id, version, txnId,
+                    sync_status, created_by, updated_at, created_at
+                ) VALUES (1, 'QA member', '2000-01-01', 'male', 1, 0, 0,
+                    'national_id', 1, 1, 'record-v7', 'member-txn', 'NotSynced', 1, 1000, 1000)
+                """.trimIndent(),
+            )
+
+            execSQL(
+                """
+                INSERT INTO $CLINICAL_WORKFLOW_ENTITY (id, name, moduleType, workflowName, countryId, displayOrder)
+                VALUES (7, 'NCD', 'community', 'ncd', 1, 2)
+                """.trimIndent(),
+            )
+            execSQL(
+                """
+                INSERT INTO $FORM_ENTITY (id, formInput, formType, workflowName, clinicalWorkflowId)
+                VALUES (3, '{"formLayout":[]}', 'anc', 'RMNCH', 4)
+                """.trimIndent(),
+            )
+            execSQL(
+                """
+                INSERT INTO Assessment (
+                    id, householdMemberLocalId, villageId, assessmentType, assessmentDetails,
+                    isReferred, referralStatus, latitude, longitude, txnId,
+                    sync_status, created_by, updated_at, created_at
+                ) VALUES (7, 2, '1', 'ANC', '{"anc":{"weight":55}}',
+                    0, 'Recovered', 0, 0, 'original-txn', 'NotSynced', 1, 1000, 1000)
+                """.trimIndent(),
+            )
             execSQL(
                 """
                 INSERT INTO $MEMBER_ASSESSMENT_HISTORY_ENTITY (
@@ -472,6 +516,44 @@ class SpiceDatabaseMigrationTest {
                 SpiceDatabaseMigration.MIGRATION_14_15,
             )
 
+        listOf(HOUSEHOLD to "household-txn", HOUSEHOLD_MEMBER to "member-txn").forEach { (table, txn) ->
+            assertTrue(hasColumn(db, table, "formVersion"))
+            db.query("SELECT version, formVersion, txnId, sync_status FROM $table WHERE id = 1").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("record-v7", cursor.getString(0))
+                assertTrue(cursor.isNull(1))
+                assertEquals(txn, cursor.getString(2))
+                assertEquals("NotSynced", cursor.getString(3))
+            }
+        }
+
+        assertTrue(hasColumn(db, CLINICAL_WORKFLOW_ENTITY, "manifest"))
+        assertTrue(hasColumn(db, CLINICAL_WORKFLOW_ENTITY, "manifestVersion"))
+        db.query("SELECT workflowName, manifest, manifestVersion FROM $CLINICAL_WORKFLOW_ENTITY WHERE id = 7").use { cursor ->
+            assertTrue("workflow row should survive the migration", cursor.moveToFirst())
+            assertEquals("ncd", cursor.getString(0))
+            // Filled by the next config pull, which rewrites the table.
+            assertTrue(cursor.isNull(1))
+            assertTrue(cursor.isNull(2))
+        }
+
+        assertTrue(hasColumn(db, FORM_ENTITY, "version"))
+        db.query("SELECT formType, formInput, version FROM $FORM_ENTITY WHERE id = 3").use { cursor ->
+            assertTrue("form row should survive the migration", cursor.moveToFirst())
+            assertEquals("anc", cursor.getString(0))
+            assertEquals("{\"formLayout\":[]}", cursor.getString(1))
+            // Filled by the next config pull, which rewrites the table.
+            assertTrue(cursor.isNull(2))
+        }
+
+        assertTrue(hasColumn(db, ASSESSMENT, "version"))
+        db.query("SELECT assessmentDetails, txnId, sync_status, version FROM Assessment WHERE id = 7").use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals("{\"anc\":{\"weight\":55}}", cursor.getString(0))
+            assertEquals("original-txn", cursor.getString(1))
+            assertEquals("NotSynced", cursor.getString(2))
+            assertTrue(cursor.isNull(3))
+        }
         assertTrue(
             "$MEMBER_ASSESSMENT_HISTORY_ENTITY should have $MAH_COLUMN_LOCAL_ASSESSMENT_ID",
             hasColumn(db, MEMBER_ASSESSMENT_HISTORY_ENTITY, MAH_COLUMN_LOCAL_ASSESSMENT_ID),

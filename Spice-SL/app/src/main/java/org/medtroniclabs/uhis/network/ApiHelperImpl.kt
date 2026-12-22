@@ -151,6 +151,8 @@ class ApiHelperImpl @Inject constructor(
 
     override suspend fun checkAppVersion(): Response<APIResponse<Boolean>> = apiService.checkAppVersion()
 
+    override suspend fun getConfigVersion(): Response<APIResponse<Long>> = apiService.getConfigVersion()
+
     override suspend fun bpLogList(request: BPBGListModel): Response<APIResponse<BPBGListModel>> = apiService.bpLogList(request)
 
     override suspend fun glucoseLogList(request: BPBGListModel): Response<APIResponse<BPBGListModel>> = apiService.glucoseLogList(request)

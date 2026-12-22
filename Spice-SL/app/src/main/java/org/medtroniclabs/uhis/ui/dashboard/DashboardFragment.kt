@@ -32,8 +32,8 @@ import org.medtroniclabs.uhis.databinding.FragmentDashboardBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseFragment
-import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.dashboard.viewmodel.NCDDashBoardViewModel
+import org.medtroniclabs.uhis.workflow.WorkflowRegistry
 
 /**
  * In-app dashboard of locally computed KPI cards.
@@ -52,24 +52,19 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
     /** Lowercased clinical workflow slugs from forms sync; gates NCD / eye / cataract tiles. */
     private var clinicalWorkflowNamesLower: Set<String> = emptySet()
 
-    private fun workflowSlugsContain(vararg slug: String): Boolean = slug.any { candidate -> clinicalWorkflowNamesLower.contains(candidate.lowercase()) }
+    /** Inputs to [DashboardGating]; read when a card list is built, so role and facility changes are picked up. */
+    private fun gateContext() =
+        DashboardGateContext(
+            isSk = CommonUtils.isSk(),
+            isFoOrPo = CommonUtils.isFoOrPo(),
+            workflowSlugsLower = clinicalWorkflowNamesLower,
+            isNcd360Facility = viewModel.isNCD360Facility(),
+            isChcp = CommonUtils.isCHCP(),
+            capabilities = WorkflowRegistry.enabledCapabilities(),
+            manifestsEnabled = WorkflowRegistry.usesManifests(),
+        )
 
-    private fun hasNcdWorkflow(): Boolean = workflowSlugsContain(MenuConstants.NCD_MENU_ID)
-
-    private fun hasEyeCareWorkflow(): Boolean = workflowSlugsContain(MenuConstants.EYE_CARE_MENU_ID)
-
-    private fun hasCataractWorkflow(): Boolean = workflowSlugsContain(MenuConstants.CATARACT_MENU_ID)
-
-    /** FO/PO dashboard is limited to NCD, eye screening, and cataract KPIs only. */
-    private fun isFoOrPoDashboard(): Boolean = CommonUtils.isFoOrPo()
-
-    private fun shouldShowSkRmnchKpis(): Boolean = CommonUtils.isSk() && !isFoOrPoDashboard()
-
-    private fun shouldShowNcdKpis(): Boolean = isFoOrPoDashboard() || hasNcdWorkflow()
-
-    private fun shouldShowEyeCareKpis(): Boolean = isFoOrPoDashboard() || hasEyeCareWorkflow()
-
-    private fun shouldShowCataractKpis(): Boolean = isFoOrPoDashboard() || hasCataractWorkflow()
+    private fun shouldShowSkRmnchKpis(): Boolean = DashboardGating.showSkRmnchKpis(gateContext())
 
     private fun reboundDashboardAfterClinicalWorkflowsLoaded() {
         val resource = viewModel.userDashboardDetails.value
@@ -340,12 +335,13 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
             displayDashboardCards(customize, demographicRows(entity))
             return
         }
+        val gate = gateContext()
         val cardsByGroup = mapOf(
             DashboardProgrammeGroup.RMNCH to rmnchCards(entity),
             DashboardProgrammeGroup.NCD to ncdCards(entity),
             DashboardProgrammeGroup.EYE to eyeCards(entity),
             DashboardProgrammeGroup.CD to cdCards(entity),
-        )
+        ).mapValues { (_, cards) -> cards.filter { DashboardGating.isCardVisible(it.key, gate) } }
         val rows = if (shouldShowSkRmnchKpis()) {
             dashboardRowsForSelection(
                 selected = selectedProgrammeGroup,
@@ -377,9 +373,8 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
             ),
         ).map { DashboardRow.Card(it) }
 
-    private fun rmnchCards(entity: NCDUserDashboardResponse): List<DashboardCardItem> {
-        if (!shouldShowSkRmnchKpis()) return emptyList()
-        return listOf(
+    private fun rmnchCards(entity: NCDUserDashboardResponse): List<DashboardCardItem> =
+        listOf(
             dashboardCard(
                 DashboardConstants.CARD_PREGNANT_WOMEN_REGISTRATION,
                 R.string.pregnant_women_registration,
@@ -436,11 +431,9 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                 entity.familyPlanningCount,
             ),
         )
-    }
 
-    private fun ncdCards(entity: NCDUserDashboardResponse): List<DashboardCardItem> {
-        if (!shouldShowNcdKpis()) return emptyList()
-        val cards = listOf(
+    private fun ncdCards(entity: NCDUserDashboardResponse): List<DashboardCardItem> =
+        listOf(
             dashboardCard(
                 DashboardConstants.CARD_NCD_SCREENING,
                 R.string.dashboard_ncd_screening,
@@ -467,104 +460,77 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
                 entity.linkedToCareCount,
             ),
         )
-        // Non-NCD 360 facility: only Total NCD Services and NCD Referred apply (SK, PO/FO).
-        return DashboardNcdKpiPolicy.filterNcdCards(cards, viewModel.isNCD360Facility())
+
+    private fun eyeCards(entity: NCDUserDashboardResponse): List<DashboardCardItem> {
+        val isFoOrPo = CommonUtils.isFoOrPo()
+        // FO/PO also count presbyopia found in Cataract Screening. SK does not.
+        val presbyopiaCataractCount = if (isFoOrPo) entity.presbyopiaCataractCount else 0
+        return listOf(
+            // Eye Care visits plus NCD visits with an eye screening (see docs/dashboard_kpi_calculation.md).
+            dashboardCard(
+                DashboardConstants.CARD_TOTAL_EYE_SCREENING,
+                R.string.dashboard_total_eye_screening,
+                entity.eyeCareCount + entity.ncdEyeScreeningCount,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_TOTAL_PRESBYOPIA_POSITIVE,
+                if (isFoOrPo) {
+                    R.string.dashboard_presbyopia_positive
+                } else {
+                    R.string.dashboard_total_presbyopia_positive
+                },
+                entity.presbyopiaNcdCount + entity.presbyopiaEyeCareCount + presbyopiaCataractCount,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_PRESBYOPIA_POSITIVE_NCD,
+                R.string.dashboard_presbyopia_positive_ncd,
+                entity.presbyopiaNcdCount,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_PRESBYOPIA_POSITIVE_EYE_CARE_ONLY,
+                R.string.dashboard_presbyopia_positive_eye_care_only,
+                entity.presbyopiaEyeCareCount,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_GLASSES_SOLD,
+                if (isFoOrPo) {
+                    R.string.dashboard_glasses_sold
+                } else {
+                    R.string.dashboard_total_glass_sold
+                },
+                entity.glassesSoldCustomStatusCount,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_CATARACT_SCREENING,
+                R.string.dashboard_cataract_screening,
+                entity.cataractCount,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_CATARACT_IDENTIFIED,
+                R.string.dashboard_cataract_identified,
+                entity.cataractIdentifiedCount,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_NCD_IN_CATARACT_CAMP,
+                R.string.dashboard_ncd_in_cataract_camp,
+                entity.ncdServicesInCataractCampCount,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_REFERRED_FOR_OPERATION,
+                R.string.dashboard_referred_for_operation,
+                entity.patientsReferredForOperationCount,
+            ),
+        )
     }
 
-    private fun eyeCards(entity: NCDUserDashboardResponse): List<DashboardCardItem> =
-        buildList {
-            if (shouldShowEyeCareKpis()) {
-                // Eye Care visits plus NCD visits with an eye screening (see docs/dashboard_kpi_calculation.md).
-                add(
-                    dashboardCard(
-                        DashboardConstants.CARD_TOTAL_EYE_SCREENING,
-                        R.string.dashboard_total_eye_screening,
-                        entity.eyeCareCount + entity.ncdEyeScreeningCount,
-                    ),
-                )
-                // FO/PO also count presbyopia found in Cataract Screening. SK does not.
-                val presbyopiaCataractCount = if (isFoOrPoDashboard()) entity.presbyopiaCataractCount else 0
-                add(
-                    dashboardCard(
-                        DashboardConstants.CARD_TOTAL_PRESBYOPIA_POSITIVE,
-                        if (isFoOrPoDashboard()) {
-                            R.string.dashboard_presbyopia_positive
-                        } else {
-                            R.string.dashboard_total_presbyopia_positive
-                        },
-                        entity.presbyopiaNcdCount + entity.presbyopiaEyeCareCount + presbyopiaCataractCount,
-                    ),
-                )
-                if (CommonUtils.isSk()) {
-                    add(
-                        dashboardCard(
-                            DashboardConstants.CARD_PRESBYOPIA_POSITIVE_NCD,
-                            R.string.dashboard_presbyopia_positive_ncd,
-                            entity.presbyopiaNcdCount,
-                        ),
-                    )
-                    add(
-                        dashboardCard(
-                            DashboardConstants.CARD_PRESBYOPIA_POSITIVE_EYE_CARE_ONLY,
-                            R.string.dashboard_presbyopia_positive_eye_care_only,
-                            entity.presbyopiaEyeCareCount,
-                        ),
-                    )
-                }
-                add(
-                    dashboardCard(
-                        DashboardConstants.CARD_GLASSES_SOLD,
-                        if (isFoOrPoDashboard()) {
-                            R.string.dashboard_glasses_sold
-                        } else {
-                            R.string.dashboard_total_glass_sold
-                        },
-                        entity.glassesSoldCustomStatusCount,
-                    ),
-                )
-            }
-            if (shouldShowCataractKpis()) {
-                add(
-                    dashboardCard(
-                        DashboardConstants.CARD_CATARACT_SCREENING,
-                        R.string.dashboard_cataract_screening,
-                        entity.cataractCount,
-                    ),
-                )
-                add(
-                    dashboardCard(
-                        DashboardConstants.CARD_CATARACT_IDENTIFIED,
-                        R.string.dashboard_cataract_identified,
-                        entity.cataractIdentifiedCount,
-                    ),
-                )
-                add(
-                    dashboardCard(
-                        DashboardConstants.CARD_NCD_IN_CATARACT_CAMP,
-                        R.string.dashboard_ncd_in_cataract_camp,
-                        entity.ncdServicesInCataractCampCount,
-                    ),
-                )
-                add(
-                    dashboardCard(
-                        DashboardConstants.CARD_REFERRED_FOR_OPERATION,
-                        R.string.dashboard_referred_for_operation,
-                        entity.patientsReferredForOperationCount,
-                    ),
-                )
-            }
-        }
-
-    private fun cdCards(entity: NCDUserDashboardResponse): List<DashboardCardItem> {
-        if (!shouldShowSkRmnchKpis()) return emptyList()
-        return listOf(
+    private fun cdCards(entity: NCDUserDashboardResponse): List<DashboardCardItem> =
+        listOf(
             dashboardCard(
                 DashboardConstants.CARD_OTHER_SERVICES,
                 R.string.dashboard_cd_services,
                 entity.otherServicesCount,
             ),
         )
-    }
 
     private fun dashboardCard(
         key: String,

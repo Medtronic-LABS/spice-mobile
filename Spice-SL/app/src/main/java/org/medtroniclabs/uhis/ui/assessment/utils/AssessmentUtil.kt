@@ -39,6 +39,7 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.SYMPTOMS_LOG
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.utils.ReferralStatus
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
 import org.medtroniclabs.uhis.ui.assessment.statuslogic.AssessmentStatus
+import org.medtroniclabs.uhis.workflow.VisitRules
 import java.util.Locale
 import kotlin.math.roundToInt
 import kotlin.text.lastIndexOf
@@ -581,14 +582,12 @@ object AssessmentUtil {
      * Reuses HIGH_RISK_PW customStatus set by AssessmentStatusGenerator (same rule as summary UI).
      */
     fun getAncMenuRevisitDays(customStatus: ArrayList<String>?): Long =
-        if (customStatus?.contains(AssessmentStatus.HIGH_RISK_PW.name) == true ||
-            customStatus?.contains(AssessmentStatus.HIGH_RISK_PW_EMERGENCY.name) == true ||
-            customStatus?.contains(AssessmentStatus.HIGH_RISK_PW_NON_EMERGENCY.name) == true
-        ) {
-            AssessmentDefinedParams.ANC_MENU_REVISIT_DAYS_HIGH_RISK
-        } else {
-            AssessmentDefinedParams.ANC_MENU_REVISIT_DAYS_NORMAL
-        }
+        VisitRules.ancRevisitDays(
+            highRisk =
+                customStatus?.contains(AssessmentStatus.HIGH_RISK_PW.name) == true ||
+                    customStatus?.contains(AssessmentStatus.HIGH_RISK_PW_EMERGENCY.name) == true ||
+                    customStatus?.contains(AssessmentStatus.HIGH_RISK_PW_NON_EMERGENCY.name) == true,
+        )
 
     /**
      * Returns services icon for the given service

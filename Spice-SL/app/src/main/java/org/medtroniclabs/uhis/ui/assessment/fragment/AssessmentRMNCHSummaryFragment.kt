@@ -83,7 +83,6 @@ class AssessmentRMNCHSummaryFragment : BaseFragment<FragmentRmnchSummaryBinding>
         viewModel.summaryFormLayoutsLiveData.observe(viewLifecycleOwner) {
             initSummaryViewByWorkFlowName()
         }
-        viewModel.getSummaryFormData(viewModel.workflowName.orEmpty())
         binding.etNextFollowUpDate.background = ContextCompat.getDrawable(requireContext(), R.drawable.edittext_background)
         val background = binding.etNextFollowUpDate.background as? GradientDrawable
         background?.setStroke(resources.getDimensionPixelSize(R.dimen._1sdp), ContextCompat.getColor(requireContext(), R.color.edittext_stroke))

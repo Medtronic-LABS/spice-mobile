@@ -14,8 +14,9 @@ explains the *why* behind it.
   `SupportOpenHelperFactory`, keyed by `BuildConfig.ROOM_DB_ENCRYPTION_KEY` —
   applied only when `!BuildConfig.DEBUG` (debug builds run unencrypted for
   easier local inspection).
-- **Offline-first**: most entities extend `BaseEntity` (`fhirId`,
-  `sync_status`, `created_by`, `updated_at`, `created_at`) and/or carry a
+- **Offline-first**: `HouseholdEntity`, `HouseholdMemberEntity` and
+  `AssessmentEntity` extend `BaseEntity` (`fhirId`, `sync_status`,
+  `created_by`, `updated_at`, `created_at`); these and `FollowUp` carry a
   `txnId` column, letting background sync (`offlinesync/`) track what's been
   pushed to the server and deduplicate retries.
 - **Facade**: `RoomHelper`/`RoomHelperImpl` sit between the 12 DAOs and the
@@ -30,8 +31,8 @@ explains the *why* behind it.
 
 | Entity | Table | Key fields |
 |---|---|---|
-| `HouseholdEntity` | `Household` | `household_no`, `name`, `village_id`, `sub_village_id`, `shasthya_shebika_id`, `no_of_people`, `monthly_income(_range)`. Indices: sub_village_id, village_id, shasthya_shebika_id, household_no, updated_at. |
-| `HouseholdMemberEntity` | `HouseholdMember` | `name`, `phone_number`, `date_of_birth`, `gender`, `household_id`, `villageId`, `patient_id`, `guardian_hh_member_id/fhir_id`, `qr_code`. Indices: household_id, updated_at, unique fhir_id, guardian_hh_member_fhir_id, disability. |
+| `HouseholdEntity` | `Household` | `household_no`, `name`, `village_id`, `sub_village_id`, `shasthya_shebika_id`, `no_of_people`, `monthly_income(_range)`, `formVersion` (server form version, separate from the record `version`). Indices: sub_village_id, village_id, shasthya_shebika_id, household_no, updated_at. |
+| `HouseholdMemberEntity` | `HouseholdMember` | `name`, `phone_number`, `date_of_birth`, `gender`, `household_id`, `villageId`, `patient_id`, `guardian_hh_member_id/fhir_id`, `qr_code`, `formVersion` (server form version, separate from the record `version`). Indices: household_id, updated_at, unique fhir_id, guardian_hh_member_fhir_id, disability. |
 
 Both extend `BaseEntity` for sync bookkeeping + `txnId`.
 
@@ -39,12 +40,12 @@ Both extend `BaseEntity` for sync bookkeeping + `txnId`.
 
 | Entity | Table | Key fields |
 |---|---|---|
-| `AssessmentEntity` | `Assessment` | `householdMemberLocalId`, FHIR ids (`memberId`/`householdId`/`patientId`), `assessmentType`, `assessmentDetails`, `referralStatus`, `shasthyaShebikaId`. Indices: householdMemberLocalId, updated_at. |
-| `SignsAndSymptomsEntity` | `SymptomEntity` | `symptom` (name), `type`, `displayValue`, `displayOrder`, `category`. **Note**: shares the `SymptomEntity` table name with the unrelated `SymptomEntity` class below. |
+| `AssessmentEntity` | `Assessment` | `householdMemberLocalId`, FHIR ids (`memberId`/`householdId`/`patientId`), `assessmentType`, `assessmentDetails`, `referralStatus`, `shasthyaShebikaId`, captured server form `version` (the form itself is identified by `assessmentType`). Legacy records keep a NULL version. Indices: householdMemberLocalId, updated_at. |
+| `SignsAndSymptomsEntity` | `SymptomEntity` | `symptom` (name), `type`, `displayValue`, `displayOrder`, `category`. **Note**: its table is named `SymptomEntity`, but the unrelated `SymptomEntity` class below uses the table `Symptom`. |
 | `SymptomEntity` | `Symptom` | `symptom`, `type`, `cultureValue`, `displayOrder`. |
 | `MemberAssessmentHistoryEntity` | `MemberAssessmentHistory` | `memberFhirId`, `memberId`, `visitDate`, `serviceProvided`, `encounterId`, `referralStatus/FacilityType`, `practitionerId`, `observations`, `shasthyaShebikaId`, `localAssessmentId` (local `Assessment` id for rows created at submit; NULL for downloaded rows. Used to stamp the backend encounterId on the row once the upload is confirmed, UHIS-3705; not indexed). Indices: (memberId,visitDate), memberFhirId, practitionerId, (memberId,serviceProvided,visitDate), encounterId (added for sync performance, UHIS-2676). The standalone single-column `memberId`, `visitDate`, and `serviceProvided` indices were dropped in `MIGRATION_12_13` (UHIS-2678) as unused — every real lookup is already served by the leftmost prefix of the two composite indices, or filters through a column-wrapping expression a plain B-tree index can't seek through anyway. |
 | `DiagnosisEntity` | `diagnosis` | `diagnosis` (name), `type`, `gender`, `cultureValue`, `displayOrder`. |
-| `MentalHealthEntity` | `MentalHealthEntity` | `formInput`, keyed by `formType`. **Currently has zero DAO usage** (flagged in the most recent dead-code audit — see `docs/unused_dao_and_roomhelper_methods_analysis.md`); kept registered only because `FormGenerator.kt` still casts to it as a plain Kotlin type, independent of Room. |
+| `MentalHealthEntity` | `MentalHealthEntity` | `formInput`, keyed by `formType`. **Currently has zero DAO usage** (flagged in a dead-code audit); kept registered only because `FormGenerator.kt` still casts to it as a plain Kotlin type, independent of Room. |
 
 ### Pregnancy & Child Health
 
@@ -61,8 +62,8 @@ Both extend `BaseEntity` for sync bookkeeping + `txnId`.
 | `UserProfileEntity` | `UserProfileEntity` | Single opaque `profileData` JSON blob for the logged-in user. |
 | `VillageEntity` | `VillageEntity` | `chiefdomId`, `districtId`, `healthFacilityId`, `isUserVillage`. |
 | `HealthFacilityEntity` | `HealthFacilityEntity` | `tenantId`, `districtId`, `chiefdomId`, `type`, `isUserSite`, `linkedVillageIds`. |
-| `ClinicalWorkflowEntity` | `ClinicalWorkflowEntity` | `moduleType`, `workflowName`, `countryId`. |
-| `FormEntity` | `FormEntity` | `formInput`, `formType`, `clinicalWorkflowId`. |
+| `ClinicalWorkflowEntity` | `ClinicalWorkflowEntity` | `moduleType`, `workflowName`, `countryId`, `manifest`, `manifestVersion`. |
+| `FormEntity` | `FormEntity` | Current form cache: `formInput`, `formType`, `workflowName`, `clinicalWorkflowId`, `version`. |
 | `ClinicalWorkflowConditionEntity` | `ClinicalWorkflowConditionEntity` | Gender/age eligibility conditions tied to a `clinicalWorkflowId`. |
 | `CulturesEntity` | `CulturesEntity` | Locale/culture list (`name`, `code`). |
 | `ChiefDomEntity` | `ChiefDomEntity` | `districtId`. |
@@ -187,7 +188,7 @@ A few things worth knowing when reading or extending it:
 | 11 → 12 | `MIGRATION_11_12` | Drops 10 unread columns from `PregnancyDetail`; splits childhood-visit fields into the new `ChildVisitDetail` table (with data backfill); adds `shasthyaShebikaId` to `MemberAssessmentHistoryEntity` and `AssessmentEntity`; adds a perf index on `encounterId` (UHIS-2676). |
 | 12 → 13 | `MIGRATION_12_13` | Drops ~30 tables for entities found to have zero remaining DAO usage — legacy RxBuddy/NCD-follow-up/examination/screening/community-profile/dosage-duration features whose DAOs and repository call-sites had already been removed. Documents a deliberate table-name collision: the dropped `DiagnosisEntity` table (backing the removed `DiseaseCategoryItems` class) is distinct from the still-active `DiagnosisEntity` class's own table, `diagnosis`. Also drops 3 unused single-column indices on `MemberAssessmentHistoryEntity` (`memberId` alone, `visitDate` alone, `serviceProvided` alone) found by a codebase-wide query audit (UHIS-2678) — each was one extra B-tree write per row on insert for no query benefit. |
 | 13 → 14 | `MIGRATION_13_14` | Adds `ancBmi` to `PregnancyDetail`. Existing rows start NULL and fill in on the member's next episode rebuild. |
-| 14 → 15 | `MIGRATION_14_15` | Adds `localAssessmentId` to `MemberAssessmentHistoryEntity` (UHIS-3705), linking a row created at submit to its local assessment so the confirmed upload's encounterId can be stamped on it. Existing rows start NULL and keep relying on the visitDate/serviceProvided fallback match. |
+| 14 → 15 | `MIGRATION_14_15` | Adds `localAssessmentId` to `MemberAssessmentHistoryEntity` (UHIS-3705), linking a row created at submit to its local assessment so the confirmed upload's encounterId can be stamped on it. Existing rows start NULL and keep relying on the visitDate/serviceProvided fallback match. Also adds `manifest` and `manifestVersion` to `ClinicalWorkflowEntity`, `version` to `FormEntity`, the captured form `version` to `Assessment`, and `formVersion` to `Household` and `HouseholdMember` (NULL for existing records). Existing assessments keep a NULL version; the next config pull fills the config columns. `FormEntity` remains the current form cache; no form-history table is created. Existing tables, indexes, IDs and clinical data are preserved without rebuilding tables. |
 
 See `SpiceDatabaseMigration.kt` for the full SQL and `SpiceDatabaseMigrationTest.kt`
 for instrumented coverage of migrations 9→10 through 14→15.

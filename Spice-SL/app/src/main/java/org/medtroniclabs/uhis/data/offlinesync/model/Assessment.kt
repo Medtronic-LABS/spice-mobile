@@ -17,4 +17,5 @@ data class Assessment(
     val updatedAt: Long,
     var txnId: String? = null,
     val shasthyaShebikaId: String? = null,
+    val version: Long? = null,
 )

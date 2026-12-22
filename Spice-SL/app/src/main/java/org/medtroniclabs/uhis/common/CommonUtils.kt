@@ -36,6 +36,7 @@ import org.medtroniclabs.uhis.common.RoleConstant.SHASTIYA_KORMI
 import org.medtroniclabs.uhis.common.RoleConstant.TECHNICAL_TELECOUNSELOR
 import org.medtroniclabs.uhis.data.ErrorResponse
 import org.medtroniclabs.uhis.data.FeatureFlag
+import org.medtroniclabs.uhis.formgeneration.FormSupport
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams.GONE
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams.VISIBLE
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams.WEEK
@@ -1226,18 +1227,10 @@ object CommonUtils {
         val titleModel = formLayout.titles?.first()
 
         if (titleModel != null) {
-            return if (translate) {
-                titleModel.titleCulture ?: titleModel.title
-            } else {
-                titleModel.title
-            }
+            return FormSupport.translateTitle(titleModel.titleCulture, titleModel.title, translate)
         }
 
-        return if (translate) {
-            formLayout.titleCulture ?: formLayout.title
-        } else {
-            formLayout.title
-        }
+        return FormSupport.translateTitle(formLayout.titleCulture, formLayout.title, translate)
     }
 
     fun isHealthEducator(): Boolean {

@@ -2,11 +2,10 @@ package org.medtroniclabs.uhis.repo
 
 import android.content.Context
 import android.location.Location
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.medtroniclabs.uhis.app.analytics.db.AnalyticsRepository
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.SecuredPreference
@@ -14,10 +13,14 @@ import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.data.LocalSpinnerResponse
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
 import org.medtroniclabs.uhis.db.entity.AssessmentEntity
+import org.medtroniclabs.uhis.db.entity.FormEntity
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
 import org.medtroniclabs.uhis.db.entity.SignsAndSymptomsEntity
 import org.medtroniclabs.uhis.db.local.RoomHelper
 import org.medtroniclabs.uhis.formgeneration.model.FormResponse
+import org.medtroniclabs.uhis.formgeneration.source.FormSourceLoader
+import org.medtroniclabs.uhis.formgeneration.source.FormSourcePolicy
+import org.medtroniclabs.uhis.formgeneration.source.toFormResponse
 import org.medtroniclabs.uhis.model.assessment.AssessmentMemberDetails
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
@@ -35,6 +38,7 @@ import javax.inject.Inject
 class AssessmentRepository @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private var roomHelper: RoomHelper,
+    private val analyticsRepository: AnalyticsRepository,
 ) {
     suspend fun saveAssessment(
         resultData: String,
@@ -48,6 +52,7 @@ class AssessmentRepository @Inject constructor(
         assessmentHoursMagnitude: Int = 0,
         assessmentMinutesMagnitude: Int = 0,
         shasthyaShebikaId: String? = null,
+        version: Long? = null,
     ): Resource<AssessmentEntity> {
         val latitude = SecuredPreference.getDouble(
             SecuredPreference.EnvironmentKey.CURRENT_LATITUDE.name,
@@ -89,6 +94,7 @@ class AssessmentRepository @Inject constructor(
                     longitude = longitude,
                     txnId = UUID.randomUUID().toString(),
                     shasthyaShebikaId = shasthyaShebikaId,
+                    version = version,
                 ).apply {
                     this@apply.createdAt = createdAt
                     // Kept out of NotSynced/NetworkError until the whole assessment flow
@@ -183,6 +189,19 @@ class AssessmentRepository @Inject constructor(
             listOf()
         }
 
+    /**
+     * Returns one form row: the server copy when the form is switched to the server and the copy is
+     * safe, otherwise the bundled copy (UHIS-3404). Nothing changes for a form still set to the bundled copy.
+     *
+     * @param formType the form type in [FormSourcePolicy]
+     * @param assetName the bundled asset, without `.json`
+     * @return the selected definition and its row metadata
+     */
+    private suspend fun loadForm(
+        formType: String,
+        assetName: String,
+    ): FormEntity = FormSourceLoader.load(formType, assetName, context.assets, roomHelper, analyticsRepository)
+
     suspend fun getFormData(
         formType: String,
         tbType: String? = null,
@@ -191,78 +210,50 @@ class AssessmentRepository @Inject constructor(
             val response =
                 when (formType) {
                     MenuConstants.FP_MENU_ID -> {
-                        CommonUtils.getStringFromAssets(
-                            AssessmentDefinedParams.FAMILY_PLANNING_FORM + ".json",
-                            context.assets,
-                        )
+                        loadForm(FormSourcePolicy.FAMILY_PLANNING, AssessmentDefinedParams.FAMILY_PLANNING_FORM)
                     }
 
                     MenuConstants.PREGNANT_WOMEN_PROFILE -> {
-                        CommonUtils.getStringFromAssets(
-                            AssessmentDefinedParams.PREGNANT_WOMEN_PROFILE_FORM + ".json",
-                            context.assets,
-                        )
+                        loadForm(FormSourcePolicy.PW_PROFILE, AssessmentDefinedParams.PREGNANT_WOMEN_PROFILE_FORM)
                     }
 
                     RMNCH.ANC -> {
-                        CommonUtils.getStringFromAssets(
-                            AssessmentDefinedParams.RMNCH_ANC_FORM + ".json",
-                            context.assets,
-                        )
+                        loadForm(FormSourcePolicy.ANC, AssessmentDefinedParams.RMNCH_ANC_FORM)
                     }
 
                     MenuConstants.PREGNANCY_OUTCOME -> {
-                        CommonUtils.getStringFromAssets(
-                            AssessmentDefinedParams.PREGNANCY_OUTCOME_FORM + ".json",
-                            context.assets,
-                        )
+                        loadForm(FormSourcePolicy.PREGNANCY_OUTCOME, AssessmentDefinedParams.PREGNANCY_OUTCOME_FORM)
                     }
 
                     RMNCH.PNC -> {
-                        CommonUtils.getStringFromAssets(
-                            AssessmentDefinedParams.RMNCH_PNC_FORM + ".json",
-                            context.assets,
-                        )
+                        loadForm(FormSourcePolicy.PNC_MOTHER, AssessmentDefinedParams.RMNCH_PNC_FORM)
                     }
 
                     RMNCH.ChildHoodVisit -> {
-                        CommonUtils.getStringFromAssets(
-                            AssessmentDefinedParams.RMNCH_CHILD_VISIT_FORM + ".json",
-                            context.assets,
-                        )
+                        loadForm(FormSourcePolicy.PNC_CHILD, AssessmentDefinedParams.RMNCH_CHILD_VISIT_FORM)
                     }
 
                     MenuConstants.NCD_MENU_ID -> {
-                        CommonUtils.getStringFromAssets(MenuConstants.NCD_MENU_ID + ".json", context.assets)
+                        loadForm(FormSourcePolicy.NCD, MenuConstants.NCD_MENU_ID)
                     }
 
                     MenuConstants.EYE_CARE_MENU_ID -> {
-                        CommonUtils.getStringFromAssets(
-                            AssessmentDefinedParams.EYE_CARE_FORM + ".json",
-                            context.assets,
-                        )
+                        loadForm(FormSourcePolicy.EYE_CARE, AssessmentDefinedParams.EYE_CARE_FORM)
                     }
 
                     MenuConstants.CATARACT_MENU_ID -> {
-                        CommonUtils.getStringFromAssets(
-                            AssessmentDefinedParams.CATARACT_FORM + ".json",
-                            context.assets,
-                        )
+                        loadForm(FormSourcePolicy.CATARACT, AssessmentDefinedParams.CATARACT_FORM)
                     }
 
                     MenuConstants.OTHER_SERVICES -> {
-                        CommonUtils.getStringFromAssets(
-                            AssessmentDefinedParams.OTHER_SERVICES_FORM + ".json",
-                            context.assets,
-                        )
+                        loadForm(FormSourcePolicy.OTHER_SERVICES, AssessmentDefinedParams.OTHER_SERVICES_FORM)
                     }
 
                     else -> {
                         roomHelper.getFormData(formType)
                     }
                 }
-            val formFieldsType = object : TypeToken<FormResponse>() {}.type
-            val formFields: FormResponse = Gson().fromJson(response, formFieldsType)
+            val formFields = response.toFormResponse()
             if (tbType != null) {
                 if (tbType == TBContactTracing) {
                     val filteredList =
@@ -287,34 +278,41 @@ class AssessmentRepository @Inject constructor(
         }
 
     /**
+     * Returns a form and its counselling form from the same state of the cache.
+     *
+     * The two are separate rows. Reading them in one transaction means a config refresh cannot
+     * replace the forms between the two reads.
+     *
+     * @return the form as [getFormData] gives it, then its counselling form
+     */
+    suspend fun getFormWithSummary(
+        formType: String,
+        tbType: String? = null,
+    ): Pair<Resource<FormResponse>, Resource<FormResponse>> =
+        roomHelper.runInTransaction {
+            getFormData(formType, tbType) to getSummaryFormData(formType)
+        }
+
+    /**
      * Loads the summary-only counselling rules for this assessment.
      *
      * Same [FormResponse] shape as [getFormData]. Types with no summary file
      * return an empty form so the summary screen can always call this.
      */
-    suspend fun getSummaryFormData(formType: String): Resource<FormResponse> =
+    private suspend fun getSummaryFormData(formType: String): Resource<FormResponse> =
         try {
             val response =
                 when (formType) {
                     RMNCH.PNC -> {
-                        CommonUtils.getStringFromAssets(
-                            AssessmentDefinedParams.RMNCH_PNC_SUMMARY + ".json",
-                            context.assets,
-                        )
+                        loadForm(FormSourcePolicy.PNC_SUMMARY, AssessmentDefinedParams.RMNCH_PNC_SUMMARY)
                     }
 
                     MenuConstants.NCD_MENU_ID -> {
-                        CommonUtils.getStringFromAssets(
-                            AssessmentDefinedParams.NCD_SUMMARY + ".json",
-                            context.assets,
-                        )
+                        loadForm(FormSourcePolicy.NCD_SUMMARY, AssessmentDefinedParams.NCD_SUMMARY)
                     }
 
                     RMNCH.ANC -> {
-                        CommonUtils.getStringFromAssets(
-                            AssessmentDefinedParams.RMNCH_ANC_SUMMARY + ".json",
-                            context.assets,
-                        )
+                        loadForm(FormSourcePolicy.ANC_SUMMARY, AssessmentDefinedParams.RMNCH_ANC_SUMMARY)
                     }
 
                     else -> {
@@ -327,8 +325,7 @@ class AssessmentRepository @Inject constructor(
                     data = FormResponse(formLayout = emptyList(), time = System.currentTimeMillis()),
                 )
             } else {
-                val type = object : TypeToken<FormResponse>() {}.type
-                Resource(state = ResourceState.SUCCESS, data = Gson().fromJson(response, type))
+                Resource(state = ResourceState.SUCCESS, data = response.toFormResponse())
             }
         } catch (_: Exception) {
             Resource(state = ResourceState.ERROR)

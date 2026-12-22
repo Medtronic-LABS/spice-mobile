@@ -282,6 +282,13 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun deleteAllForms() = metaDataDAO.deleteAllForms()
 
+    override suspend fun replaceForms(forms: List<FormEntity>) = metaDataDAO.replaceForms(forms)
+
+    override suspend fun replaceClinicalWorkflows(
+        workflows: List<ClinicalWorkflowEntity>,
+        conditions: List<ClinicalWorkflowConditionEntity>,
+    ) = metaDataDAO.replaceClinicalWorkflows(workflows, conditions)
+
     override suspend fun insertSymptoms(symptomEntity: List<SignsAndSymptomsEntity>) {
         metaDataDAO.insertSymptoms(symptomEntity)
     }
@@ -290,7 +297,11 @@ class RoomHelperImpl @Inject constructor(
         metaDataDAO.deleteAllSymptoms()
     }
 
-    override suspend fun getFormData(formType: String): String = metaDataDAO.getFormData(formType)
+    override suspend fun getFormData(formType: String): FormEntity = metaDataDAO.getFormData(formType)
+
+    override suspend fun getFormEntityOrNull(formType: String): FormEntity? = metaDataDAO.getFormEntityOrNull(formType)
+
+    override suspend fun replaceMenus(menus: List<MenuEntity>) = metaDataDAO.replaceMenus(menus)
 
     override suspend fun deleteAllMenus() {
         metaDataDAO.deleteAllMenus()

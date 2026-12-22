@@ -171,6 +171,7 @@ data class FormLayout(
     var multipleParents: Map<String, Any>? = null,
     var hideDob: Boolean? = null,
     var naValue: Double? = null,
+    var contextRule: ContextRule? = null,
 ) : BaseViewParams {
     /**
      * Returns info title
@@ -212,6 +213,9 @@ data class RangeModel(
 
 data class FormResponse(
     var formLayout: List<FormLayout>, var time: Long,
+    /** Assigned from the selected form row after parsing; null for a bundled or unversioned form. */
+    @Transient
+    val version: Long? = null,
 )
 
 data class BPModel(

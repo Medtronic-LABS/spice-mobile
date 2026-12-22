@@ -14,8 +14,6 @@ import androidx.appcompat.widget.AppCompatSpinner
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -48,7 +46,7 @@ import org.medtroniclabs.uhis.formgeneration.FormGenerator
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.formgeneration.listener.FormEventListener
 import org.medtroniclabs.uhis.formgeneration.model.FormLayout
-import org.medtroniclabs.uhis.formgeneration.model.FormResponse
+import org.medtroniclabs.uhis.formgeneration.source.toFormResponse
 import org.medtroniclabs.uhis.formgeneration.utility.CustomSpinnerAdapter
 import org.medtroniclabs.uhis.mappingkey.HouseHoldRegistration.CHIEFDOM_ID
 import org.medtroniclabs.uhis.mappingkey.HouseHoldRegistration.SHASTHYA_KORMI_ID
@@ -354,10 +352,7 @@ class ExternalMemberRegistrationFragment : BaseFragment<FragmentExternalMemberRe
             when (resources.state) {
                 ResourceState.SUCCESS -> {
                     resources.data?.let { jsonString ->
-                        val formResponse: FormResponse = Gson().fromJson(
-                            jsonString,
-                            object : TypeToken<FormResponse>() {}.type,
-                        )
+                        val formResponse = jsonString.toFormResponse()
                         val formLayouts = if (CommonUtils.isFoPoOrChcp()) {
                             val isChcp = CommonUtils.isCHCP()
                             val isFo = CommonUtils.isFo()
