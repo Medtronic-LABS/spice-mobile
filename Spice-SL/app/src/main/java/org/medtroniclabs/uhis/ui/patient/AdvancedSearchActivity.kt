@@ -25,7 +25,6 @@ import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.SignedNumberDialog
 import org.medtroniclabs.uhis.ui.patient.adapter.PatientsPagerAdapter
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientListViewModel
-import org.medtroniclabs.uhis.formgeneration.config.DefinedParams as ConfigDefinedParams
 
 open class AdvancedSearchActivity : BaseActivity() {
     private lateinit var binding: Any // Will be ActivityAdvancedSearchBinding or ActivityAdvancedSearchMobileBinding
@@ -241,7 +240,7 @@ open class AdvancedSearchActivity : BaseActivity() {
             // Screened must not keep patientType on the shared filter (existing product rule).
             // Guard != null so a normal Screened visit does not wipe caches. Clear + invalidate
             // only when needed: same as filter apply, siblings would otherwise keep old lists.
-            if (tabType == ConfigDefinedParams.SCREENED && patientListViewModel.filter?.patientType != null) {
+            if (tabType == TeleSupportPatientCategory.SCREENING.tabType && patientListViewModel.filter?.patientType != null) {
                 patientListViewModel.filter?.patientType = null
                 patientListViewModel.invalidateAllTabs()
             }
@@ -297,46 +296,14 @@ open class AdvancedSearchActivity : BaseActivity() {
 
     private fun buildTabs(): List<String> =
         if (patientListViewModel.origin == UIConstants.FOLLOW_UP) {
-            if (CommonUtils.isNurse() || CommonUtils.isHealthEducator()) {
-                listOf(
-                    ConfigDefinedParams.SCREENED,
-                    ConfigDefinedParams.OVERDUE,
-                    ConfigDefinedParams.MISSED_VISIT,
-                    ConfigDefinedParams.LTF,
-                )
-            } else {
-                listOf(
-                    ConfigDefinedParams.OVERDUE,
-                    ConfigDefinedParams.MISSED_VISIT,
-                    ConfigDefinedParams.LTF,
-                )
-            }
+            TeleSupportPatientCategory
+                .listTabs(includeScreening = CommonUtils.isNurse() || CommonUtils.isHealthEducator())
+                .mapNotNull { it.tabType }
         } else {
-            listOf(ConfigDefinedParams.SCREENED)
+            listOfNotNull(TeleSupportPatientCategory.SCREENING.tabType)
         }
 
-    fun tabText(tabType: String): String =
-        when (tabType) {
-            ConfigDefinedParams.SCREENED -> {
-                getString(R.string.screening)
-            }
-
-            ConfigDefinedParams.OVERDUE -> {
-                getString(R.string.overdue)
-            }
-
-            ConfigDefinedParams.MISSED_VISIT -> {
-                getString(R.string.missed_visit)
-            }
-
-            ConfigDefinedParams.LTF -> {
-                getString(R.string.ltf)
-            }
-
-            else -> {
-                ""
-            }
-        }
+    fun tabText(tabType: String): String = TeleSupportPatientCategory.fromTabType(tabType)?.let { getString(it.labelRes) }.orEmpty()
 
     private fun applyBg(tabs: List<String>) {
         tabs.forEachIndexed { index, tabType ->

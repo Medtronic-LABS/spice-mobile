@@ -570,7 +570,13 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
         key: String,
         titleRes: Int,
         count: Int,
-    ): DashboardCardItem = DashboardCardItem(key, getString(titleRes), count)
+    ): DashboardCardItem =
+        DashboardCardItem(
+            key,
+            getString(titleRes),
+            // FO counts stay Int here, then become card text.
+            count.toString(),
+        )
 
     private fun displayDashboardCards(
         customize: Boolean,

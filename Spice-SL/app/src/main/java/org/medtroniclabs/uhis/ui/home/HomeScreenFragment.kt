@@ -50,7 +50,7 @@ import org.medtroniclabs.uhis.ui.household.HouseholdSearchActivity
 import org.medtroniclabs.uhis.ui.landing.viewmodel.LandingViewModel
 import org.medtroniclabs.uhis.ui.membersearch.MemberSearchActivity
 import org.medtroniclabs.uhis.ui.patient.AdvancedSearchActivity
-import org.medtroniclabs.uhis.ui.patient.NurseDashboardActivity
+import org.medtroniclabs.uhis.ui.patient.OnlineDashboardActivity
 import org.medtroniclabs.uhis.ui.patient.UIConstants
 import org.medtroniclabs.uhis.ui.services.ServicesActivity
 import org.medtroniclabs.uhis.ui.theme.SpiceTheme
@@ -271,7 +271,7 @@ class HomeScreenFragment : BaseFragment<FragmentHomeScreenBinding>(), MenuSelect
             MenuConstants.DASHBOARD -> {
                 if (CommonUtils.isNURSE()) {
                     if (connectivityManager.isNetworkAvailable()) {
-                        val intent = Intent(requireContext(), NurseDashboardActivity::class.java)
+                        val intent = Intent(requireContext(), OnlineDashboardActivity::class.java)
                         startActivity(intent)
                     } else {
                         (activity as BaseActivity?)?.showErrorDialogue(

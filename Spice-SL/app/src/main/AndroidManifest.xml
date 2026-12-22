@@ -140,7 +140,7 @@
             android:windowSoftInputMode="adjustPan" />
 
         <activity
-            android:name=".ui.patient.NurseDashboardActivity"
+            android:name=".ui.patient.OnlineDashboardActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
             android:windowSoftInputMode="adjustPan" />

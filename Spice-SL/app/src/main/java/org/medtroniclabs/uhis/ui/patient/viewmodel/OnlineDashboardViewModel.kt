@@ -1,6 +1,7 @@
 package org.medtroniclabs.uhis.ui.patient.viewmodel
 
 import android.content.Context
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,10 +19,16 @@ import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.repo.OnBoardingRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
+import org.medtroniclabs.uhis.ui.patient.TeleSupportPatientCategory
 import javax.inject.Inject
 
+/**
+ * Online Dashboard state and API calls.
+ * [userDashboardDetails] holds the latest `kpis` response.
+ * [patientCategory] is shared with the filter sheet. Default is All.
+ */
 @HiltViewModel
-class NurseDashboardViewModel @Inject constructor(
+class OnlineDashboardViewModel @Inject constructor(
     private val onBoardingRepo: OnBoardingRepository,
     @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
 ) : BaseViewModel(dispatcherIO) {
@@ -29,6 +36,21 @@ class NurseDashboardViewModel @Inject constructor(
     lateinit var connectivityManager: ConnectivityManager
     val userDashboardDetails = MutableLiveData<Resource<UserDashboardResponse>>()
 
+    private val _patientCategory = MutableLiveData(TeleSupportPatientCategory.ALL)
+    val patientCategory: LiveData<TeleSupportPatientCategory> = _patientCategory
+
+    /**
+     * Updates Patient Category after Apply. Same value does not emit again.
+     */
+    fun setPatientCategory(category: TeleSupportPatientCategory) {
+        if (_patientCategory.value != category) {
+            _patientCategory.value = category
+        }
+    }
+
+    /**
+     * Loads dashboard KPIs. Needs network. Success stores `entity.kpis`.
+     */
     fun getUserDashboardDetails(
         context: Context,
         request: UserDashboardRequest,
