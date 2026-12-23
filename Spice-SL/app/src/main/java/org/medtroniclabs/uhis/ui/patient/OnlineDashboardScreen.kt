@@ -21,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,6 +34,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.common.DateUtils.DATE_FORMAT_ddMMMyyyy
@@ -78,10 +78,14 @@ enum class OnlineDashboardTab {
  * - NCD tab: `followUpType` is null.
  * - Tele Support + All: `followUpType` is null, meaning all categories combined.
  * - Tele Support + a category: `followUpType` is that category API value.
+ * - HE / TC Dashboard: Tele Support KPIs only.
+ * - HE / TC with no location selected: `upazilaIds` is null.
+ * - TC Division-only or District-only: assigned Upazila ids under that location.
+ * - HE / TC after an Upazila is chosen: that Upazila id.
  *
  * @param viewModel Shared with [OnlineDashboardActivity] and the filter sheet.
  * @param onShowDatePicker Opens the Activity date picker.
- * @param onShowFilter Opens the Patient Category filter bottom sheet.
+ * @param onShowFilter Opens the dashboard filter bottom sheet.
  */
 @Composable
 internal fun OnlineDashboardScreen(
@@ -93,12 +97,31 @@ internal fun OnlineDashboardScreen(
     var fromDate by rememberSaveable { mutableStateOf(firstDayOfCurrentMonth()) }
     var toDate by rememberSaveable { mutableStateOf(today()) }
     var selectedTab by rememberSaveable { mutableStateOf(OnlineDashboardTab.NCD) }
-    val patientCategory by viewModel.patientCategory.observeAsState(TeleSupportPatientCategory.ALL)
-    val dashboardResource by viewModel.userDashboardDetails.observeAsState()
+    val isLocationDashboard = viewModel.isLocationDashboard
+    val patientCategory by viewModel.patientCategory.collectAsStateWithLifecycle()
+    val appliedLocation by viewModel.location.collectAsStateWithLifecycle()
+    val hasLocationFilter =
+        isLocationDashboard &&
+            (
+                appliedLocation?.divisionId != null ||
+                    appliedLocation?.districtId != null ||
+                    !appliedLocation?.upazilaIds.isNullOrEmpty()
+            )
+    val dashboardResource by viewModel.userDashboardDetails.collectAsStateWithLifecycle()
     val useBanglaLabels = SecuredPreference.getIsTranslationEnabled()
+    // HE and TC hide tabs, so selectedTab would stay at the Nurse default NCD.
+    // Force Tele Support so KPIs, followUpType, and Filter all use that tab.
+    val selectedTabForKpis =
+        if (isLocationDashboard) {
+            OnlineDashboardTab.TELE_SUPPORT
+        } else {
+            selectedTab
+        }
 
     /**
      * Calls dashboard-count with the current dates, tab, and Tele Support category.
+     * NCD tab sends `followUpType` null. Tele Support sends the category API value, or null for All.
+     * Nurse does not send `upazilaIds`. HE / TC resolve location ids in the ViewModel request.
      */
     fun loadDashboard(
         from: Long,
@@ -127,7 +150,8 @@ internal fun OnlineDashboardScreen(
     }
 
     /**
-     * Logs the new date range and reloads KPIs without resetting tab or category.
+     * Logs the new date range and reloads KPIs.
+     * Keeps the current tab, Patient Category, and selected location.
      */
     fun onDateRangeChanged(
         from: Long,
@@ -140,20 +164,38 @@ internal fun OnlineDashboardScreen(
                 AnalyticsDefinedParams.DASHBOARD_DATE_RANGE_TO to formatDate(to),
             ),
         )
-        loadDashboard(from, to, selectedTab, patientCategory)
+        loadDashboard(
+            from,
+            to,
+            selectedTabForKpis,
+            patientCategory,
+        )
     }
 
-    LaunchedEffect(selectedTab, patientCategory) {
-        loadDashboard(fromDate, toDate, selectedTab, patientCategory)
+    // Reload KPIs on first open, and whenever tab, category, or location changes.
+    // HE / TC expand Division or District inside the dashboard request.
+    LaunchedEffect(selectedTabForKpis, patientCategory, appliedLocation) {
+        loadDashboard(
+            fromDate,
+            toDate,
+            selectedTabForKpis,
+            patientCategory,
+        )
     }
 
     OnlineDashboardContent(
         dashboardResource = dashboardResource,
-        selectedTab = selectedTab,
-        patientCategory = patientCategory,
+        selectedTab = selectedTabForKpis,
         useBanglaLabels = useBanglaLabels,
         fromDate = fromDate,
         toDate = toDate,
+        showTabs = !isLocationDashboard,
+        showFilter = isLocationDashboard || selectedTabForKpis == OnlineDashboardTab.TELE_SUPPORT,
+        filterCount = dashboardFilterCount(
+            isLocationDashboard = isLocationDashboard,
+            category = patientCategory,
+            hasLocation = hasLocationFilter,
+        ),
         onTabSelected = { tab ->
             selectedTab = tab
         },
@@ -176,34 +218,43 @@ internal fun OnlineDashboardScreen(
 /**
  * Stateless UI for the Online Dashboard.
  *
- * Draws tabs, From/To dates, the Tele Support Filter button, KPI cards from
- * backend `kpis`, a loading overlay, and No Records when the API returns no
- * cards for the current tab.
+ * Draws tabs for Nurse, then From/To dates. Filter is shown on Tele Support,
+ * and always for HE or TC. KPI cards come from backend `kpis`. A loading
+ * overlay is shown while the request runs. Error shows the fail message.
+ * No Records is shown only when a successful API returns no cards for the
+ * current tab. HE and TC hide tabs.
  */
 @Composable
 internal fun OnlineDashboardContent(
     dashboardResource: Resource<UserDashboardResponse>?,
     selectedTab: OnlineDashboardTab,
-    patientCategory: TeleSupportPatientCategory,
     useBanglaLabels: Boolean,
     fromDate: Long,
     toDate: Long,
+    showTabs: Boolean,
+    showFilter: Boolean,
+    filterCount: Int,
     onTabSelected: (OnlineDashboardTab) -> Unit,
     onFromDateClick: () -> Unit,
     onToDateClick: () -> Unit,
     onFilterClick: () -> Unit,
 ) {
     // Cards come only from backend kpis, then split by the current tab.
+    // Error clears the cards so a failed location expand cannot keep old counts.
     val kpiRows =
         dashboardKpiRows(
-            kpis = dashboardResource?.data?.kpis,
+            kpis =
+                dashboardResource
+                    ?.takeIf { it.state == ResourceState.SUCCESS }
+                    ?.data
+                    ?.kpis,
             selectedTab = selectedTab,
             useBanglaLabels = useBanglaLabels,
         )
-    // After load/error, an empty tab list is shown as No Records. Loading keeps the overlay.
+    val showError = dashboardResource?.state == ResourceState.ERROR
+    // Empty success is No Records. Error is a separate fail message. Loading keeps the overlay.
     val showNoRecords =
-        dashboardResource != null &&
-            dashboardResource.state != ResourceState.LOADING &&
+        dashboardResource?.state == ResourceState.SUCCESS &&
             kpiRows.isEmpty()
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -211,18 +262,20 @@ internal fun OnlineDashboardContent(
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize()) {
-                dashboardChoiceRow(
-                    items = OnlineDashboardTab.entries,
-                    selectedItem = selectedTab,
-                    labelRes = { tab ->
-                        if (tab == OnlineDashboardTab.NCD) {
-                            R.string.ncd
-                        } else {
-                            R.string.tele_support
-                        }
-                    },
-                    onItemSelected = onTabSelected,
-                )
+                if (showTabs) {
+                    dashboardChoiceRow(
+                        items = OnlineDashboardTab.entries,
+                        selectedItem = selectedTab,
+                        labelRes = { tab ->
+                            if (tab == OnlineDashboardTab.NCD) {
+                                R.string.ncd
+                            } else {
+                                R.string.tele_support
+                            }
+                        },
+                        onItemSelected = onTabSelected,
+                    )
+                }
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -249,15 +302,24 @@ internal fun OnlineDashboardContent(
                             modifier = Modifier.weight(1f),
                         )
                     }
-                    if (selectedTab == OnlineDashboardTab.TELE_SUPPORT) {
+                    if (showFilter) {
                         Spacer(modifier = Modifier.height(dimensionResource(R.dimen._16sdp)))
                         OnlineDashboardFilterButton(
-                            category = patientCategory,
+                            filterCount = filterCount,
                             onClick = onFilterClick,
                         )
                     }
                     Spacer(modifier = Modifier.height(dimensionResource(R.dimen._20sdp)))
-                    if (showNoRecords) {
+                    if (showError) {
+                        Text(
+                            text =
+                                dashboardResource.message?.takeIf { it.isNotBlank() }
+                                    ?: stringResource(R.string.something_went_wrong),
+                            color = colorResource(R.color.secondary_black),
+                            fontSize = 16.sp,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    } else if (showNoRecords) {
                         Text(
                             text = stringResource(R.string.no_records_found),
                             color = colorResource(R.color.secondary_black),
@@ -288,19 +350,40 @@ internal fun OnlineDashboardContent(
 }
 
 /**
- * Filter entry on the Tele Support tab.
- * Shows "Filter" for All, and "Filter (1)" when a category is applied.
+ * Counts applied dashboard filters.
+ * Nurse counts Patient Category when it is not All.
+ * HE and TC count a chosen location, and Patient Category when it is not All.
+ * TC Division-only or District-only is counted as a location filter.
+ */
+private fun dashboardFilterCount(
+    isLocationDashboard: Boolean,
+    category: TeleSupportPatientCategory,
+    hasLocation: Boolean,
+): Int {
+    var count = 0
+    if (category != TeleSupportPatientCategory.ALL) {
+        count++
+    }
+    if (isLocationDashboard && hasLocation) {
+        count++
+    }
+    return count
+}
+
+/**
+ * Filter entry on the Tele Support tab, and on the HE or TC Dashboard.
+ * Shows "Filter" when no filter is applied, otherwise "Filter (n)".
  */
 @Composable
 private fun OnlineDashboardFilterButton(
-    category: TeleSupportPatientCategory,
+    filterCount: Int,
     onClick: () -> Unit,
 ) {
     val filterLabel =
-        if (category == TeleSupportPatientCategory.ALL) {
+        if (filterCount == 0) {
             stringResource(R.string.filter)
         } else {
-            stringResource(R.string.filter_count, "1")
+            stringResource(R.string.filter_count, filterCount.toString())
         }
     Row(
         modifier = Modifier

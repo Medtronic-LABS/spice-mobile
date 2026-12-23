@@ -269,20 +269,18 @@ class HomeScreenFragment : BaseFragment<FragmentHomeScreenBinding>(), MenuSelect
             }
 
             MenuConstants.DASHBOARD -> {
-                if (CommonUtils.isNURSE()) {
-                    if (connectivityManager.isNetworkAvailable()) {
-                        val intent = Intent(requireContext(), OnlineDashboardActivity::class.java)
-                        startActivity(intent)
-                    } else {
-                        (activity as BaseActivity?)?.showErrorDialogue(
-                            getString(R.string.title_no_network),
-                            getString(R.string.message_no_network),
-                            isNegativeButtonNeed = false,
-                        ) { _ -> }
+                // Nurse, HE, and TC open Online Dashboard. Other roles keep NCD Dashboard.
+                when {
+                    CommonUtils.isNURSE() ||
+                        CommonUtils.isHealthEducator() ||
+                        CommonUtils.isTeleCounselor() -> {
+                        openOnlineDashboard()
                     }
-                } else {
-                    val intent = Intent(requireContext(), NCDDashboardViewActivity::class.java)
-                    startActivity(intent)
+
+                    else -> {
+                        val intent = Intent(requireContext(), NCDDashboardViewActivity::class.java)
+                        startActivity(intent)
+                    }
                 }
             }
 
@@ -313,6 +311,23 @@ class HomeScreenFragment : BaseFragment<FragmentHomeScreenBinding>(), MenuSelect
                     })
                 }
             }
+        }
+    }
+
+    /**
+     * Opens Online Dashboard for Nurse, HE, and TC.
+     * Needs network. Offline tap shows the no-network dialog.
+     * HE and TC do not pick location here. Location is chosen later in Filter.
+     */
+    private fun openOnlineDashboard() {
+        if (connectivityManager.isNetworkAvailable()) {
+            startActivity(Intent(requireContext(), OnlineDashboardActivity::class.java))
+        } else {
+            (activity as BaseActivity?)?.showErrorDialogue(
+                getString(R.string.title_no_network),
+                getString(R.string.message_no_network),
+                isNegativeButtonNeed = false,
+            ) { _ -> }
         }
     }
 
