@@ -23,6 +23,7 @@ import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.assessment.AssessmentCommonUtils
 import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
+import org.medtroniclabs.uhis.workflow.VisitRules
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -101,7 +102,7 @@ class AssessmentPregnantWomenRegistrationSummaryFragment : BaseFragment<Fragment
         val daysDifference =
             DateUtils.getDaysDifference(lastMenstrualDate.timeInMillis) ?: 0
 
-        if (daysDifference >= PregnantWomen.LMP_THRESHOLD_DAYS) {
+        if (daysDifference >= VisitRules.lmpThresholdDays) {
             // EDD
             val estimatedDeliveryDate =
                 DateUtils.calculateEstimatedDeliveryDate(lastMenstrualDate)

@@ -29,7 +29,8 @@ import org.medtroniclabs.uhis.R
 data class DashboardCardItem(
     val key: String,
     val title: String,
-    val count: Int,
+    // Card UI shows text. Tele Support can send `00:00` or `0.00`.
+    val count: String,
 )
 
 sealed class DashboardRow {
@@ -63,7 +64,13 @@ internal fun dashboardCardList(
                 is DashboardRow.Card -> {
                     dashboardKpiCard(
                         title = row.item.title,
-                        count = if (showPlaceholderCount) "0" else row.item.count.toString(),
+                        // Placeholder mode is used while FO filters are open.
+                        // Otherwise show the card text as stored.
+                        count = if (showPlaceholderCount) {
+                            "0"
+                        } else {
+                            row.item.count
+                        },
                     )
                 }
             }

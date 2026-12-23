@@ -3,6 +3,7 @@ package org.medtroniclabs.uhis.repo
 import android.content.Context
 import androidx.lifecycle.LiveData
 import dagger.hilt.android.qualifiers.ApplicationContext
+import org.medtroniclabs.uhis.app.analytics.db.AnalyticsRepository
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.ConsentFormType
 import org.medtroniclabs.uhis.common.DefinedParams
@@ -12,11 +13,14 @@ import org.medtroniclabs.uhis.data.offlinesync.model.HouseholdMemberWithTb
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
 import org.medtroniclabs.uhis.db.dao.HouseholdSortOrder
 import org.medtroniclabs.uhis.db.entity.ConsentForm
+import org.medtroniclabs.uhis.db.entity.FormEntity
 import org.medtroniclabs.uhis.db.entity.HouseholdEntity
 import org.medtroniclabs.uhis.db.entity.HouseholdMemberEntity
 import org.medtroniclabs.uhis.db.entity.VillageEntity
 import org.medtroniclabs.uhis.db.local.RoomHelper
 import org.medtroniclabs.uhis.db.response.HouseHoldEntityWithLastActivity
+import org.medtroniclabs.uhis.formgeneration.source.FormSourceLoader
+import org.medtroniclabs.uhis.formgeneration.source.FormSourcePolicy
 import org.medtroniclabs.uhis.mappingkey.HouseHoldRegistration
 import org.medtroniclabs.uhis.model.household.HouseHoldFilterUiData
 import org.medtroniclabs.uhis.network.resource.Resource
@@ -27,6 +31,7 @@ import javax.inject.Inject
 class HouseHoldRepository @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private var roomHelper: RoomHelper,
+    private val analyticsRepository: AnalyticsRepository,
 ) {
     suspend fun getHouseHoldDetailsById(houseHoldId: Long) = roomHelper.getHouseHoldDetailsById(houseHoldId)
 
@@ -47,28 +52,32 @@ class HouseHoldRepository @Inject constructor(
             sortOrder = sortOrder,
         )
 
-    suspend fun getFormData(formType: String): Resource<String> =
+    /**
+     * Returns the JSON of one form: the server copy when the form is switched to the server and the copy is
+     * safe, otherwise the bundled copy (UHIS-3404). Nothing changes for a form still set to the bundled copy.
+     *
+     * @param formType the form type in [FormSourcePolicy]
+     * @param assetName the bundled asset, without `.json`
+     * @return the form JSON to render
+     */
+    private suspend fun loadForm(
+        formType: String,
+        assetName: String,
+    ): FormEntity = FormSourceLoader.load(formType, assetName, context.assets, roomHelper, analyticsRepository)
+
+    suspend fun getFormData(formType: String): Resource<FormEntity> =
         try {
             val response = when (formType) {
                 DefinedParams.HOUSEHOLD_MEMBER_REGISTRATION -> {
-                    CommonUtils.getStringFromAssets(
-                        DefinedParams.HOUSEHOLD_MEMBER_REGISTRATION_FORM + ".json",
-                        context.assets,
-                    )
+                    loadForm(FormSourcePolicy.HOUSEHOLD_MEMBER_REGISTRATION, DefinedParams.HOUSEHOLD_MEMBER_REGISTRATION_FORM)
                 }
 
                 DefinedParams.EXTERNAL_MEMBER_REGISTRATION -> {
-                    CommonUtils.getStringFromAssets(
-                        DefinedParams.EXTERNAL_MEMBER_REGISTRATION + ".json",
-                        context.assets,
-                    )
+                    loadForm(FormSourcePolicy.EXTERNAL_MEMBER_REGISTRATION, DefinedParams.EXTERNAL_MEMBER_REGISTRATION)
                 }
 
                 DefinedParams.HOUSEHOLD_REGISTRATION -> {
-                    CommonUtils.getStringFromAssets(
-                        DefinedParams.HOUSEHOLD_REGISTRATION + ".json",
-                        context.assets,
-                    )
+                    loadForm(FormSourcePolicy.HOUSEHOLD_REGISTRATION, DefinedParams.HOUSEHOLD_REGISTRATION)
                 }
 
                 else -> {
@@ -108,8 +117,10 @@ class HouseHoldRepository @Inject constructor(
     suspend fun createOrUpdateHouseHoldEntity(
         map: HashMap<String, Any>,
         entity: HouseholdEntity? = null,
+        formVersion: Long? = null,
     ): HouseholdEntity {
         val householdEntity = entity ?: HouseholdEntity()
+        householdEntity.formVersion = formVersion
 
         val householdName = map[HouseHoldRegistration.HOUSEHOLD_NAME]
         var nameFromMap = CommonUtils.getStringOrEmptyString(householdName)

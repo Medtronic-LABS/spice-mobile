@@ -88,6 +88,47 @@
                     app:layout_constraintEnd_toEndOf="@id/etSupportText"
                     app:layout_constraintTop_toBottomOf="@+id/etSupportText"/>
 
+                <LinearLayout
+                    android:id="@+id/appDataGroup"
+                    android:layout_width="@dimen/_0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_8sdp"
+                    android:orientation="vertical"
+                    android:visibility="gone"
+                    app:layout_constraintEnd_toEndOf="@+id/etSupportText"
+                    app:layout_constraintStart_toStartOf="@+id/etSupportText"
+                    app:layout_constraintTop_toBottomOf="@+id/tvSummaryError">
+
+                    <androidx.appcompat.widget.AppCompatCheckBox
+                        android:id="@+id/cbIncludeAppData"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:button="@drawable/cb_selector"
+                        android:checked="true"
+                        android:fontFamily="@font/inter_regular"
+                        android:minHeight="48dp"
+                        android:paddingStart="@dimen/_8sdp"
+                        android:paddingEnd="@dimen/_0dp"
+                        android:text="@string/include_app_data"
+                        android:textColor="@color/b_w_black"
+                        android:textSize="@dimen/_16ssp" />
+
+                    <!-- Start margin is the checkbox icon's width, so the hint lines up with its label. -->
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/tvIncludeAppDataHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="20dp"
+                        android:layout_marginBottom="@dimen/_8sdp"
+                        android:fontFamily="@font/inter_regular"
+                        android:paddingStart="@dimen/_8sdp"
+                        android:paddingEnd="@dimen/_0dp"
+                        android:text="@string/include_app_data_hint"
+                        android:textColor="@color/charcoal_grey"
+                        android:textSize="@dimen/_12ssp" />
+
+                </LinearLayout>
+
                 <View
                     android:id="@+id/bottomDivider"
                     android:layout_width="match_parent"
@@ -96,7 +137,7 @@
                     android:layout_marginBottom="@dimen/_16sdp"
                     android:background="@color/edittext_stroke"
                     app:layout_constraintBottom_toTopOf="@+id/btnSubmit"
-                    app:layout_constraintTop_toBottomOf="@id/tvSummaryError"
+                    app:layout_constraintTop_toBottomOf="@id/appDataGroup"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent" />
 

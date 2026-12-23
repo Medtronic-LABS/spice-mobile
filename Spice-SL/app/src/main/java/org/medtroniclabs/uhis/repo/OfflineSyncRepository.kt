@@ -163,6 +163,7 @@ class OfflineSyncRepository @Inject constructor(
                 shasthyaShebikaId = entity.shasthyaShebikaId,
                 assessmentType = entity.assessmentType,
                 assessmentDetails = assessmentDetail,
+                version = entity.version,
                 patientStatus = entity.referralStatus,
                 referredReasons = entity.referredReason?.filter { it.isNotBlank() }?.joinToString(", "),
                 summary = entity.otherDetails?.let { JsonParser.parseString(it) },
@@ -475,6 +476,10 @@ class OfflineSyncRepository @Inject constructor(
             // Assessments keep the member's local id, which re-inserted members don't get back.
             roomHelper.deleteAllAssessments()
         }
+        if (scope == ResyncScope.FOLLOW_UPS) {
+            roomHelper.deleteAllFollowUpCalls()
+            roomHelper.deleteAllFollowUps()
+        }
         roomHelper.deleteAllMemberAssessmentHistory()
         roomHelper.deleteAllPregnancyDetails() // also clears ChildVisitDetail
     }
@@ -490,6 +495,9 @@ class OfflineSyncRepository @Inject constructor(
         }
         if (scope <= ResyncScope.MEMBERS) {
             count += roomHelper.getUnSyncedHouseholdMemberCount(failed) + roomHelper.getUnSyncedAssessmentCount(failed)
+        }
+        if (scope == ResyncScope.FOLLOW_UPS) {
+            count += roomHelper.getUnSyncedFollowUpCount(failed)
         }
         return count
     }
@@ -896,7 +904,6 @@ class OfflineSyncRepository @Inject constructor(
             }
         }
         Timber.tag("bug_n_bug").d("Time taken for follow up sync : ${followUpTimed.inWholeSeconds} for count : ${requestInitialDownload.followUps?.size}")
-        roomHelper.deleteCompletedFollowUp()
 
         // Set FollowUpCriteria in Preference
         requestInitialDownload.followUpCriteria?.let {
@@ -916,10 +923,17 @@ class OfflineSyncRepository @Inject constructor(
      */
     private suspend fun saveFollowUpCallDetails(callDetails: List<FollowUpCall>) {
         if (callDetails.isEmpty()) return
-        // Resolved one row at a time, then persisted in a single batch insert (UHIS-1387). Unlike
-        // saveAssessmentHistory, the lookups here are not batched.
-        val updatedCallDetails = callDetails.map { callDetail ->
-            val existingCall = roomHelper.getFollowupCall(callDetail.followUpId, callDetail.callDate, callDetail.calledByUserId)
+        // The backend can hold the same call twice under different ids. The lookup below only
+        // matches rows already saved, so copies arriving in one download are dropped here first.
+        val uniqueCallDetails = callDetails.distinctBy { Triple(it.callRegisterId, it.callDate, it.calledByUserId) }
+        // One lookup for every saved call of these follow-ups, matched in memory by follow-up,
+        // call date and caller. A saved offline-sync call's followUpId is the backend follow-up id,
+        // the same value a downloaded call carries as callRegisterId.
+        val existingByKey = roomHelper
+            .getFollowUpCallsByFollowUpIds(uniqueCallDetails.map { it.callRegisterId }.distinct())
+            .associateBy { Triple(it.followUpId, it.callDate, it.calledByUserId) }
+        val updatedCallDetails = uniqueCallDetails.map { callDetail ->
+            val existingCall = existingByKey[Triple(callDetail.callRegisterId, callDetail.callDate, callDetail.calledByUserId)]
             if (existingCall != null) {
                 callDetail.copy(id = existingCall.id, followUpId = existingCall.followUpId, isSynced = true)
             } else {
@@ -1022,7 +1036,14 @@ class OfflineSyncRepository @Inject constructor(
 
                 val householdsSince = lastSyncTime(SecuredPreference.EnvironmentKey.HOUSEHOLDS_LAST_SYNCED)
                 val membersSince = lastSyncTime(SecuredPreference.EnvironmentKey.MEMBERS_LAST_SYNCED)
-                val followUpsSince = lastSyncTime(SecuredPreference.EnvironmentKey.FOLLOW_UPS_LAST_SYNCED)
+                // No fallback to SERVER_LAST_SYNCED: until this key is set, follow-ups are fetched
+                // from the start, so an installation upgraded from a version that kept only open
+                // follow-ups receives the completed ones and their calls once.
+                val followUpsSince = if (isNewVillageSync) {
+                    null
+                } else {
+                    SecuredPreference.getString(SecuredPreference.EnvironmentKey.FOLLOW_UPS_LAST_SYNCED_V2.name)
+                }
 
                 // Reported once every type's first call is back, so the progress bar still moves
                 // while the catch-up calls run.
@@ -1713,7 +1734,7 @@ class OfflineSyncRepository @Inject constructor(
     private fun persistEntityLastSyncTimes(syncedEntities: SyncedEntityDownload) {
         putLastSyncTime(SecuredPreference.EnvironmentKey.HOUSEHOLDS_LAST_SYNCED, syncedEntities.householdsLastSynced)
         putLastSyncTime(SecuredPreference.EnvironmentKey.MEMBERS_LAST_SYNCED, syncedEntities.membersLastSynced)
-        putLastSyncTime(SecuredPreference.EnvironmentKey.FOLLOW_UPS_LAST_SYNCED, syncedEntities.followUpsLastSynced)
+        putLastSyncTime(SecuredPreference.EnvironmentKey.FOLLOW_UPS_LAST_SYNCED_V2, syncedEntities.followUpsLastSynced)
         putLastSyncTime(
             SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED,
             minLastSyncTime(
@@ -1752,7 +1773,7 @@ private val resyncBlockingStatuses = listOf(
 private val entityLastSyncKeys = listOf(
     SecuredPreference.EnvironmentKey.HOUSEHOLDS_LAST_SYNCED,
     SecuredPreference.EnvironmentKey.MEMBERS_LAST_SYNCED,
-    SecuredPreference.EnvironmentKey.FOLLOW_UPS_LAST_SYNCED,
+    SecuredPreference.EnvironmentKey.FOLLOW_UPS_LAST_SYNCED_V2,
 )
 
 /**

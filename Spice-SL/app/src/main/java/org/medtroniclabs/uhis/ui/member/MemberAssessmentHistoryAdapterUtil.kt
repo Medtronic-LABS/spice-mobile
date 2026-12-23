@@ -371,6 +371,8 @@ object MemberAssessmentHistoryAdapterUtil {
             MenuConstants.FP_MENU_ID.lowercase(),
             MenuConstants.OTHER_SERVICES.lowercase(),
             MenuConstants.ENROLLMENT.lowercase(),
+            MenuConstants.ANC.lowercase(),
+            MenuConstants.PNC_MOTHER.lowercase(),
             -> false
 
             else -> true

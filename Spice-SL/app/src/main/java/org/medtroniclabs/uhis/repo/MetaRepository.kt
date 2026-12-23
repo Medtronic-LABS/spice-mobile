@@ -5,23 +5,28 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.app.analytics.db.AnalyticsRepository
+import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.ConsentFormType
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DefinedParams
+import org.medtroniclabs.uhis.common.RiskBands
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.ClinicalWorkflow
 import org.medtroniclabs.uhis.data.ConsentFormResponse
 import org.medtroniclabs.uhis.data.FormData
 import org.medtroniclabs.uhis.data.FormMetaRequest
 import org.medtroniclabs.uhis.data.FormRequest
+import org.medtroniclabs.uhis.data.FormResponse
 import org.medtroniclabs.uhis.data.HealthFacility
-import org.medtroniclabs.uhis.data.Menu
 import org.medtroniclabs.uhis.data.MenuDetail
+import org.medtroniclabs.uhis.data.MetaDataResponse
 import org.medtroniclabs.uhis.data.UserProfile
+import org.medtroniclabs.uhis.data.UserSymptomsEntity
+import org.medtroniclabs.uhis.data.WorkflowManifest
 import org.medtroniclabs.uhis.data.model.ShasthyaKormi
 import org.medtroniclabs.uhis.data.model.ShasthyaShebika
 import org.medtroniclabs.uhis.data.model.SubVillage
@@ -50,7 +55,6 @@ import org.medtroniclabs.uhis.db.entity.UserProfileEntity
 import org.medtroniclabs.uhis.db.entity.VillageEntity
 import org.medtroniclabs.uhis.db.entity.resolveDefaultChiefdom
 import org.medtroniclabs.uhis.db.local.RoomHelper
-import org.medtroniclabs.uhis.mappingkey.PregnantWomen
 import org.medtroniclabs.uhis.model.CultureLocaleModel
 import org.medtroniclabs.uhis.model.MemberClinicalProfileModel
 import org.medtroniclabs.uhis.network.ApiHelper
@@ -63,6 +67,9 @@ import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
 import org.medtroniclabs.uhis.ui.assessment.utils.AssessmentUtil
 import org.medtroniclabs.uhis.ui.boarding.ResourceLoadingSyncProgress
 import org.medtroniclabs.uhis.ui.patient.UIConstants.SCREENING_UNIQUE_ID
+import org.medtroniclabs.uhis.workflow.VisitRules
+import org.medtroniclabs.uhis.workflow.WorkflowRegistry
+import timber.log.Timber
 import java.lang.reflect.Type
 import java.util.Date
 import java.util.Locale
@@ -73,6 +80,7 @@ class MetaRepository @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private var apiHelper: ApiHelper,
     private var roomHelper: RoomHelper,
+    private val analyticsRepository: AnalyticsRepository,
 ) {
     suspend fun updateDeviceDetails(deviceDetails: DeviceDetails): Resource<DeviceDetails> =
         try {
@@ -120,236 +128,354 @@ class MetaRepository @Inject constructor(
             Resource(state = ResourceState.ERROR)
         }
 
+    /**
+     * What one config pull downloaded, held in memory until all of its calls have succeeded, so a pull that
+     * does not finish writes nothing to the database.
+     */
+    private class PulledConfig(
+        val meta: MetaDataResponse,
+        /** Null for roles that have no forms (health educators and tele-counselors). */
+        val forms: PulledForms?,
+        /** Null when form metadata was not requested; the symptom list is then cleared. */
+        val formMetadata: UserSymptomsEntity?,
+    )
+
+    private class PulledForms(
+        val response: FormResponse,
+        val formData: List<FormData>,
+        val clinicalTools: List<ClinicalWorkflow>,
+    )
+
+    /**
+     * Pulls the config in two phases so an interrupted pull never leaves mixed or empty tables:
+     *
+     * 1. [downloadConfig] makes all three calls and keeps the answers in memory. The database is not touched,
+     *    so a failed call, a lost connection or a killed app leaves the previous, complete config in place.
+     * 2. [applyConfig] replaces the config tables inside one Room transaction. If it throws, or the process
+     *    dies before the commit, SQLite rolls everything back. [storeLocationData] is true only from
+     *    [org.medtroniclabs.uhis.ui.boarding.viewmodel.ResourceLoadingViewModel]: that pull replaces
+     *    upazila, union, village, district, division, and the shasthya shebika and shasthya kormi lists. Every
+     *    other pull leaves those tables unchanged.
+     *
+     * The applied config version is the body's [MetaDataResponse.configVersion], stored after the commit.
+     * This is the only write. The version check must not overwrite it with GET /config-version: that number
+     * can move before this body does, and storing it would skip the pull that actually carries the new config.
+     * If the app dies between the commit and this write, the next version check pulls once more.
+     */
     suspend fun getMetaDataInformation(
         changeFacility: Boolean,
         onProgress: ((Int) -> Unit)? = null,
-    ): Resource<Boolean> {
-        val meta = mutableListOf<String>()
-        val workflowNames = mutableListOf<Long>()
-        return try {
+        storeLocationData: Boolean = false,
+    ): Resource<Boolean> =
+        try {
             withContext(Dispatchers.IO) {
-                val response = async { apiHelper.getMetaDataInformation() }.await()
-                if (response.isSuccessful && response.body()?.status == true) {
-                    with(roomHelper) {
-                        response.body()?.entity?.apply {
-                            val nurseVillageIds = villages?.map { it.id }?.toSet() ?: emptySet()
-                            saveHealthFacilityInDb(
-                                filterNearestHealthFacilitiesByLinkedVillages(
-                                    nearestHealthFacilities.orEmpty(),
-                                    nurseVillageIds,
-                                ),
-                                defaultHealthFacility?.id ?: 0,
-                                userHealthFacilities,
-                            )
-                            saveUserLinkedVillages(userHealthFacilities)
-                            SecuredPreference.putString(
-                                SecuredPreference.EnvironmentKey.DEFAULT_SITE_ID.name,
-                                defaultHealthFacility?.fhirId ?: "",
-                            )
-
-                            chiefdoms?.let { chiefdomList ->
-                                resolveDefaultChiefdom(chiefdomList)?.let {
-                                    SecuredPreference.putLong(SecuredPreference.EnvironmentKey.DEFAULT_CHIEFDOM_ID_FOR_NURSE.name, it.id)
-                                }
-
-                                roomHelper.deleteChiefDoms()
-                                roomHelper.saveChiefDoms(chiefdomList)
-                            }
-
-                            deleteAllVillages()
-                            saveVillage(modifiedVillages(villages, userProfile.villages))
-                            if (CommonUtils.isNurse() || CommonUtils.isCHCP()) {
-                                saveSubVillages(subVillages)
-                            } else if (CommonUtils.isFo()) {
-                                // FO registers external members by Upazila/Union/Village, including Non-Rural
-                                // unions that have no SS, so keep the full list alongside the SS-linked ones.
-                                val ssSubVillages = shasthyaShebikas?.flatMap { it.subVillages ?: emptyList() }
-                                saveSubVillages(
-                                    if (subVillages == null && ssSubVillages == null) {
-                                        null
-                                    } else {
-                                        (subVillages.orEmpty() + ssSubVillages.orEmpty()).distinctBy { it.id }
-                                    },
-                                )
-                            } else {
-                                // Save SubVillages which are linked to shasthya shebikas
-                                saveSubVillages(shasthyaShebikas?.flatMap { it.subVillages ?: emptyList() })
-                            }
-                            // Save ShasthyaShebikas (includes saving linked subVillages)
-                            saveShasthyaShebikas(shasthyaShebikas)
-                            saveShasthyaKormisFromMeta(shasthyaKormis)
-                            saveConsentForm(consentForm)
-                            saveFhirId(userProfile.fhirId, defaultHealthFacility, changeFacility)
-                            saveUserProfileDetailsInDb(userProfile)
-                            SecuredPreference.putFeatures(features)
-                            SecuredPreference.putTeleSupportMaxAttempts(remainingAttemptsCountByType, remainingAttemptsCount)
-                            appTypes?.forEach {
-                                when (it) {
-                                    DefinedParams.COMMUNITY -> SecuredPreference.putBoolean(
-                                        SecuredPreference.EnvironmentKey.IS_COMMUNITY.name,
-                                        true,
-                                    )
-
-                                    DefinedParams.NON_COMMUNITY -> SecuredPreference.putBoolean(
-                                        SecuredPreference.EnvironmentKey.IS_NON_COMMUNITY.name,
-                                        true,
-                                    )
-                                }
-                            }
-                            roomHelper.deleteAllMenus()
-                            handleMeta(menu, meta)
-                            workflowNames.addAll(workflowIds.orEmpty())
-                            identityTypes?.let { types ->
-                                SecuredPreference.putIdentityTypes(types)
-                            }
-                            divisions?.let { divisionList ->
-                                roomHelper.deleteDivisions()
-                                roomHelper.saveDivisions(divisionList)
-                            }
-                            districts?.let { districtList ->
-                                roomHelper.deleteDistricts()
-                                roomHelper.saveDistricts(districtList)
-                            }
-                            cultures?.let { cultureList ->
-                                roomHelper.deleteCultures()
-                                roomHelper.saveCultures(cultureList)
-                                updateCulturesMeta(cultureList)
-                            }
-                        }
-                        onProgress?.invoke(ResourceLoadingSyncProgress.USER_DATA_COMPLETE)
-
-                        // Health educators and tele-counselors provide only tele-support,
-                        // so forms are not required for these roles.
-                        if (CommonUtils.isHealthEducator() || CommonUtils.isTeleCounselor()) {
-                            onProgress?.invoke(ResourceLoadingSyncProgress.FORMS_COMPLETE)
-                        } else {
-                            val formsResponse = async {
-                                apiHelper.getForms(
-                                    FormRequest(
-                                        nonNcdWorkflowEnabled = true, // CommonUtils.isCommunity() = True
-                                        workflowNames,
-                                    ),
-                                )
-                            }.await()
-                            if (formsResponse.isSuccessful && formsResponse.body()?.status == true) {
-                                if (formsResponse.body()?.entity == null) {
-                                    return@with Resource(state = ResourceState.ERROR)
-                                }
-                                formsResponse.body()?.entity?.apply {
-                                    formData?.let {
-                                        saveFormsInDb(it)
-                                    } ?: run {
-                                        return@with Resource(state = ResourceState.ERROR)
-                                    }
-                                    screening?.let {
-                                        roomHelper.insertConsentForm(
-                                            ConsentForm(
-                                                type = SCREENING_UNIQUE_ID,
-                                                content = it.consentForm,
-                                            ),
-                                        )
-                                    }
-                                    clinicalTools?.let {
-                                        saveClinicalWorkflowsInDb(it)
-                                    } ?: run {
-                                        return@with Resource(state = ResourceState.ERROR)
-                                    }
-                                }
-                                onProgress?.invoke(ResourceLoadingSyncProgress.FORMS_COMPLETE)
-                            } else {
-                                return@with Resource(state = ResourceState.ERROR)
-                            }
-                        }
-                        // Ensure the CVD risk classification table is always requested even when
-                        // the menu config doesn't list it, otherwise the backend skips it.
-                        if (!meta.contains(DefinedParams.META_RISK_ALGORITHM)) {
-                            meta.add(DefinedParams.META_RISK_ALGORITHM)
-                        }
-                        // Health educators and tele-counselors do not use service forms,
-                        // so form metadata is not required for these roles.
-                        if (!CommonUtils.isHealthEducator() && !CommonUtils.isTeleCounselor() && meta.isNotEmpty()) {
-                            val metadataResponse =
-                                async { apiHelper.getFormMetadata(FormMetaRequest(meta)) }.await()
-                            if (metadataResponse.isSuccessful && metadataResponse.body()?.status == true) {
-                                if (metadataResponse.body()?.entity == null) {
-                                    return@with Resource(state = ResourceState.ERROR)
-                                }
-                                metadataResponse.body()?.entity?.let { res ->
-                                    res.symptoms.let { symptoms ->
-                                        roomHelper.deleteAllSymptoms()
-                                        val maxId = symptoms.maxBy { symptom -> symptom._id }._id
-                                        symptoms.filter { symptom -> symptom.type != FamilyPlanningMethods }.let {
-                                            roomHelper.insertSymptoms(it)
-                                        }
-                                        symptoms
-                                            .filter { symptom -> symptom.type.equals(FamilyPlanningMethods, true) }
-                                            .sortedBy { symptom -> symptom.displayOrder }
-                                            .let { list ->
-                                                roomHelper.insertSymptoms(
-                                                    convertFamilyPlanningMethodToSymptoms(
-                                                        list,
-                                                        maxId,
-                                                    ),
-                                                )
-                                            }
-                                    }
-
-                                    res.units?.let {
-                                        roomHelper.deleteUnitMetric()
-                                        roomHelper.saveUnitMetric(it)
-                                    }
-
-                                    res.dosageFrequencies?.let {
-                                        roomHelper.deleteDosageFrequencyList()
-                                        roomHelper.saveDosageFrequencyList(it)
-                                    }
-
-                                    res.diagnosis?.let {
-                                        roomHelper.deleteDiagnosisList()
-                                        roomHelper.saveDiagnosis(it)
-                                    }
-
-                                    res.reasons?.let {
-                                        roomHelper.deleteNCDShortageReason()
-                                        roomHelper.saveNCDShortageReason(it)
-                                    }
-
-                                    res.cvdRiskAlgorithms?.nonLab?.let { nonLab ->
-                                        val baseType: Type =
-                                            object :
-                                                TypeToken<ArrayList<RiskClassificationModel>>() {}.type
-                                        val resultString = Gson().toJson(
-                                            nonLab,
-                                            baseType,
-                                        )
-                                        roomHelper.run {
-                                            deleteRiskFactor()
-                                            insertRiskFactor(
-                                                RiskFactorEntity(
-                                                    nonLabEntity = resultString,
-                                                ),
-                                            )
-                                        }
-                                    }
-                                }
-                            } else {
-                                return@with Resource(state = ResourceState.ERROR)
-                            }
-                        } else {
-                            roomHelper.deleteAllSymptoms()
-                        }
-                        onProgress?.invoke(ResourceLoadingSyncProgress.FORM_METADATA_COMPLETE)
-                        onProgress?.invoke(ResourceLoadingSyncProgress.METADATA_PHASE_COMPLETE)
-                        Resource(state = ResourceState.SUCCESS)
-                    }
-                } else {
+                val pulled = downloadConfig(onProgress)
+                if (pulled == null) {
                     Resource(state = ResourceState.ERROR)
+                } else {
+                    val afterCommit = AfterCommit()
+                    roomHelper.runInTransaction { applyConfig(pulled, changeFacility, afterCommit, storeLocationData) }
+                    afterCommit.run()
+                    onProgress?.invoke(ResourceLoadingSyncProgress.METADATA_PHASE_COMPLETE)
+                    // Only after the commit above; stays untouched when the server sends no version.
+                    // The same number is reported to analytics, so the version is not only on this phone.
+                    val pulledConfigVersion: Long? = pulled.meta.configVersion
+                    pulledConfigVersion?.let { version ->
+                        ConfigVersionStore.put(version)
+                        analyticsRepository.logEvent(
+                            eventName = AnalyticsDefinedParams.CONFIG_VERSION_APPLIED,
+                            additionalParams = mapOf(AnalyticsDefinedParams.APPLIED_CONFIG_VERSION to version),
+                        )
+                    }
+                    Resource(state = ResourceState.SUCCESS)
                 }
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Timber.e(e, "Config pull failed")
             Resource(state = ResourceState.ERROR)
         }
+
+    /** Phase 1 of a config pull: the three downloads. Null when a call fails or its answer is unusable. */
+    private suspend fun downloadConfig(onProgress: ((Int) -> Unit)?): PulledConfig? {
+        val response = apiHelper.getMetaDataInformation()
+        if (!(response.isSuccessful && response.body()?.status == true)) return null
+        val meta = response.body()?.entity ?: return null
+        onProgress?.invoke(ResourceLoadingSyncProgress.USER_DATA_COMPLETE)
+
+        // Health educators and tele-counselors provide only tele-support, so neither forms nor
+        // form metadata are required for these roles.
+        val isTeleSupportOnly = CommonUtils.isHealthEducator() || CommonUtils.isTeleCounselor()
+
+        var forms: PulledForms? = null
+        if (!isTeleSupportOnly) {
+            val formsResponse =
+                apiHelper.getForms(
+                    FormRequest(
+                        nonNcdWorkflowEnabled = true, // CommonUtils.isCommunity() = True
+                        meta.workflowIds.orEmpty(),
+                    ),
+                )
+            if (!(formsResponse.isSuccessful && formsResponse.body()?.status == true)) return null
+            val formsEntity = formsResponse.body()?.entity ?: return null
+            forms =
+                PulledForms(
+                    response = formsEntity,
+                    formData = formsEntity.formData ?: return null,
+                    clinicalTools = formsEntity.clinicalTools ?: return null,
+                )
+        }
+        onProgress?.invoke(ResourceLoadingSyncProgress.FORMS_COMPLETE)
+
+        // Ensure the CVD risk classification table is always requested even when
+        // the menu config doesn't list it, otherwise the backend skips it.
+        val formMetaNames = meta.menu.meta
+            .orEmpty()
+            .toMutableList()
+        if (!formMetaNames.contains(DefinedParams.META_RISK_ALGORITHM)) {
+            formMetaNames.add(DefinedParams.META_RISK_ALGORITHM)
+        }
+        var formMetadata: UserSymptomsEntity? = null
+        // Health educators and tele-counselors do not use service forms,
+        // so form metadata is not required for these roles.
+        if (!isTeleSupportOnly && formMetaNames.isNotEmpty()) {
+            val metadataResponse = apiHelper.getFormMetadata(FormMetaRequest(formMetaNames))
+            if (!(metadataResponse.isSuccessful && metadataResponse.body()?.status == true)) return null
+            formMetadata = metadataResponse.body()?.entity ?: return null
+        }
+        onProgress?.invoke(ResourceLoadingSyncProgress.FORM_METADATA_COMPLETE)
+        return PulledConfig(meta, forms, formMetadata)
+    }
+
+    /**
+     * Phase 2 of a config pull: replaces config tables from [pulled]. Runs inside one Room transaction, so
+     * it either completes or leaves the previous config untouched. Nothing in here may write to
+     * [SecuredPreference] or to an in-memory registry directly: that state is not rolled back with the
+     * transaction, so it goes through [afterCommit].
+     *
+     * [storeLocationData] is true only for the login pull from ResourceLoadingViewModel. That pull
+     * replaces upazila, union, village, district, division, and the shasthya shebika and shasthya kormi lists.
+     * Home and the scheduled sync leave the default false and keep the lists from the last login.
+     */
+    private suspend fun applyConfig(
+        pulled: PulledConfig,
+        changeFacility: Boolean,
+        afterCommit: AfterCommit,
+        storeLocationData: Boolean,
+    ) {
+        with(roomHelper) {
+            pulled.meta.apply {
+                val nurseVillageIds = villages?.map { it.id }?.toSet() ?: emptySet()
+                saveHealthFacilityInDb(
+                    filterNearestHealthFacilitiesByLinkedVillages(
+                        nearestHealthFacilities.orEmpty(),
+                        nurseVillageIds,
+                    ),
+                    defaultHealthFacility?.id ?: 0,
+                    userHealthFacilities,
+                )
+                // Linked villages belong with the location lists. Only the login pull replaces them.
+                if (storeLocationData) {
+                    saveUserLinkedVillages(userHealthFacilities)
+                }
+                afterCommit.queue {
+                    SecuredPreference.putString(
+                        SecuredPreference.EnvironmentKey.DEFAULT_SITE_ID.name,
+                        defaultHealthFacility?.fhirId ?: "",
+                    )
+                }
+
+                // Upazila, union, village, and the people tied to those villages.
+                // Only the login pull replaces them.
+                if (storeLocationData) {
+                    chiefdoms?.let { chiefdomList ->
+                        resolveDefaultChiefdom(chiefdomList)?.let {
+                            afterCommit.queue {
+                                SecuredPreference.putLong(SecuredPreference.EnvironmentKey.DEFAULT_CHIEFDOM_ID_FOR_NURSE.name, it.id)
+                            }
+                        }
+
+                        roomHelper.deleteChiefDoms()
+                        roomHelper.saveChiefDoms(chiefdomList)
+                    }
+
+                    deleteAllVillages()
+                    saveVillage(modifiedVillages(villages, userProfile.villages))
+                    afterCommit.queue { saveLinkedVillageIds(villages) }
+                    if (CommonUtils.isNurse() || CommonUtils.isCHCP()) {
+                        saveSubVillages(subVillages)
+                    } else if (CommonUtils.isFo()) {
+                        // FO registers external members by Upazila/Union/Village, including Non-Rural
+                        // unions that have no SS, so keep the full list alongside the SS-linked ones.
+                        val ssSubVillages = shasthyaShebikas?.flatMap { it.subVillages ?: emptyList() }
+                        saveSubVillages(
+                            if (subVillages == null && ssSubVillages == null) {
+                                null
+                            } else {
+                                (subVillages.orEmpty() + ssSubVillages.orEmpty()).distinctBy { it.id }
+                            },
+                        )
+                    } else {
+                        // Save SubVillages which are linked to shasthya shebikas
+                        saveSubVillages(shasthyaShebikas?.flatMap { it.subVillages ?: emptyList() })
+                    }
+                    // Save ShasthyaShebikas (includes saving linked subVillages)
+                    saveShasthyaShebikas(shasthyaShebikas)
+                    saveShasthyaKormisFromMeta(shasthyaKormis)
+                }
+                saveConsentForm(consentForm)
+                afterCommit.queue { saveFhirId(userProfile.fhirId, defaultHealthFacility, changeFacility) }
+                saveUserProfileDetailsInDb(userProfile)
+                afterCommit.queue { savePeerSupervisorId(userProfile) }
+                afterCommit.queue {
+                    SecuredPreference.putFeatures(features)
+                    SecuredPreference.putTeleSupportMaxAttempts(remainingAttemptsCountByType, remainingAttemptsCount)
+                }
+                afterCommit.queue {
+                    appTypes?.forEach {
+                        when (it) {
+                            DefinedParams.COMMUNITY -> SecuredPreference.putBoolean(
+                                SecuredPreference.EnvironmentKey.IS_COMMUNITY.name,
+                                true,
+                            )
+
+                            DefinedParams.NON_COMMUNITY -> SecuredPreference.putBoolean(
+                                SecuredPreference.EnvironmentKey.IS_NON_COMMUNITY.name,
+                                true,
+                            )
+                        }
+                    }
+                }
+                saveMenusInDb(menu.menus.orEmpty(), menu.roleName)
+                identityTypes?.let { types ->
+                    afterCommit.queue { SecuredPreference.putIdentityTypes(types) }
+                }
+                if (storeLocationData) {
+                    divisions?.let { divisionList ->
+                        roomHelper.deleteDivisions()
+                        roomHelper.saveDivisions(divisionList)
+                    }
+                    districts?.let { districtList ->
+                        roomHelper.deleteDistricts()
+                        roomHelper.saveDistricts(districtList)
+                    }
+                }
+                cultures?.let { cultureList ->
+                    roomHelper.deleteCultures()
+                    roomHelper.saveCultures(cultureList)
+                    afterCommit.queue { updateCulturesMeta(cultureList) }
+                }
+            }
+
+            pulled.forms?.let { forms ->
+                saveFormsInDb(forms.formData)
+                forms.response.screening?.let {
+                    roomHelper.insertConsentForm(
+                        ConsentForm(
+                            type = SCREENING_UNIQUE_ID,
+                            content = it.consentForm,
+                        ),
+                    )
+                }
+                afterCommit.queue { RiskBands.refresh(forms.response.riskBands?.toString()) }
+                saveClinicalWorkflowsInDb(forms.clinicalTools, forms.response.workflowManifests, afterCommit)
+            }
+
+            val formMetadata = pulled.formMetadata
+            if (formMetadata == null) {
+                roomHelper.deleteAllSymptoms()
+            } else {
+                saveFormMetadataInDb(formMetadata)
+            }
+        }
+    }
+
+    /** Replaces the symptom list and the other form-metadata lists. Part of [applyConfig]'s transaction. */
+    private suspend fun saveFormMetadataInDb(res: UserSymptomsEntity) {
+        res.symptoms.let { symptoms ->
+            roomHelper.deleteAllSymptoms()
+            val maxId = symptoms.maxOfOrNull { symptom -> symptom._id } ?: 0L
+            symptoms.filter { symptom -> symptom.type != FamilyPlanningMethods }.let {
+                roomHelper.insertSymptoms(it)
+            }
+            symptoms
+                .filter { symptom -> symptom.type.equals(FamilyPlanningMethods, true) }
+                .sortedBy { symptom -> symptom.displayOrder }
+                .let { list ->
+                    roomHelper.insertSymptoms(
+                        convertFamilyPlanningMethodToSymptoms(
+                            list,
+                            maxId,
+                        ),
+                    )
+                }
+        }
+
+        res.units?.let {
+            roomHelper.deleteUnitMetric()
+            roomHelper.saveUnitMetric(it)
+        }
+
+        res.dosageFrequencies?.let {
+            roomHelper.deleteDosageFrequencyList()
+            roomHelper.saveDosageFrequencyList(it)
+        }
+
+        res.diagnosis?.let {
+            roomHelper.deleteDiagnosisList()
+            roomHelper.saveDiagnosis(it)
+        }
+
+        res.reasons?.let {
+            roomHelper.deleteNCDShortageReason()
+            roomHelper.saveNCDShortageReason(it)
+        }
+
+        res.cvdRiskAlgorithms?.nonLab?.let { nonLab ->
+            val baseType: Type =
+                object :
+                    TypeToken<ArrayList<RiskClassificationModel>>() {}.type
+            val resultString = Gson().toJson(
+                nonLab,
+                baseType,
+            )
+            roomHelper.run {
+                deleteRiskFactor()
+                insertRiskFactor(
+                    RiskFactorEntity(
+                        nonLabEntity = resultString,
+                    ),
+                )
+            }
+        }
+    }
+
+    /**
+     * Foreground / pre-sync config version check. No-op (no network re-pull) unless GET /config-version
+     * differs from the applied one; never throws. A re-pull stores the configVersion on the metadata body
+     * ([getMetaDataInformation]), not the number this check returned. An unchanged check reports the stored
+     * version to analytics once per process, so a phone that already applied a version is visible off the device.
+     *
+     * Location lists are not replaced here. [storeLocationData] stays false, so upazila, union, village,
+     * district, division, and the shasthya shebika and shasthya kormi lists remain as the last login stored them.
+     */
+    suspend fun refreshConfigIfVersionChanged(): ConfigRefreshResult {
+        val result = ConfigVersionRefresher.refresh(
+            fetchServerVersion = {
+                val response = apiHelper.getConfigVersion()
+                if (response.isSuccessful) response.body()?.entity else throw IllegalStateException("HTTP ${response.code()}")
+            },
+            appliedVersion = { ConfigVersionStore.get() },
+            repull = { getMetaDataInformation(changeFacility = false, storeLocationData = false).state == ResourceState.SUCCESS },
+        )
+        if (result == ConfigRefreshResult.UNCHANGED && AppliedConfigVersionReporter.claimInUseReport()) {
+            ConfigVersionStore.get()?.let { version ->
+                analyticsRepository.logEvent(
+                    eventName = AnalyticsDefinedParams.CONFIG_VERSION_IN_USE,
+                    additionalParams = mapOf(AnalyticsDefinedParams.APPLIED_CONFIG_VERSION to version),
+                )
+            }
+        }
+        return result
     }
 
     private fun updateCulturesMeta(cultureList: ArrayList<CulturesEntity>) {
@@ -383,6 +509,11 @@ class MetaRepository @Inject constructor(
         allVillages?.forEach { root ->
             root.isUserVillage = userVillages?.firstOrNull { it.id == root.id } != null
         }
+        return allVillages ?: emptyList()
+    }
+
+    /** Stores the ids of the user's villages once [modifiedVillages] has flagged them. */
+    private fun saveLinkedVillageIds(allVillages: List<VillageEntity>?) {
         if (!allVillages.isNullOrEmpty()) {
             val storedVillages = SecuredPreference.getLongList(SecuredPreference.EnvironmentKey.LINKED_VILLAGE_IDS.name)
             val newVillages = allVillages.filter { it.isUserVillage }.map { it.id }
@@ -391,8 +522,6 @@ class MetaRepository @Inject constructor(
                 SecuredPreference.saveLongList(SecuredPreference.EnvironmentKey.LINKED_VILLAGE_IDS.name, newVillages)
             }
         }
-
-        return allVillages ?: emptyList()
     }
 
     private suspend fun saveUserLinkedVillages(userHealthFacilities: List<HealthFacility>?) {
@@ -420,16 +549,6 @@ class MetaRepository @Inject constructor(
 
         roomHelper.deleteAllLinkedVillages()
         roomHelper.insertLinkedVillages(linkedVillages)
-    }
-
-    private suspend fun handleMeta(
-        menu: Menu,
-        meta: MutableList<String>,
-    ) {
-        menu.menus?.let {
-            saveMenusInDb(menu.menus, menu.roleName)
-        }
-        menu.meta?.let { meta.addAll(it) }
     }
 
     private suspend fun saveConsentForm(consentForm: ConsentFormResponse?) {
@@ -572,7 +691,12 @@ class MetaRepository @Inject constructor(
         }
     }
 
-    private suspend fun saveClinicalWorkflowsInDb(clinicalTools: List<ClinicalWorkflow>) {
+    private suspend fun saveClinicalWorkflowsInDb(
+        clinicalTools: List<ClinicalWorkflow>,
+        workflowManifests: List<WorkflowManifest>?,
+        afterCommit: AfterCommit,
+    ) {
+        val manifestByWorkflowId = workflowManifests.orEmpty().associateBy { it.clinicalWorkflowId }
         val clinicalWorkFlowList = mutableListOf<ClinicalWorkflowEntity>()
         val clinicalWorkFlowConditions = mutableListOf<ClinicalWorkflowConditionEntity>()
         var isNcd360Enabled = false
@@ -589,6 +713,7 @@ class MetaRepository @Inject constructor(
                         isSk = CommonUtils.isSk(),
                         isFoOrPo = CommonUtils.isFoOrPo(),
                         isChcp = CommonUtils.isCHCP(),
+                        capabilities = WorkflowRegistry.parse(manifestByWorkflowId[clinicalWorkflow.id]?.manifest?.toString()),
                     )
                 ) {
                     return@forEach
@@ -602,6 +727,8 @@ class MetaRepository @Inject constructor(
                     workflowName = clinicalWorkflow.workflowName,
                     countryId = clinicalWorkflow.countryId,
                     displayOrder = clinicalWorkflow.displayOrder,
+                    manifest = manifestByWorkflowId[clinicalWorkflow.id]?.manifest?.toString(),
+                    manifestVersion = manifestByWorkflowId[clinicalWorkflow.id]?.manifestVersion,
                 ),
             )
             clinicalWorkFlowConditions.addAll(
@@ -622,23 +749,30 @@ class MetaRepository @Inject constructor(
                     }?.toList() ?: listOf(),
             )
         }
-        roomHelper.deleteAllClinicalWorkflow()
-        roomHelper.deleteClinicalWorkflowConditions()
-        roomHelper.saveClinicalWorkflows(clinicalWorkFlowList)
-        roomHelper.insertClinicalWorkflowConditions(clinicalWorkFlowConditions)
+        roomHelper.replaceClinicalWorkflows(clinicalWorkFlowList, clinicalWorkFlowConditions)
 
-        // Persisted for callers that gate behavior on facility capability
-        // (e.g. MetaRepository.getMenu, OfflineSyncRepository.getSyncedEntities).
-        SecuredPreference.putBoolean(SecuredPreference.EnvironmentKey.IS_NCD_360_ENABLED.name, isNcd360Enabled)
+        // Neither the registry nor the preference is rolled back with the transaction, so both wait for the commit.
+        val ncd360Enabled = isNcd360Enabled
+        val manifestsProvided = workflowManifests != null
+        afterCommit.queue {
+            WorkflowRegistry.refresh(clinicalWorkFlowList.map { it.workflowName to it.manifest }, manifestsProvided)
+            SecuredPreference.putBoolean(SecuredPreference.EnvironmentKey.WORKFLOW_MANIFESTS_PROVIDED.name, manifestsProvided)
+
+            // Persisted for callers that gate behavior on facility capability
+            // (e.g. MetaRepository.getMenu, OfflineSyncRepository.getSyncedEntities).
+            SecuredPreference.putBoolean(SecuredPreference.EnvironmentKey.IS_NCD_360_ENABLED.name, ncd360Enabled)
+        }
     }
 
-    private suspend fun saveUserProfileDetailsInDb(userProfile: UserProfile) {
+    private fun savePeerSupervisorId(userProfile: UserProfile) {
         userProfile.supervisor?.id?.let {
             SecuredPreference.putLong(SecuredPreference.EnvironmentKey.PEER_SUPERVISOR_ID.name, it)
         } ?: run {
             SecuredPreference.remove(SecuredPreference.EnvironmentKey.PEER_SUPERVISOR_ID.name)
         }
+    }
 
+    private suspend fun saveUserProfileDetailsInDb(userProfile: UserProfile) {
         roomHelper.deleteAllUserProfileDetails()
         roomHelper.saveUserProfileDetails(
             UserProfileEntity(
@@ -649,11 +783,11 @@ class MetaRepository @Inject constructor(
     }
 
     private suspend fun saveMenusInDb(
-        menus: ArrayList<MenuDetail>,
+        menus: List<MenuDetail>,
         roleName: String,
     ) {
-        menus.forEach { menu ->
-            roomHelper.saveMenus(
+        roomHelper.replaceMenus(
+            menus.map { menu ->
                 MenuEntity(
                     id = 0,
                     roleName = roleName,
@@ -661,14 +795,13 @@ class MetaRepository @Inject constructor(
                     displayOrder = menu.order,
                     menuId = menu.workflowName ?: menu.name,
                     displayValue = menu.displayValue,
-                ),
-            )
-        }
+                )
+            },
+        )
     }
 
     private suspend fun saveFormsInDb(formData: List<FormData>) {
-        roomHelper.deleteAllForms()
-        roomHelper.saveForms(
+        roomHelper.replaceForms(
             formData.map { data ->
                 FormEntity(
                     id = data.id,
@@ -676,6 +809,7 @@ class MetaRepository @Inject constructor(
                     formType = data.formType,
                     workflowName = data.workflowName,
                     clinicalWorkflowId = data.clinicalWorkflowId,
+                    version = data.version,
                 )
             },
         )
@@ -697,7 +831,7 @@ class MetaRepository @Inject constructor(
         if (
             PregnancyCohortRules.isActivePregnancy(pregnancyDetail) &&
             daysFromLmp != null &&
-            daysFromLmp >= PregnantWomen.LMP_THRESHOLD_DAYS &&
+            daysFromLmp >= VisitRules.lmpThresholdDays &&
             daysFromDelivery == null
         ) {
             return RMNCH.ANC
@@ -720,6 +854,7 @@ class MetaRepository @Inject constructor(
         gender: String?,
     ): Resource<List<MenuEntity>> =
         try {
+            ensureWorkflowRegistry()
             if (selectedHouseholdMemberID != -1L) {
                 val memberData = roomHelper.getMemberClinicalProfileById(selectedHouseholdMemberID)
                 val calenderPeriod = DateUtils.getV2YearMonthAndWeek(memberData.dateOfBirth)
@@ -1047,6 +1182,7 @@ class MetaRepository @Inject constructor(
      */
     suspend fun getMenu(): Resource<List<MenuEntity>> =
         try {
+            ensureWorkflowRegistry() // the list screens read the manifests from it when the user opens them
             val data = roomHelper.getMenus()
             val filteredData = if (CommonUtils.isSk() && !isNCD360Enabled()) {
                 data.filterNot { it.menuId == MenuConstants.MY_PATIENTS_MENU_ID }
@@ -1058,12 +1194,21 @@ class MetaRepository @Inject constructor(
             Resource(state = ResourceState.ERROR)
         }
 
+    /** After a cold start nothing has saved the workflows yet, so load the registry from Room once. */
+    suspend fun ensureWorkflowRegistry() {
+        WorkflowRegistry.ensureLoaded {
+            roomHelper.getMenuForClinicalWorkflows().map { it.workflowName to it.manifest } to
+                SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.WORKFLOW_MANIFESTS_PROVIDED.name)
+        }
+    }
+
     /**
      * Lowercased [ClinicalWorkflowEntity.workflowName] values from forms sync ([saveClinicalWorkflowsInDb]).
      * Aligns dashboard tiles with configured clinical tools rather than [MenuEntity.menuId].
      */
     suspend fun getClinicalWorkflowWorkflowNamesLower(): Set<String> =
         try {
+            ensureWorkflowRegistry() // the dashboard reads the manifests next
             roomHelper
                 .getMenuForClinicalWorkflows()
                 .mapNotNull { wf ->

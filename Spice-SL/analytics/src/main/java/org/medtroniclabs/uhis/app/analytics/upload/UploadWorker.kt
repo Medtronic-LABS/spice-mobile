@@ -27,10 +27,6 @@ import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils
 import timber.log.Timber
 import java.io.File
 import java.io.FileOutputStream
-import java.text.ParseException
-import java.text.SimpleDateFormat
-import java.util.Locale
-import java.util.TimeZone
 import java.util.zip.GZIPOutputStream
 
 @HiltWorker
@@ -150,24 +146,13 @@ class UploadWorker @AssistedInject constructor(
     /**
      * True when the oldest waiting row is at least one hour old.
      * A blank or unreadable [Analytics.createdAt] does not force a file on its own.
+     * `createdAt` is read as UTC `yyyy-MM-dd HH:mm:ss`.
      */
     private fun isOldestEventStale(events: List<Analytics>): Boolean {
         val oldest = events.minByOrNull { it.id } ?: return false
-        val createdAtMillis = parseCreatedAtUtcMillis(oldest.createdAt) ?: return false
+        val createdAtMillis = AnalyticsUtils.parseCreatedAtUtcMillis(oldest.createdAt) ?: return false
         return System.currentTimeMillis() - createdAtMillis >=
             AnalyticsDefinedParams.MAX_EVENT_AGE_BEFORE_UPLOAD_MS
-    }
-
-    private fun parseCreatedAtUtcMillis(createdAt: String): Long? {
-        if (createdAt.isBlank()) return null
-        return try {
-            val format = SimpleDateFormat(AnalyticsDefinedParams.YYYYMMDDHHMMSS, Locale.ENGLISH)
-            format.timeZone = TimeZone.getTimeZone("UTC")
-            format.isLenient = false
-            format.parse(createdAt)?.time
-        } catch (_: ParseException) {
-            null
-        }
     }
 
     private fun writeGzippedReport(

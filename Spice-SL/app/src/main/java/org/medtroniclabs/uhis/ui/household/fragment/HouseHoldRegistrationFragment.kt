@@ -6,8 +6,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
@@ -26,7 +24,7 @@ import org.medtroniclabs.uhis.formgeneration.FormGenerator
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.formgeneration.listener.FormEventListener
 import org.medtroniclabs.uhis.formgeneration.model.FormLayout
-import org.medtroniclabs.uhis.formgeneration.model.FormResponse
+import org.medtroniclabs.uhis.formgeneration.source.toFormResponse
 import org.medtroniclabs.uhis.mappingkey.HouseHoldRegistration
 import org.medtroniclabs.uhis.mappingkey.HouseHoldRegistration.NO_OF_PEOPLE
 import org.medtroniclabs.uhis.mappingkey.HouseHoldRegistration.SUB_VILLAGE_ID
@@ -76,8 +74,7 @@ class HouseHoldRegistrationFragment : BaseFragment<FragmentHouseHoldRegistration
                 ResourceState.SUCCESS -> {
                     (activity as? BaseActivity)?.hideLoading()
                     resources.data?.let { data ->
-                        val formFieldsType = object : TypeToken<FormResponse>() {}.type
-                        val formFields: FormResponse = Gson().fromJson(data, formFieldsType)
+                        val formFields = data.toFormResponse()
                         formGenerator.populateViews(formFields.formLayout)
                     }
                 }

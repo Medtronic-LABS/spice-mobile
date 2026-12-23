@@ -908,6 +908,7 @@
     <string name="error_message_spinner">Please select a valid option</string>
     <string name="comma_symbol" translatable="false">,&#160;</string>
     <string name="average_bp_text">Average Blood Pressure</string>
+    <string name="average_bp_label">Average BP -</string>
     <string name="bg_with_type">Blood Glucose (%1$s)</string>
     <string name="pregnancy_signs">Pregnancy Danger Signs</string>
     <string name="gestational_period">Gestational Age</string>
@@ -1425,6 +1426,17 @@
 
     <string name="support_label">Kindly share your challenges with the SPICE application below</string>
     <string name="support" translatable="false">Support</string>
+    <string name="include_app_data">Include app data (recommended)</string>
+    <string name="include_app_data_hint">Helps the support team find the problem. Includes records not yet synced. This can be a large upload, so use Wi-Fi if you can.</string>
+    <string name="send">Send</string>
+    <string name="preparing_app_data">Preparing app data…</string>
+    <string name="sending_app_data">Sending app data… %1$d%%</string>
+    <string name="sending_support_request">Sending your request…</string>
+    <string name="support_data_sent">Your request was sent to the support team. Your ticket reference is %1$s.</string>
+    <string name="support_data_sent_no_ref">Your request was sent to the support team.</string>
+    <string name="support_data_upload_failed">Could not send your request. Please check your internet connection and try again.</string>
+    <string name="support_data_too_large">The app data is too large to send. Do you want to send your request without it?</string>
+    <string name="support_data_prepare_failed">Could not prepare app data. Please try again.</string>
     <string name="comment" translatable="false">Comment</string>
     <string name="description" translatable="false">Description</string>
     <string name="uom" translatable="false">UOM</string>
@@ -1751,6 +1763,11 @@
     <string name="dashboard_programme_ncds">NCDs</string>
     <string name="dashboard_programme_eye">EYE</string>
     <string name="dashboard_programme_cd">CD</string>
+    <string name="dashboard_tele_total_calls">Total Calls</string>
+    <string name="dashboard_tele_successful_calls">Successful Calls</string>
+    <string name="dashboard_tele_unsuccessful_calls">Unsuccessful Calls</string>
+    <string name="dashboard_tele_avg_call_duration">Avg Call Duration (mm:ss Min)</string>
+    <string name="dashboard_tele_total_l2c">Total L2C</string>
     <string name="total_household">Total Household</string>
     <string name="total_member">Total Member</string>
     <string name="total_pregnant_women">Total Pregnant Women</string>

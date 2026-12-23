@@ -34,6 +34,7 @@ import org.medtroniclabs.uhis.db.entity.PregnancyDetail
 import org.medtroniclabs.uhis.formgeneration.FormGenerator
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.formgeneration.listener.FormEventListener
+import org.medtroniclabs.uhis.formgeneration.model.ContextRule
 import org.medtroniclabs.uhis.formgeneration.model.FormLayout
 import org.medtroniclabs.uhis.formgeneration.ui.FormResultComposer
 import org.medtroniclabs.uhis.formgeneration.utility.CheckBoxDialog
@@ -429,7 +430,32 @@ class AssessmentRMNCHFragment :
                 } else if (pair.first <= 3) {
                     formGenerator.getViewByTag(AssessmentDefinedParams.HOURS_BREAST_FEED_AFTER_BIRTH + rootSuffix)?.visibility = View.VISIBLE
                 }
+                applyChildAgeRules(pair.first)
             }
+        }
+    }
+
+    /**
+     * A child-form field that carries an ageMonths contextRule follows it, over the built-in age bands above
+     * (UHIS-3411). A field without one is left as the built-in rule set it.
+     */
+    private fun applyChildAgeRules(ageInMonths: Int) {
+        listOf(
+            AssessmentDefinedParams.WHAT_FED_LAST_24_HRS,
+            AssessmentDefinedParams.HOURS_BREAST_FEED_AFTER_BIRTH,
+            AssessmentDefinedParams.ADDITIONAL_FOOD_GIVEN_MONTHS,
+            AssessmentDefinedParams.BREAST_FEEDING,
+            AssessmentDefinedParams.ADDITIONAL_FOOD_GIVEN_LAST_24_HRS,
+            AssessmentDefinedParams.VACCINE_RECEIVED,
+            AssessmentDefinedParams.DEWORMING_MEDICINE,
+        ).forEach { fieldId ->
+            formGenerator
+                .getFormLayout(fieldId)
+                ?.contextRule
+                ?.shows(ContextRule.CONTEXT_AGE_MONTHS, ageInMonths.toDouble())
+                ?.let { show ->
+                    formGenerator.getViewByTag(fieldId + rootSuffix)?.visibility = if (show) View.VISIBLE else View.GONE
+                }
         }
     }
 
@@ -1193,50 +1219,58 @@ class AssessmentRMNCHFragment :
                 (gestationalAgeWeeks == null || gestationalAgeWeeks < AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_12)
         updateFieldVisibility(AssessmentDefinedParams.BMI, showBMI)
 
+        // The gestational-age rules below can be changed on the server: a field that carries a contextRule follows
+        // it, any other field keeps the built-in rule (UHIS-3411).
+        fun byWeeks(
+            fieldId: String,
+            builtIn: Boolean,
+        ): Boolean {
+            val show = formGenerator.getFormLayout(fieldId)?.contextRule?.shows(ContextRule.CONTEXT_GESTATIONAL_WEEKS, gestationalAgeWeeks) ?: builtIn
+            updateFieldVisibility(fieldId, show)
+            return show
+        }
+
         // 3. Edema - show only if gestational age >= 12 weeks
-        val showEdema = gestationalAgeWeeks != null && gestationalAgeWeeks >= AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_12
-        updateFieldVisibility(AssessmentDefinedParams.EDEMA, showEdema)
+        byWeeks(AssessmentDefinedParams.EDEMA, gestationalAgeWeeks != null && gestationalAgeWeeks >= AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_12)
 
         // 4. Fundal Height - show only if gestational age >= 24 weeks
-        val showFundalHeight = gestationalAgeWeeks != null && gestationalAgeWeeks >= AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_24
-        updateFieldVisibility(AssessmentDefinedParams.FUNDAL_HEIGHT, showFundalHeight)
+        byWeeks(AssessmentDefinedParams.FUNDAL_HEIGHT, gestationalAgeWeeks != null && gestationalAgeWeeks >= AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_24)
 
-        // 5. Folic Acid Total Consumed - show only if gestational age <= 12 weeks
-        val showFolicAcid = gestationalAgeWeeks == null || gestationalAgeWeeks <= AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_12
-        updateFieldVisibility(AssessmentDefinedParams.FOLIC_ACID_TABLETS, showFolicAcid)
-        updateFieldVisibility(AssessmentDefinedParams.FOLIC_ACID_TOTAL_CONSUMED, showFolicAcid)
-        updateFieldVisibility(AssessmentDefinedParams.FOLIC_ACID_PROVIDED, showFolicAcid)
+        // 5. Folic acid - show only if gestational age <= 12 weeks
+        val builtInFolicAcid = gestationalAgeWeeks == null || gestationalAgeWeeks <= AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_12
+        byWeeks(AssessmentDefinedParams.FOLIC_ACID_TABLETS, builtInFolicAcid)
+        byWeeks(AssessmentDefinedParams.FOLIC_ACID_TOTAL_CONSUMED, builtInFolicAcid)
+        byWeeks(AssessmentDefinedParams.FOLIC_ACID_PROVIDED, builtInFolicAcid)
 
-        // 6. IFA/Iron Total Consumed - show only if gestational age > 12 weeks
-        val showIFA = gestationalAgeWeeks == null || gestationalAgeWeeks > AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_12
-        updateFieldVisibility(AssessmentDefinedParams.IFA_TABLETS, showIFA)
-        updateFieldVisibility(AssessmentDefinedParams.IFA_TOTAL_CONSUMED, showIFA)
-        updateFieldVisibility(AssessmentDefinedParams.IFA_PROVIDED, showIFA)
+        // 6. IFA/Iron and 7. Calcium - show only if gestational age > 12 weeks
+        val builtInAfterWeek12 = gestationalAgeWeeks == null || gestationalAgeWeeks > AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_12
+        byWeeks(AssessmentDefinedParams.IFA_TABLETS, builtInAfterWeek12)
+        byWeeks(AssessmentDefinedParams.IFA_TOTAL_CONSUMED, builtInAfterWeek12)
+        byWeeks(AssessmentDefinedParams.IFA_PROVIDED, builtInAfterWeek12)
+        byWeeks(AssessmentDefinedParams.CALCIUM_TABLETS, builtInAfterWeek12)
+        byWeeks(AssessmentDefinedParams.CALCIUM_TOTAL_CONSUMED, builtInAfterWeek12)
+        byWeeks(AssessmentDefinedParams.CALCIUM_PROVIDED, builtInAfterWeek12)
 
-        // 7. Calcium Total Consumed - show only if gestational age > 12 weeks
-        val showCalcium = gestationalAgeWeeks == null || gestationalAgeWeeks > AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_12
-        updateFieldVisibility(AssessmentDefinedParams.CALCIUM_TABLETS, showCalcium)
-        updateFieldVisibility(AssessmentDefinedParams.CALCIUM_TOTAL_CONSUMED, showCalcium)
-        updateFieldVisibility(AssessmentDefinedParams.CALCIUM_PROVIDED, showCalcium)
-
-        // 8. Danger Signs - show based on gestational age ranges
-        // Show dangerSignsExperienced12 if gestational age <= 12 weeks
-        val showDangerSigns12 = gestationalAgeWeeks == null || gestationalAgeWeeks <= AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_12
-        updateFieldVisibility(AssessmentDefinedParams.DANGER_SIGNS_EXPERIENCED_12, showDangerSigns12)
-
-        // Show dangerSignsExperienced13To27 if gestational age >= 13 AND <= 27 weeks
+        // 8. Danger signs - show based on gestational age ranges
+        val showDangerSigns12 =
+            byWeeks(
+                AssessmentDefinedParams.DANGER_SIGNS_EXPERIENCED_12,
+                gestationalAgeWeeks == null || gestationalAgeWeeks <= AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_12,
+            )
         val showDangerSigns1327 =
-            gestationalAgeWeeks != null &&
-                gestationalAgeWeeks >= AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_13 &&
-                gestationalAgeWeeks <= AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_27
-        updateFieldVisibility(AssessmentDefinedParams.DANGER_SIGNS_EXPERIENCED_13_27, showDangerSigns1327)
-
-        // Show dangerSignsExperienced28To40 if gestational age >= 28 AND <= 40 weeks
+            byWeeks(
+                AssessmentDefinedParams.DANGER_SIGNS_EXPERIENCED_13_27,
+                gestationalAgeWeeks != null &&
+                    gestationalAgeWeeks >= AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_13 &&
+                    gestationalAgeWeeks <= AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_27,
+            )
         val showDangerSigns2840 =
-            gestationalAgeWeeks != null &&
-                gestationalAgeWeeks >= AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_28 &&
-                gestationalAgeWeeks <= AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_40
-        updateFieldVisibility(AssessmentDefinedParams.DANGER_SIGNS_EXPERIENCED_28_40, showDangerSigns2840)
+            byWeeks(
+                AssessmentDefinedParams.DANGER_SIGNS_EXPERIENCED_28_40,
+                gestationalAgeWeeks != null &&
+                    gestationalAgeWeeks >= AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_28 &&
+                    gestationalAgeWeeks <= AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_40,
+            )
 
         updateFieldVisibility(
             AssessmentDefinedParams.GROUP_DANGER_SIGNS_RISK_IDENTIFICATION,
@@ -1244,9 +1278,9 @@ class AssessmentRMNCHFragment :
         )
 
         // 9. ANC Services and Birth Preparedness - show only if gestational age >= 28 weeks
-        val showANCServices = gestationalAgeWeeks != null && gestationalAgeWeeks >= AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_28
-        updateFieldVisibility(AssessmentDefinedParams.ULTRASOUND, showANCServices)
-        updateFieldVisibility(AssessmentDefinedParams.ANC_FROM_MEDICAL_DOCTOR, showANCServices)
+        val builtInANCServices = gestationalAgeWeeks != null && gestationalAgeWeeks >= AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_28
+        byWeeks(AssessmentDefinedParams.ULTRASOUND, builtInANCServices)
+        byWeeks(AssessmentDefinedParams.ANC_FROM_MEDICAL_DOCTOR, builtInANCServices)
     }
 
     /**
@@ -1618,7 +1652,8 @@ class AssessmentRMNCHFragment :
     }
 
     /**
-     * 7. Hemoglobin - "Moderate Anemia" if Hb<10, "Severe Anemia" if Hb <8
+     * Hemoglobin form status. Same bands as referral and summary counseling:
+     * Severe if Hb &lt; 7, Moderate if Hb &lt; 10, Mild if Hb &lt; 11.
      */
     private fun evaluateHemoglobinStatus(value: Any?): Pair<String?, String?>? {
         val hb = (value as? Number)?.toDouble() ?: return null

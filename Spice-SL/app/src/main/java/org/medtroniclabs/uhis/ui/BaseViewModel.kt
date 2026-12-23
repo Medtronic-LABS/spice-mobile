@@ -60,7 +60,7 @@ open class BaseViewModel @Inject constructor(
     }
 
     private fun setUserDetails() {
-        AppAnalyticDetail.startDateTime = AnalyticsUtils.getCurrentDateTimeInLocalTime()
+        AppAnalyticDetail.startDateTime = AnalyticsUtils.getCurrentDateTimeInUTC()
     }
 
     override fun onCleared() {

@@ -112,7 +112,7 @@ abstract class SpiceDataBase : RoomDatabase() {
     abstract fun memberAssessmentHistoryDao(): MemberAssessmentHistoryDao
 
     companion object {
-        private const val DATABASE_NAME = "SpiceDataBase"
+        const val DATABASE_NAME = "SpiceDataBase"
 
         @Volatile
         private var instance: SpiceDataBase? = null

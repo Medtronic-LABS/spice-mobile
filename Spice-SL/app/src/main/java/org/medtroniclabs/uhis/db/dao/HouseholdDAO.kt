@@ -180,9 +180,13 @@ interface HouseholdDAO {
         txnId: String,
     )
 
+    // ve supplies the display name only. Its LEFT JOIN is deliberate: VillageEntity is rebuilt on every
+    // login, so after a Union change the old Union's villages are gone while their unsynced households
+    // are not. An INNER JOIN would silently drop those households from the upload, leaving them counted
+    // as unsynced (blocking the village-change download) but never sent.
     @Query(
         "SELECT hh.*, ve.name as villageName FROM HouseHold as hh " +
-            "INNER JOIN VillageEntity AS ve ON hh.village_id = ve.id " +
+            "LEFT JOIN VillageEntity AS ve ON hh.village_id = ve.id " +
             "WHERE hh.id NOT IN (:hhIds) AND hh.sync_status IN (:status)",
     )
     suspend fun getAllUnSyncedHouseHolds(
@@ -326,7 +330,7 @@ interface HouseholdDAO {
         toStatus: String,
     )
 
-    @Query("SELECT hh.*, ve.name as villageName FROM HouseHold as hh INNER JOIN VillageEntity AS ve ON hh.village_id = ve.id INNER JOIN HouseholdMember as hhm ON hh.id = hhm.household_id WHERE hh.fhir_id IS NULL AND hhm.id = :hhmId AND hh.sync_status IN (:status)")
+    @Query("SELECT hh.*, ve.name as villageName FROM HouseHold as hh LEFT JOIN VillageEntity AS ve ON hh.village_id = ve.id INNER JOIN HouseholdMember as hhm ON hh.id = hhm.household_id WHERE hh.fhir_id IS NULL AND hhm.id = :hhmId AND hh.sync_status IN (:status)")
     suspend fun getUnSyncedHouseHoldByMemberId(
         hhmId: Long,
         status: List<String> = listOf(OfflineSyncStatus.NotSynced.name, OfflineSyncStatus.NetworkError.name),

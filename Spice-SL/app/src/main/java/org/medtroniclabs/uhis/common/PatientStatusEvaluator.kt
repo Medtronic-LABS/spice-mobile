@@ -29,8 +29,8 @@ object PatientStatusEvaluator {
 
     private const val RBS = "RBS"
     private const val FBS = "FBS"
-    private const val BP_THRESHOLD_SYSTOLIC = 140.0
-    private const val BP_THRESHOLD_DIASTOLIC = 90.0
+    private val BP_THRESHOLD_SYSTOLIC: Double get() = RiskBands.value(RiskBands.BLOOD_PRESSURE, "raisedSystolic")
+    private val BP_THRESHOLD_DIASTOLIC: Double get() = RiskBands.value(RiskBands.BLOOD_PRESSURE, "raisedDiastolic")
     private const val BG_RBS_THRESHOLD = 11.1
     private const val BG_FBS_THRESHOLD = 7.0
 

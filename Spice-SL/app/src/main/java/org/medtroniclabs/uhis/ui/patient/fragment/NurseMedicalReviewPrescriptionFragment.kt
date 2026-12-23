@@ -57,7 +57,6 @@ import org.medtroniclabs.uhis.ui.patient.viewmodel.MedicalReviewPatientHistoryVi
 import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseMedicalReviewViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientDetailViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PrescriptionCopyViewModel
-import kotlin.getValue
 
 @AndroidEntryPoint
 class NurseMedicalReviewPrescriptionFragment :
@@ -119,7 +118,6 @@ class NurseMedicalReviewPrescriptionFragment :
             binding.tableLayout,
             listOf(
                 getString(R.string.name).uppercase(),
-                getString(R.string.dosage).uppercase(),
                 getString(R.string.frequency).uppercase(),
                 getString(R.string.instructions_caps),
                 getString(R.string.duration_caps),
@@ -484,50 +482,8 @@ class NurseMedicalReviewPrescriptionFragment :
 
         validateMedication(model)
 
-        // Dosage Unit Value
-        medicationEditBinding.etDosage.visibility = View.VISIBLE
-        NCDMRUtil.applyDosageInputRestrictions(medicationEditBinding.etDosage)
-        medicationEditBinding.etDosage.setText(
-            model.enteredDosageUnitValue ?: getString(R.string.empty_space),
-        )
+        setupDosageUnitFields(medicationEditBinding, model)
 
-        medicationEditBinding.tvDosage.visibility = View.GONE
-        medicationEditBinding.tvDosage.text = getString(R.string.empty_space)
-
-        // Dosage Unit Name
-        medicationEditBinding.tvUnitVal.visibility = View.GONE
-        medicationEditBinding.tvUnitVal.text = getString(R.string.empty_space)
-
-        medicationEditBinding.tvUnit.visibility = View.VISIBLE
-        val dosageAdapter = CustomSpinnerAdapter(requireContext())
-        dosageAdapter.setData(getDosageUnit())
-        medicationEditBinding.tvUnit.adapter = dosageAdapter
-        medicationEditBinding.tvUnit.onItemSelectedListener =
-            object : AdapterView.OnItemSelectedListener {
-                override fun onItemSelected(
-                    p0: AdapterView<*>?,
-                    p1: View?,
-                    p2: Int,
-                    p3: Long,
-                ) {
-                    val selectedItem = dosageAdapter.getData(position = p2)
-                    selectedItem?.let {
-                        model.dosageUnitSelected = it[DefinedParams.ID].toString().toLong()
-                        model.dosageUnitNameEntered = it[DefinedParams.NAME] as String
-                    }
-                }
-
-                override fun onNothingSelected(p0: AdapterView<*>?) {
-                }
-            }
-        model.dosageUnitNameEntered?.let {
-            medicationEditBinding.tvUnit.setSelection(
-                getSpinnerPosition(dosageAdapter, it),
-                true,
-            )
-        } ?: kotlin.run {
-            medicationEditBinding.tvUnit.setSelection(0, true)
-        }
         val adapter = CustomSpinnerAdapter(requireContext())
         adapter.setData(getFrequencyList())
         medicationEditBinding.spinnerFrequency.adapter = adapter
@@ -563,13 +519,6 @@ class NurseMedicalReviewPrescriptionFragment :
 
         ivResetRemove(model.isEdit, medicationEditBinding)
 
-        medicationEditBinding.etDosage.addTextChangedListener {
-            checkValue(it)?.let { value ->
-                model.enteredDosageUnitValue = value.trim().toString()
-            } ?: kotlin.run {
-                model.enteredDosageUnitValue = null
-            }
-        }
         medicationEditBinding.etPrescribedDays.addTextChangedListener {
             checkValue(it)?.let { value ->
                 model.filledPrescriptionDays = value.trim().toString().toIntOrNull()
@@ -609,6 +558,89 @@ class NurseMedicalReviewPrescriptionFragment :
         medicationEditBinding.tvMedicationName.tag = if (model.id == null) "chip" else "history"
         binding.llMedicationList.addView(medicationEditBinding.root)
         return model
+    }
+
+    /**
+     * Shows the Dosage and Unit inputs for a medication row, or hides them for a Recommended
+     * medication, whose dosage and unit the admin already put in its name.
+     */
+    private fun setupDosageUnitFields(
+        medicationEditBinding: LayoutMedicationNewBinding,
+        model: PrescriptionModel,
+    ) {
+        medicationEditBinding.tvDosage.visibility = View.GONE
+        medicationEditBinding.tvDosage.text = getString(R.string.empty_space)
+        medicationEditBinding.tvUnitVal.visibility = View.GONE
+        medicationEditBinding.tvUnitVal.text = getString(R.string.empty_space)
+
+        if (isRecommendedMedication(model)) {
+            medicationEditBinding.llDosage.visibility = View.GONE
+            medicationEditBinding.llUnit.visibility = View.GONE
+            // Do not send a dosage copied from an older prescription (e.g. after Repeat).
+            model.enteredDosageUnitValue = null
+            model.dosageUnitNameEntered = null
+            model.dosageUnitSelected = null
+            return
+        }
+
+        medicationEditBinding.llDosage.visibility = View.VISIBLE
+        medicationEditBinding.llUnit.visibility = View.VISIBLE
+
+        // Dosage Unit Value
+        medicationEditBinding.etDosage.visibility = View.VISIBLE
+        NCDMRUtil.applyDosageInputRestrictions(medicationEditBinding.etDosage)
+        medicationEditBinding.etDosage.setText(
+            model.enteredDosageUnitValue ?: getString(R.string.empty_space),
+        )
+        medicationEditBinding.etDosage.addTextChangedListener {
+            checkValue(it)?.let { value ->
+                model.enteredDosageUnitValue = value.trim().toString()
+            } ?: kotlin.run {
+                model.enteredDosageUnitValue = null
+            }
+        }
+
+        // Dosage Unit Name
+        medicationEditBinding.tvUnit.visibility = View.VISIBLE
+        val dosageAdapter = CustomSpinnerAdapter(requireContext())
+        dosageAdapter.setData(getDosageUnit())
+        medicationEditBinding.tvUnit.adapter = dosageAdapter
+        medicationEditBinding.tvUnit.onItemSelectedListener =
+            object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(
+                    p0: AdapterView<*>?,
+                    p1: View?,
+                    p2: Int,
+                    p3: Long,
+                ) {
+                    val selectedItem = dosageAdapter.getData(position = p2)
+                    selectedItem?.let {
+                        model.dosageUnitSelected = it[DefinedParams.ID].toString().toLong()
+                        model.dosageUnitNameEntered = it[DefinedParams.NAME] as String
+                    }
+                }
+
+                override fun onNothingSelected(p0: AdapterView<*>?) {
+                }
+            }
+        model.dosageUnitNameEntered?.let {
+            medicationEditBinding.tvUnit.setSelection(
+                getSpinnerPosition(dosageAdapter, it),
+                true,
+            )
+        } ?: kotlin.run {
+            medicationEditBinding.tvUnit.setSelection(0, true)
+        }
+    }
+
+    /**
+     * True when the medication is in the Recommended list, so its dosage and unit are already in its name.
+     */
+    private fun isRecommendedMedication(model: PrescriptionModel): Boolean {
+        val medicationId = model.medicationId ?: return false
+        return medicationId > 0 && patientViewModel.recommendationResponse.value
+            ?.data
+            ?.any { it.id == medicationId } == true
     }
 
     private fun otherMedicationEdit(
@@ -1142,11 +1174,22 @@ class NurseMedicalReviewPrescriptionFragment :
                         getString(R.string.days)
                     }
 
+                    // Older prescriptions saved dosage and unit separately: show them with the name.
+                    val dosage = listOfNotNull(
+                        prescriptionItem.dosageUnitValue?.takeIf { it.isNotBlank() },
+                        prescriptionItem.dosageUnitName?.takeIf { it.isNotBlank() },
+                    ).joinToString(" ")
+                    val medicationName =
+                        if (dosage.isNotEmpty()) {
+                            "${prescriptionItem.medicationName.orEmpty()} – $dosage"
+                        } else {
+                            prescriptionItem.medicationName
+                        }
+
                     addTableRow(
                         binding.tableLayout,
                         listOf(
-                            prescriptionItem.medicationName,
-                            "${prescriptionItem.dosageUnitValue} ${prescriptionItem.dosageUnitName}",
+                            medicationName,
                             prescriptionItem.dosageFrequencyName,
                             prescriptionItem.instructionNote,
                             "${prescriptionItem.prescribedDays} $daysText",
@@ -1533,18 +1576,21 @@ class NurseMedicalReviewPrescriptionFragment :
         prescriptionModel.let { prescription ->
             var isValid = true
             val invalidList = ArrayList<String>()
-            if (!NCDMRUtil.isValidDosageValue(prescription.enteredDosageUnitValue)) {
-                isValid = false
-                invalidList.add(getString(R.string.dosage))
-            }
-            prescription.dosageUnitNameEntered?.let {
-                if (validateSpinnerValue(it)) {
+            // Recommended medications carry dosage and unit in their name, so these fields are hidden.
+            if (!isRecommendedMedication(prescription)) {
+                if (!NCDMRUtil.isValidDosageValue(prescription.enteredDosageUnitValue)) {
+                    isValid = false
+                    invalidList.add(getString(R.string.dosage))
+                }
+                prescription.dosageUnitNameEntered?.let {
+                    if (validateSpinnerValue(it)) {
+                        isValid = false
+                        invalidList.add(getString(R.string.unit))
+                    }
+                } ?: kotlin.run {
                     isValid = false
                     invalidList.add(getString(R.string.unit))
                 }
-            } ?: kotlin.run {
-                isValid = false
-                invalidList.add(getString(R.string.unit))
             }
             prescription.dosageFormNameEntered?.let {
                 if (it.isEmpty() || it == DefinedParams.DEFAULT_ID) {

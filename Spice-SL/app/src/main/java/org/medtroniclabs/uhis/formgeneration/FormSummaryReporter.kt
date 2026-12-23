@@ -187,11 +187,7 @@ class FormSummaryReporter(
                 if (subMap.containsKey(id)) {
                     val binding = SummaryLayoutBinding.inflate(LayoutInflater.from(context))
                     binding.root.tag = id + rootSuffix
-                    if (translate) {
-                        binding.tvKey.text = titleCulture ?: title
-                    } else {
-                        binding.tvKey.text = title
-                    }
+                    binding.tvKey.text = FormSupport.translateTitle(titleCulture, title, translate)
                     binding.tvValue.text = getActualValue(subMap[id], optionsList)
                     getFamilyView(bioDataRootSuffix)?.addView(binding.root)
                 }

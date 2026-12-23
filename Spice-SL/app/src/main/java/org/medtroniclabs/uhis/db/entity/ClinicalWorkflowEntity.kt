@@ -12,6 +12,9 @@ data class ClinicalWorkflowEntity(
     val workflowName: String? = null,
     val countryId: Long,
     val displayOrder: Int? = null,
+    // Workflow manifest as sent by the server (JSON text); null when the server has none for this workflow.
+    val manifest: String? = null,
+    val manifestVersion: Int? = null,
 )
 
 data class NCDAssessmentClinicalWorkflow(

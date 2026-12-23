@@ -11,6 +11,7 @@ import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.appextensions.postSuccess
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams.HouseholdHead
+import org.medtroniclabs.uhis.db.entity.FormEntity
 import org.medtroniclabs.uhis.db.entity.HouseholdEntity
 import org.medtroniclabs.uhis.db.entity.HouseholdMemberEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
@@ -33,7 +34,7 @@ class MemberRegistrationViewModel @Inject constructor(
     var memberRegistrationLiveData = MutableLiveData<Resource<Long>>()
     var startAssessment: Boolean? = null
     val memberDetailsLiveData = MutableLiveData<Resource<HouseholdMemberEntity>>()
-    val formLayoutsLiveData = MutableLiveData<Resource<String>>()
+    val formLayoutsLiveData = MutableLiveData<Resource<FormEntity>>()
     var addNewMember: Boolean = false
     var memberDob: String? = null
     var householdHeadPhoneNumber: String? = null
@@ -139,6 +140,7 @@ class MemberRegistrationViewModel @Inject constructor(
             return
         }
 
+        val formVersion = formLayoutsLiveData.value?.data?.version
         memberRegistrationLiveData.postLoading()
         viewModelScope.launch(dispatcherIO) {
             try {
@@ -158,6 +160,7 @@ class MemberRegistrationViewModel @Inject constructor(
                     householdId,
                     existingEntity,
                     location = location,
+                    formVersion = formVersion,
                 )
                 memberRegistrationLiveData.postSuccess(memberId)
             } catch (e: Exception) {

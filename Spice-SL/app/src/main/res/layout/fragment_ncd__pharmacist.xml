@@ -22,53 +22,32 @@
             app:layout_constraintTop_toTopOf="parent">
 
             <androidx.constraintlayout.widget.Guideline
-                android:id="@+id/startGuidelineGuideline"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:orientation="vertical"
-                app:layout_constraintGuide_percent="0.02" />
-
-            <androidx.constraintlayout.widget.Guideline
-                android:id="@+id/firstGuidelineGuideline"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:orientation="vertical"
-                app:layout_constraintGuide_percent="0.2" />
-
-            <androidx.constraintlayout.widget.Guideline
                 android:id="@+id/secondGuidelineGuideline"
                 android:layout_width="0dp"
                 android:layout_height="0dp"
                 android:orientation="vertical"
-                app:layout_constraintGuide_percent="0.33" />
+                app:layout_constraintGuide_percent="0.30" />
 
             <androidx.constraintlayout.widget.Guideline
                 android:id="@+id/thirdGuidelineGuideline"
                 android:layout_width="0dp"
                 android:layout_height="0dp"
                 android:orientation="vertical"
-                app:layout_constraintGuide_percent="0.45" />
+                app:layout_constraintGuide_percent="0.42" />
 
             <androidx.constraintlayout.widget.Guideline
                 android:id="@+id/fourthGuidelineGuideline"
                 android:layout_width="0dp"
                 android:layout_height="0dp"
                 android:orientation="vertical"
-                app:layout_constraintGuide_percent="0.6" />
+                app:layout_constraintGuide_percent="0.53" />
 
             <androidx.constraintlayout.widget.Guideline
                 android:id="@+id/fifthGuidelineGuideline"
                 android:layout_width="0dp"
                 android:layout_height="0dp"
                 android:orientation="vertical"
-                app:layout_constraintGuide_percent="0.8" />
-
-            <androidx.constraintlayout.widget.Guideline
-                android:id="@+id/endGuidelineGuideline"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:orientation="vertical"
-                app:layout_constraintGuide_percent="0.94" />
+                app:layout_constraintGuide_percent="0.80" />
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/tvMedicationName"
@@ -78,30 +57,14 @@
                 android:fontFamily="@font/inter_regular"
                 android:gravity="start"
                 android:paddingVertical="@dimen/_8sdp"
-                android:paddingStart="@dimen/_4sdp"
-                android:paddingEnd="@dimen/_8sdp"
+                android:paddingStart="@dimen/_8sdp"
+                android:paddingEnd="@dimen/_4sdp"
                 android:text="@string/medication_name"
-                android:textColor="@color/table_title"
-                android:textSize="@dimen/_16ssp"
-                app:layout_constraintBottom_toBottomOf="@+id/tvDosage"
-                app:layout_constraintEnd_toEndOf="@+id/firstGuidelineGuideline"
-                app:layout_constraintStart_toStartOf="@+id/startGuidelineGuideline"
-                app:layout_constraintTop_toTopOf="@+id/tvDosage" />
-
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/tvDosage"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_vertical"
-                android:fontFamily="@font/inter_regular"
-                android:gravity="center"
-                android:padding="@dimen/_8sdp"
-                android:text="@string/dosage"
                 android:textColor="@color/table_title"
                 android:textSize="@dimen/_16ssp"
                 app:layout_constraintBottom_toBottomOf="@+id/tvForm"
                 app:layout_constraintEnd_toEndOf="@+id/secondGuidelineGuideline"
-                app:layout_constraintStart_toEndOf="@+id/firstGuidelineGuideline"
+                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="@+id/tvForm" />
 
             <androidx.appcompat.widget.AppCompatTextView
@@ -111,7 +74,8 @@
                 android:layout_gravity="center_vertical"
                 android:fontFamily="@font/inter_regular"
                 android:gravity="center"
-                android:padding="@dimen/_8sdp"
+                android:paddingHorizontal="@dimen/_4sdp"
+                android:paddingVertical="@dimen/_8sdp"
                 android:text="@string/form"
                 android:textColor="@color/table_title"
                 android:textSize="@dimen/_16ssp"
@@ -162,7 +126,7 @@
                 android:textColor="@color/table_title"
                 android:textSize="@dimen/_16ssp"
                 app:layout_constraintBottom_toBottomOf="@+id/tvMedicationPrescribedDays"
-                app:layout_constraintEnd_toEndOf="@+id/endGuidelineGuideline"
+                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@+id/fifthGuidelineGuideline"
                 app:layout_constraintTop_toTopOf="@+id/tvMedicationPrescribedDays" />
 

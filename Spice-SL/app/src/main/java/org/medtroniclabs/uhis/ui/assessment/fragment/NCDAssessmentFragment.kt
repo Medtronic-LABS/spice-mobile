@@ -45,6 +45,7 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.ncd
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.rootSuffix
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.ReferralResultGenerator
 import org.medtroniclabs.uhis.ui.assessment.utils.AssessmentUtil
+import org.medtroniclabs.uhis.ui.assessment.utils.BpBgHighRiskHighlighter
 import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 import org.medtroniclabs.uhis.ui.common.GeneralInfoDialog
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseRegistrationViewModel
@@ -54,6 +55,7 @@ class NCDAssessmentFragment : BaseFragment<FragmentAssessmentBinding>(), FormEve
     private lateinit var formGenerator: FormGenerator
     private val viewModel: AssessmentViewModel by activityViewModels()
     private val householdRegistrationViewModel: HouseRegistrationViewModel by activityViewModels()
+    private lateinit var bpBgHighlighter: BpBgHighRiskHighlighter
 
     companion object {
         const val TAG: String = "NCDAssessmentFragment"
@@ -101,8 +103,13 @@ class NCDAssessmentFragment : BaseFragment<FragmentAssessmentBinding>(), FormEve
                 Screening.Weight, Screening.Height -> {
                     viewModel.renderBMIValue(requireContext(), formGenerator, map)
                 }
+
+                else -> {
+                    bpBgHighlighter.onValueChanged(id, map)
+                }
             }
         }
+        bpBgHighlighter = BpBgHighRiskHighlighter(requireContext(), formGenerator, isTranslationEnabled)
     }
 
     fun getCurrentAnsweredStatus(): Boolean = formGenerator.getResultMap().isNotEmpty()
@@ -274,7 +281,11 @@ class NCDAssessmentFragment : BaseFragment<FragmentAssessmentBinding>(), FormEve
     override fun onRenderingComplete() {
         handleDateOfBirth()
         viewLifecycleOwner.lifecycleScope.launch {
-            if (viewModel.getLastServiceHistory(MenuConstants.NCD_MENU_ID) != null) {
+            val isFollowUpVisit = viewModel.getLastServiceHistory(MenuConstants.NCD_MENU_ID) != null
+            // NCD submit uses the NCD risk algorithm on follow-up visits, so the live highlight does too.
+            bpBgHighlighter.isFollowUpVisit = isFollowUpVisit
+            bpBgHighlighter.useNcdRiskAlgorithm = isFollowUpVisit
+            if (isFollowUpVisit) {
                 formGenerator.getViewByTag(ID_NCD_SYMPTOMS_MEDICATION + rootSuffix)?.visible()
                 formGenerator.getViewByTag(ID_DIAGNOSED_BP + rootSuffix)?.gone()
                 formGenerator.getViewByTag(ID_DIAGNOSED_GLUCOSE + rootSuffix)?.gone()

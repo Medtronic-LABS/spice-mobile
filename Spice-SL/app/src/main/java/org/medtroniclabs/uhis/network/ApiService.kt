@@ -61,6 +61,7 @@ import org.medtroniclabs.uhis.data.registration.UpdatePrescribedFacilityRequest
 import org.medtroniclabs.uhis.data.registration.UserDashboardRequest
 import org.medtroniclabs.uhis.data.registration.UserDashboardResponse
 import org.medtroniclabs.uhis.data.resource.RequestAllEntities
+import org.medtroniclabs.uhis.data.support.SupportDataResponse
 import org.medtroniclabs.uhis.data.telesupport.TCPatientDetailsResponse
 import org.medtroniclabs.uhis.data.transfer.TransferMemberListItem
 import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
@@ -92,6 +93,9 @@ interface ApiService {
 
     @POST("/spice-service/static-data/user-data")
     suspend fun getMetaDataInformation(): Response<APIResponse<MetaDataResponse>>
+
+    @GET("/spice-service/static-data/config-version")
+    suspend fun getConfigVersion(): Response<APIResponse<Long>>
 
     @POST("/spice-service/static-data/form-data")
     suspend fun getForms(
@@ -250,6 +254,16 @@ interface ApiService {
     suspend fun createSupportRequest(
         @Body request: NCDSupportRequest,
     ): Response<APIResponse<String>>
+
+    /**
+     * Uploads the app data bundle to support. [body] is the `multipart/form-data` body with the
+     * `request` JSON part and the `file` part; it is passed whole so its one-shot, progress
+     * reporting wrapper reaches OkHttp.
+     */
+    @POST("/user-service/user/support")
+    suspend fun sendAppDataToSupport(
+        @Body body: RequestBody,
+    ): Response<APIResponse<SupportDataResponse>>
 
     @POST("/spice-service/patient/search")
     suspend fun searchPatientById(

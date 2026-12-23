@@ -19,10 +19,10 @@ import org.medtroniclabs.uhis.db.entity.HouseholdMemberEntity
  * is verified via manual/device testing instead.
  */
 object HouseholdMemberBulkInsertSql {
-    /** 36 columns x 25 rows = 900 bound params, safely under SQLite's ~999 default limit. */
+    /** 37 columns x 25 rows = 925 bound params, safely under SQLite's ~999 default limit. */
     const val CHUNK_SIZE = 25
 
-    private const val COLUMN_COUNT = 36
+    private const val COLUMN_COUNT = 37
 
     fun buildChunkedQueries(rows: List<HouseholdMemberEntity>): List<SupportSQLiteQuery> = rows.chunked(CHUNK_SIZE).map { chunk -> buildQuery(chunk) }
 
@@ -38,7 +38,7 @@ object HouseholdMemberBulkInsertSql {
     private fun buildQuery(chunk: List<HouseholdMemberEntity>): SupportSQLiteQuery {
         val columnsSql = "id, name, phone_number, phone_number_category, date_of_birth, gender, " +
             "household_id, villageId, shasthya_shebika_id, shasthya_kormi_id, chiefdom_id, sub_village_id, " +
-            "patient_id, isActive, version, lastUpdated, motherReferenceId, deceasedReason, latitude, longitude, " +
+            "patient_id, isActive, version, formVersion, lastUpdated, motherReferenceId, deceasedReason, latitude, longitude, " +
             "id_type, national_id, is_house_hold_head, household_fhir_id, guardian_hh_member_id, " +
             "guardian_hh_member_fhir_id, marital_status, disability, qr_code, created_by_role_name, txnId, " +
             "fhir_id, sync_status, created_by, updated_at, created_at"
@@ -63,6 +63,7 @@ object HouseholdMemberBulkInsertSql {
             args.add(row.patientId)
             args.add(if (row.isActive) 1L else 0L)
             args.add(row.version)
+            args.add(row.formVersion)
             args.add(row.lastUpdated)
             args.add(row.motherReferenceId)
             args.add(row.deceasedReason)

@@ -59,7 +59,7 @@
         <activity
             android:name=".ui.boarding.ForgetPasswordActivity"
             android:configChanges="orientation|screenSize"
-            android:exported="true" />
+            android:exported="false" />
         <activity
             android:name=".ui.landing.LandingActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
@@ -140,7 +140,7 @@
             android:windowSoftInputMode="adjustPan" />
 
         <activity
-            android:name=".ui.patient.NurseDashboardActivity"
+            android:name=".ui.patient.OnlineDashboardActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
             android:windowSoftInputMode="adjustPan" />

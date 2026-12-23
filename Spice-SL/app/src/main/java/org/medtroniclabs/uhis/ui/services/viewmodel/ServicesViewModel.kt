@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.data.model.ChipViewItemModel
@@ -23,6 +24,8 @@ import org.medtroniclabs.uhis.repo.HouseHoldRepository
 import org.medtroniclabs.uhis.repo.HouseholdMemberRepository
 import org.medtroniclabs.uhis.repo.MetaRepository
 import org.medtroniclabs.uhis.ui.BaseFilterViewModel
+import org.medtroniclabs.uhis.ui.services.ServiceFilterGating
+import org.medtroniclabs.uhis.workflow.WorkflowRegistry
 import timber.log.Timber
 import javax.inject.Inject
 import kotlin.time.measureTimedValue
@@ -145,34 +148,20 @@ class ServicesViewModel @Inject constructor(
      * When [isExternalMember] is true, no filters are added because the screen is scoped
      * to external members only and the dropdown is hidden.
      */
-    fun initializeAllowedDropdown() {
-        if (!isExternalMember) {
-            staticFilters.add(ServiceStaticFilter.ALL_MEMBERS)
-            if (!isFoPo) {
-                staticFilters.add(ServiceStaticFilter.EXTERNAL_MEMBERS)
-                staticFilters.add(ServiceStaticFilter.CHILDREN_UNDER_TWO_YEARS)
-                staticFilters.add(ServiceStaticFilter.PREGNANT_WOMEN)
-                staticFilters.add(ServiceStaticFilter.EXTERNAL_PREGNANT_WOMEN)
-                staticFilters.add(ServiceStaticFilter.HIGH_RISK_PREGNANT_WOMEN)
-                staticFilters.add(ServiceStaticFilter.FAMILY_PLANNING_COUNSELLING_ELIGIBLE)
-                staticFilters.add(ServiceStaticFilter.POSTNATAL_CARE_MOTHERS)
-                staticFilters.add(ServiceStaticFilter.EXPECTED_DELIVERIES)
-                staticFilters.add(ServiceStaticFilter.PENDING_DELIVERIES)
-            }
-            if (isFoPo || CommonUtils.isSk()) {
-                addScreeningServiceFilters(includeCataract = isFoPo)
-            }
+    suspend fun initializeAllowedDropdown() =
+        withContext(dispatcherIO) {
+            metaRepository.ensureWorkflowRegistry()
+            staticFilters.clear()
+            staticFilters.addAll(
+                ServiceFilterGating.forServices(
+                    isExternalMember,
+                    isFoPo,
+                    CommonUtils.isSk(),
+                    WorkflowRegistry.enabledCapabilities(),
+                    WorkflowRegistry.usesManifests(),
+                ),
+            )
         }
-    }
-
-    private fun addScreeningServiceFilters(includeCataract: Boolean) {
-        staticFilters.add(ServiceStaticFilter.NCD_SERVICES)
-        if (includeCataract) {
-            staticFilters.add(ServiceStaticFilter.CATARACT_SCREENING)
-        }
-        staticFilters.add(ServiceStaticFilter.EYE_SCREENING)
-        staticFilters.add(ServiceStaticFilter.OTHER_SERVICES)
-    }
 
     /**
      * Applies the initial filter once so [filteredMembersLiveData] is not recomputed twice

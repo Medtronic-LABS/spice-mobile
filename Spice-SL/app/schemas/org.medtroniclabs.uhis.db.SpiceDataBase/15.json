@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 15,
-    "identityHash": "8375c5cb773af84d64424c8a9e56dab2",
+    "identityHash": "190e7666db3a7260aef9cc6bf1bdf546",
     "entities": [
       {
         "tableName": "Household",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `household_no` TEXT, `name` TEXT NOT NULL, `village_id` INTEGER NOT NULL, `no_of_people` INTEGER NOT NULL, `shasthya_shebika_id` INTEGER, `sub_village_id` INTEGER, `household_type` TEXT, `monthly_income` REAL, `monthly_income_range` TEXT, `latitude` REAL NOT NULL, `longitude` REAL NOT NULL, `version` TEXT, `lastUpdated` TEXT, `disability_persons_count` INTEGER, `household_head_occupation` TEXT, `other_occupation` TEXT, `txnId` TEXT, `fhir_id` TEXT, `sync_status` TEXT NOT NULL, `created_by` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `created_at` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `household_no` TEXT, `name` TEXT NOT NULL, `village_id` INTEGER NOT NULL, `no_of_people` INTEGER NOT NULL, `shasthya_shebika_id` INTEGER, `sub_village_id` INTEGER, `household_type` TEXT, `monthly_income` REAL, `monthly_income_range` TEXT, `latitude` REAL NOT NULL, `longitude` REAL NOT NULL, `version` TEXT, `formVersion` INTEGER, `lastUpdated` TEXT, `disability_persons_count` INTEGER, `household_head_occupation` TEXT, `other_occupation` TEXT, `txnId` TEXT, `fhir_id` TEXT, `sync_status` TEXT NOT NULL, `created_by` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `created_at` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -78,6 +78,11 @@
             "fieldPath": "version",
             "columnName": "version",
             "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "formVersion",
+            "columnName": "formVersion",
+            "affinity": "INTEGER"
           },
           {
             "fieldPath": "lastUpdated",
@@ -190,7 +195,7 @@
       },
       {
         "tableName": "HouseholdMember",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `phone_number` TEXT, `phone_number_category` TEXT, `date_of_birth` TEXT NOT NULL, `gender` TEXT NOT NULL, `household_id` INTEGER, `villageId` INTEGER, `shasthya_shebika_id` INTEGER, `shasthya_kormi_id` INTEGER, `chiefdom_id` INTEGER, `sub_village_id` INTEGER, `patient_id` TEXT, `isActive` INTEGER NOT NULL, `version` TEXT, `lastUpdated` TEXT, `motherReferenceId` INTEGER, `deceasedReason` TEXT, `latitude` REAL NOT NULL, `longitude` REAL NOT NULL, `id_type` TEXT NOT NULL, `national_id` TEXT, `is_house_hold_head` INTEGER NOT NULL, `household_fhir_id` TEXT, `guardian_hh_member_id` INTEGER, `guardian_hh_member_fhir_id` TEXT, `marital_status` TEXT, `disability` TEXT, `qr_code` TEXT, `created_by_role_name` TEXT, `txnId` TEXT, `fhir_id` TEXT, `sync_status` TEXT NOT NULL, `created_by` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `created_at` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `phone_number` TEXT, `phone_number_category` TEXT, `date_of_birth` TEXT NOT NULL, `gender` TEXT NOT NULL, `household_id` INTEGER, `villageId` INTEGER, `shasthya_shebika_id` INTEGER, `shasthya_kormi_id` INTEGER, `chiefdom_id` INTEGER, `sub_village_id` INTEGER, `patient_id` TEXT, `isActive` INTEGER NOT NULL, `version` TEXT, `formVersion` INTEGER, `lastUpdated` TEXT, `motherReferenceId` INTEGER, `deceasedReason` TEXT, `latitude` REAL NOT NULL, `longitude` REAL NOT NULL, `id_type` TEXT NOT NULL, `national_id` TEXT, `is_house_hold_head` INTEGER NOT NULL, `household_fhir_id` TEXT, `guardian_hh_member_id` INTEGER, `guardian_hh_member_fhir_id` TEXT, `marital_status` TEXT, `disability` TEXT, `qr_code` TEXT, `created_by_role_name` TEXT, `txnId` TEXT, `fhir_id` TEXT, `sync_status` TEXT NOT NULL, `created_by` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `created_at` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -271,6 +276,11 @@
             "fieldPath": "version",
             "columnName": "version",
             "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "formVersion",
+            "columnName": "formVersion",
+            "affinity": "INTEGER"
           },
           {
             "fieldPath": "lastUpdated",
@@ -497,7 +507,7 @@
       },
       {
         "tableName": "Assessment",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `householdMemberLocalId` INTEGER NOT NULL, `memberId` TEXT, `householdId` TEXT, `patientId` TEXT, `villageId` TEXT NOT NULL, `assessmentType` TEXT NOT NULL, `assessmentDetails` TEXT NOT NULL, `otherDetails` TEXT, `callResult` TEXT, `isReferred` INTEGER NOT NULL, `referralStatus` TEXT NOT NULL, `referredReason` TEXT, `followUpId` INTEGER, `status` TEXT, `latitude` REAL NOT NULL, `longitude` REAL NOT NULL, `txnId` TEXT, `shasthyaShebikaId` TEXT, `fhir_id` TEXT, `sync_status` TEXT NOT NULL, `created_by` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `created_at` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `householdMemberLocalId` INTEGER NOT NULL, `memberId` TEXT, `householdId` TEXT, `patientId` TEXT, `villageId` TEXT NOT NULL, `assessmentType` TEXT NOT NULL, `assessmentDetails` TEXT NOT NULL, `otherDetails` TEXT, `callResult` TEXT, `isReferred` INTEGER NOT NULL, `referralStatus` TEXT NOT NULL, `referredReason` TEXT, `followUpId` INTEGER, `status` TEXT, `latitude` REAL NOT NULL, `longitude` REAL NOT NULL, `txnId` TEXT, `shasthyaShebikaId` TEXT, `version` INTEGER, `fhir_id` TEXT, `sync_status` TEXT NOT NULL, `created_by` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `created_at` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -602,6 +612,11 @@
             "fieldPath": "shasthyaShebikaId",
             "columnName": "shasthyaShebikaId",
             "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "version",
+            "columnName": "version",
+            "affinity": "INTEGER"
           },
           {
             "fieldPath": "fhirId",
@@ -877,7 +892,7 @@
       },
       {
         "tableName": "ClinicalWorkflowEntity",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `name` TEXT NOT NULL, `moduleType` TEXT, `workflowName` TEXT, `countryId` INTEGER NOT NULL, `displayOrder` INTEGER, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `name` TEXT NOT NULL, `moduleType` TEXT, `workflowName` TEXT, `countryId` INTEGER NOT NULL, `displayOrder` INTEGER, `manifest` TEXT, `manifestVersion` INTEGER, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -911,6 +926,16 @@
             "fieldPath": "displayOrder",
             "columnName": "displayOrder",
             "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "manifest",
+            "columnName": "manifest",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "manifestVersion",
+            "columnName": "manifestVersion",
+            "affinity": "INTEGER"
           }
         ],
         "primaryKey": {
@@ -922,7 +947,7 @@
       },
       {
         "tableName": "FormEntity",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `formInput` TEXT NOT NULL, `formType` TEXT NOT NULL, `workflowName` TEXT, `clinicalWorkflowId` INTEGER)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `formInput` TEXT NOT NULL, `formType` TEXT NOT NULL, `workflowName` TEXT, `clinicalWorkflowId` INTEGER, `version` INTEGER)",
         "fields": [
           {
             "fieldPath": "id",
@@ -950,6 +975,11 @@
           {
             "fieldPath": "clinicalWorkflowId",
             "columnName": "clinicalWorkflowId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "version",
+            "columnName": "version",
             "affinity": "INTEGER"
           }
         ],
@@ -1280,7 +1310,19 @@
           "columnNames": [
             "id"
           ]
-        }
+        },
+        "indices": [
+          {
+            "name": "idx_follow_up_call_follow_up_date",
+            "unique": false,
+            "columnNames": [
+              "followUpId",
+              "callDate"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `idx_follow_up_call_follow_up_date` ON `${TABLE_NAME}` (`followUpId`, `callDate`)"
+          }
+        ]
       },
       {
         "tableName": "PregnancyDetail",
@@ -2497,7 +2539,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '8375c5cb773af84d64424c8a9e56dab2')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '190e7666db3a7260aef9cc6bf1bdf546')"
     ]
   }
 }

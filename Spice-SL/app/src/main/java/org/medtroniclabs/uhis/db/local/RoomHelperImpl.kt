@@ -282,6 +282,13 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun deleteAllForms() = metaDataDAO.deleteAllForms()
 
+    override suspend fun replaceForms(forms: List<FormEntity>) = metaDataDAO.replaceForms(forms)
+
+    override suspend fun replaceClinicalWorkflows(
+        workflows: List<ClinicalWorkflowEntity>,
+        conditions: List<ClinicalWorkflowConditionEntity>,
+    ) = metaDataDAO.replaceClinicalWorkflows(workflows, conditions)
+
     override suspend fun insertSymptoms(symptomEntity: List<SignsAndSymptomsEntity>) {
         metaDataDAO.insertSymptoms(symptomEntity)
     }
@@ -290,7 +297,11 @@ class RoomHelperImpl @Inject constructor(
         metaDataDAO.deleteAllSymptoms()
     }
 
-    override suspend fun getFormData(formType: String): String = metaDataDAO.getFormData(formType)
+    override suspend fun getFormData(formType: String): FormEntity = metaDataDAO.getFormData(formType)
+
+    override suspend fun getFormEntityOrNull(formType: String): FormEntity? = metaDataDAO.getFormEntityOrNull(formType)
+
+    override suspend fun replaceMenus(menus: List<MenuEntity>) = metaDataDAO.replaceMenus(menus)
 
     override suspend fun deleteAllMenus() {
         metaDataDAO.deleteAllMenus()
@@ -691,8 +702,9 @@ class RoomHelperImpl @Inject constructor(
         allMembers: Boolean,
     ): List<FollowUp> = if (memberIds.isEmpty() && !allMembers) emptyList() else followUpDao.getFollowUpsByMemberIds(type, memberIds, allMembers)
 
+    // Chunked to stay under SQLite's default limit of 999 bound parameters.
     override suspend fun getFollowUpCallsByFollowUpIds(followUpIds: List<Long>): List<FollowUpCall> =
-        if (followUpIds.isEmpty()) emptyList() else followUpCallsDao.getFollowUpCallsByFollowUpIds(followUpIds)
+        followUpIds.chunked(FOLLOW_UP_CALL_LOOKUP_CHUNK_SIZE).flatMap { followUpCallsDao.getFollowUpCallsByFollowUpIds(it) }
 
     override suspend fun deleteFollowUpsCalledBefore(
         type: String,
@@ -1106,6 +1118,7 @@ class RoomHelperImpl @Inject constructor(
         endDate: String?,
         ssIds: List<Long>,
         subVillageIds: List<Long>,
+        userId: String,
         useEncounterSsFilter: Int,
         includeNcd360Kpis: Int,
     ): DashboardCountsRow {
@@ -1143,6 +1156,15 @@ class RoomHelperImpl @Inject constructor(
             subVillageIds,
             subVillageIds.size,
         ) ?: 0
+        val teleSupport = followUpCallsDao.getTeleSupportDashboardCounts(
+            startDate,
+            endDate,
+            userId,
+            ssIds,
+            ssIds.size,
+            subVillageIds,
+            subVillageIds.size,
+        )
         return base?.copy(
             householdRegisteredCount = hhCount,
             pwIdentifiedFirst4MonthsWithAncCount = maternal?.pwIdentifiedFirst4MonthsWithAncCount ?: 0,
@@ -1150,6 +1172,11 @@ class RoomHelperImpl @Inject constructor(
             memberRegisteredCount = memberRegisteredCount,
             pncWithin72HoursCount = maternal?.pncWithin72HoursCount ?: 0,
             pncAfter72HoursCount = maternal?.pncAfter72HoursCount ?: 0,
+            teleTotalCalls = teleSupport.totalCalls ?: 0,
+            teleSuccessfulCalls = teleSupport.successfulCalls ?: 0,
+            teleUnsuccessfulCalls = teleSupport.unsuccessfulCalls ?: 0,
+            teleAvgSuccessfulCallMinutes = teleSupport.avgSuccessfulCallMinutes,
+            teleL2cCount = teleSupport.teleL2cCount ?: 0,
         ) ?: DashboardCountsRow(
             screened = 0,
             referred = 0,
@@ -1183,6 +1210,11 @@ class RoomHelperImpl @Inject constructor(
             ncdServicesInCataractCampCount = 0,
             patientsReferredForOperationCount = 0,
             memberRegisteredCount = memberRegisteredCount,
+            teleTotalCalls = teleSupport.totalCalls ?: 0,
+            teleSuccessfulCalls = teleSupport.successfulCalls ?: 0,
+            teleUnsuccessfulCalls = teleSupport.unsuccessfulCalls ?: 0,
+            teleAvgSuccessfulCallMinutes = teleSupport.avgSuccessfulCallMinutes,
+            teleL2cCount = teleSupport.teleL2cCount ?: 0,
         )
     }
 
@@ -1310,16 +1342,12 @@ class RoomHelperImpl @Inject constructor(
         serviceB: String,
     ) = memberAssessmentHistoryDao.getLatestMemberServiceBAfterServiceA(memberId, serviceA, serviceB)
 
-    override suspend fun getFollowupCall(
-        followUpId: Long,
-        callDate: String,
-        userId: String,
-    ) = followUpCallsDao.getFollowupCall(followUpId, callDate, userId)
-
     override suspend fun insertFollowUpCall(followUpCall: FollowUpCall) = followUpCallsDao.insertFollowUpCall(followUpCall)
 
-    override suspend fun insertFollowUpCall(followUpCalls: List<FollowUpCall>) = followUpCallsDao.insertFollowUpCalls(followUpCalls)
+    override suspend fun insertFollowUpCall(followUpCalls: List<FollowUpCall>) = followUpCallsDao.insertDownloadedCalls(followUpCalls)
 
     override suspend fun getMembersFromAssessmentHistoryWhoReceivedNCD(): List<Long> =
         memberAssessmentHistoryDao.getMembersFromAssessmentHistoryWhoReceivedNCD()
 }
+
+private const val FOLLOW_UP_CALL_LOOKUP_CHUNK_SIZE = 900

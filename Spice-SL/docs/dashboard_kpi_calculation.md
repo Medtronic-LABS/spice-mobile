@@ -4,7 +4,7 @@ How each card on the in-app dashboard (`ui/dashboard/DashboardFragment.kt`) gets
 
 All counts are computed **locally** from Room. Nothing comes from the backend at view time. The chain is:
 
-`DashboardFragment` → `NCDDashBoardViewModel.fetchDashboardForDateRange` → `DashboardLocalRepository.getLocalDashboardDetails` → `RoomHelperImpl.getDashboardCounts`, which runs four queries:
+`DashboardFragment` → `NCDDashBoardViewModel.fetchDashboardForDateRange` → `DashboardLocalRepository.getLocalDashboardDetails`, which calls `RoomHelperImpl.getDashboardCounts`. That runs five queries and returns their counts in one `DashboardCountsRow`:
 
 | Query | File | Feeds |
 | --- | --- | --- |
@@ -12,6 +12,7 @@ All counts are computed **locally** from Room. Nothing comes from the backend at
 | `MemberAssessmentHistoryDao.getMaternalDashboardCounts` | same | PW within 3 months + ANC, 3/3+ ANC, PNC within/after 72 h |
 | `HouseholdDAO.getHouseholdRegisteredCount` | `db/dao/HouseholdDAO.kt` | Households Registered / Total Household |
 | `HouseholdDAO.getMemberRegisteredCount` | same | Total Member |
+| `FollowUpCallsDao.getTeleSupportDashboardCounts` | `db/dao/FollowUpCallsDao.kt` | Tele Support cards |
 
 ## Quick reference
 
@@ -47,6 +48,11 @@ All counts are computed **locally** from Room. Nothing comes from the backend at
 | NCD Services in Cataract Camp | EYE | Cataract gate | Cataract visits tagged `NCD_SERVICE_IN_CATARACT_CAMP` |
 | Patients Referred for Operation | EYE | Cataract gate | Cataract visits tagged `REFERRED_FOR_OPERATION` |
 | CD Services | CD | SK | Visits with `serviceProvided = 'other_services'` |
+| Total Calls | Tele Support | SK, CHCP | Calls (`FollowUpCall`) made by this user in the period. See [details](#tele-support) |
+| Successful Calls | Tele Support | SK, CHCP | Those calls with status `SUCCESSFUL` |
+| Unsuccessful Calls | Tele Support | SK, CHCP | Every other call (unsuccessful, unreachable, wrong number), so Successful + Unsuccessful = Total |
+| Avg Call Duration (mm:ss Min) | Tele Support | SK, CHCP | Average `duration` of the successful calls, shown as mm:ss rounded to the second. An untimed call counts as 0, as in the backend's Tele Support dashboard; 00:00 when there are no successful calls |
+| Total L2C | Tele Support | SK, CHCP | Unique patients enrolled in the period whose last call before enrolment, by any user, was by this user. See [details](#tele-support) |
 
 ### Demographic tab (SK only)
 
@@ -64,7 +70,9 @@ Role checks are in `CommonUtils`. Workflow gates come from `MetaRepository.getCl
 
 | Condition | Rule (`DashboardFragment`) |
 | --- | --- |
-| SK RMNCH and CD cards, the Services/Demographic tabs, programme chips | `isSk() && !isFoOrPo()` |
+| SK RMNCH and CD cards, the Services/Demographic tabs | `isSk() && !isFoOrPo()` |
+| Tele Support tab, programme chips | The SK rule above, or `isCHCP()` (`DashboardGating.showTeleSupportKpis`) |
+| Tele Support cards | The rule above. When the server sends workflow manifests, an enabled workflow's manifest must also list the card (`tele_total_calls`, `tele_successful_calls`, `tele_unsuccessful_calls`, `tele_avg_call_duration`, `tele_total_l2c`) with the user's role in `roles.dashboard`; a card that isn't listed is hidden |
 | NCD cards | FO/PO, or the user has the `NCD` clinical workflow |
 | Total Eye Screening, Presbyopia Positive, Glasses Sold | FO/PO, or the user has the eye-care workflow. The two split Presbyopia cards (NCD, Eye Care Only) show for SK only |
 | Cataract Screening, Cataract Identified, NCD in Cataract Camp, Referred for Operation | FO/PO, or the user has the cataract workflow |
@@ -73,7 +81,8 @@ Role checks are in `CommonUtils`. Workflow gates come from `MetaRepository.getCl
 
 ### Layout
 
-- **SK:** two tabs, **Services** and **Demographic**. On Services, chips **All / RMNCH / NCDs / EYE / CD** choose a group (default **RMNCH**). **All** shows each non-empty group under a heading, in that order (`dashboardRowsForSelection`).
+- **SK:** two tabs, **Services** and **Demographic**. On Services, chips **All / RMNCH / NCDs / EYE / CD / Tele Support** choose a group (default **RMNCH**). **All** shows each non-empty group under a heading, in the order RMNCH, NCDs, EYE, CD, Tele Support (`dashboardRowsForSelection`).
+- **CHCP:** two chips, **NCDs** (default) and **Tele Support** (`dashboardProgrammeGroupsFor`). NCDs shows every allowed card except Tele Support, as one flat list.
 - **FO/PO and other roles:** no tabs or chips. One flat list of every allowed card in RMNCH → NCD → EYE → CD order. For FO/PO, RMNCH and CD are always empty.
 
 ## Filters that apply to every count
@@ -87,7 +96,7 @@ Role checks are in `CommonUtils`. Workflow gates come from `MetaRepository.getCl
 
 ### Practitioner
 
-Assessment rows count only when `practitionerId` is NULL or equals the logged-in user's FHIR id. Household and member counts have no practitioner filter.
+Assessment rows count only when `practitionerId` is NULL or equals the logged-in user's FHIR id. Household and member counts have no practitioner filter. Tele Support calls count only when `calledByUserId` equals the logged-in user's id (`SecuredPreference.getUserId()`).
 
 ### SS / sub-village (Filter button)
 
@@ -100,7 +109,7 @@ The filter count on the button (`Filter (n)`) adds one each for: SK chosen (FO/P
 | SS, FO/PO (main query only) | The row's own `shasthyaShebikaId` is one of the SS; only if that is blank does the village rule apply |
 | SK only (FO/PO) | Expanded to every SS under that SK, then handled as an SS filter |
 
-The maternal query and the household/member queries always use the village rule.
+The maternal query, the household/member queries and the Tele Support query always use the village rule. For a call, the patient's sub-village is the member's, else the household's, else the follow-up's `villageId`.
 
 ## Details of the complex KPIs
 
@@ -121,6 +130,12 @@ A row counts when all of these hold:
 - the member has no earlier referred NCD service (matched on `memberId` or `memberFhirId`)
 
 Each member counts once, in the period of their first referral.
+
+### Tele Support
+
+All five cards come from one query over `FollowUpCall`. A call counts when `calledByUserId` is the logged-in user and `date(datetime(callDate, 'localtime'))` is in the period. The call is linked to its patient through `FollowUp.id = FollowUpCall.followUpId` and `FollowUp.memberId = HouseholdMember.fhir_id`.
+
+**Total L2C** works per patient, from `enrollment` visits in the period that pass the SS/sub-village filter. For each, take the patient's latest call at or before the enrolment (`datetime(callDate) <= datetime(visitDate)`, latest first, ties by higher `id`), made by any user. The patient counts when that call is by this user, so an L2C belongs to one user only. The call can be from any date, including before the period. Each patient counts once however many enrolments or calls they have. Only enrolments count as the visit: facility follow-up visits (medical reviews) aren't kept on the device.
 
 ### Linked to Care
 

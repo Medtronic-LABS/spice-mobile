@@ -8,8 +8,10 @@ import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.net.toUri
+import androidx.core.view.isVisible
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
+import org.medtroniclabs.uhis.BuildConfig
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.LOGIN_SCREEN
 import org.medtroniclabs.uhis.appextensions.getStringForLocale
@@ -195,6 +197,7 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
     private fun initView() {
         binding.tvUserNameLabel.markMandatory()
         binding.tvPasswordLabel.markMandatory()
+        binding.tvForgotPassword.isVisible = BuildConfig.FORGOT_PASSWORD_ENABLED
         val oldUserName =
             SecuredPreference.getString(SecuredPreference.EnvironmentKey.USERNAME.name)
         if (!oldUserName.isNullOrEmpty()) {

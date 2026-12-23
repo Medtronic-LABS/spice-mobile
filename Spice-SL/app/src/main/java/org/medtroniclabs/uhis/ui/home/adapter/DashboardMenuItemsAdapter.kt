@@ -16,6 +16,7 @@ import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
 import org.medtroniclabs.uhis.ui.home.MenuSelectionListener
+import org.medtroniclabs.uhis.ui.home.WorkflowTiles
 
 class DashboardMenuItemsAdapter(
     private val roleBasedActivitiesList: List<MenuEntity>,
@@ -87,7 +88,7 @@ class DashboardMenuItemsAdapter(
         context: Context,
         subModule: String?,
     ): Drawable? =
-        when (menuID) {
+        WorkflowTiles.tile(menuID, subModule)?.let { ContextCompat.getDrawable(context, it.icon) } ?: when (menuID) {
             MenuConstants.CBS_MENU_ID.lowercase() -> {
                 ContextCompat.getDrawable(
                     context,
@@ -152,35 +153,7 @@ class DashboardMenuItemsAdapter(
                 )
             }
 
-            MenuConstants.NCD_MENU_ID -> {
-                ContextCompat.getDrawable(
-                    context,
-                    R.drawable.ic_ncd_tool,
-                )
-            }
-
-            MenuConstants.EYE_CARE_MENU_ID -> {
-                ContextCompat.getDrawable(
-                    context,
-                    R.drawable.ic_eye_care,
-                )
-            }
-
-            MenuConstants.CATARACT_MENU_ID -> {
-                ContextCompat.getDrawable(
-                    context,
-                    R.drawable.ic_cataract,
-                )
-            }
-
-            MenuConstants.PREGNANCY_OUTCOME -> {
-                ContextCompat.getDrawable(
-                    context,
-                    R.drawable.ic_po_pnc,
-                )
-            }
-
-            MenuConstants.MATERNAL_HEALTH, MenuConstants.PREGNANT_WOMEN_PROFILE -> {
+            MenuConstants.MATERNAL_HEALTH -> {
                 ContextCompat
                     .getDrawable(
                         context,
@@ -188,47 +161,10 @@ class DashboardMenuItemsAdapter(
                     )
             }
 
-            MenuConstants.RMNCH_MENU_ID -> {
-                var drawableRes = -1
-                when (subModule) {
-                    RMNCH.ANC -> {
-                        drawableRes = R.drawable.ic_rmnch_tool
-                    }
-
-                    RMNCH.PNC -> {
-                        drawableRes = R.drawable.ic_po_pnc
-                    }
-
-                    RMNCH.ChildHoodVisit -> {
-                        drawableRes = R.drawable.ic_child_health
-                    }
-                }
-                if (drawableRes == -1) {
-                    ContextCompat
-                        .getDrawable(
-                            context,
-                            R.drawable.ic_rmnch_tool,
-                        )
-                } else {
-                    ContextCompat
-                        .getDrawable(
-                            context,
-                            drawableRes,
-                        )
-                }
-            }
-
             MenuConstants.OTHER_SYMPTOMS -> {
                 ContextCompat.getDrawable(
                     context,
                     R.drawable.ic_general,
-                )
-            }
-
-            MenuConstants.OTHER_SERVICES -> {
-                ContextCompat.getDrawable(
-                    context,
-                    R.drawable.ic_general_screener_tool,
                 )
             }
 
@@ -343,13 +279,6 @@ class DashboardMenuItemsAdapter(
                 ContextCompat.getDrawable(
                     context,
                     R.drawable.ic_community_profile,
-                )
-            }
-
-            MenuConstants.FP_MENU_ID -> {
-                ContextCompat.getDrawable(
-                    context,
-                    R.drawable.ic_family_planning,
                 )
             }
 

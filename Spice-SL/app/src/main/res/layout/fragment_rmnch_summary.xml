@@ -142,6 +142,7 @@
                 android:paddingHorizontal="@dimen/_16sdp"
                 android:paddingEnd="@dimen/_10sdp"
                 android:text="@string/follow_up_visit"
+                android:visibility="gone"
                 tools:ignore="RtlSymmetry" />
 
 
@@ -158,7 +159,8 @@
                 android:hint="@string/dd_mm_yyyy"
                 android:inputType="date"
                 android:paddingHorizontal="@dimen/_8sdp"
-                android:paddingVertical="@dimen/_10sdp" />
+                android:paddingVertical="@dimen/_10sdp"
+                android:visibility="gone" />
 
         </LinearLayout>
 

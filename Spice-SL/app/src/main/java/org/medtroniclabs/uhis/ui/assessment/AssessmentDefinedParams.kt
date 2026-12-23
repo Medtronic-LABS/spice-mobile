@@ -344,7 +344,9 @@ object AssessmentDefinedParams {
     const val FUNDAL_HEIGHT_TOLERANCE_CM = 2.0
 
     // RMNCH Hemoglobin Thresholds
-    const val HEMOGLOBIN_SEVERE_ANEMIA_THRESHOLD = 8.0
+    // Same bands for form status, referral, stored anemia level, and summary counseling:
+    // Severe Hb < 7 (counseling ≤ 6.9), Moderate 7–9.9, Mild 10–10.9.
+    const val HEMOGLOBIN_SEVERE_ANEMIA_THRESHOLD = 7.0
     const val HEMOGLOBIN_MODERATE_ANEMIA_THRESHOLD = 10.0
     const val HEMOGLOBIN_MILD_ANEMIA_THRESHOLD = 11.0
 
@@ -501,6 +503,7 @@ object AssessmentDefinedParams {
 
     const val BP_LOG = "bpLog"
     const val BP_LOG_DETAILS = "bpLogDetails"
+    const val BP_AVERAGE_SUFFIX = "BpAverage"
     const val AVG_BLOOD_PRESSURE = "avgBloodPressure"
 
     const val CVD_RISK = "cvdRisk"

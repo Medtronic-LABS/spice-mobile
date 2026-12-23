@@ -11,13 +11,24 @@ internal enum class DashboardProgrammeGroup(
     NCD(R.string.dashboard_programme_ncds),
     EYE(R.string.dashboard_programme_eye),
     CD(R.string.dashboard_programme_cd),
+    TELE_SUPPORT(R.string.tele_support),
 }
+
+/**
+ * Programme groups offered in the chip row: NCDs and Tele Support for a CHCP, every group for an SK.
+ */
+internal fun dashboardProgrammeGroupsFor(isChcp: Boolean): List<DashboardProgrammeGroup> =
+    if (isChcp) {
+        listOf(DashboardProgrammeGroup.NCD, DashboardProgrammeGroup.TELE_SUPPORT)
+    } else {
+        DashboardProgrammeGroup.entries
+    }
 
 /**
  * Builds the Services KPI rows for the selected programme group.
  *
  * All shows every non-empty programme under a section heading, in the order
- * RMNCH, NCDs, EYE, CD. A single programme shows only its cards.
+ * RMNCH, NCDs, EYE, CD, Tele Support. A single programme shows only its cards.
  */
 internal fun dashboardRowsForSelection(
     selected: DashboardProgrammeGroup,
@@ -43,12 +54,13 @@ internal fun dashboardRowsForSelection(
 }
 
 @Composable
-internal fun dashboardProgrammeGroups(
+internal fun DashboardProgrammeGroups(
+    groups: List<DashboardProgrammeGroup>,
     selectedGroup: DashboardProgrammeGroup,
     onGroupSelected: (DashboardProgrammeGroup) -> Unit,
 ) {
     dashboardChoiceRow(
-        items = DashboardProgrammeGroup.entries,
+        items = groups,
         selectedItem = selectedGroup,
         labelRes = { group -> group.labelRes },
         onItemSelected = onGroupSelected,

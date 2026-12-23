@@ -36,6 +36,8 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // Event timestamps use java.time. minSdk is 24, so desugaring has to be on in this module.
+        isCoreLibraryDesugaringEnabled = true
     }
     // kotlinOptions removed: AGP 9 built-in Kotlin — jvmTarget follows compileOptions above.
 }
@@ -47,6 +49,8 @@ ksp {
 dependencies {
     // Provide Lifecycle lint checks here too (module-level)
     // lintChecks("androidx.lifecycle:lifecycle-runtime-lint:2.8.6")
+
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.2")
 
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")

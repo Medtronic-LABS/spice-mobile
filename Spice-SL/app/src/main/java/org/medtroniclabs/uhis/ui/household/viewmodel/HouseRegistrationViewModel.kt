@@ -11,6 +11,7 @@ import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.appextensions.postSuccess
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.LocalSpinnerResponse
+import org.medtroniclabs.uhis.db.entity.FormEntity
 import org.medtroniclabs.uhis.db.entity.HouseholdEntity
 import org.medtroniclabs.uhis.db.entity.ShasthyaKormiEntity
 import org.medtroniclabs.uhis.db.entity.ShasthyaShebikaEntity
@@ -34,7 +35,7 @@ class HouseRegistrationViewModel @Inject constructor(
     var isMemberRegistration: Boolean = false
     var householdEntityDetail: HouseholdEntity? = null
     var isCreateHouseholdForPhu: Boolean = false
-    val formLayoutsLiveData = MutableLiveData<Resource<String>>()
+    val formLayoutsLiveData = MutableLiveData<Resource<FormEntity>>()
     var houseHoldUpdateLiveData = MutableLiveData<Resource<Long>>()
     val houseHoldDetailLiveData = MutableLiveData<Resource<HouseholdEntity>>()
     var householdId: Long = -1L
@@ -210,10 +211,11 @@ class HouseRegistrationViewModel @Inject constructor(
     }
 
     fun registerHousehold(map: HashMap<String, Any>) {
+        val formVersion = formLayoutsLiveData.value?.data?.version
         viewModelScope.launch(dispatcherIO) {
             try {
                 houseHoldRegistrationLiveData.postLoading()
-                householdEntityDetail = houseHoldRepository.createOrUpdateHouseHoldEntity(map)
+                householdEntityDetail = houseHoldRepository.createOrUpdateHouseHoldEntity(map, formVersion = formVersion)
                 houseHoldRegistrationLiveData.postSuccess()
             } catch (_: Exception) {
                 houseHoldRegistrationLiveData.postError()
@@ -222,6 +224,7 @@ class HouseRegistrationViewModel @Inject constructor(
     }
 
     fun updateHousehold(map: HashMap<String, Any>) {
+        val formVersion = formLayoutsLiveData.value?.data?.version
         viewModelScope.launch(dispatcherIO) {
             try {
                 houseHoldUpdateLiveData.postLoading()
@@ -236,7 +239,7 @@ class HouseRegistrationViewModel @Inject constructor(
                 // changes nothing else on the form.
                 val before = houseHoldRepository.getHouseHoldDetailsById(detail.id)
                 val householdEntity =
-                    houseHoldRepository.createOrUpdateHouseHoldEntity(map, detail)
+                    houseHoldRepository.createOrUpdateHouseHoldEntity(map, detail, formVersion = formVersion)
                 if (houseHoldRepository.hasMeaningfulHouseholdChanges(before, householdEntity)) {
                     houseHoldRepository.updateHouseHoldEntity(householdEntity)
                 } else {

@@ -15,6 +15,7 @@ import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams
+import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.databinding.FragmentToolsMenuBinding
 import org.medtroniclabs.uhis.db.entity.MenuEntity
 import org.medtroniclabs.uhis.network.resource.ResourceState
@@ -104,52 +105,15 @@ class ToolsMenuFragment : BaseFragment<FragmentToolsMenuBinding>(), MenuSelectio
         binding.rvActivitiesList.adapter = DashboardMenuItemsAdapter(menus, this@ToolsMenuFragment)
     }
 
-    private fun getResolvedMenuLabels(menus: List<MenuEntity>): List<MenuEntity> =
-        menus.map { menu ->
-            when (menu.menuId.lowercase()) {
-                MenuConstants.RMNCH_MENU_ID.lowercase() -> {
-                    // Keep a single RMNCH tile and only update its display label based on active workflow.
-                    val rmnchTitle = when (menu.subModule) {
-                        RMNCH.ANC -> getString(R.string.anc)
-                        RMNCH.PNC -> getString(R.string.pnc)
-                        else -> getString(R.string.child_health)
-                    }
-                    menu.copyWithResolvedLabels(name = rmnchTitle)
-                }
-
-                MenuConstants.PREGNANCY_OUTCOME.lowercase() -> {
-                    menu.copyWithResolvedLabels(name = getString(R.string.pregnancy_outcome))
-                }
-
-                MenuConstants.PREGNANT_WOMEN_PROFILE.lowercase() -> {
-                    menu.copyWithResolvedLabels(name = getString(R.string.pregnant_women_profile))
-                }
-
-                MenuConstants.FP_MENU_ID.lowercase() -> {
-                    menu.copyWithResolvedLabels(name = getString(R.string.family_planning))
-                }
-
-                MenuConstants.NCD_MENU_ID.lowercase() -> {
-                    menu.copyWithResolvedLabels(name = getString(R.string.ncd))
-                }
-
-                MenuConstants.EYE_CARE_MENU_ID.lowercase() -> {
-                    menu.copyWithResolvedLabels(name = getString(R.string.eye_care))
-                }
-
-                MenuConstants.CATARACT_MENU_ID.lowercase() -> {
-                    menu.copyWithResolvedLabels(name = getString(R.string.cataract))
-                }
-
-                MenuConstants.OTHER_SERVICES.lowercase() -> {
-                    menu.copyWithResolvedLabels(name = getString(R.string.other_services))
-                }
-
-                else -> {
-                    menu
-                }
-            }
+    private fun getResolvedMenuLabels(menus: List<MenuEntity>): List<MenuEntity> {
+        val translate = SecuredPreference.getIsTranslationEnabled()
+        return menus.map { menu ->
+            // The RMNCH tile stays one tile; its label follows the sub-module of the active workflow.
+            val label = WorkflowTiles.publishedLabel(menu.menuId, menu.subModule, translate)
+                ?: WorkflowTiles.tile(menu.menuId, menu.subModule)?.label?.let { getString(it) }
+            label?.let { menu.copyWithResolvedLabels(name = it) } ?: menu
         }
+    }
 
     override fun onMenuSelected(
         menuId: String,

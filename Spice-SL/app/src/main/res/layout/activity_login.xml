@@ -128,7 +128,8 @@
                     style="@style/Button_Style_Plain"
                     android:layout_marginTop="@dimen/_40sdp"
                     android:text="@string/forgot_password"
-                    android:textColor="@color/blue" />
+                    android:textColor="@color/blue"
+                    android:visibility="gone" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 

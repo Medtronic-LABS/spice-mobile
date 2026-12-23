@@ -61,4 +61,9 @@ data class NCDUserDashboardResponse(
     val memberRegisteredCount: Int = 0,
     val pncWithin72HoursCount: Int = 0,
     val pncAfter72HoursCount: Int = 0,
+    val teleTotalCalls: Int = 0,
+    val teleSuccessfulCalls: Int = 0,
+    val teleUnsuccessfulCalls: Int = 0,
+    val teleAvgSuccessfulCallMinutes: Double? = null,
+    val teleL2cCount: Int = 0,
 )

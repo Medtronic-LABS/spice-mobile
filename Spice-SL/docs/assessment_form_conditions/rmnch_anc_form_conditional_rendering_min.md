@@ -43,7 +43,7 @@ document covers the **ANC** path only — the branches reached when `workflowNam
 | `URINARY_SUGAR`, `URINARY_BILIRUBIN` | High Risk | value is present |
 | `TEMPERATURE` | High Fever / Fever | `>=` high threshold / within the fever range |
 | `PULSE` | Abnormal | above high **or** below low threshold |
-| `HEMOGLOBIN` | Severe / Moderate / Mild Anemia | below the severe, moderate, then mild threshold |
+| `HEMOGLOBIN` | Severe / Moderate / Mild Anemia | Severe if Hb &lt; 7; Moderate if Hb &lt; 10; Mild if Hb &lt; 11 (0 → none). Same bands for form status, referral, and summary counseling |
 | `HEIGHT` | High Risk | `< 145.0` |
 | `WEIGHT` | Non-Emergency Referral (+ weight-gain status) | `< 45.0`; a gain status may be appended, joined with `", "` |
 | `BLOOD_SUGAR_FASTING` / `_RANDOM` | High Risk | at or above its threshold |
@@ -98,6 +98,8 @@ when LMP is unavailable or parsing throws.
 | `DANGER_SIGNS_EXPERIENCED_28_40` | age is non-null **and** `28 <= age <= 40` |
 | `GROUP_DANGER_SIGNS_RISK_IDENTIFICATION` | any of the three danger-sign fields is shown |
 | `ULTRASOUND`, `ANC_FROM_MEDICAL_DOCTOR` | age is non-null **and** `>= 28` weeks |
+
+**Server-editable (UHIS-3411).** For the fields in the gestational-age rows (edema, fundal height, folic acid, IFA, calcium, the three danger-sign fields, ultrasound, ANC-from-doctor), a `contextRule` on the form field replaces the rule in the table above: `{"context":"gestationalWeeks", greaterThan / greaterThanOrEqual / lessThan / lessThanOrEqual, "whenUnknown":"show"|"hide"}`. A field without one, or with another context, keeps the rule in the table. The visit-number rows and the danger-sign group row stay in code.
 
 A null gestational age is **not** neutral: it shows BMI, folic acid, IFA, calcium and
 danger-signs-12, and hides edema, fundal height, ultrasound and ANC-from-doctor.
@@ -182,7 +184,7 @@ urinary bilirubin and facility-identified **only if they already hold a value**.
 | `TEMPERATURE` | High Fever | `>= TEMP_HIGH_FEVER_THRESHOLD` |
 | `TEMPERATURE` | Fever | between `TEMP_FEVER_MIN_THRESHOLD` and `TEMP_FEVER_MAX_THRESHOLD` inclusive |
 | `PULSE` | Abnormal | `> PULSE_HIGH_THRESHOLD` **or** `< PULSE_LOW_THRESHOLD`; 0 yields none |
-| `HEMOGLOBIN` | Severe / Moderate / Mild Anemia | below the severe, moderate, then mild threshold, in that order |
+| `HEMOGLOBIN` | Severe / Moderate / Mild Anemia | Severe if Hb &lt; 7; Moderate if Hb &lt; 10; Mild if Hb &lt; 11 (0 → none). Same bands for form status, referral, and summary counseling |
 | `URINARY_SUGAR`, `URINARY_BILIRUBIN` | High Risk | value is `present` |
 | `FOLIC_ACID_TABLETS`, `IFA_TABLETS`, `CALCIUM_TABLETS` | Gap | the matching `*_TOTAL_CONSUMED` parses as an Int **and** is `< TABLET_CONSUMPTION_THRESHOLD` |
 | `ANC_FROM_MEDICAL_DOCTOR` | Gap | value is `no` **and** gestational age `> 36` weeks |

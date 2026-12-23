@@ -105,7 +105,7 @@ object PNCAssessmentEvaluator {
                 urgentReferral.add(PNCUrgentReferrals.ABNORMAL_PULSE.value + "::" + PNCUrgentReferrals.ABNORMAL_PULSE.cultureValue)
             }
 
-            // 12. Severe Anemia - Hb <8 g/dl
+            // 12. Severe Anemia - Hb < 7 g/dl
             CommonUtils.getDoubleOrNull(maternalAssessment[RMNCH.ID_HEMOGLOBIN])?.takeIf { it > 0 }?.let { hb ->
                 if (hb < AssessmentDefinedParams.HEMOGLOBIN_SEVERE_ANEMIA_THRESHOLD) {
                     urgentReferral.add(PNCUrgentReferrals.SEVERE_ANEMIA.value + "::" + PNCUrgentReferrals.SEVERE_ANEMIA.cultureValue)
@@ -146,7 +146,7 @@ object PNCAssessmentEvaluator {
         val nonUrgentReferral = arrayListOf<String>()
 
         (resultMap[RMNCH.ID_MATERNAL_HEALTH_ASSESSMENT] as? Map<*, *>)?.let { maternalAssessment ->
-            // 1. Moderate Anemia - Hb 8–10
+            // 1. Moderate Anemia - Hb 7–10
             CommonUtils.getDoubleOrNull(maternalAssessment[RMNCH.ID_HEMOGLOBIN])?.takeIf { it > 0 }?.let { hb ->
                 if (hb in AssessmentDefinedParams.HEMOGLOBIN_SEVERE_ANEMIA_THRESHOLD..AssessmentDefinedParams.HEMOGLOBIN_MODERATE_ANEMIA_THRESHOLD) {
                     nonUrgentReferral.add(PNCNonUrgentReferrals.MODERATE_ANEMIA.value + "::" + PNCNonUrgentReferrals.MODERATE_ANEMIA.cultureValue)

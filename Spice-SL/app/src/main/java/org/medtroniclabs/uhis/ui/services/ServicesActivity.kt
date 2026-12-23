@@ -12,7 +12,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.core.widget.doOnTextChanged
+import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.gone
@@ -73,39 +75,41 @@ class ServicesActivity : BaseActivity(), View.OnClickListener, MemberSelectionLi
         // Check if this is external member mode
         servicesViewModel.isExternalMember = intent.getBooleanExtra(IS_EXTERNAL_MEMBER, false)
 
-        servicesViewModel.initializeAllowedDropdown()
+        lifecycleScope.launch {
+            servicesViewModel.initializeAllowedDropdown()
 
-        preSelectedSsIds = intent.getLongArrayExtra(DashboardConstants.EXTRA_DASHBOARD_SS_IDS) ?: longArrayOf()
-        preSelectedSubVillageIds = intent.getLongArrayExtra(DashboardConstants.EXTRA_DASHBOARD_SUB_VILLAGE_IDS) ?: longArrayOf()
-        preSelectedStaticFilter = intent.getStringExtra(DashboardConstants.EXTRA_DASHBOARD_STATIC_FILTER)?.let {
-            runCatching { ServiceStaticFilter.valueOf(it) }.getOrNull()
-        }
-        if (servicesViewModel.isFoPo && !servicesViewModel.isExternalMember) {
-            if (preSelectedStaticFilter != null && preSelectedStaticFilter !in servicesViewModel.getStaticFilters()) {
-                preSelectedStaticFilter = null
+            preSelectedSsIds = intent.getLongArrayExtra(DashboardConstants.EXTRA_DASHBOARD_SS_IDS) ?: longArrayOf()
+            preSelectedSubVillageIds = intent.getLongArrayExtra(DashboardConstants.EXTRA_DASHBOARD_SUB_VILLAGE_IDS) ?: longArrayOf()
+            preSelectedStaticFilter = intent.getStringExtra(DashboardConstants.EXTRA_DASHBOARD_STATIC_FILTER)?.let {
+                runCatching { ServiceStaticFilter.valueOf(it) }.getOrNull()
             }
-        }
-        servicesViewModel.initializeFilter(
-            isExternalMember = servicesViewModel.isExternalMember,
-            ssFilter = preSelectedSsIds.map { ChipViewItemModel(id = it, name = "") },
-            subVillagesFilter = preSelectedSubVillageIds.map { ChipViewItemModel(id = it, name = "") },
-            staticFilter = preSelectedStaticFilter,
-        )
-
-        val title =
-            when {
-                servicesViewModel.isExternalMember -> getString(R.string.external_member)
-                else -> getString(R.string.service_recipient_list)
+            if (servicesViewModel.isFoPo && !servicesViewModel.isExternalMember) {
+                if (preSelectedStaticFilter != null && preSelectedStaticFilter !in servicesViewModel.getStaticFilters()) {
+                    preSelectedStaticFilter = null
+                }
             }
+            servicesViewModel.initializeFilter(
+                isExternalMember = servicesViewModel.isExternalMember,
+                ssFilter = preSelectedSsIds.map { ChipViewItemModel(id = it, name = "") },
+                subVillagesFilter = preSelectedSubVillageIds.map { ChipViewItemModel(id = it, name = "") },
+                staticFilter = preSelectedStaticFilter,
+            )
 
-        setMainContentView(
-            binding.root,
-            isToolbarVisible = true,
-            title = title,
-        )
-        initViews()
-        setListeners()
-        attachObserver()
+            val title =
+                when {
+                    servicesViewModel.isExternalMember -> getString(R.string.external_member)
+                    else -> getString(R.string.service_recipient_list)
+                }
+
+            setMainContentView(
+                binding.root,
+                isToolbarVisible = true,
+                title = title,
+            )
+            initViews()
+            setListeners()
+            attachObserver()
+        }
     }
 
     override fun getUserJourney(): String =

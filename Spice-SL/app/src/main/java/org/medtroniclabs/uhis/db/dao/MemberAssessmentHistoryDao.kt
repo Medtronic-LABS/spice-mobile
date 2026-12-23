@@ -13,6 +13,7 @@ import org.medtroniclabs.uhis.db.entity.EntitiesName.MEMBER_ASSESSMENT_HISTORY_E
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
 import org.medtroniclabs.uhis.db.response.DashboardCountsRow
 import org.medtroniclabs.uhis.db.response.MaternalDashboardCountsRow
+import org.medtroniclabs.uhis.workflow.VisitRules
 
 @Dao
 interface MemberAssessmentHistoryDao {
@@ -806,7 +807,7 @@ interface MemberAssessmentHistoryDao {
                     INNER JOIN filtered_members AS fm ON fm.memberId = lp.householdMemberLocalId
                     WHERE (lp.dateOfDelivery IS NULL OR lp.dateOfDelivery = '')
                     AND (lp.lastMenstrualPeriod IS NOT NULL AND lp.lastMenstrualPeriod != '')
-                    AND (lp.estimatedDeliveryDate IS NULL OR substr(lp.estimatedDeliveryDate, 1, 10) > date('now', '-45 days'))
+                    AND (lp.estimatedDeliveryDate IS NULL OR substr(lp.estimatedDeliveryDate, 1, 10) > date('now', :overdueGraceModifier))
                     AND (
                         CASE
                             WHEN :subVillageIdsSize > 0
@@ -894,6 +895,7 @@ interface MemberAssessmentHistoryDao {
         subVillageIds: List<Long>,
         subVillageIdsSize: Int,
         userId: String = SecuredPreference.getUserFhirId(),
+        overdueGraceModifier: String = "-${VisitRules.overdueGraceDays} days",
     ): MaternalDashboardCountsRow?
 
     /**

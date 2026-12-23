@@ -14,6 +14,7 @@ import org.medtroniclabs.uhis.ui.assessment.referrallogic.PNCGaps
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.PNCNonUrgentReferrals
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.PNCSupplementation
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.PNCUrgentReferrals
+import org.medtroniclabs.uhis.workflow.VisitRules
 import java.text.DecimalFormat
 import java.util.Date
 import java.util.Locale
@@ -84,8 +85,6 @@ object RMNCH {
     const val DECEASED_REASON_PREFIX_MOTHER = "__mother__"
 
     const val otherPlaceOfDelivery = "otherPlaceOfDelivery"
-
-    const val childHoodVisitMaxMonth = 15
 
     /**
      * CardView : Pregnancy History
@@ -428,27 +427,8 @@ object RMNCH {
         age: Int,
         birthDate: Date,
     ): Date? {
-        return when (age) {
-            in 0..4 -> {
-                DateUtils.addMonthsToDate(birthDate, 5)
-            }
-
-            in 4..5 -> {
-                DateUtils.addMonthsToDate(birthDate, 9)
-            }
-
-            in 6..9 -> {
-                DateUtils.addMonthsToDate(birthDate, 12)
-            }
-
-            in 10..12 -> {
-                DateUtils.addMonthsToDate(birthDate, 15)
-            }
-
-            else -> {
-                return null
-            }
-        }
+        val band = VisitRules.childVisitSchedule().firstOrNull { age in it.fromMonth..it.toMonth } ?: return null
+        return DateUtils.addMonthsToDate(birthDate, band.nextAtMonth)
     }
 
     fun calculateNextPNCVisitDate(deliveryDate: Date): Date? {

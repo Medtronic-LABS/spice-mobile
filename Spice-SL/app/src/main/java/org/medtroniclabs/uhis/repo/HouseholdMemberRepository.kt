@@ -32,6 +32,7 @@ class HouseholdMemberRepository @Inject constructor(
         entity: HouseholdMemberEntity? = null,
         parentReferenceId: Long? = null,
         location: Location?,
+        formVersion: Long? = null,
     ): Long {
         // Intentionally the raw stamped SS (not getMemberDetailsByIdWithActiveSs), since the form was
         // loaded with the sub-village's current active SS. Diffing against the raw value here means a
@@ -50,6 +51,7 @@ class HouseholdMemberRepository @Inject constructor(
             return entity.id
         }
 
+        memberEntity.formVersion = formVersion
         val memberId = roomHelper.registerMember(memberEntity)
 
         // Only perform household-related operations if householdId is not null

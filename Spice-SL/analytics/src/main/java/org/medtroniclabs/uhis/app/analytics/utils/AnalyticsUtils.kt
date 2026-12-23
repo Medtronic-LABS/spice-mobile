@@ -1,6 +1,8 @@
 package org.medtroniclabs.uhis.app.analytics.utils
 
 import android.content.Context
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.work.Constraints
 import androidx.work.Data
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -15,11 +17,26 @@ import org.medtroniclabs.uhis.app.analytics.model.AppAnalyticDetail
 import org.medtroniclabs.uhis.app.analytics.upload.UploadWorker
 import timber.log.Timber
 import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
+import java.time.format.DecimalStyle
+import java.time.format.ResolverStyle
 import java.util.Locale
 import java.util.TimeZone
 import java.util.concurrent.TimeUnit
 
 object AnalyticsUtils {
+    private val UTC_FORMAT: DateTimeFormatter =
+        DateTimeFormatter
+            .ofPattern("uuuu-MM-dd HH:mm:ss")
+            .withLocale(Locale.ENGLISH)
+            .withDecimalStyle(DecimalStyle.STANDARD)
+            .withZone(ZoneOffset.UTC)
+            .withResolverStyle(ResolverStyle.STRICT)
+
     private val uploadWorkConstraints: Constraints
         get() = Constraints
             .Builder()
@@ -112,12 +129,33 @@ object AnalyticsUtils {
         return Gson().fromJson(input, mapType)
     }
 
-    fun getCurrentDateTimeInUTC(): String {
-        val currentTime = System.currentTimeMillis()
-        val dateFormat =
-            SimpleDateFormat(AnalyticsDefinedParams.YYYYMMDDHHMMSS, Locale.ENGLISH)
-        dateFormat.timeZone = TimeZone.getTimeZone("UTC")
-        return dateFormat.format(currentTime)
+    /**
+     * UTC instant as ASCII `2026-09-01 07:59:18`.
+     * The phone language does not change the digits.
+     */
+    fun getCurrentDateTimeInUTC(instant: Instant = Instant.now()): String = UTC_FORMAT.format(instant)
+
+    /**
+     * Minutes east of UTC for [zone] at [instant].
+     * India is +330. New York standard time is -300.
+     */
+    fun utcOffsetMinutes(
+        zone: ZoneId,
+        instant: Instant,
+    ): Int = zone.rules.getOffset(instant).totalSeconds / 60
+
+    /**
+     * Millis for a `createdAt` value.
+     * Expects UTC `yyyy-MM-dd HH:mm:ss`.
+     * Bengali digits and any other unreadable text return null. No zone is guessed.
+     */
+    fun parseCreatedAtUtcMillis(createdAt: String): Long? {
+        if (createdAt.isBlank()) return null
+        return try {
+            UTC_FORMAT.parse(createdAt, Instant::from).toEpochMilli()
+        } catch (_: DateTimeParseException) {
+            null
+        }
     }
 
     fun getAnalyticsFileName(ids: String): String {
@@ -126,12 +164,20 @@ object AnalyticsUtils {
         return "${dateFormat.format(System.currentTimeMillis())}_${ids}_analytics.json.gz"
     }
 
+    /**
+     * Builds the event parameter map.
+     * [zone] and [instant] are read here, when the event is saved.
+     * Upload does not read the phone zone again.
+     * Pass [endTime] as null when the event has no end, such as a journey step.
+     */
     fun createEventParameter(
         startTime: String? = null,
         eventType: String? = null,
         isCompleted: String? = null,
         userJourney: String? = null,
-        endTime: String? = getCurrentDateTimeInLocalTime(),
+        zone: ZoneId = ZoneId.systemDefault(),
+        instant: Instant = Instant.now(),
+        endTime: String? = getCurrentDateTimeInUTC(instant),
     ): Map<String, Any?> =
         mutableMapOf(
             AnalyticsDefinedParams.START_TIME to startTime,
@@ -139,8 +185,14 @@ object AnalyticsUtils {
             AnalyticsDefinedParams.EVENT_TYPE to eventType,
             AnalyticsDefinedParams.IS_COMPLETED to isCompleted,
             AnalyticsDefinedParams.USER_JOURNEY to userJourney,
+            AnalyticsDefinedParams.DEVICE_TIME_ZONE to zone.id,
+            AnalyticsDefinedParams.UTC_OFFSET_MINUTES to utcOffsetMinutes(zone, instant),
         )
 
+    /**
+     * Phone-local wall time, `yyyy-MM-dd HH:mm:ss`.
+     * Follow-up start timing stores this. Analytics events use [getCurrentDateTimeInUTC].
+     */
     fun getCurrentDateTimeInLocalTime(): String {
         val currentTime = System.currentTimeMillis()
         val dateFormat =

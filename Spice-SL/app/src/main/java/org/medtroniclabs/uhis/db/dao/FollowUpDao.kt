@@ -5,10 +5,14 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.RawQuery
 import androidx.room.Transaction
+import androidx.sqlite.db.SupportSQLiteQuery
+import org.medtroniclabs.uhis.common.RoleConstant
 import org.medtroniclabs.uhis.data.FollowUpPatientModel
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
 import org.medtroniclabs.uhis.db.entity.FollowUp
+import org.medtroniclabs.uhis.db.local.FollowUpBulkInsertSql
 import org.medtroniclabs.uhis.model.followup.FollowUpSortOrder
 import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams
 
@@ -41,6 +45,12 @@ interface FollowUpDao {
             "LEFT JOIN MemberAssessmentHistory AS mah ON mah.encounterId = fu.encounterId " +
             "WHERE fu.isCompleted = 0 AND " +
             "hhm.isActive = 1 AND " +
+            // An SK sees only members registered by an SK (or with no creator role recorded); other
+            // roles, such as the CHCP, see every member. The logged-in roles come from the stored profile.
+            "(NOT EXISTS (SELECT 1 FROM UserProfileEntity AS upe, json_each(upe.profileData, '$.roles') AS upr " +
+            "WHERE json_extract(upr.value, '$.name') = '${RoleConstant.SHASTIYA_KORMI}') OR " +
+            "hhm.created_by_role_name IS NULL OR TRIM(hhm.created_by_role_name) = '' OR " +
+            "LOWER(hhm.created_by_role_name) = LOWER('${RoleConstant.SHASTIYA_KORMI}')) AND " +
             "fu.id IS NOT NULL AND " +
             "CASE WHEN :villageIdsSize > 0 THEN fu.villageId IN (:villageIds) ELSE 1 END AND " +
             "(LOWER(fu.encounterName) = LOWER('${FollowUpDefinedParams.FILTER_NCD}')) AND " +
@@ -238,8 +248,10 @@ interface FollowUpDao {
     suspend fun insertOrUpdateFromBE(entities: List<FollowUp>) {
         if (entities.isEmpty()) return
 
+        // Looked up in chunks: a first sync with completed follow-ups can carry more ids than
+        // SQLite's 999 bound-parameter limit.
         val ids = entities.mapNotNull { it.id }
-        val existingById = if (ids.isEmpty()) emptyMap() else getFollowUpDetailsByIds(ids).associateBy { it.id }
+        val existingById = ids.chunked(LOOKUP_CHUNK_SIZE).flatMap { getFollowUpDetailsByIds(it) }.associateBy { it.id }
 
         val toInsert = entities.mapNotNull { entity ->
             val existingEntity = entity.id?.let { existingById[it] }
@@ -253,10 +265,11 @@ interface FollowUpDao {
             }
         }
 
-        if (toInsert.isNotEmpty()) {
-            insertFollowUps(toInsert)
-        }
+        FollowUpBulkInsertSql.buildChunkedQueries(toInsert).forEach { query -> executeFollowUpBulkInsert(query) }
     }
+
+    @RawQuery
+    suspend fun executeFollowUpBulkInsert(query: SupportSQLiteQuery): Int
 
     @Query("DELETE FROM FollowUp WHERE isCompleted = 1 AND syncStatus = :syncStatus")
     suspend fun deleteCompletedFollowUp(syncStatus: String = OfflineSyncStatus.Success.name)
@@ -301,3 +314,8 @@ interface FollowUpDao {
         calledBefore: Long,
     )
 }
+
+/**
+ * Ids per `IN (:ids)` lookup, under SQLite's default limit of 999 bound parameters.
+ */
+private const val LOOKUP_CHUNK_SIZE = 900

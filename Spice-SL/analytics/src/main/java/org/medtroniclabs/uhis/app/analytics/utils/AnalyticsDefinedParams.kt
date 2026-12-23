@@ -37,6 +37,15 @@ object AnalyticsDefinedParams {
     const val EDIT_NEW_MEMBER = "Edit Member"
     const val EDIT_EXTERNAL_MEMBER = "Edit External Member"
     const val END_TIME = "endTime"
+
+    /** IANA zone id captured when the event is saved, such as `Asia/Kolkata`. */
+    const val DEVICE_TIME_ZONE = "deviceTimeZone"
+
+    /**
+     * Minutes east of UTC at save time.
+     * India is `330`. New York standard time is `-300`.
+     */
+    const val UTC_OFFSET_MINUTES = "utcOffsetMinutes"
     const val EVENT_TYPE = "eventType"
     const val IS_COMPLETED = "isCompleted"
     const val USER_JOURNEY = "userJourney"
@@ -139,6 +148,17 @@ object AnalyticsDefinedParams {
     const val SUPPORT_DIALOG = "Support Dialog"
     const val SUPPORT_DIALOG_SUBMIT = "Support Dialog Submit Triggered"
     const val SUPPORT_DIALOG_CLOSE = "Support Dialog Close Triggered"
+
+    // "true" or "false" on the submit and upload failed events: whether app data was included.
+    const val SUPPORT_DATA_INCLUDED = "appDataIncluded"
+
+    // One per failed support request attempt, with the bundle size (none without app data) and the
+    // HTTP code (none when there was no response, or the bundle was too large to upload), so
+    // oversized bundles can be found.
+    const val SUPPORT_APP_DATA_UPLOAD_FAILED = "Support App Data Upload Failed"
+    const val SUPPORT_DATA_REQUEST_ID = "requestId"
+    const val SUPPORT_DATA_SIZE_BYTES = "sizeBytes"
+    const val SUPPORT_DATA_HTTP_CODE = "httpCode"
     const val TELE_SUPPORT_PATIENT_DIALOG = "Tele Support Patient Detail Dialog"
     const val TELE_SUPPORT_PATIENT_DIALOG_CALL = "Tele Support Patient Detail Dialog Call Triggered"
     const val TELE_SUPPORT_PATIENT_DIALOG_CLOSE = "Tele Support Patient Detail Dialog Close Triggered"
@@ -278,6 +298,17 @@ object AnalyticsDefinedParams {
     const val RESYNC_SCOPE = "resyncScope"
     const val RESYNC_FAILED_ROWS_DROPPED = "failedRowsDropped"
     const val RESYNC_UPLOAD_RESOLVED = "uploadResolved"
+
+    // Server-driven clinical config. One event when a phone stores a config version, one per process
+    // while it keeps that version, and one per form when the server copy is missing or unsafe and the
+    // bundled copy is used. The version stays in ConfigVersionStore as well; these events are what
+    // leaves the device.
+    const val CONFIG_VERSION_APPLIED = "Config Version Applied"
+    const val CONFIG_VERSION_IN_USE = "Config Version In Use"
+    const val FORM_BUNDLED_FALLBACK = "Form Bundled Fallback"
+    const val FORM_KEY = "formKey"
+    const val FORM_FALLBACK_REASON = "fallbackReason"
+    const val APPLIED_CONFIG_VERSION = "appliedConfigVersion"
 
     const val DEVICE_SYSTEM_INFO = "device_system_info"
     const val TOTAL_DEVICE_STORAGE = "totalDeviceStorage"
