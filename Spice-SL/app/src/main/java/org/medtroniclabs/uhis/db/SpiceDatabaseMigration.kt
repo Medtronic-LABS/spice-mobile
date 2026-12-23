@@ -17,6 +17,7 @@ import org.medtroniclabs.uhis.db.entity.EntitiesName.MEMBER_ASSESSMENT_HISTORY_E
 import org.medtroniclabs.uhis.db.entity.EntitiesName.PREGNANCY_DETAIL
 import org.medtroniclabs.uhis.db.entity.FU_COLUMN_REFERRAL_FACILITY_TYPE
 import org.medtroniclabs.uhis.db.entity.HH_COLUMN_MONTHLY_INCOME_RANGE
+import org.medtroniclabs.uhis.db.entity.INDEX_FOLLOW_UP_CALL_FOLLOW_UP_DATE
 import org.medtroniclabs.uhis.db.entity.INDEX_MAH_MEMBER_SERVICE_VISIT
 import org.medtroniclabs.uhis.db.entity.INDEX_MAH_MEMBER_VISIT
 import org.medtroniclabs.uhis.db.entity.INDEX_MAH_PRACTITIONER_ID
@@ -379,6 +380,9 @@ object SpiceDatabaseMigration {
      * columns start NULL and are filled by the next config pull. Existing assessments keep a NULL
      * version because their original form version is unknown. Household/member formVersion is separate
      * from their existing FHIR record version and likewise remains NULL for existing records.
+     *
+     * Also indexes [FOLLOW_UP_CALL] by follow-up and call date, so finding a follow-up's latest call
+     * stays fast now that the calls of completed follow-ups are kept.
      */
     val MIGRATION_14_15 = object : Migration(14, 15) {
         override fun migrate(db: SupportSQLiteDatabase) {
@@ -389,6 +393,7 @@ object SpiceDatabaseMigration {
             db.execSQL("ALTER TABLE $ASSESSMENT ADD COLUMN version INTEGER;")
             db.execSQL("ALTER TABLE $HOUSEHOLD ADD COLUMN formVersion INTEGER;")
             db.execSQL("ALTER TABLE $HOUSEHOLD_MEMBER ADD COLUMN formVersion INTEGER;")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `$INDEX_FOLLOW_UP_CALL_FOLLOW_UP_DATE` ON `$FOLLOW_UP_CALL` (`followUpId`, `callDate`);")
         }
     }
 }

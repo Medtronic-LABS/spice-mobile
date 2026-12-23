@@ -247,6 +247,11 @@
     <string name="dashboard_programme_ncds">অসংক্রামক সেবা</string>
     <string name="dashboard_programme_eye">চক্ষু সেবা</string>
     <string name="dashboard_programme_cd">সংক্রামক সেবা</string>
+    <string name="dashboard_tele_total_calls">সর্বমোট কল</string>
+    <string name="dashboard_tele_successful_calls">সফল কল</string>
+    <string name="dashboard_tele_unsuccessful_calls">ব্যর্থ কল</string>
+    <string name="dashboard_tele_avg_call_duration">কলের গড় সময়কাল (mm:ss মিনিট)</string>
+    <string name="dashboard_tele_total_l2c">সর্বমোট L2C</string>
     <string name="anc_3_plus_services">গর্ভকালীন সময়ে একই মাকে ৩ অথবা ৩+ ANC সেবা</string>
     <string name="highrisk_pregnant_women">উচ্চ ঝুঁকিপূর্ণ গর্ভবতী মা</string>
     <string name="child_visit">0–24 মাস বয়সী শিশু কাউন্সেলিং</string>

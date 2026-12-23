@@ -36,8 +36,9 @@ internal data class DashboardGateContext(
  * [DashboardNcdKpiPolicy]. Demographic cards are not workflow-owned and are not gated here.
  *
  * Without manifests (an older server), the built-in rules: RMNCH and Communicable Disease cards are for SKs only (never FO/PO). NCD, eye and cataract cards
- * show for FO/PO regardless, and for everyone else only when the facility has that workflow. NCD cards are
- * further trimmed by [DashboardNcdKpiPolicy]. Demographic cards are not workflow-owned and are not gated here.
+ * show for FO/PO regardless, and for everyone else only when the facility has that workflow. Tele Support cards
+ * are for SKs and CHCPs. NCD cards are further trimmed by [DashboardNcdKpiPolicy]. Demographic cards are not
+ * workflow-owned and are not gated here.
  */
 internal object DashboardGating {
     private val RMNCH_CARDS = setOf(
@@ -86,12 +87,28 @@ internal object DashboardGating {
 
     private val COMMUNICABLE_DISEASE_CARDS = setOf(DashboardConstants.CARD_OTHER_SERVICES)
 
+    /**
+     * The user's own follow-up calls, shown to SKs and CHCPs only. Like [SK_EYE_CARDS], this restriction is
+     * applied on top of a manifest's dashboard roles.
+     */
+    private val TELE_SUPPORT_CARDS = setOf(
+        DashboardConstants.CARD_TELE_TOTAL_CALLS,
+        DashboardConstants.CARD_TELE_SUCCESSFUL_CALLS,
+        DashboardConstants.CARD_TELE_UNSUCCESSFUL_CALLS,
+        DashboardConstants.CARD_TELE_AVG_CALL_DURATION,
+        DashboardConstants.CARD_TELE_TOTAL_L2C,
+    )
+
     /** Every card key this object gates; a card outside this set is not shown. */
     val GATED_CARDS: Set<String> =
-        RMNCH_CARDS + NCD_CARDS + EYE_CARDS + SK_EYE_CARDS + CATARACT_CARDS + COMMUNICABLE_DISEASE_CARDS
+        RMNCH_CARDS + NCD_CARDS + EYE_CARDS + SK_EYE_CARDS + CATARACT_CARDS + COMMUNICABLE_DISEASE_CARDS +
+            TELE_SUPPORT_CARDS
 
     /** RMNCH tabs, programme groups and cards are the SK view; FO/PO get the other programmes only. */
     fun showSkRmnchKpis(context: DashboardGateContext): Boolean = context.isSk && !context.isFoOrPo
+
+    /** Tele Support tab and cards: SK and CHCP, never FO/PO. */
+    fun showTeleSupportKpis(context: DashboardGateContext): Boolean = (context.isSk || context.isChcp) && !context.isFoOrPo
 
     fun showNcdKpis(context: DashboardGateContext): Boolean = context.isFoOrPo || hasWorkflow(context, MenuConstants.NCD_MENU_ID)
 
@@ -118,7 +135,8 @@ internal object DashboardGating {
         val owned = context.capabilities.any { cardKey in it.dashboardCardIds && role in it.dashboardRoles }
         return owned &&
             (cardKey !in NCD_CARDS || DashboardNcdKpiPolicy.isNcdCardVisible(cardKey, context.isNcd360Facility)) &&
-            (cardKey !in SK_EYE_CARDS || context.isSk)
+            (cardKey !in SK_EYE_CARDS || context.isSk) &&
+            (cardKey !in TELE_SUPPORT_CARDS || showTeleSupportKpis(context))
     }
 
     private fun isCardVisibleByBuiltInRules(
@@ -131,6 +149,7 @@ internal object DashboardGating {
             in EYE_CARDS -> showEyeCareKpis(context)
             in SK_EYE_CARDS -> showEyeCareKpis(context) && context.isSk
             in CATARACT_CARDS -> showCataractKpis(context)
+            in TELE_SUPPORT_CARDS -> showTeleSupportKpis(context)
             else -> false
         }
 

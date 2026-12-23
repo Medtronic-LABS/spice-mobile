@@ -48,8 +48,12 @@ object SecuredPreference {
         /** Per-API last sync watermark for POST /offline-sync/members. */
         MEMBERS_LAST_SYNCED,
 
-        /** Per-API last sync watermark for POST /offline-sync/follow-ups. */
-        FOLLOW_UPS_LAST_SYNCED,
+        /**
+         * Per-API last sync watermark for POST /offline-sync/follow-ups. Replaces the earlier
+         * FOLLOW_UPS_LAST_SYNCED key, so an upgraded installation starts without it and fetches
+         * every follow-up, completed ones included, once.
+         */
+        FOLLOW_UPS_LAST_SYNCED_V2,
 
         /** Resync token received at login but not yet applied on this device. */
         RESYNC_PENDING_TOKEN,
@@ -543,7 +547,7 @@ object SecuredPreference {
         val serverLastSyncedTime = getString(EnvironmentKey.SERVER_LAST_SYNCED.name)
         val householdsLastSynced = getString(EnvironmentKey.HOUSEHOLDS_LAST_SYNCED.name)
         val membersLastSynced = getString(EnvironmentKey.MEMBERS_LAST_SYNCED.name)
-        val followUpsLastSynced = getString(EnvironmentKey.FOLLOW_UPS_LAST_SYNCED.name)
+        val followUpsLastSynced = getString(EnvironmentKey.FOLLOW_UPS_LAST_SYNCED_V2.name)
         // Kept so an auth-token expiry in the middle of a resync doesn't lose it. RESYNC_FROZEN is
         // not kept: every online login writes it again.
         val resyncPendingToken = getString(EnvironmentKey.RESYNC_PENDING_TOKEN.name)
@@ -585,7 +589,7 @@ object SecuredPreference {
             putString(EnvironmentKey.SERVER_LAST_SYNCED.name, serverLastSyncedTime)
             putString(EnvironmentKey.HOUSEHOLDS_LAST_SYNCED.name, householdsLastSynced)
             putString(EnvironmentKey.MEMBERS_LAST_SYNCED.name, membersLastSynced)
-            putString(EnvironmentKey.FOLLOW_UPS_LAST_SYNCED.name, followUpsLastSynced)
+            putString(EnvironmentKey.FOLLOW_UPS_LAST_SYNCED_V2.name, followUpsLastSynced)
             putString(EnvironmentKey.RESYNC_PENDING_TOKEN.name, resyncPendingToken)
             putString(EnvironmentKey.RESYNC_PENDING_SCOPE.name, resyncPendingScope)
             putString(EnvironmentKey.LAST_APPLIED_RESYNC_TOKEN.name, lastAppliedResyncToken)

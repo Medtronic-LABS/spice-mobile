@@ -21,7 +21,7 @@ class SecuredPreferenceLastSyncDateProvider @Inject constructor() : LastSyncDate
 
     override fun getMembersLastSyncDate(): String = preference(EnvironmentKey.MEMBERS_LAST_SYNCED)
 
-    override fun getFollowUpsLastSyncDate(): String = preference(EnvironmentKey.FOLLOW_UPS_LAST_SYNCED)
+    override fun getFollowUpsLastSyncDate(): String = preference(EnvironmentKey.FOLLOW_UPS_LAST_SYNCED_V2)
 
     private fun preference(key: EnvironmentKey): String = SecuredPreference.getString(key.name) ?: ""
 }

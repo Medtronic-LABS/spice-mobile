@@ -234,7 +234,7 @@ class SupportDataRepository @Inject constructor(
                 SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED,
                 SecuredPreference.EnvironmentKey.HOUSEHOLDS_LAST_SYNCED,
                 SecuredPreference.EnvironmentKey.MEMBERS_LAST_SYNCED,
-                SecuredPreference.EnvironmentKey.FOLLOW_UPS_LAST_SYNCED,
+                SecuredPreference.EnvironmentKey.FOLLOW_UPS_LAST_SYNCED_V2,
             ).associate { it.name to SecuredPreference.getString(it.name) },
             pendingSyncRequestIds = SecuredPreference
                 .getStringArray(SecuredPreference.EnvironmentKey.OFFLINE_SYNC_REQUEST_ID.name)

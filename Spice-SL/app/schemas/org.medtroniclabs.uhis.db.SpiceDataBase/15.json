@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 15,
-    "identityHash": "cc9b5c21c0a396cd251421d0981ac668",
+    "identityHash": "190e7666db3a7260aef9cc6bf1bdf546",
     "entities": [
       {
         "tableName": "Household",
@@ -1310,7 +1310,19 @@
           "columnNames": [
             "id"
           ]
-        }
+        },
+        "indices": [
+          {
+            "name": "idx_follow_up_call_follow_up_date",
+            "unique": false,
+            "columnNames": [
+              "followUpId",
+              "callDate"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `idx_follow_up_call_follow_up_date` ON `${TABLE_NAME}` (`followUpId`, `callDate`)"
+          }
+        ]
       },
       {
         "tableName": "PregnancyDetail",
@@ -2527,7 +2539,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'cc9b5c21c0a396cd251421d0981ac668')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '190e7666db3a7260aef9cc6bf1bdf546')"
     ]
   }
 }

@@ -91,7 +91,7 @@ ANC, PNC and Childhood Visit are three workflows of the single `AssessmentRMNCHF
 
 ## Dashboard KPI calculations
 
-`docs/dashboard_kpi_calculation.md` documents every card on the in-app dashboard (`ui/dashboard/DashboardFragment.kt`): its English label, who sees it, the filters that apply, and how its count is calculated. All counts are computed locally by `MemberAssessmentHistoryDao.getDashboardCounts`, `MemberAssessmentHistoryDao.getMaternalDashboardCounts`, `HouseholdDAO.getHouseholdRegisteredCount` and `HouseholdDAO.getMemberRegisteredCount`, called through `DashboardLocalRepository` and `RoomHelperImpl.getDashboardCounts`.
+`docs/dashboard_kpi_calculation.md` documents every card on the in-app dashboard (`ui/dashboard/DashboardFragment.kt`): its English label, who sees it, the filters that apply, and how its count is calculated. All counts are computed locally by `MemberAssessmentHistoryDao.getDashboardCounts`, `MemberAssessmentHistoryDao.getMaternalDashboardCounts`, `HouseholdDAO.getHouseholdRegisteredCount`, `HouseholdDAO.getMemberRegisteredCount` and `FollowUpCallsDao.getTeleSupportDashboardCounts`, called through `DashboardLocalRepository` and `RoomHelperImpl.getDashboardCounts`.
 
 When you change any of these, update the doc in the same change: a card's label or string, its visibility (role checks, workflow gates, `DashboardNcdKpiPolicy`), the date/SS/sub-village/practitioner filters, any of those queries, or a `customStatus` tag they match on.
 

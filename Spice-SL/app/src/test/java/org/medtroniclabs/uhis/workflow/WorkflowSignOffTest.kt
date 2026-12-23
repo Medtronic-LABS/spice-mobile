@@ -111,8 +111,17 @@ class WorkflowSignOffTest {
         val nurse = cards(Role.NURSE, true, true)
         // The source-split presbyopia cards are SK-only, so Nurse sees just the eye care totals.
         val eye = listOf("total_eye_screening", "total_presbyopia_positive", "glasses_sold")
-        assertEquals(chcp, nurse - eye.toSet())
+        // Tele Support shows the user's own calls, for SK and CHCP only.
+        val teleSupport = listOf(
+            "tele_total_calls",
+            "tele_successful_calls",
+            "tele_unsuccessful_calls",
+            "tele_avg_call_duration",
+            "tele_total_l2c",
+        )
+        assertEquals(chcp - teleSupport.toSet(), nurse - eye.toSet())
         assertEquals(eye.sorted(), (nurse - chcp.toSet()).sorted())
+        assertEquals(teleSupport.sorted(), (chcp - nurse.toSet()).sorted())
     }
 
     /** What an app from before this work declares for the form-data response (copied from uhis-dev). */

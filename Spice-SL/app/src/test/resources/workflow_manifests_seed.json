@@ -127,7 +127,12 @@
     "ncd_referred_followup",
     "ncd_follow_up_assessment",
     "total_ncd_services",
-    "linked_to_care"
+    "linked_to_care",
+    "tele_total_calls",
+    "tele_successful_calls",
+    "tele_unsuccessful_calls",
+    "tele_avg_call_duration",
+    "tele_total_l2c"
    ]
   },
   "listFilters": [

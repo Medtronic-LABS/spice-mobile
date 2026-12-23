@@ -65,6 +65,7 @@ class WorkflowGatingSnapshotTest {
             isFoOrPo = role == Role.FO_PO,
             workflowSlugsLower = tiles.map { it.lowercase() }.toSet(),
             isNcd360Facility = ncd360,
+            isChcp = role == Role.CHCP,
         )
         return DashboardGating.GATED_CARDS.filter { DashboardGating.isCardVisible(it, context) }.sorted()
     }

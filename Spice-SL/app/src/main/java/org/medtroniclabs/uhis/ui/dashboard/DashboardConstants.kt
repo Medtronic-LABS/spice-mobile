@@ -51,4 +51,9 @@ object DashboardConstants {
     const val CARD_TOTAL_HOUSEHOLD = "total_household"
     const val CARD_TOTAL_MEMBER = "total_member"
     const val CARD_TOTAL_PREGNANT_WOMEN = "total_pregnant_women"
+    const val CARD_TELE_TOTAL_CALLS = "tele_total_calls"
+    const val CARD_TELE_SUCCESSFUL_CALLS = "tele_successful_calls"
+    const val CARD_TELE_UNSUCCESSFUL_CALLS = "tele_unsuccessful_calls"
+    const val CARD_TELE_AVG_CALL_DURATION = "tele_avg_call_duration"
+    const val CARD_TELE_TOTAL_L2C = "tele_total_l2c"
 }

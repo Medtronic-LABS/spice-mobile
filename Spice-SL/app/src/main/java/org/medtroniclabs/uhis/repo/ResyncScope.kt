@@ -8,10 +8,14 @@ import org.medtroniclabs.uhis.common.SecuredPreference
  * details), so the entries are ordered from the top of that chain and the wider of two scopes is
  * the smaller one.
  *
+ * [FOLLOW_UPS] stands outside that chain: follow-ups and their calls hold only server ids, so
+ * resetting households or members leaves them valid, and only this scope deletes them. Like every
+ * scope it also resets assessment history.
+ *
  * [removedWatermarks] are the last-sync keys removed so the scoped entities are fetched in full.
  * [SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED] goes with them because an entity whose own
- * key is missing falls back to it. Assessment history has no key of its own: the login download
- * already asks for all of it.
+ * key is missing falls back to it; follow-ups have no such fallback. Assessment history has no key
+ * of its own: the login download already asks for all of it.
  */
 enum class ResyncScope(
     val removedWatermarks: List<SecuredPreference.EnvironmentKey>,
@@ -29,6 +33,7 @@ enum class ResyncScope(
             SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED,
         ),
     ),
+    FOLLOW_UPS(listOf(SecuredPreference.EnvironmentKey.FOLLOW_UPS_LAST_SYNCED_V2)),
     ASSESSMENT_HISTORY(emptyList()),
     ;
 

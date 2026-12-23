@@ -665,6 +665,7 @@ interface RoomHelper {
         endDate: String?,
         ssIds: List<Long>,
         subVillageIds: List<Long>,
+        userId: String,
         useEncounterSsFilter: Int = 0,
         includeNcd360Kpis: Int = 1,
     ): DashboardCountsRow
@@ -758,12 +759,6 @@ interface RoomHelper {
         serviceA: String,
         serviceB: String,
     ): MemberAssessmentHistoryEntity?
-
-    suspend fun getFollowupCall(
-        followUpId: Long,
-        callDate: String,
-        userId: String,
-    ): FollowUpCall?
 
     suspend fun insertFollowUpCall(followUpCall: FollowUpCall)
 

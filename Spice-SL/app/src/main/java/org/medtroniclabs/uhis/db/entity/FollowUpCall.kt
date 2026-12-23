@@ -2,6 +2,7 @@ package org.medtroniclabs.uhis.db.entity
 
 import androidx.room.Entity
 import androidx.room.Ignore
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.DateUtils
@@ -15,6 +16,8 @@ import org.medtroniclabs.uhis.db.entity.EntitiesName.FOLLOW_UP_CALL
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.ui.assessment.utils.AssessmentUtil
 import java.util.Locale
+
+const val INDEX_FOLLOW_UP_CALL_FOLLOW_UP_DATE = "idx_follow_up_call_follow_up_date"
 
 /**
  * One call made for a [FollowUp], either on this device or downloaded by offline sync.
@@ -49,7 +52,13 @@ import java.util.Locale
  * @property callRegisterId The backend follow-up id, sent with each downloaded call. Not stored: a
  * downloaded call that isn't on the device yet gets it as its [followUpId].
  */
-@Entity(tableName = FOLLOW_UP_CALL)
+@Entity(
+    tableName = FOLLOW_UP_CALL,
+    indices = [
+        // The follow-up list looks up each follow-up's latest call.
+        Index(value = ["followUpId", "callDate"], name = INDEX_FOLLOW_UP_CALL_FOLLOW_UP_DATE),
+    ],
+)
 data class FollowUpCall(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,

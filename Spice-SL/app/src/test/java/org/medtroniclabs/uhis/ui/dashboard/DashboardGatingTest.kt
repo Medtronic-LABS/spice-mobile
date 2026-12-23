@@ -4,6 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.medtroniclabs.uhis.workflow.WorkflowCapabilities
+import org.medtroniclabs.uhis.workflow.WorkflowRole
 
 /**
  * Pins today's dashboard card rules (extracted from `DashboardFragment` with no behaviour change).
@@ -47,13 +49,34 @@ class DashboardGatingTest {
         DashboardConstants.CARD_REFERRED_FOR_OPERATION,
     )
     private val communicable = listOf(DashboardConstants.CARD_OTHER_SERVICES)
+    private val teleSupport = listOf(
+        DashboardConstants.CARD_TELE_TOTAL_CALLS,
+        DashboardConstants.CARD_TELE_SUCCESSFUL_CALLS,
+        DashboardConstants.CARD_TELE_UNSUCCESSFUL_CALLS,
+        DashboardConstants.CARD_TELE_AVG_CALL_DURATION,
+        DashboardConstants.CARD_TELE_TOTAL_L2C,
+    )
 
     private fun context(
         isSk: Boolean = false,
         isFoOrPo: Boolean = false,
         workflows: Set<String> = emptySet(),
         ncd360: Boolean = true,
-    ) = DashboardGateContext(isSk, isFoOrPo, workflows, ncd360)
+        isChcp: Boolean = false,
+    ) = DashboardGateContext(isSk, isFoOrPo, workflows, ncd360, isChcp)
+
+    private fun manifest(
+        cardIds: List<String>,
+        roles: Set<WorkflowRole> = WorkflowRole.entries.toSet(),
+    ) = WorkflowCapabilities(
+        slug = "ncd",
+        tileRoles = roles,
+        dashboardRoles = roles,
+        listFilterRoles = emptySet(),
+        dashboardGroup = "NCD",
+        dashboardCardIds = cardIds,
+        listFilters = emptyList(),
+    )
 
     private fun visible(
         cards: List<String>,
@@ -104,6 +127,30 @@ class DashboardGatingTest {
     }
 
     @Test
+    fun teleSupportCards_withoutManifests_showForSkAndChcpOnly() {
+        assertEquals(teleSupport, visible(teleSupport, context(isSk = true)))
+        assertEquals(teleSupport, visible(teleSupport, context(isChcp = true)))
+        assertEquals(emptyList<String>(), visible(teleSupport, context(isFoOrPo = true)))
+        assertEquals(emptyList<String>(), visible(teleSupport, context(isSk = true, isFoOrPo = true)))
+        // neither SK, FO/PO nor CHCP: a nurse
+        assertEquals(emptyList<String>(), visible(teleSupport, context()))
+    }
+
+    @Test
+    fun teleSupportCards_withManifests_showOnlyWhenListedAndStillOnlyForSkAndChcp() {
+        val listed = listOf(manifest(teleSupport.take(3)))
+        assertEquals(teleSupport.take(3), visible(teleSupport, context(isSk = true).copy(capabilities = listed, manifestsEnabled = true)))
+        assertEquals(teleSupport.take(3), visible(teleSupport, context(isChcp = true).copy(capabilities = listed, manifestsEnabled = true)))
+        assertEquals(emptyList<String>(), visible(teleSupport, context(isFoOrPo = true).copy(capabilities = listed, manifestsEnabled = true)))
+        assertEquals(emptyList<String>(), visible(teleSupport, context().copy(capabilities = listed, manifestsEnabled = true)))
+
+        val notListed = listOf(manifest(ncd))
+        assertEquals(emptyList<String>(), visible(teleSupport, context(isSk = true).copy(capabilities = notListed, manifestsEnabled = true)))
+        val skOnly = listOf(manifest(teleSupport, setOf(WorkflowRole.SK)))
+        assertEquals(emptyList<String>(), visible(teleSupport, context(isChcp = true).copy(capabilities = skOnly, manifestsEnabled = true)))
+    }
+
+    @Test
     fun workflowSlugs_areMatchedCaseInsensitivelyAgainstLowercasedNames() {
         assertTrue(DashboardGating.showNcdKpis(context(workflows = setOf("ncd"))))
         assertFalse(DashboardGating.showNcdKpis(context(workflows = setOf("NCD_360"))))
@@ -145,7 +192,7 @@ class DashboardGatingTest {
 
     @Test
     fun everyKnownCardKeyIsClassified_andUnknownKeysAreHidden() {
-        val classified = rmnch + ncd + eye + skEye + cataract + communicable
+        val classified = rmnch + ncd + eye + skEye + cataract + communicable + teleSupport
         assertEquals(classified.toSet(), DashboardGating.GATED_CARDS)
         assertFalse(DashboardGating.isCardVisible("not_a_card", context(isSk = true, isFoOrPo = true)))
         // demographic cards are not workflow-owned and are not handled by this gate
@@ -154,7 +201,7 @@ class DashboardGatingTest {
 
     @Test
     fun manifestsOnButEveryWorkflowOff_showsNoWorkflowCardsForAnyRole() {
-        val allCards = rmnch + ncd + eye + cataract + communicable
+        val allCards = rmnch + ncd + eye + cataract + communicable + teleSupport
         listOf(
             DashboardGateContext(
                 isSk = true,

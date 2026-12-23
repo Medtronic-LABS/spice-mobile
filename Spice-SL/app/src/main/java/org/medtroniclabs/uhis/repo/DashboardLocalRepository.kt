@@ -1,5 +1,6 @@
 package org.medtroniclabs.uhis.repo
 
+import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.NCDUserDashboardRequest
 import org.medtroniclabs.uhis.data.NCDUserDashboardResponse
 import org.medtroniclabs.uhis.db.local.RoomHelper
@@ -18,6 +19,7 @@ class DashboardLocalRepository @Inject constructor(
             end,
             ssIds,
             subVillageIds,
+            SecuredPreference.getUserId().toString(),
             request.useEncounterSsFilter,
             request.includeNcd360Kpis,
         )
@@ -60,6 +62,11 @@ class DashboardLocalRepository @Inject constructor(
             memberRegisteredCount = row.memberRegisteredCount ?: 0,
             pncWithin72HoursCount = row.pncWithin72HoursCount ?: 0,
             pncAfter72HoursCount = row.pncAfter72HoursCount ?: 0,
+            teleTotalCalls = row.teleTotalCalls ?: 0,
+            teleSuccessfulCalls = row.teleSuccessfulCalls ?: 0,
+            teleUnsuccessfulCalls = row.teleUnsuccessfulCalls ?: 0,
+            teleAvgSuccessfulCallMinutes = row.teleAvgSuccessfulCallMinutes,
+            teleL2cCount = row.teleL2cCount ?: 0,
         )
     }
 

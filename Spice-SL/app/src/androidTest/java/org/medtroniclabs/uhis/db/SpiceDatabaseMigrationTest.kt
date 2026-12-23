@@ -17,6 +17,7 @@ import org.medtroniclabs.uhis.db.entity.EntitiesName.CHILD_VISIT_DETAIL
 import org.medtroniclabs.uhis.db.entity.EntitiesName.CLINICAL_WORKFLOW_ENTITY
 import org.medtroniclabs.uhis.db.entity.EntitiesName.COMMUNITY_PROFILE
 import org.medtroniclabs.uhis.db.entity.EntitiesName.FOLLOW_UP
+import org.medtroniclabs.uhis.db.entity.EntitiesName.FOLLOW_UP_CALL
 import org.medtroniclabs.uhis.db.entity.EntitiesName.FORM_ENTITY
 import org.medtroniclabs.uhis.db.entity.EntitiesName.HOUSEHOLD
 import org.medtroniclabs.uhis.db.entity.EntitiesName.HOUSEHOLD_MEMBER
@@ -24,6 +25,7 @@ import org.medtroniclabs.uhis.db.entity.EntitiesName.MEMBER_ASSESSMENT_HISTORY_E
 import org.medtroniclabs.uhis.db.entity.EntitiesName.PREGNANCY_DETAIL
 import org.medtroniclabs.uhis.db.entity.EntitiesName.RX_BUDDY_DETAILS
 import org.medtroniclabs.uhis.db.entity.EntitiesName.RX_BUDDY_FOLLOW_UP_ENTITY
+import org.medtroniclabs.uhis.db.entity.INDEX_FOLLOW_UP_CALL_FOLLOW_UP_DATE
 import org.medtroniclabs.uhis.db.entity.INDEX_MAH_MEMBER_SERVICE_VISIT
 import org.medtroniclabs.uhis.db.entity.INDEX_MAH_MEMBER_VISIT
 import org.medtroniclabs.uhis.db.entity.INDEX_MAH_PRACTITIONER_ID
@@ -41,7 +43,8 @@ import java.io.IOException
  * DAO usage in [SpiceDatabaseMigration.MIGRATION_12_13], adding the ancBmi column to
  * PregnancyDetail in [SpiceDatabaseMigration.MIGRATION_13_14], and adding the localAssessmentId
  * column to MemberAssessmentHistoryEntity, the manifest columns to ClinicalWorkflowEntity and the
- * version columns to FormEntity and Assessment in [SpiceDatabaseMigration.MIGRATION_14_15].
+ * version columns to FormEntity and Assessment, and the FollowUpCall index in
+ * [SpiceDatabaseMigration.MIGRATION_14_15].
  */
 @RunWith(AndroidJUnit4::class)
 class SpiceDatabaseMigrationTest {
@@ -505,6 +508,14 @@ class SpiceDatabaseMigrationTest {
                 )
                 """.trimIndent(),
             )
+            execSQL(
+                """
+                INSERT INTO $FOLLOW_UP_CALL (
+                    id, followUpId, callDate, attempts, status, wrongNumber, isSynced, latitude, longitude,
+                    calledByUserId, calledByUserFullName, calledByUserRole
+                ) VALUES (1, 40, '2026-02-01T10:15:30+00:00', 1, 'SUCCESSFUL', 0, 1, 0, 0, '604', 'QA user', 'SHASTIYA_KORMI')
+                """.trimIndent(),
+            )
             close()
         }
 
@@ -565,6 +576,14 @@ class SpiceDatabaseMigrationTest {
             assertEquals("600000000401", cursor.getString(1))
             // Rows that existed before the migration have no link and keep using the fallback match.
             assertTrue("$MAH_COLUMN_LOCAL_ASSESSMENT_ID should be NULL for existing rows", cursor.isNull(2))
+        }
+
+        db.query("SELECT status FROM $FOLLOW_UP_CALL WHERE followUpId = 40").use { cursor ->
+            assertTrue("$FOLLOW_UP_CALL row should survive the migration", cursor.moveToFirst())
+            assertEquals("SUCCESSFUL", cursor.getString(0))
+        }
+        db.query("SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = '$INDEX_FOLLOW_UP_CALL_FOLLOW_UP_DATE'").use { cursor ->
+            assertTrue("$FOLLOW_UP_CALL should have $INDEX_FOLLOW_UP_CALL_FOLLOW_UP_DATE", cursor.moveToFirst())
         }
 
         db.close()

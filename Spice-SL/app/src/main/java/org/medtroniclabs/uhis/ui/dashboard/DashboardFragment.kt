@@ -34,6 +34,8 @@ import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.dashboard.viewmodel.NCDDashBoardViewModel
 import org.medtroniclabs.uhis.workflow.WorkflowRegistry
+import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * In-app dashboard of locally computed KPI cards.
@@ -47,7 +49,7 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
     private val viewModel: NCDDashBoardViewModel by activityViewModels()
     private var dashboardFilterCount: Int = 0
     private var selectedDashboardTab by mutableStateOf(DashboardTab.SERVICES)
-    private var selectedProgrammeGroup by mutableStateOf(DashboardProgrammeGroup.RMNCH)
+    private var selectedProgrammeGroup by mutableStateOf(programmeGroups().first { it != DashboardProgrammeGroup.ALL })
 
     /** Lowercased clinical workflow slugs from forms sync; gates NCD / eye / cataract tiles. */
     private var clinicalWorkflowNamesLower: Set<String> = emptySet()
@@ -65,6 +67,10 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
         )
 
     private fun shouldShowSkRmnchKpis(): Boolean = DashboardGating.showSkRmnchKpis(gateContext())
+
+    private fun shouldShowTeleSupportKpis(): Boolean = DashboardGating.showTeleSupportKpis(gateContext())
+
+    private fun programmeGroups(): List<DashboardProgrammeGroup> = dashboardProgrammeGroupsFor(CommonUtils.isCHCP())
 
     private fun reboundDashboardAfterClinicalWorkflowsLoaded() {
         val resource = viewModel.userDashboardDetails.value
@@ -121,14 +127,15 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
     }
 
     private fun setupProgrammeGroups() {
-        if (!shouldShowSkRmnchKpis()) {
+        if (!shouldShowTeleSupportKpis()) {
             binding.programmeGroups.gone()
             return
         }
         binding.programmeGroups.apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
-                dashboardProgrammeGroups(
+                DashboardProgrammeGroups(
+                    groups = programmeGroups(),
                     selectedGroup = selectedProgrammeGroup,
                     onGroupSelected = { group ->
                         if (selectedProgrammeGroup != group) {
@@ -145,7 +152,7 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
     }
 
     private fun updateProgrammeGroupVisibility() {
-        val showGroups = shouldShowSkRmnchKpis() && selectedDashboardTab == DashboardTab.SERVICES
+        val showGroups = shouldShowTeleSupportKpis() && selectedDashboardTab == DashboardTab.SERVICES
         if (showGroups) {
             binding.programmeGroups.visible()
         } else {
@@ -341,15 +348,18 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
             DashboardProgrammeGroup.NCD to ncdCards(entity),
             DashboardProgrammeGroup.EYE to eyeCards(entity),
             DashboardProgrammeGroup.CD to cdCards(entity),
+            DashboardProgrammeGroup.TELE_SUPPORT to teleSupportCards(entity),
         ).mapValues { (_, cards) -> cards.filter { DashboardGating.isCardVisible(it.key, gate) } }
-        val rows = if (shouldShowSkRmnchKpis()) {
+        val isTeleSupportSelected = selectedProgrammeGroup == DashboardProgrammeGroup.TELE_SUPPORT
+        val rows = if (shouldShowSkRmnchKpis() || isTeleSupportSelected) {
             dashboardRowsForSelection(
                 selected = selectedProgrammeGroup,
                 cardsByGroup = cardsByGroup,
                 headingTitle = { group -> getString(group.labelRes) },
             )
         } else {
-            cardsByGroup.values.flatMap { cards -> cards.map { DashboardRow.Card(it) } }
+            // One flat list of every other card; for a CHCP this is the NCD tab.
+            (cardsByGroup - DashboardProgrammeGroup.TELE_SUPPORT).values.flatMap { cards -> cards.map { DashboardRow.Card(it) } }
         }
         displayDashboardCards(customize, rows)
     }
@@ -532,6 +542,46 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
             ),
         )
 
+    /**
+     * The SK's or CHCP's own calls in the date range; see "Tele Support" in `docs/dashboard_kpi_calculation.md`.
+     */
+    private fun teleSupportCards(entity: NCDUserDashboardResponse): List<DashboardCardItem> =
+        listOf(
+            dashboardCard(
+                DashboardConstants.CARD_TELE_TOTAL_CALLS,
+                R.string.dashboard_tele_total_calls,
+                entity.teleTotalCalls,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_TELE_SUCCESSFUL_CALLS,
+                R.string.dashboard_tele_successful_calls,
+                entity.teleSuccessfulCalls,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_TELE_UNSUCCESSFUL_CALLS,
+                R.string.dashboard_tele_unsuccessful_calls,
+                entity.teleUnsuccessfulCalls,
+            ),
+            dashboardCard(
+                DashboardConstants.CARD_TELE_AVG_CALL_DURATION,
+                R.string.dashboard_tele_avg_call_duration,
+                0,
+            ).copy(count = formatCallDuration(entity.teleAvgSuccessfulCallMinutes)),
+            dashboardCard(
+                DashboardConstants.CARD_TELE_TOTAL_L2C,
+                R.string.dashboard_tele_total_l2c,
+                entity.teleL2cCount,
+            ),
+        )
+
+    /**
+     * Formats a duration in minutes as mm:ss, rounded to the nearest second; 00:00 when null.
+     */
+    private fun formatCallDuration(minutes: Double?): String {
+        val totalSeconds = ((minutes ?: 0.0) * SECONDS_PER_MINUTE).roundToInt()
+        return String.format(Locale.ENGLISH, "%02d:%02d", totalSeconds / SECONDS_PER_MINUTE, totalSeconds % SECONDS_PER_MINUTE)
+    }
+
     private fun dashboardCard(
         key: String,
         titleRes: Int,
@@ -667,6 +717,7 @@ class DashboardFragment : BaseFragment<FragmentDashboardBinding>(), View.OnClick
 
     companion object {
         const val TAG = "DashboardFragment"
+        private const val SECONDS_PER_MINUTE = 60
 
         fun newInstance(): DashboardFragment = DashboardFragment()
     }
