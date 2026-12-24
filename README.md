@@ -110,6 +110,12 @@ If you have multiple Java versions installed, ensure Android Studio uses Java 18
 4. Click **Apply** and **OK**
 5. Rebuild the project: **Build** → **Rebuild Project**
 
+### Firebase configuration
+
+`Spice-SL/app/google-services.json` is a placeholder so the app builds. To use Firebase (crash
+reports, analytics), create your own Firebase project, register the application ids listed in that
+file, and replace it with the file Firebase gives you. Do not commit your own copy.
+
 ### Step 4: Sync Gradle Files
 
 1. Click **File** → **Sync Project with Gradle Files**
