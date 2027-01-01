@@ -1,8 +1,7 @@
 name: CI
 
 on:
-  pull_request:
-    paths-ignore: ["**.md"]
+  pull_request: # no paths-ignore: build is a required check, so it must report on every PR
   push:
     branches: [main]
     paths-ignore: ["**.md"]
@@ -17,11 +16,16 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     defaults:
       run:
         working-directory: Spice-SL
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # Sonar needs history to tell new code from old
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -38,6 +42,20 @@ jobs:
           keytool -genkeypair -keystore "$ANDROID_USER_HOME/debug.keystore" -storepass android -keypass android \
             -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           ./gradlew --no-daemon --stacktrace assembleDevDebug
+      # Fork and Dependabot PRs cannot get an OIDC token, so they are built and tested but not scanned.
+      - uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1, short-lived SONAR_TOKEN via GitHub OIDC
+        if: github.actor != 'dependabot[bot]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+      - uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        if: github.actor != 'dependabot[bot]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+        with:
+          projectBaseDir: Spice-SL
+          args: >
+            -Dsonar.organization=medtronic-labs
+            -Dsonar.projectKey=Medtronic-LABS_spice-mobile
+            -Dsonar.sources=app/src/main,analytics/src/main
+            -Dsonar.tests=app/src/test,analytics/src/test
+            -Dsonar.java.binaries=app/build,analytics/build
+            -Dsonar.qualitygate.wait=true
 
   secret-scan:
     runs-on: ubuntu-latest
@@ -49,7 +67,7 @@ jobs:
       # Scans new commits only: the imported history is rotated, not rewritten.
       - name: gitleaks
         run: |
-          curl -sSfL -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          curl -sSfL --proto '=https' -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
           echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum -c -
           tar -xzf gitleaks.tar.gz gitleaks
           if [ "${{ github.event_name }}" = "pull_request" ]; then
